@@ -20,8 +20,12 @@ impl TryFrom<Option<PathBuf>> for NodeDir {
 
 impl NodeDir {
     #[must_use]
-    #[rustfmt::skip]
-    pub fn path(&self) -> &Path { match self { Self::Temporary(temporary) => temporary.path(), Self::Kept(path) => path } }
+    pub fn path(&self) -> &Path {
+        match self {
+            Self::Temporary(temporary) => temporary.path(),
+            Self::Kept(path) => path,
+        }
+    }
 }
 
 #[cfg(test)]
