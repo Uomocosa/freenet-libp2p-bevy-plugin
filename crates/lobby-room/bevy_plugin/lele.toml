@@ -199,7 +199,7 @@ workspace = true
 workspace = true
 
 
-# LELECORE015 · No comments in `src/` or `__methods__/`, except `///` doc comments in `constants.rs` and a final…
+# LELECORE015 · No comments in `src/` or `__methods__/`, except `///` doc comments in `constants.rs` and under a…
 [rules.lint.no_comments]
 workspace = true
 
