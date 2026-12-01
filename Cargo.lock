@@ -6058,6 +6058,7 @@ dependencies = [
  "blake3",
  "derive_more",
  "image",
+ "lele-preview-core",
  "telegram-bot-helper",
  "thiserror 2.0.21",
  "tracing",
@@ -6071,6 +6072,20 @@ dependencies = [
  "atomic-delegate-macros",
  "bevy",
  "derive_more",
+]
+
+[[package]]
+name = "lele-preview-core"
+version = "0.0.20"
+source = "git+https://github.com/Uomocosa/telegram-bot-helper?tag=v0.0.20#a0c476fc469aaa9ace4c3cf15824cb4d66446b4a"
+dependencies = [
+ "atomic-delegate-macros",
+ "blake3",
+ "image",
+ "telegram-bot-helper",
+ "tempfile",
+ "thiserror 2.0.21",
+ "tracing",
 ]
 
 [[package]]
