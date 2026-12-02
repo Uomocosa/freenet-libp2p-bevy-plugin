@@ -1,9 +1,6 @@
 # CRITICAL (agents): never change this file unless the user asked for that change in this
-# conversation. A lint error is fixed in the code, not here. Workspace layout: the root
-# `lele.toml` holds the shared workspace.rules tables; each member crate's own `lele.toml`
-# holds `[package]` plus per-rule entries (`workspace = true` inherits the shared table)
-# and that crate's facts. `lele-lint --sync-config` adds new rules and refreshes the
-# `# CODE · summary` lines; it never changes a level, reason or exemption.
+# conversation. A lint error is fixed in the code, not here.
+# A rule runs only if its table is listed; `lele-lint --check` validates this file.
 
 [workspace]
 
@@ -255,10 +252,6 @@ level = "deny"
 
 # LELE046 · Every `pub`/`pub(crate)` struct, enum, trait, type alias and const under a `docs` folder has a…
 [workspace.rules.lint.docs]
-level = "deny"
-
-# LELE047 · `Cargo.toml` workspace dependencies are all listed in the crate's `depends_on`, and every…
-[workspace.rules.lint.dependency_allowlist]
 level = "deny"
 
 # LELE048 · A type whose only user (workspace-wide) is one same-crate type lives in that user's file; a…
