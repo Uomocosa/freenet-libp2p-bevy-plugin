@@ -187,7 +187,7 @@ level = "deny"
 level = "deny"
 
 
-# LELE033 · A `[[lele.project.boundary]]` folder may not use any path from its `cannot_use` list.
+# LELE033 · A `[[boundary]]` folder may not use any path from its `cannot_use` list.
 [workspace.rules.lint.boundary_imports]
 level = "deny"
 
@@ -237,12 +237,12 @@ level = "deny"
 level = "deny"
 
 
-# LELE043 · A trait method listed in `[[lele.project.inline_trait_methods]]` (trait path plus method names,…
+# LELE043 · A trait method listed in `[[inline_trait_methods]]` (trait path plus method names, with a reason)…
 [workspace.rules.lint.inline_trait_methods]
 level = "deny"
 
 
-# LELE044 · A `[[lele.project.flat_dir]]` dir holds only files, no subdirectories.
+# LELE044 · A `[[flat_dir]]` dir holds only files, no subdirectories.
 [workspace.rules.lint.flat_dir]
 level = "deny"
 

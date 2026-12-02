@@ -192,7 +192,7 @@ workspace = true
 workspace = true
 
 
-# LELE033 · A `[[lele.project.boundary]]` folder may not use any path from its `cannot_use` list.
+# LELE033 · A `[[boundary]]` folder may not use any path from its `cannot_use` list.
 [rules.lint.boundary_imports]
 workspace = true
 
@@ -242,12 +242,12 @@ workspace = true
 workspace = true
 
 
-# LELE043 · A trait method listed in `[[lele.project.inline_trait_methods]]` (trait path plus method names,…
+# LELE043 · A trait method listed in `[[inline_trait_methods]]` (trait path plus method names, with a reason)…
 [rules.lint.inline_trait_methods]
 workspace = true
 
 
-# LELE044 · A `[[lele.project.flat_dir]]` dir holds only files, no subdirectories.
+# LELE044 · A `[[flat_dir]]` dir holds only files, no subdirectories.
 [rules.lint.flat_dir]
 workspace = true
 
