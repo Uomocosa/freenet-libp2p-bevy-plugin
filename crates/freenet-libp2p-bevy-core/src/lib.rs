@@ -3,7 +3,7 @@ pub mod direct_dial;
 #[cfg(feature = "embedded-node")]
 pub mod freenet_node;
 pub mod identity;
-#[path = "../__methods__/mod.rs"]
+#[path = "../mtds/mod.rs"]
 mod methods;
 pub mod p2p;
 pub mod peers;

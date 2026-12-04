@@ -11,5 +11,5 @@ pub mod testing;
 pub mod ui;
 pub use lobby_room_plugins::LobbyRoomPlugins;
 
-#[path = "../__methods__/mod.rs"]
+#[path = "../mtds/mod.rs"]
 mod methods;

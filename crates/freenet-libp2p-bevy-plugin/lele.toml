@@ -173,12 +173,12 @@ workspace = true
 workspace = true
 
 
-# LELECORE014 · Every `#[atomic_delegates]` shell has a body at `__methods__/<type>/<method>.rs` with…
+# LELECORE014 · Every `#[atomic_delegates]` shell has a body at `mtds/<type>/<method>.rs` with `pub fn <method>`…
 [rules.lint.methods_layout]
 workspace = true
 
 
-# LELECORE015 · No comments in `src/` or `__methods__/`, except `///` doc comments in `constants.rs` and under a…
+# LELECORE015 · No comments in `src/` or `mtds/`, except `///` doc comments in `constants.rs` and under a `docs`…
 [rules.lint.no_comments]
 workspace = true
 
@@ -198,7 +198,7 @@ workspace = true
 workspace = true
 
 
-# LELECORE017 · A `__methods__/<type>/<method>.rs` file holds only `use` lines, private `const`s, its delegate body…
+# LELECORE017 · A `mtds/<type>/<method>.rs` file holds only `use` lines, private `const`s, its delegate body…
 [rules.lint.methods_are_delegates]
 workspace = true
 

@@ -14,7 +14,7 @@ pub use unix_time::UnixTime;
 mod deadline;
 pub use deadline::Deadline;
 
-#[path = "../__methods__/mod.rs"]
+#[path = "../mtds/mod.rs"]
 mod methods;
 
 #[cfg(test)]

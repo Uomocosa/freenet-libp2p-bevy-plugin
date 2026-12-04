@@ -91,8 +91,8 @@ add_file_filter() {
             fi
             return 0
             ;;
-        __methods__/*)
-            local method_path="${rel#__methods__/}"
+        mtds/*)
+            local method_path="${rel#mtds/}"
             method_path="${method_path%.rs}"
             add_module_filter "$package" "methods::${method_path//\//::}"
             return 0
@@ -108,7 +108,7 @@ add_file_filter() {
     modpath="${modpath%.rs}"
     modpath="${modpath//__bevy_systems__/bevy_systems}"
     modpath="${modpath//__traits__/traits}"
-    modpath="${modpath//__methods__/methods}"
+    modpath="${modpath//mtds/methods}"
     modpath="${modpath//__basic__/basic}"
     modpath="${modpath//__app__/app}"
     modpath="${modpath//__fakes__/fakes}"

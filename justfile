@@ -117,9 +117,9 @@ bevy-lint:
     lele-bevy-lint crates/lobby-room/bevy_plugin
     lele-bevy-lint crates/freenet-libp2p-bevy-plugin
 
-# Regenerate the __methods__ indexes after adding or removing #[atomic_delegates] shells.
+# Regenerate the mtds indexes after adding or removing #[atomic_delegates] shells.
 [group('dev')]
-[doc('Regenerate __methods__ indexes after adding/removing atomic shells.')]
+[doc('Regenerate mtds indexes after adding/removing atomic shells.')]
 sync-methods:
     lele-lint --sync-methods crates/freenet-libp2p-bevy-core
     lele-lint --sync-methods crates/lobby-room/bevy_plugin

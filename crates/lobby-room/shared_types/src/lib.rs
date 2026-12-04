@@ -14,7 +14,7 @@ pub use room_size::RoomSize;
 mod room_size_error;
 pub use room_size_error::RoomSizeError;
 
-#[path = "../__methods__/mod.rs"]
+#[path = "../mtds/mod.rs"]
 mod methods;
 
 #[cfg(test)]

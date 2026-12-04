@@ -172,12 +172,12 @@ level = "deny"
 level = "deny"
 
 
-# LELECORE014 · Every `#[atomic_delegates]` shell has a body at `__methods__/<type>/<method>.rs` with…
+# LELECORE014 · Every `#[atomic_delegates]` shell has a body at `mtds/<type>/<method>.rs` with `pub fn <method>`…
 [workspace.rules.lint.methods_layout]
 level = "deny"
 
 
-# LELECORE015 · No comments in `src/` or `__methods__/`, except `///` doc comments in `constants.rs` and under a…
+# LELECORE015 · No comments in `src/` or `mtds/`, except `///` doc comments in `constants.rs` and under a `docs`…
 [workspace.rules.lint.no_comments]
 level = "deny"
 
@@ -197,7 +197,7 @@ level = "deny"
 level = "deny"
 
 
-# LELECORE017 · A `__methods__/<type>/<method>.rs` file holds only `use` lines, private `const`s, its delegate body…
+# LELECORE017 · A `mtds/<type>/<method>.rs` file holds only `use` lines, private `const`s, its delegate body…
 [workspace.rules.lint.methods_are_delegates]
 level = "deny"
 
