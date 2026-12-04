@@ -12,4 +12,4 @@ pub mod ui;
 pub use lobby_room_plugins::LobbyRoomPlugins;
 
 #[path = "../mtds/mod.rs"]
-mod methods;
+mod mtds;

@@ -4,7 +4,7 @@ pub mod direct_dial;
 pub mod freenet_node;
 pub mod identity;
 #[path = "../mtds/mod.rs"]
-mod methods;
+mod mtds;
 pub mod p2p;
 pub mod peers;
 pub mod plugin;

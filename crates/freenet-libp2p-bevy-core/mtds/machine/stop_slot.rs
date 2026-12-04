@@ -17,7 +17,7 @@ pub fn stop_slot<Op: Clone>(
 mod tests {
     use super::stop_slot;
     use crate::identity;
-    use crate::methods::machine::start_slot;
+    use crate::mtds::machine::start_slot;
     use crate::p2p;
     use crate::spectator;
     use crate::testing;

@@ -4,7 +4,7 @@ use futures::StreamExt;
 use libp2p::identity::Keypair;
 
 use crate::identity;
-use crate::methods;
+use crate::mtds;
 use crate::p2p;
 
 pub async fn run<Payload: p2p::traits::Message>(
@@ -15,7 +15,7 @@ pub async fn run<Payload: p2p::traits::Message>(
     keypair: Keypair,
 ) {
     let mode = config.mode;
-    let mut state = match methods::runner_config::build_swarm::<Payload>(config, keypair) {
+    let mut state = match mtds::runner_config::build_swarm::<Payload>(config, keypair) {
         Ok(swarm) => p2p::SwarmLoopState::new(
             swarm,
             event_tx,

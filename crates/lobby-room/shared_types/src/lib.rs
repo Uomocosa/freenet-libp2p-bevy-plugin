@@ -15,7 +15,7 @@ mod room_size_error;
 pub use room_size_error::RoomSizeError;
 
 #[path = "../mtds/mod.rs"]
-mod methods;
+mod mtds;
 
 #[cfg(test)]
 pub(crate) mod testing;

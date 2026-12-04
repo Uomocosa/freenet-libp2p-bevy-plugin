@@ -6,7 +6,7 @@ pub use lobby_contract::LobbyContract;
 pub use lobby_room_shared_types::{Lobby, Room, RoomMember, RoomMembership, RoomName, RoomSize};
 
 #[path = "../mtds/mod.rs"]
-mod methods;
+mod mtds;
 
 #[cfg(test)]
 pub(crate) mod testing;

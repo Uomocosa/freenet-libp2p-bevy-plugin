@@ -15,7 +15,7 @@ mod deadline;
 pub use deadline::Deadline;
 
 #[path = "../mtds/mod.rs"]
-mod methods;
+mod mtds;
 
 #[cfg(test)]
 pub(crate) mod testing;
