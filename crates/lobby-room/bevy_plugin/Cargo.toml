@@ -28,9 +28,9 @@ module_inception = "allow"
 missing_errors_doc = "allow"
 
 [dependencies]
-freenet-libp2p-bevy-core = { path = "../../freenet-libp2p-bevy-core", default-features = false, features = ["ui"] }
+freenet-libp2p-bevy-core = { path = "../../freenet-libp2p-bevy-core", default-features = false }
 atomic-delegate-macros.workspace = true
-bevy = { version = "=0.20.1", default-features = false, features = ["2d", "ui", "keyboard", "system_clipboard"] }
+bevy = { version = "=0.20.1", default-features = false }
 vocabulary = { workspace = true, features = ["bevy"] }
 lobby_room_shared_types = { workspace = true, features = ["bevy"] }
 lele-bevy-state-machine.workspace = true
@@ -48,11 +48,12 @@ tokio-tungstenite = { version = "=0.27.0" }
 http = { version = "=1.5.0" }
 
 [features]
-e2e-harness = ["testing", "freenet-libp2p-bevy-core/e2e-harness", "freenet-libp2p-bevy-core/embedded-node"]
+ui = ["bevy/2d", "bevy/ui", "bevy/keyboard", "bevy/system_clipboard", "freenet-libp2p-bevy-core/ui"]
+e2e-harness = ["testing", "ui", "freenet-libp2p-bevy-core/e2e-harness", "freenet-libp2p-bevy-core/embedded-node"]
 testing = ["freenet-libp2p-bevy-core/testing", "dep:serde_json"]
 
 [dev-dependencies]
-freenet-libp2p-bevy-lobby-room = { path = ".", features = ["testing"] }
+freenet-libp2p-bevy-lobby-room = { path = ".", features = ["testing", "ui"] }
 lele-bevy-preview = { git = "https://github.com/Uomocosa/telegram-bot-helper", tag = "v0.0.20" }
 lele-bevy-state-machine = { workspace = true, features = ["testing"] }
 freenet-stdlib = { workspace = true, features = ["contract"] }

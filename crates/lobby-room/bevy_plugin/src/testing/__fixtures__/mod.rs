@@ -41,4 +41,5 @@ pub mod room_roster_entry;
 pub mod room_size;
 pub mod spectate_start;
 pub mod spectated_zone;
+#[cfg(feature = "ui")]
 pub mod test_pattern_image;

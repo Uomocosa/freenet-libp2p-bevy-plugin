@@ -8,6 +8,7 @@ mod lobby_room_plugins;
 pub mod peek;
 #[cfg(feature = "testing")]
 pub mod testing;
+#[cfg(feature = "ui")]
 pub mod ui;
 pub use lobby_room_plugins::LobbyRoomPlugins;
 

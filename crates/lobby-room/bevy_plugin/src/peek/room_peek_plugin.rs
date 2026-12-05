@@ -6,6 +6,7 @@ use crate::identity;
 use crate::peek;
 use crate::replica_sync;
 use crate::spectator;
+#[cfg(feature = "ui")]
 use crate::ui;
 
 pub struct RoomPeekPlugin<S: replica_sync::traits::ReplicatedState> {
@@ -29,6 +30,7 @@ impl<S: replica_sync::traits::ReplicatedState> bevy::prelude::Plugin for RoomPee
         app.insert_resource(peek::RoomPeekGame(self.game.clone()));
         app.add_message::<spectator::SpectateCommand>();
         app.add_plugins(spectator::SpectatorPlugin::<S>::new(self.game.clone()));
+        #[cfg(feature = "ui")]
         app.add_systems(
             Update,
             (
@@ -37,6 +39,7 @@ impl<S: replica_sync::traits::ReplicatedState> bevy::prelude::Plugin for RoomPee
             )
                 .before(replica_sync::ReplicaSyncSet::Drive),
         );
+        #[cfg(feature = "ui")]
         app.add_systems(
             Update,
             (
@@ -62,6 +65,7 @@ mod tests {
     use crate::peek;
     use crate::spectator;
     use crate::testing;
+    #[cfg(feature = "ui")]
     use crate::ui;
 
     #[test]
@@ -79,6 +83,7 @@ mod tests {
         );
     }
 
+    #[cfg(feature = "ui")]
     #[test]
     fn room_peek_plugin_ui_scene_preview() {
         lele_bevy_preview::scene::Scene {
@@ -122,6 +127,7 @@ mod tests {
         .expect("preview");
     }
 
+    #[cfg(feature = "ui")]
     #[test]
     fn the_peek_plugin_shows_the_live_preview_and_restores_the_placeholder() {
         let mut app = testing::peek_app("me", &[]);
@@ -183,6 +189,7 @@ mod tests {
         assert_eq!(visibility(&app, placeholder), Visibility::Inherited);
     }
 
+    #[cfg(feature = "ui")]
     #[test]
     fn the_peek_plugin_shows_the_live_stream_and_restores_the_placeholder() {
         let mut app = testing::peek_app("me", &[]);
@@ -243,6 +250,7 @@ mod tests {
         assert_eq!(visibility(&app, image), Visibility::Hidden);
         assert_eq!(visibility(&app, placeholder), Visibility::Inherited);
     }
+    #[cfg(feature = "ui")]
     #[test]
     fn selecting_a_room_starts_its_preview() {
         let mut app = testing::peek_app("me", &[("alpha", 10)]);
@@ -258,6 +266,7 @@ mod tests {
         );
     }
 
+    #[cfg(feature = "ui")]
     #[test]
     fn starting_a_preview_dials_a_room_member_that_has_an_address() {
         let mut app = testing::peek_app("me", &[("alpha", 10)]);
@@ -277,6 +286,7 @@ mod tests {
         );
     }
 
+    #[cfg(feature = "ui")]
     #[test]
     fn selecting_without_a_p2p_channel_still_starts_the_preview() {
         let mut app = testing::peek_app("me", &[("alpha", 10)]);
@@ -294,6 +304,7 @@ mod tests {
         );
     }
 
+    #[cfg(feature = "ui")]
     #[test]
     fn the_same_room_selected_again_is_not_started_twice() {
         let mut app = testing::peek_app("me", &[("alpha", 10)]);
@@ -307,6 +318,7 @@ mod tests {
         );
     }
 
+    #[cfg(feature = "ui")]
     #[test]
     fn a_cleared_selection_stops_only_after_the_linger() {
         let mut app = testing::peek_app("me", &[("alpha", 10)]);
@@ -338,6 +350,7 @@ mod tests {
         );
     }
 
+    #[cfg(feature = "ui")]
     #[test]
     fn re_hovering_within_the_linger_cancels_the_stop() {
         let mut app = testing::peek_app("me", &[("alpha", 10)]);
@@ -358,6 +371,7 @@ mod tests {
         );
     }
 
+    #[cfg(feature = "ui")]
     #[test]
     fn a_different_room_starts_immediately_without_a_stop() {
         let mut app = testing::peek_app("me", &[("alpha", 10), ("beta", 20)]);
@@ -376,6 +390,7 @@ mod tests {
         );
     }
 
+    #[cfg(feature = "ui")]
     #[test]
     fn a_room_missing_from_the_lobby_is_not_started() {
         let mut app = testing::peek_app("me", &[("alpha", 10)]);
@@ -387,6 +402,7 @@ mod tests {
         );
     }
 
+    #[cfg(feature = "ui")]
     #[test]
     fn the_streamed_room_gets_no_preview() {
         let mut app = testing::peek_app("me", &[("alpha", 10)]);
@@ -404,6 +420,7 @@ mod tests {
         );
     }
 
+    #[cfg(feature = "ui")]
     #[test]
     fn hovering_the_streamed_room_stops_an_earlier_preview_after_the_linger() {
         let mut app = testing::peek_app("me", &[("alpha", 10)]);
@@ -431,6 +448,7 @@ mod tests {
         );
     }
 
+    #[cfg(feature = "ui")]
     #[test]
     fn hovering_another_room_while_streaming_previews_only_that_room() {
         let mut app = testing::peek_app("me", &[("alpha", 10), ("beta", 20)]);
@@ -449,6 +467,7 @@ mod tests {
         );
     }
 
+    #[cfg(feature = "ui")]
     #[test]
     fn streaming_a_room_starts_its_stream() {
         let mut app = testing::peek_app("me", &[("alpha", 10)]);
@@ -464,6 +483,7 @@ mod tests {
         );
     }
 
+    #[cfg(feature = "ui")]
     #[test]
     fn starting_a_stream_dials_a_room_member_that_has_an_address() {
         let mut app = testing::peek_app("me", &[("alpha", 10)]);
@@ -483,6 +503,7 @@ mod tests {
         );
     }
 
+    #[cfg(feature = "ui")]
     #[test]
     fn a_different_room_streams_immediately_without_a_stop() {
         let mut app = testing::peek_app("me", &[("alpha", 10), ("beta", 20)]);
@@ -501,6 +522,7 @@ mod tests {
         );
     }
 
+    #[cfg(feature = "ui")]
     #[test]
     fn clearing_the_streamed_room_stops_immediately_without_a_linger() {
         let mut app = testing::peek_app("me", &[("alpha", 10)]);
@@ -517,6 +539,7 @@ mod tests {
         );
     }
 
+    #[cfg(feature = "ui")]
     #[test]
     fn a_room_missing_from_the_lobby_is_not_streamed() {
         let mut app = testing::peek_app("me", &[("alpha", 10)]);
@@ -528,6 +551,7 @@ mod tests {
         );
     }
 
+    #[cfg(feature = "ui")]
     #[test]
     fn the_preview_prefers_a_member_who_is_not_a_player() {
         let dialed = testing::dialed_member_ids("spectator");
@@ -539,6 +563,7 @@ mod tests {
         );
     }
 
+    #[cfg(feature = "ui")]
     #[test]
     fn two_spectators_dial_different_members() {
         assert_ne!(
@@ -547,6 +572,7 @@ mod tests {
         );
     }
 
+    #[cfg(feature = "ui")]
     #[test]
     fn the_same_spectator_always_dials_the_same_member() {
         assert_eq!(
@@ -555,6 +581,7 @@ mod tests {
         );
     }
 
+    #[cfg(feature = "ui")]
     #[test]
     fn the_preview_never_dials_itself() {
         let dialed = testing::dialed_member_ids("member-c");
@@ -579,6 +606,7 @@ mod tests {
         );
     }
 
+    #[cfg(feature = "ui")]
     #[test]
     fn a_live_spectated_zone_creates_its_target() {
         let mut app = testing::peek_app("me", &[]);
@@ -604,6 +632,7 @@ mod tests {
         assert_eq!(app.world().resource::<Assets<Image>>().len(), 2);
     }
 
+    #[cfg(feature = "ui")]
     #[test]
     fn leaving_a_spectated_zone_removes_its_target_and_image() {
         let mut app = testing::peek_app("me", &[]);
@@ -633,6 +662,7 @@ mod tests {
         assert_eq!(app.world().resource::<Assets<Image>>().len(), 0);
     }
 
+    #[cfg(feature = "ui")]
     #[test]
     fn switching_rooms_keeps_the_target_image_and_updates_the_zone() {
         let mut app = testing::peek_app("me", &[]);

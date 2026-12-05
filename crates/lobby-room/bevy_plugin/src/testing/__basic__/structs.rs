@@ -1,11 +1,16 @@
+#[cfg(feature = "ui")]
 use bevy::ecs::query::{Has, QueryData};
+#[cfg(feature = "ui")]
 use bevy::math::Vec2;
+#[cfg(feature = "ui")]
 use bevy::ui::{ComputedNode, InteractionDisabled, UiGlobalTransform};
 use serde::{Deserialize, Serialize};
 
 use crate::discovery;
+#[cfg(feature = "ui")]
 use crate::ui;
 
+#[cfg(feature = "ui")]
 #[derive(bevy::ecs::component::Component, Debug, Clone, Copy)]
 pub struct PinHovered;
 
@@ -25,6 +30,7 @@ pub struct LoggedRoomMemberCount {
     pub connected: usize,
 }
 
+#[cfg(feature = "ui")]
 #[derive(QueryData)]
 pub struct LocatableNode {
     pub node: &'static ComputedNode,
@@ -45,6 +51,7 @@ pub struct LocatableNode {
     pub enter_room_button: Option<&'static ui::discovery::EnterRoomButton>,
 }
 
+#[cfg(feature = "ui")]
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 pub struct LocatedNode {
     pub centre: Vec2,
