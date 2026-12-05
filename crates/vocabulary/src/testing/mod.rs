@@ -1,4 +1,3 @@
-#[path = "__fixtures__/mod.rs"]
-pub mod fixtures;
+mod friend_addr;
 
-pub use fixtures::friend_addr::friend_addr;
+pub use friend_addr::friend_addr;

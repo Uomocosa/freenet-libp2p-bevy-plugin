@@ -2,6 +2,7 @@ use atomic_delegate_macros::atomic_delegates;
 use derive_more::{Deref, Display, From};
 use serde::{Deserialize, Serialize};
 
+/// A multiaddress at which a peer can be reached.
 #[derive(
     Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize, Deref, Display, From,
 )]

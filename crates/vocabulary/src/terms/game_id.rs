@@ -1,17 +1,7 @@
 use derive_more::{Deref, Display, From};
 use serde::{Deserialize, Serialize};
 
-#[macro_export]
-macro_rules! game_id {
-    () => {
-        $crate::GameId(format!(
-            "{}/{}",
-            env!("CARGO_PKG_NAME"),
-            env!("CARGO_PKG_REPOSITORY"),
-        ))
-    };
-}
-
+/// The namespace a game's topics and contract state live in.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize, Deref, Display, From)]
 #[from(forward)]
 pub struct GameId(pub String);

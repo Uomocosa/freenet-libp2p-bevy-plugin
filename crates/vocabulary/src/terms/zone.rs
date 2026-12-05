@@ -1,5 +1,6 @@
 use crate::ZoneName;
 
+/// The visibility scope a conversation belongs to.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Zone {
     Global,

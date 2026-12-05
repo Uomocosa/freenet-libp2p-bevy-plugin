@@ -5,6 +5,7 @@ use serde::{Deserialize, Serialize};
 use crate::GameId;
 use crate::ZoneName;
 
+/// A pub/sub topic derived from a game and a zone.
 #[derive(
     Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize, Deref, Display, From,
 )]

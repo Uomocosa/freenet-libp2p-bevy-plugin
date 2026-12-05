@@ -6,15 +6,18 @@
 
 depends_on = []
 
+[[boundary]]
+name = "vocabulary is runtime-free"
+why = "Words shared by engine, drivers and sim; no runtime, no sockets, no ECS scheduling."
+folders = ["src"]
+cannot_use = ["tokio", "libp2p", "bevy::prelude", "bevy_app", "std::net", "std::fs"]
 
+[[flat_dir]]
+path = "src/terms"
+reason = "One term per file, companions inline."
 
 # LELECORE011 · No `#[allow(...)]`/`#[expect(...)]` unless whitelisted in `lele.toml` with the exact lint, file and…
 [rules.lint.no_allow_attributes]
-workspace = true
-
-
-# LELECORE001 · One public (`pub` or `pub(crate)`) item per file, and the file is named after it (`guest.rs` holds…
-[rules.lint.atomic_file]
 workspace = true
 
 
@@ -38,11 +41,6 @@ workspace = true
 workspace = true
 
 
-# LELETEST001 · No `#[cfg(test)]` inside `__basic__/` containers.
-[rules.lint.no_dunder_tests]
-workspace = true
-
-
 # LELECORE004 · Unit tests live in the same file as the code (no `tests/` folders under `src/`, no `*_tests.rs`…
 [rules.lint.test_inline]
 workspace = true
@@ -58,18 +56,8 @@ workspace = true
 workspace = true
 
 
-# LELETEST004 · No `#[cfg(test)]` in plain-data files (plain structs/enums, pure `mod.rs`/`lib.rs`, `constants.rs`).
-[rules.lint.no_tests_in_plain_data]
-workspace = true
-
-
 # LELETEST005 · A `#[cfg(test)]` module holds only test fns (`#[test]`, `#[rstest]`, `#[tokio::test]`), `use` and…
 [rules.lint.test_module_items]
-workspace = true
-
-
-# LELETEST006 · `src/testing/` holds only `mod.rs`, `__basic__/` and the four roles `__app__/`, `__queries__/`,…
-[rules.lint.testing_layout]
 workspace = true
 
 
@@ -120,16 +108,6 @@ workspace = true
 
 # LELE018 · `impl Default` and real constructors are never `#[rustfmt::skip]`.
 [rules.lint.constructor_no_skip]
-workspace = true
-
-
-# LELE019 · A constant lives in the nearest `constants.rs` (or `__basic__/constants.rs`) shared by all its…
-[rules.lint.constants_placement]
-workspace = true
-
-
-# LELE020 · Behavior-free types (plain structs, enums, newtypes, aliases, ECS markers) go in the domain's…
-[rules.lint.container_placement]
 workspace = true
 
 
@@ -228,11 +206,6 @@ workspace = true
 workspace = true
 
 
-# LELE041 · Every trait in `src/` lives in `<domain>/__traits__/<trait_snake>.rs` (crate-root traits in…
-[rules.lint.trait_placement]
-workspace = true
-
-
 # LELE042 · Every `impl Trait for Type` in `src/` lives in the file that defines `Type` when `Type` is a crate…
 [rules.lint.trait_impl_co_location]
 workspace = true
@@ -255,57 +228,9 @@ workspace = true
 # LELE046 · Every `pub`/`pub(crate)` struct, enum, trait, type alias and const under a `docs` folder has a…
 [rules.lint.docs]
 workspace = true
+folders = ["src/terms"]
 
 # LELE048 · A type whose only user (workspace-wide) is one same-crate type lives in that user's file; a…
 [rules.lint.companion_colocation]
 workspace = true
-
-
-# LELEBEVY001 · A domain never re-exports its `bevy_systems` items (any file, `lib.rs` included); callers write…
-[rules.bevy.bevy_export]
-workspace = true
-
-
-# LELEBEVY002 · A `pub fn` registered with `app.add_systems()` whose parameters read Bevy system types must live in…
-[rules.bevy.bevy_folder]
-workspace = true
-
-
-# LELEBEVY003 · A file whose visual spawn is reachable from production must ship a `*_ui_png_preview` test whose…
-[rules.bevy.bevy_ui]
-workspace = true
-
-
-# LELEBEVY004 · A file that spawns UI reachable from production and drives it over time (`Time`, `Timer`,…
-[rules.bevy.bevy_ui_mp4]
-workspace = true
-
-
-# LELEBEVY005 · A file with a system that restyles UI (`&mut` on a styling component) must ship a preview that…
-[rules.bevy.bevy_ui_restyle]
-workspace = true
-
-
-# LELEBEVY006 · A file defining a `Plugin` whose build spawns UI (in its own folder, or through a system it…
-[rules.bevy.bevy_plugin_scene]
-workspace = true
-
-
-# LELEBEVY007 · Every `*_ui_png_preview`, `*_ui_mp4_preview` and `*_ui_scene_preview` fn must be a `#[test]` that…
-[rules.bevy.preview_routing]
-workspace = true
-
-
-# LELEBEVY008 · A preview whose scene is `Kind::System` or `Kind::Component` must centre its UI: its `build` (or a…
-[rules.bevy.preview_centered]
-workspace = true
-
-
-# LELEBEVY009 · A struct or enum that derives `Serialize` or `Deserialize` must not contain `Entity` in any field…
-[rules.bevy.no_serialized_entity]
-workspace = true
-
-
-# LELEBEVYTEST001 · No `#[cfg(test)]` in a file under a `__bevy_systems__/` (or `bevy_systems/`) folder, except a test…
-[rules.bevy.no_tests_in_systems]
-workspace = true
+folders = ["src/terms"]

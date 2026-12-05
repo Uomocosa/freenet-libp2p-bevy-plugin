@@ -2,6 +2,7 @@ use atomic_delegate_macros::atomic_delegates;
 use derive_more::Deref;
 use serde::{Deserialize, Serialize};
 
+/// Milliseconds since the Unix epoch.
 #[derive(
     Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize, Deref,
 )]

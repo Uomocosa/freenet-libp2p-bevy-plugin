@@ -5,6 +5,7 @@ use crate::PeerAddr;
 use crate::PeerError;
 use crate::PeerId;
 
+/// A network peer: its identity and the addresses it can be reached at.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "bevy", derive(bevy_reflect::Reflect))]
 pub struct Peer {

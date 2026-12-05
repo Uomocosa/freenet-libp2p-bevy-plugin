@@ -5,6 +5,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::UnixTime;
 
+/// The time at which a wait expires.
 #[derive(
     Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize, Deref,
 )]
