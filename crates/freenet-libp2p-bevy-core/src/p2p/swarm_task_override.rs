@@ -1,18 +1,33 @@
 use std::marker::PhantomData;
 
 use atomic_delegate_macros::atomic_delegates;
-use bevy::prelude::Resource;
+use bevy::prelude::App;
 
 use crate::identity;
 use crate::p2p;
 #[cfg(feature = "testing")]
 use crate::testing;
 
-#[derive(Resource, Debug, Clone)]
+#[derive(Debug, Clone)]
 pub struct SwarmTaskOverride<Payload> {
     pub orchestrator_port: u16,
     pub peer: identity::Peer,
     pub marker: PhantomData<Payload>,
+}
+
+impl<Payload: p2p::traits::Message> p2p::traits::SwarmDriver<Payload>
+    for SwarmTaskOverride<Payload>
+{
+    fn start(self: Box<Self>, ends: p2p::DriverEnds<Payload>, app: &mut App) {
+        let handle =
+            self.spawn_fake_swarm_task(ends.commands, ends.libp2p_commands, ends.events, ends.game);
+        if let Some(mut handles) = app
+            .world_mut()
+            .get_resource_mut::<testing::FakeTaskHandles>()
+        {
+            handles.swarm = Some(handle);
+        }
+    }
 }
 
 #[atomic_delegates]

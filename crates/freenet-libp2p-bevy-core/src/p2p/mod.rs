@@ -31,6 +31,9 @@ pub use libp2p_command::Libp2pCommand;
 pub mod runner_config;
 pub use runner_config::RunnerConfig;
 
+pub mod libp2p_driver;
+pub use libp2p_driver::Libp2pDriver;
+
 #[path = "__basic__/mod.rs"]
 mod basic;
 
@@ -40,8 +43,8 @@ pub use basic::enums::{
     SnapshotResponse,
 };
 pub use basic::newtypes::{ChunkIndex, ContentHash, HistoryByteCount, ReplyId};
-pub use basic::resources::{CommandSender, EventReceiver, Libp2pCommandSender};
-pub use basic::structs::{HistoryChunkId, HistoryManifest};
+pub use basic::resources::{CommandSender, DriverOverride, EventReceiver, Libp2pCommandSender};
+pub use basic::structs::{DriverEnds, HistoryChunkId, HistoryManifest};
 
 mod swarm_channels;
 pub use swarm_channels::SwarmChannels;

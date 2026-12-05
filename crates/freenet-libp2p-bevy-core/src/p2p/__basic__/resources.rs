@@ -17,3 +17,8 @@ pub struct EventReceiver<Payload: p2p::traits::Message>(
 
 #[derive(Resource, Deref)]
 pub struct Libp2pCommandSender(pub UnboundedSender<p2p::Libp2pCommand>);
+
+#[derive(Resource, Deref)]
+pub struct DriverOverride<Payload: p2p::traits::Message>(
+    pub Box<dyn p2p::traits::SwarmDriver<Payload>>,
+);

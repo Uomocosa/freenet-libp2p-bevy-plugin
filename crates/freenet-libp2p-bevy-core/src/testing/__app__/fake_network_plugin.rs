@@ -36,11 +36,13 @@ impl<Payload: p2p::traits::Message> Plugin for FakeNetworkPlugin<Payload> {
                     return;
                 };
                 app.insert_resource(testing::FakeTaskHandles::default());
-                app.insert_resource(p2p::SwarmTaskOverride::<Payload> {
-                    orchestrator_port: port,
-                    peer: self.peer.clone(),
-                    marker: PhantomData,
-                });
+                app.insert_resource(p2p::DriverOverride::<Payload>(Box::new(
+                    p2p::SwarmTaskOverride::<Payload> {
+                        orchestrator_port: port,
+                        peer: self.peer.clone(),
+                        marker: PhantomData,
+                    },
+                )));
             }
         }
     }
@@ -75,7 +77,7 @@ mod tests {
         app.add_plugins(plugin);
         assert!(
             app.world()
-                .get_resource::<p2p::SwarmTaskOverride<u8>>()
+                .get_resource::<p2p::DriverOverride<u8>>()
                 .is_none()
         );
     }

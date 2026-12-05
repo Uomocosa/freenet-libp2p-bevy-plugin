@@ -5,8 +5,6 @@ use derive_more::Deref;
 use crate::p2p;
 use crate::peers;
 use crate::plugin;
-#[cfg(feature = "testing")]
-use crate::testing;
 use bevy::prelude::*;
 use std::sync::Mutex;
 
@@ -19,40 +17,26 @@ impl<Payload: p2p::traits::Message> bevy::prelude::Plugin for P2PPlugin<Payload>
         let (cmd_tx, cmd_rx) = tokio::sync::mpsc::unbounded_channel();
         let (libp2p_tx, libp2p_rx) = tokio::sync::mpsc::unbounded_channel();
         let (event_tx, event_rx) = tokio::sync::mpsc::unbounded_channel();
-        #[cfg(feature = "testing")]
-        if let Some(task_override) = app
-            .world_mut()
-            .remove_resource::<p2p::SwarmTaskOverride<Payload>>()
-        {
-            let game = self.game.clone();
-            let handle = task_override.spawn_fake_swarm_task(cmd_rx, libp2p_rx, event_tx, game);
-            if let Some(mut handles) = app
-                .world_mut()
-                .get_resource_mut::<testing::FakeTaskHandles>()
-            {
-                handles.swarm = Some(handle);
-            }
-            app.insert_resource(p2p::PendingEvents::<Payload>::default());
-            app.insert_resource(p2p::PendingCommands::<Payload>::default());
-            app.add_message::<p2p::Libp2pCommand>();
-            app.insert_resource(p2p::ReadyChannel::default());
-            app.insert_resource(p2p::Libp2pEventChannel::default());
-            app.insert_resource(p2p::CommandSender(cmd_tx));
-            app.insert_resource(p2p::EventReceiver(Mutex::new(Some(event_rx))));
-            app.insert_resource(p2p::Libp2pCommandSender(libp2p_tx));
-            app.add_systems(Update, p2p::bevy_systems::poll_p2p_events::<Payload>);
-            app.add_systems(Last, p2p::bevy_systems::send_libp2p_commands);
-            app.add_plugins(peers::TrackingPlugin);
-            return;
-        }
-        let keypair = self.runner_keypair();
-        let config = p2p::RunnerConfig {
-            mode: self.mode,
-            mdns: self.mdns,
+        let ends = p2p::DriverEnds {
+            commands: cmd_rx,
+            libp2p_commands: libp2p_rx,
+            events: event_tx,
             game: self.game.clone(),
-            gossipsub: self.gossipsub,
         };
-        let _runner = config.spawn_runner::<Payload>(cmd_rx, libp2p_rx, event_tx, keypair);
+        let driver: Box<dyn p2p::traits::SwarmDriver<Payload>> =
+            match app.world_mut().remove_resource::<p2p::DriverOverride<Payload>>() {
+                Some(p2p::DriverOverride(driver)) => driver,
+                None => Box::new(p2p::Libp2pDriver {
+                    config: p2p::RunnerConfig {
+                        mode: self.mode,
+                        mdns: self.mdns,
+                        game: self.game.clone(),
+                        gossipsub: self.gossipsub,
+                    },
+                    keypair: self.runner_keypair(),
+                }),
+            };
+        driver.start(ends, app);
         app.insert_resource(p2p::PendingEvents::<Payload>::default());
         app.insert_resource(p2p::PendingCommands::<Payload>::default());
         app.add_message::<p2p::Libp2pCommand>();
@@ -344,6 +328,33 @@ mod build_plugin_tests {
         assert!(
             app.world()
                 .get_resource::<p2p::Libp2pCommandSender>()
+                .is_some()
+        );
+    }
+
+    #[cfg(feature = "testing")]
+    #[tokio::test]
+    async fn driver_override_routes_to_the_fake_swarm() {
+        let mut app = testing::TestApp::new();
+        app.insert_resource(testing::FakeTaskHandles::default());
+        app.insert_resource(p2p::DriverOverride::<testing::DummyMessage>(Box::new(
+            p2p::SwarmTaskOverride::<testing::DummyMessage> {
+                orchestrator_port: 1,
+                peer: testing::peer("peer", &[]),
+                marker: std::marker::PhantomData,
+            },
+        )));
+        Plugin::build(
+            &plugin::P2PPlugin(plugin::Config::<testing::DummyMessage>::new(
+                p2p::TransportMode::Both,
+                p2p::MdnsMode::Disabled,
+            )),
+            &mut app,
+        );
+        assert!(
+            app.world()
+                .resource::<testing::FakeTaskHandles>()
+                .swarm
                 .is_some()
         );
     }
