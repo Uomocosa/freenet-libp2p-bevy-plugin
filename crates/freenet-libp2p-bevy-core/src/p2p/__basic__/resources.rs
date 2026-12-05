@@ -11,6 +11,9 @@ use crate::p2p::{Command, Event};
 #[derive(Resource, Deref, DerefMut, Default)]
 pub struct LocalPeer(pub Option<identity::Peer>);
 
+#[derive(Resource, Deref, DerefMut, Default)]
+pub struct ObservedAddr(pub Option<identity::PeerAddr>);
+
 #[derive(Resource, Deref)]
 pub struct CommandSender<Payload: p2p::traits::Message>(pub UnboundedSender<Command<Payload>>);
 

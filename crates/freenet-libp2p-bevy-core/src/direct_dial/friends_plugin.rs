@@ -68,9 +68,9 @@ impl bevy::prelude::Plugin for FriendsPlugin {
             &book, now,
         ));
         app.add_message::<p2p::Libp2pCommand>();
-        if let Some(channel) = app.world().get_resource::<p2p::Libp2pEventChannel>() {
-            app.insert_resource(direct_dial::DialEventTap(channel.subscribe()));
-        }
+        app.add_message::<p2p::Libp2pEvent>();
+        app.init_resource::<p2p::LocalPeer>();
+        app.init_resource::<p2p::ObservedAddr>();
         app.add_plugins(
             StateMachinePlugin::<direct_dial::state_machine::DialState>::default()
                 .periodic()
@@ -130,13 +130,32 @@ mod tests {
     fn test_usage() {
         let mut app = App::new();
         app.add_plugins(MinimalPlugins);
-        app.insert_resource(p2p::Libp2pEventChannel::default());
         app.add_plugins(FriendsPlugin::new(direct_dial::Config::from(None)));
+        app.world_mut()
+            .insert_resource(p2p::LocalPeer(Some(identity::Peer {
+                id: identity::PeerId::from("me"),
+                addrs: Vec::new(),
+            })));
+        app.world_mut()
+            .insert_resource(p2p::ObservedAddr(Some(identity::PeerAddr::from(
+                "/ip4/1.2.3.4/tcp/4001",
+            ))));
+        app.world_mut()
+            .write_message(p2p::Libp2pEvent::ObservedAddr(identity::PeerAddr::from(
+                "/ip4/1.2.3.4/tcp/4001",
+            )));
         app.update();
         assert!(
             app.world()
                 .get_resource::<direct_dial::state_machine::DialState>()
                 .is_some()
+        );
+        assert_eq!(
+            app.world()
+                .resource::<direct_dial::OwnShareAddress>()
+                .as_ref()
+                .and_then(|address| address.full.as_deref()),
+            Some("/ip4/1.2.3.4/tcp/4001/p2p/me")
         );
     }
 
@@ -144,7 +163,6 @@ mod tests {
     fn a_bad_friend_address_shows_an_error() {
         let mut app = App::new();
         app.add_plugins(MinimalPlugins);
-        app.insert_resource(p2p::Libp2pEventChannel::default());
         app.add_plugins(FriendsPlugin::new(direct_dial::Config::from(None)));
         app.world_mut()
             .resource_mut::<Messages<direct_dial::FriendAddressSubmitted>>()
@@ -225,7 +243,7 @@ mod tests {
     fn saved_friends_produce_a_dial_command() {
         let mut book = direct_dial::PeerBook::default();
         assert!(book.add_friend(testing::peer("alice", &["/ip4/127.0.0.1/tcp/4001"])));
-        let (app, _tx) = testing::friends_app_with_book(&book);
+        let app = testing::friends_app_with_book(&book);
         let mut app = app.with_frame(direct_dial::state_machine::TICK_INTERVAL);
         app.update();
         app.update();
@@ -241,13 +259,12 @@ mod tests {
         let mut book = direct_dial::PeerBook::default();
         assert!(book.add_friend(testing::peer("alice", &["/ip4/127.0.0.1/tcp/4001"])));
         assert!(book.add_friend(testing::peer("bob", &["/ip4/127.0.0.1/tcp/4002"])));
-        let (mut app, tx) = testing::friends_app_with_book(&book);
+        let mut app = testing::friends_app_with_book(&book);
         app.update();
-        tx.send(p2p::Libp2pEvent::DialFailed {
+        app.world_mut().write_message(p2p::Libp2pEvent::DialFailed {
             peer_id: identity::PeerId::from("alice"),
             reason: String::from("refused"),
-        })
-        .expect("send");
+        });
         app.update();
         let state = app
             .world()
@@ -270,26 +287,26 @@ mod tests {
 
     #[test]
     fn inbound_ephemeral_address_is_not_saved() {
-        let (mut app, tx) = testing::friends_app_with_book(&direct_dial::PeerBook::default());
+        let mut app = testing::friends_app_with_book(&direct_dial::PeerBook::default());
         let mallory = identity::PeerId::from("mallory");
-        tx.send(p2p::Libp2pEvent::Libp2pConnectionEstablished {
-            peer_id: mallory.clone(),
-            kind: p2p::ConnectionKind::Tcp,
-        })
-        .expect("send");
-        tx.send(p2p::Libp2pEvent::PeerConnected(mallory.clone()))
-            .expect("send");
+        app.world_mut()
+            .write_message(p2p::Libp2pEvent::Libp2pConnectionEstablished {
+                peer_id: mallory.clone(),
+                kind: p2p::ConnectionKind::Tcp,
+            });
+        app.world_mut()
+            .write_message(p2p::Libp2pEvent::PeerConnected(mallory.clone()));
         app.update();
         let state = app
             .world()
             .resource::<direct_dial::state_machine::DialState>();
         assert_eq!(state.entries, Vec::new());
         let listen = vec![identity::PeerAddr::from("/ip4/10.0.0.5/tcp/4001")];
-        tx.send(p2p::Libp2pEvent::PeerListenAddrs {
-            peer_id: mallory.clone(),
-            addrs: listen.clone(),
-        })
-        .expect("send");
+        app.world_mut()
+            .write_message(p2p::Libp2pEvent::PeerListenAddrs {
+                peer_id: mallory.clone(),
+                addrs: listen.clone(),
+            });
         app.update();
         let state = app
             .world()

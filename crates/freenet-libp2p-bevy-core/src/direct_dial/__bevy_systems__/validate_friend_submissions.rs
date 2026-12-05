@@ -8,12 +8,12 @@ pub fn validate_friend_submissions(
     mut submitted: MessageReader<direct_dial::FriendAddressSubmitted>,
     state: Res<direct_dial::state_machine::DialState>,
     mut inputs: MessageWriter<direct_dial::state_machine::Input>,
-    own: Option<Res<p2p::ReadyChannel>>,
+    own: Res<p2p::LocalPeer>,
     mut error: ResMut<direct_dial::FriendAddressError>,
 ) {
     let state = state.into_inner();
-    let own_id: Option<identity::PeerId> =
-        own.and_then(|ready| ready.ready_rx.borrow().as_ref().map(|me| me.id.clone()));
+    let own = own.into_inner();
+    let own_id: Option<identity::PeerId> = own.as_ref().map(|me| me.id.clone());
     for submitted in submitted.read() {
         let trimmed = submitted.trim();
         if trimmed.is_empty() {

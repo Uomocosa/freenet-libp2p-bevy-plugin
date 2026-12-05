@@ -4,7 +4,7 @@ mod basic;
 pub use basic::components::Friend;
 pub use basic::enums::{FriendPresence, KnownPeerKind};
 pub use basic::messages::FriendAddressSubmitted;
-pub use basic::resources::{Config, DialEventTap, FriendAddressError, OwnShareAddress};
+pub use basic::resources::{Config, FriendAddressError, OwnShareAddress};
 pub use basic::structs::{FriendView, KnownPeer};
 
 mod own_address;

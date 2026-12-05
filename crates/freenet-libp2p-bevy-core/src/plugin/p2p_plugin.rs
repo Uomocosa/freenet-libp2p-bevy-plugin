@@ -42,6 +42,7 @@ impl<Payload: p2p::traits::Message> bevy::prelude::Plugin for P2PPlugin<Payload>
         app.add_message::<p2p::Libp2pCommand>();
         app.add_message::<p2p::Libp2pEvent>();
         app.insert_resource(p2p::LocalPeer::default());
+        app.insert_resource(p2p::ObservedAddr::default());
         app.insert_resource(p2p::ReadyChannel::default());
         app.insert_resource(p2p::Libp2pEventChannel::default());
         app.insert_resource(p2p::CommandSender(cmd_tx));
@@ -107,6 +108,7 @@ mod tests {
                 .is_some()
         );
         assert!(app.world().get_resource::<p2p::LocalPeer>().is_some());
+        assert!(app.world().get_resource::<p2p::ObservedAddr>().is_some());
     }
 
     #[tokio::test(flavor = "multi_thread")]

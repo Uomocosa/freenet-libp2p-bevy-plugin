@@ -44,7 +44,7 @@ pub use basic::enums::{
 pub use basic::messages::Libp2pEvent;
 pub use basic::newtypes::{ChunkIndex, ContentHash, HistoryByteCount, ReplyId};
 pub use basic::resources::{
-    CommandSender, DriverOverride, EventReceiver, Libp2pCommandSender, LocalPeer,
+    CommandSender, DriverOverride, EventReceiver, Libp2pCommandSender, LocalPeer, ObservedAddr,
 };
 pub use basic::structs::{DriverEnds, HistoryChunkId, HistoryManifest};
 

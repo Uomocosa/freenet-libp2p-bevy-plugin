@@ -10,11 +10,11 @@ use crate::testing;
 
 pub fn direct_dial_status(
     In(_params): In<Option<Value>>,
-    ready: Option<Res<p2p::ReadyChannel>>,
+    local_peer: Option<Res<p2p::LocalPeer>>,
     dial: Option<Res<direct_dial::state_machine::DialState>>,
     connected: Query<&peers::Peer, With<peers::Connected>>,
 ) -> BrpResult {
-    let own: Option<identity::Peer> = ready.and_then(|ready| ready.ready_rx.borrow().clone());
+    let own: Option<identity::Peer> = local_peer.and_then(|peer| (**peer).clone());
     let peer_id = own
         .as_ref()
         .map(|peer| peer.id.to_string())

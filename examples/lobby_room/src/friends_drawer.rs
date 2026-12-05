@@ -32,15 +32,13 @@ mod tests {
         app.init_resource::<discovery::LobbyRows>();
         app.init_resource::<discovery::RoomRoster>();
         app.insert_resource(in_room_state());
-        let ready = p2p::ReadyChannel::default();
-        ready.ready_tx.send_replace(Some(identity::Peer {
+        app.insert_resource(p2p::LocalPeer(Some(identity::Peer {
             id: identity::PeerId::from(PEER_ID),
             addrs: vec![identity::PeerAddr::from(format!(
                 "/ip4/127.0.0.1/tcp/4001/p2p/{PEER_ID}"
             ))],
-        }));
-        app.insert_resource(ready);
-        app.insert_resource(p2p::Libp2pEventChannel::default());
+        })));
+        app.insert_resource(p2p::ObservedAddr(None));
         app.add_plugins(direct_dial::FriendsPlugin::new(direct_dial::Config::from(
             None,
         )));
