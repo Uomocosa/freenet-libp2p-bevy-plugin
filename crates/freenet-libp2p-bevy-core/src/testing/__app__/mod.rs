@@ -9,6 +9,7 @@ pub mod join_player;
 pub mod network_node;
 pub mod prepare_second_zone;
 pub mod publish_zone_message;
+pub mod sim_player_pair;
 pub mod sim_spectator_pair;
 pub mod spawn_joined_zone;
 pub mod spectate;
