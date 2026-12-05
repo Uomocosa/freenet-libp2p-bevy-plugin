@@ -58,7 +58,7 @@ pub use basic::messages::E2EExtensionEffect;
 pub use basic::newtypes::{EscapePresses, Millis, PointerSpeed, RepeatCount, TypedText};
 pub use basic::structs::{
     CursorTarget, DirectDialBookEntry, DirectDialStatus, FanOut, KeyEvent, Node, PointerPath,
-    RoutedEvent, Seen,
+    RoutedEvent, Seen, SimLogPlayers,
 };
 pub use fakes::captured_outputs::CapturedOutputs;
 pub use fakes::direct_dial_e2e_methods::DirectDialE2EMethods;

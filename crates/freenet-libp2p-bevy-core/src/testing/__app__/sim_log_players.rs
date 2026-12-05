@@ -4,24 +4,28 @@ use crate::replica_sync;
 use crate::testing;
 
 #[must_use]
-pub fn sim_log_players(
-    n: usize,
-) -> Option<(
-    testing::sim::Net<u8>,
-    Vec<identity::Peer>,
-    identity::ZoneName,
-)> {
+pub fn sim_log_players<A>(n: usize) -> Option<testing::SimLogPlayers>
+where
+    A: p2p::traits::Message,
+{
     let game = identity::GameId::from("game-log");
     let zone = identity::ZoneName::from("zone-log");
+    let mut keypairs = Vec::new();
     let mut peers = Vec::new();
-    for index in 0..n {
-        peers.push(testing::peer(&format!("p{index}"), &[]));
+    for _ in 0..n {
+        let keypair = libp2p::identity::Keypair::generate_ed25519();
+        let peer = identity::Peer {
+            id: identity::PeerId::from(keypair.public().to_peer_id().to_string()),
+            addrs: Vec::new(),
+        };
+        peers.push(peer);
+        keypairs.push(keypair);
     }
     let mut net = testing::sim::Net::<u8>::new(game.clone());
     for peer in &peers {
         net.add_peer_with(peer.clone(), testing::TestApp::new().into(), |app| {
             app.add_plugins(
-                replica_sync::SyncPlugin::<replica_sync::OpLog<u32>>::new(game.clone())
+                replica_sync::SyncPlugin::<replica_sync::OpLog<A>>::new(game.clone())
                     .with_anti_entropy_config(Some(replica_sync::AntiEntropyConfig::default()))
                     .with_history_config(None),
             );
@@ -76,7 +80,7 @@ pub fn sim_log_players(
             net.app(&peer.id).is_some_and(|app| {
                 app.world()
                     .get_resource::<replica_sync::bevy_systems::SyncState<
-                        replica_sync::LogEntry<u32>,
+                        replica_sync::LogEntry<A>,
                     >>()
                     .is_some_and(|state| {
                         state.phase == replica_sync::state_machine::Phase::Ready
@@ -95,7 +99,12 @@ pub fn sim_log_players(
     if !is_synced {
         return None;
     }
-    Some((net, peers, zone))
+    Some(testing::SimLogPlayers {
+        net,
+        peers,
+        keypairs,
+        zone,
+    })
 }
 
 // no test_usage necessary

@@ -58,6 +58,13 @@ pub struct KeyEvent {
     pub does_emit_text: bool,
 }
 
+pub struct SimLogPlayers {
+    pub net: testing::sim::Net<u8>,
+    pub peers: Vec<identity::Peer>,
+    pub keypairs: Vec<libp2p::identity::Keypair>,
+    pub zone: identity::ZoneName,
+}
+
 #[derive(Resource, Default)]
 pub struct Seen {
     pub pointer: Vec<testing::PointerStep>,
