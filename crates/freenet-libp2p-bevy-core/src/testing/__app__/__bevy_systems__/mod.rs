@@ -4,7 +4,9 @@ pub mod count_escape_presses;
 pub use count_escape_presses::count_escape_presses;
 pub mod direct_dial_status;
 pub use direct_dial_status::direct_dial_status;
+#[cfg(feature = "ui")]
 pub mod drain_synthetic_input;
+#[cfg(feature = "ui")]
 pub use drain_synthetic_input::drain_synthetic_input;
 pub mod e2e_click_at;
 pub use e2e_click_at::e2e_click_at;
@@ -24,5 +26,7 @@ pub mod e2e_press_key;
 pub use e2e_press_key::e2e_press_key;
 pub mod e2e_type_text;
 pub use e2e_type_text::e2e_type_text;
+#[cfg(feature = "ui")]
 pub mod record_events;
+#[cfg(feature = "ui")]
 pub use record_events::record_events;

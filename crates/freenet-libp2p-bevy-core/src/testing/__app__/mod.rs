@@ -1,5 +1,7 @@
 pub mod connect_and_seed_kad;
+#[cfg(feature = "ui")]
 pub mod e2e_driver_app;
+#[cfg(feature = "ui")]
 pub mod e2e_driver_plugin;
 pub mod fake_network_plugin;
 pub mod friends_app_with_book;

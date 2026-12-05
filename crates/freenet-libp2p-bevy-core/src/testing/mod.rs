@@ -26,7 +26,9 @@ pub mod traits;
 pub use app::harness;
 
 pub use app::connect_and_seed_kad::connect_and_seed_kad;
+#[cfg(feature = "ui")]
 pub use app::e2e_driver_app::e2e_driver_app;
+#[cfg(feature = "ui")]
 pub use app::e2e_driver_plugin::E2EDriverPlugin;
 pub use app::fake_network_plugin::FakeNetworkPlugin;
 pub use app::friends_app_with_book::friends_app_with_book;
@@ -112,10 +114,12 @@ pub use fixtures::meta::meta;
 pub use fixtures::network::Network;
 pub use fixtures::network_args::NetworkArgs;
 pub use fixtures::network_args_probe::NetworkArgsProbe;
+#[cfg(feature = "ui")]
 pub use fixtures::node::node;
 pub use fixtures::other_zone_remote_input::other_zone_remote_input;
 pub use fixtures::peer::peer;
 pub use fixtures::peer_presence::peer_presence;
+#[cfg(feature = "ui")]
 pub use fixtures::placement::placement;
 pub use fixtures::ready_replica_state::ready_replica_state;
 pub use fixtures::recorded_key_step::RecordedKeyStep;
@@ -147,6 +151,7 @@ pub use queries::is_live_with::is_live_with;
 pub use queries::is_subscribed::is_subscribed;
 pub use queries::lease_outputs::lease_outputs;
 pub use queries::libp2p_event_from_kademlia_result::libp2p_event_from_kademlia_result;
+#[cfg(feature = "ui")]
 pub use queries::node_centre::NodeCentre;
 pub use queries::ready_peer::ready_peer;
 pub use queries::requested_replica_slice_indices::requested_replica_slice_indices;

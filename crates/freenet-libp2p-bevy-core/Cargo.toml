@@ -35,7 +35,7 @@ missing_errors_doc = "allow"
 anyhow = { version = "=1.0.104", optional = true }
 async-trait = "=0.1.92"
 atomic-delegate-macros.workspace = true
-bevy = { version = "=0.20.1", default-features = false, features = ["2d", "ui"] }
+bevy = { version = "=0.20.1", default-features = false }
 vocabulary = { workspace = true, features = ["bevy"] }
 lele-bevy-state-machine.workspace = true
 derive_more = { workspace = true, features = ["deref", "deref_mut", "display", "from"] }
@@ -59,7 +59,8 @@ telegram-bot-helper = { optional = true , git = "https://github.com/Uomocosa/tel
 
 [features]
 default = ["embedded-node"]
-e2e-harness = ["testing", "dep:reqwest", "dep:tempfile", "dep:telegram-bot-helper"]
+ui = ["bevy/2d", "bevy/ui"]
+e2e-harness = ["testing", "ui", "dep:reqwest", "dep:tempfile", "dep:telegram-bot-helper"]
 embedded-node = ["dep:anyhow", "dep:freenet", "dep:tempfile"]
 testing = ["tokio/net", "bevy/bevy_remote", "lele-bevy-state-machine/testing"]
 

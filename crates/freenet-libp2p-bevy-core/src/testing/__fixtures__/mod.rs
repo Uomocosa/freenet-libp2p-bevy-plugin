@@ -40,10 +40,12 @@ pub mod meta;
 pub mod network;
 pub mod network_args;
 pub mod network_args_probe;
+#[cfg(feature = "ui")]
 pub mod node;
 pub mod other_zone_remote_input;
 pub mod peer;
 pub mod peer_presence;
+#[cfg(feature = "ui")]
 pub mod placement;
 pub mod ready_replica_state;
 pub mod recorded_key_step;

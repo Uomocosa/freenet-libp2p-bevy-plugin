@@ -10,6 +10,7 @@ pub mod is_live_with;
 pub mod is_subscribed;
 pub mod lease_outputs;
 pub mod libp2p_event_from_kademlia_result;
+#[cfg(feature = "ui")]
 pub mod node_centre;
 pub mod ready_peer;
 pub mod requested_replica_slice_indices;
