@@ -1,0 +1,86 @@
+use crate::identity;
+use crate::p2p;
+use crate::peers;
+use crate::replica_sync;
+use crate::spectator;
+use crate::testing;
+
+#[must_use]
+pub fn sim_spectator_pair() -> Option<(
+    testing::sim::Net<u8>,
+    identity::Peer,
+    identity::Peer,
+    identity::ZoneName,
+    p2p::HistoryKeyPrefix,
+)> {
+    let game = identity::GameId::from("game-spectator");
+    let zone = identity::ZoneName::from("zone-spectator");
+    let player = testing::peer("player", &[]);
+    let spectator = testing::peer("spectator", &[]);
+    let mut net = testing::sim::Net::<u8>::new(game.clone());
+    net.add_peer_with(player.clone(), testing::TestApp::new().into(), |app| {
+        app.add_plugins(
+            replica_sync::SyncPlugin::<testing::KeyValueMap>::new(game.clone())
+                .with_anti_entropy_config(None)
+                .with_history_config(Some(testing::history_config())),
+        );
+        app.add_plugins(spectator::SpectatorPlugin::<testing::KeyValueMap>::new(
+            game.clone(),
+        ));
+    });
+    net.add_peer_with(spectator.clone(), testing::TestApp::new().into(), |app| {
+        app.add_plugins(
+            replica_sync::SyncPlugin::<testing::KeyValueMap>::new(game.clone())
+                .with_anti_entropy_config(None)
+                .with_history_config(None),
+        );
+        app.add_plugins(spectator::SpectatorPlugin::<testing::KeyValueMap>::new(
+            game.clone(),
+        ));
+    });
+    let is_ready = net.run_until(10, |net| {
+        net.app(&player.id).and_then(testing::ready_peer).is_some()
+            && net
+                .app(&spectator.id)
+                .and_then(testing::ready_peer)
+                .is_some()
+    });
+    if !is_ready {
+        return None;
+    }
+    net.app_mut(&spectator.id)?
+        .world_mut()
+        .spawn((peers::Peer::from(spectator.id.clone()), peers::Me));
+    {
+        let sender = net
+            .app(&spectator.id)?
+            .world()
+            .resource::<p2p::Libp2pCommandSender>();
+        let _ = sender.send(p2p::Libp2pCommand::AddKadPeer(player.clone()));
+        let _ = sender.send(p2p::Libp2pCommand::Dial(player.clone()));
+    }
+    {
+        let _ = net
+            .app(&player.id)?
+            .world()
+            .resource::<p2p::Libp2pCommandSender>()
+            .send(p2p::Libp2pCommand::AddKadPeer(spectator.clone()));
+    }
+    let is_connected = net.run_until(10, |net| {
+        net.router.router.is_connected(&player.id, &spectator.id)
+    });
+    if !is_connected {
+        return None;
+    }
+    let prefix = p2p::HistoryKeyPrefix::new(&game, &zone, net.clock);
+    let player_app = net.app_mut(&player.id)?;
+    testing::join_player(player_app, &zone, &prefix);
+    player_app
+        .world_mut()
+        .resource_mut::<testing::KeyValueMap>()
+        .entries
+        .insert(1, 10);
+    Some((net, player, spectator, zone, prefix))
+}
+
+// no test_usage necessary

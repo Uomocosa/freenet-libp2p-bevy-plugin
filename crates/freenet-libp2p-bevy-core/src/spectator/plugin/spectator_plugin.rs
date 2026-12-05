@@ -96,6 +96,7 @@ mod tests {
     const SETTLE: Duration = Duration::from_millis(20);
     const MAX_ROUNDS: usize = 800;
     const PUSH_EVERY: usize = 25;
+    const SIM_MAX_STEPS: u64 = 200;
 
     #[tokio::test]
     async fn test_usage() {
@@ -181,6 +182,97 @@ mod tests {
         );
         assert!(
             !testing::has_spectated(&mut spectator, spectator::SpectateSlot::Preview),
+            "Stop must remove Spectated"
+        );
+    }
+
+    #[test]
+    fn a_spectator_sees_live_ops_and_the_count_round_trips_on_the_sim() {
+        let prepared = testing::sim_spectator_pair();
+        assert!(prepared.is_some(), "the two peers never prepared");
+        let Some((mut net, player, spectator, zone, prefix)) = prepared else {
+            return;
+        };
+        let mut player_events = net
+            .app(&player.id)
+            .expect("player")
+            .world()
+            .resource::<p2p::Libp2pEventChannel>()
+            .subscribe();
+        assert!(
+            net.run_until(SIM_MAX_STEPS, |_| {
+                while let Ok(event) = player_events.try_recv() {
+                    if let p2p::Libp2pEvent::HistoryRecordStored {
+                        id: p2p::ZoneHistoryRecordKind::Manifest(stored),
+                    } = event
+                        && stored == prefix
+                    {
+                        return true;
+                    }
+                }
+                false
+            }),
+            "the player never wrote its history"
+        );
+        testing::spectate(
+            net.app_mut(&spectator.id).expect("spectator"),
+            spectator::SpectateSlot::Preview,
+            zone,
+            prefix,
+        );
+        assert!(
+            net.run_until(SIM_MAX_STEPS, |net| {
+                testing::is_live_with(
+                    net.app_mut(&spectator.id).expect("spectator"),
+                    spectator::SpectateSlot::Preview,
+                    1,
+                    10,
+                )
+            }),
+            "the spectator never bootstrapped from the zone history"
+        );
+        let mut round = 0;
+        assert!(
+            net.run_until(SIM_MAX_STEPS, |net| {
+                if round % PUSH_EVERY == 0 {
+                    net.app_mut(&player.id)
+                        .expect("player")
+                        .world_mut()
+                        .resource_mut::<replica_sync::PendingOps<testing::KeyValueMap>>()
+                        .ops
+                        .push(testing::KeyValueOp { key: 2, value: 20 });
+                }
+                round = round.saturating_add(1);
+                testing::is_live_with(
+                    net.app_mut(&spectator.id).expect("spectator"),
+                    spectator::SpectateSlot::Preview,
+                    2,
+                    20,
+                )
+            }),
+            "the spectator never saw a live op"
+        );
+        assert!(
+            net.run_until(SIM_MAX_STEPS, |net| {
+                testing::spectator_count(net.app(&player.id).expect("player")) == 1
+            }),
+            "the player never counted the spectator"
+        );
+        testing::stop_spectating(
+            net.app_mut(&spectator.id).expect("spectator"),
+            spectator::SpectateSlot::Preview,
+        );
+        assert!(
+            net.run_until(SIM_MAX_STEPS, |net| {
+                testing::spectator_count(net.app(&player.id).expect("player")) == 0
+            }),
+            "the player never dropped the stopped spectator"
+        );
+        assert!(
+            !testing::has_spectated(
+                net.app_mut(&spectator.id).expect("spectator"),
+                spectator::SpectateSlot::Preview
+            ),
             "Stop must remove Spectated"
         );
     }

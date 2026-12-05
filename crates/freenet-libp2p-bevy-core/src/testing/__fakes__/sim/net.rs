@@ -31,21 +31,19 @@ impl<Payload: p2p::traits::Message> Net<Payload> {
 
 #[atomic_delegates]
 impl<Payload: p2p::traits::Message> Net<Payload> {
-    pub fn add_peer(&mut self, peer: identity::Peer, app: App) {}
+    pub fn add_peer_with(
+        &mut self,
+        peer: identity::Peer,
+        app: App,
+        extra_plugins: impl FnOnce(&mut App),
+    ) {
+    }
     pub fn step(&mut self) {}
+    #[must_use]
+    pub fn run_until(&mut self, max_steps: u64, done: impl FnMut(&mut Self) -> bool) -> bool {}
 }
 
 impl<Payload: p2p::traits::Message> Net<Payload> {
-    #[must_use]
-    pub fn run_until(&mut self, max_steps: u64, done: impl Fn(&Self) -> bool) -> bool {
-        let mut steps = 0;
-        while steps < max_steps && !done(self) {
-            self.step();
-            steps = steps.saturating_add(1);
-        }
-        done(self)
-    }
-
     #[must_use]
     pub const fn with_step_millis(mut self, step_millis: u64) -> Self {
         self.step_millis = step_millis;
@@ -55,6 +53,7 @@ impl<Payload: p2p::traits::Message> Net<Payload> {
 
 #[rustfmt::skip]
 impl<Payload: p2p::traits::Message> Net<Payload> {
+    pub fn add_peer(&mut self, peer: identity::Peer, app: App) { self.add_peer_with(peer, app, |_| {}); }
     #[must_use]
     pub fn app(&self, peer: &identity::PeerId) -> Option<&App> { self.peers.get(peer).map(|entry| &entry.app) }
     pub fn app_mut(&mut self, peer: &identity::PeerId) -> Option<&mut App> { self.peers.get_mut(peer).map(|entry| &mut entry.app) }
