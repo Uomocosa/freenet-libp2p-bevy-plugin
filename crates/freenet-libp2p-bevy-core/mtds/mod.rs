@@ -39,6 +39,7 @@ pub mod net;
 pub mod network;
 #[cfg(feature = "testing")]
 pub mod network_args;
+pub mod op_log;
 #[cfg(feature = "testing")]
 pub mod orchestrator_shared;
 #[cfg(all(feature = "testing", feature = "e2e-harness"))]

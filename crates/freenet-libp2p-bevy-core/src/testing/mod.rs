@@ -36,6 +36,7 @@ pub use app::join_player::join_player;
 pub use app::network_node::network_node;
 pub use app::prepare_second_zone::prepare_second_zone;
 pub use app::publish_zone_message::publish_zone_message;
+pub use app::sim_log_players::sim_log_players;
 pub use app::sim_player_pair::sim_player_pair;
 pub use app::sim_spectator_pair::sim_spectator_pair;
 pub use app::spawn_joined_zone::spawn_joined_zone;

@@ -11,6 +11,8 @@ pub use basic::enums::{ReplicaSyncSet, ReplicaSyncTopicMessage};
 pub use basic::messages::{JoinFailure, ReplicaInputFromTimer};
 pub use basic::newtypes::ElapsedSinceAppStart;
 pub use basic::resources::{AntiEntropyTimer, HistoryWriteTimer, SyncGame};
+pub use basic::structs::LogEntry;
+pub use basic::structs::LogEntryKey;
 pub use basic::structs::OpMeta;
 
 mod anti_entropy_config;
@@ -21,6 +23,9 @@ pub use history_config::HistoryConfig;
 
 mod lamport_clock;
 pub use lamport_clock::LamportClock;
+
+mod op_log;
+pub use op_log::OpLog;
 
 mod replica_slice_content_hash;
 pub use replica_slice_content_hash::ReplicaSliceContentHash;
