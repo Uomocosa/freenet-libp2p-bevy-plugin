@@ -8,42 +8,7 @@ pub fn command_frame<Payload: p2p::traits::Message>(
     cmd: p2p::Command<Payload>,
 ) -> Option<testing::FakeWireClientFrame> {
     let _ = task.orchestrator_port;
-    match cmd {
-        p2p::Command::Net(command) => {
-            task.track_zone_command(&command, subscriptions);
-            Some(testing::FakeWireClientFrame::Libp2pCommand(command))
-        }
-        p2p::Command::PublishInJoinedZone { payload } => {
-            let Ok(data) = bincode::serialize(&payload) else {
-                events
-                    .send(p2p::Event::Error(
-                        "fake network: zone payload encode failed".to_string(),
-                    ))
-                    .ok();
-                return None;
-            };
-            Some(testing::FakeWireClientFrame::JoinedZoneBytes(data))
-        }
-        p2p::Command::PublishToSpecificZone { zone, payload } => {
-            let Ok(data) = bincode::serialize(&payload) else {
-                events
-                    .send(p2p::Event::Error(
-                        "fake network: zone payload encode failed".to_string(),
-                    ))
-                    .ok();
-                return None;
-            };
-            Some(testing::FakeWireClientFrame::SpecificZoneBytes { zone, data })
-        }
-        p2p::Command::Send { peer_id, .. } => {
-            tracing::warn!(
-                target: "p2p",
-                peer = %peer_id.as_str(),
-                "fake network: Command::Send has no callers, dropping"
-            );
-            None
-        }
-    }
+    p2p::SwarmTaskOverride::<Payload>::command_frame_for(subscriptions, events, cmd)
 }
 
 #[cfg(test)]

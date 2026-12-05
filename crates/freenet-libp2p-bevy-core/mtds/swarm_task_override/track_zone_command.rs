@@ -6,25 +6,7 @@ pub fn track_zone_command<Payload: p2p::traits::Message>(
     subscriptions: &mut p2p::swarm_loop::ZoneSubscriptions,
 ) {
     let _ = task.orchestrator_port;
-    match command {
-        p2p::Libp2pCommand::SubscribeZone { zone } => {
-            let topic = subscriptions.zone_topic(zone);
-            subscriptions.register(&topic, zone.clone());
-        }
-        p2p::Libp2pCommand::UnsubscribeZone { zone } => {
-            let topic = subscriptions.zone_topic(zone);
-            subscriptions.unregister(&topic);
-        }
-        p2p::Libp2pCommand::WatchZone { zone } => {
-            let topic = subscriptions.zone_topic(zone);
-            subscriptions.watch(&topic, zone.clone());
-        }
-        p2p::Libp2pCommand::UnwatchZone { zone } => {
-            let topic = subscriptions.zone_topic(zone);
-            subscriptions.unwatch(&topic, zone);
-        }
-        _ => {}
-    }
+    p2p::SwarmTaskOverride::<Payload>::track_zone(command, subscriptions);
 }
 
 #[cfg(test)]

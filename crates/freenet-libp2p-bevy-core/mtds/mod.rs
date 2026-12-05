@@ -34,6 +34,8 @@ pub mod log_file;
 pub mod machine;
 pub mod member_snapshot_fetch_state;
 #[cfg(feature = "testing")]
+pub mod net;
+#[cfg(feature = "testing")]
 pub mod network;
 #[cfg(feature = "testing")]
 pub mod network_args;

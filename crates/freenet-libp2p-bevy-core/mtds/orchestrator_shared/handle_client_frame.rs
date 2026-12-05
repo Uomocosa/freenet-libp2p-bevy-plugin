@@ -9,19 +9,13 @@ pub fn handle_client_frame(
     let Some(game) = shared.peer_games.get(peer).cloned() else {
         return Vec::new();
     };
-    match frame {
-        testing::FakeWireClientFrame::Libp2pCommand(command) => {
-            shared.router_for(&game).route(peer, command)
-        }
-        testing::FakeWireClientFrame::Extension(_) => Vec::new(),
-        testing::FakeWireClientFrame::JoinedZoneBytes(data) => {
-            shared.router_for(&game).route_joined_zone_bytes(peer, data)
-        }
-        testing::FakeWireClientFrame::SpecificZoneBytes { zone, data } => shared
-            .router_for(&game)
-            .route_specific_zone_bytes(peer, &zone, data),
-    }
+    testing::orchestrator_shared::OrchestratorShared::route_frame(
+        shared.router_for(&game),
+        peer,
+        frame,
+    )
 }
+
 #[cfg(test)]
 mod tests {
     use super::handle_client_frame;

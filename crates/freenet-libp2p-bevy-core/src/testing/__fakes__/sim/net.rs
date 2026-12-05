@@ -1,0 +1,169 @@
+use std::collections::BTreeMap;
+
+use atomic_delegate_macros::atomic_delegates;
+use bevy::prelude::App;
+
+use crate::identity;
+use crate::p2p;
+use crate::testing;
+
+pub struct Net<Payload: p2p::traits::Message> {
+    pub router: testing::sim::Router,
+    pub peers: BTreeMap<identity::PeerId, testing::sim::NetPeer<Payload>>,
+    pub step: u64,
+}
+
+impl<Payload: p2p::traits::Message> Net<Payload> {
+    #[must_use]
+    pub fn new(game: identity::GameId) -> Self {
+        Self {
+            router: testing::sim::Router::new(game),
+            peers: BTreeMap::new(),
+            step: 0,
+        }
+    }
+}
+
+#[atomic_delegates]
+impl<Payload: p2p::traits::Message> Net<Payload> {
+    pub fn add_peer(&mut self, peer: identity::Peer, app: App) {}
+    pub fn step(&mut self) {}
+}
+
+impl<Payload: p2p::traits::Message> Net<Payload> {
+    #[must_use]
+    pub fn run_until(&mut self, max_steps: u64, done: impl Fn(&Self) -> bool) -> bool {
+        let mut steps = 0;
+        while steps < max_steps && !done(self) {
+            self.step();
+            steps = steps.saturating_add(1);
+        }
+        done(self)
+    }
+}
+
+#[rustfmt::skip]
+impl<Payload: p2p::traits::Message> Net<Payload> {
+    #[must_use]
+    pub fn app(&self, peer: &identity::PeerId) -> Option<&App> { self.peers.get(peer).map(|entry| &entry.app) }
+    pub fn app_mut(&mut self, peer: &identity::PeerId) -> Option<&mut App> { self.peers.get_mut(peer).map(|entry| &mut entry.app) }
+}
+
+impl From<testing::TestApp> for App {
+    fn from(mut test_app: testing::TestApp) -> Self {
+        std::mem::take(&mut *test_app)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::Net;
+    use crate::identity;
+    use crate::p2p;
+    use crate::testing;
+
+    #[test]
+    fn test_usage() {
+        let zone = identity::ZoneName::from("zone-a");
+        let mut net = Net::<testing::DummyMessage>::new(identity::GameId::from("game"));
+        let a = testing::peer("a", &[]);
+        let b = testing::peer("b", &[]);
+        net.add_peer(a.clone(), testing::TestApp::new().into());
+        net.add_peer(b.clone(), testing::TestApp::new().into());
+        assert!(net.run_until(5, |net| {
+            testing::ready_peer(net.app(&a.id).expect("a")).is_some()
+                && testing::ready_peer(net.app(&b.id).expect("b")).is_some()
+        }));
+        for peer in [&a, &b] {
+            let app = net.app_mut(&peer.id).expect("app");
+            testing::join_player(app, &zone, &p2p::HistoryKeyPrefix::from("prefix"));
+            app.world()
+                .resource::<p2p::Libp2pCommandSender>()
+                .send(p2p::Libp2pCommand::SubscribeZone { zone: zone.clone() })
+                .expect("subscribe");
+        }
+        net.app(&a.id)
+            .expect("a")
+            .world()
+            .resource::<p2p::Libp2pCommandSender>()
+            .send(p2p::Libp2pCommand::Dial(b.clone()))
+            .expect("dial");
+        assert!(net.run_until(10, |net| net.router.router.joined_zones.len() == 2));
+        net.app(&a.id)
+            .expect("a")
+            .world()
+            .resource::<p2p::CommandSender<testing::DummyMessage>>()
+            .send(p2p::Command::PublishInJoinedZone {
+                payload: testing::DummyMessage(42),
+            })
+            .expect("publish");
+        assert!(net.run_until(
+            50,
+            |net| testing::zone_message_count::<testing::DummyMessage>(
+                net.app(&b.id).expect("b"),
+                &zone
+            ) > 0
+        ));
+    }
+
+    #[test]
+    fn a_partitioned_link_drops_gossip_until_it_is_healed() {
+        let zone = identity::ZoneName::from("zone-a");
+        let mut net = Net::<testing::DummyMessage>::new(identity::GameId::from("game"));
+        let a = testing::peer("a", &[]);
+        let b = testing::peer("b", &[]);
+        net.add_peer(a.clone(), testing::TestApp::new().into());
+        net.add_peer(b.clone(), testing::TestApp::new().into());
+        assert!(net.run_until(5, |net| {
+            testing::ready_peer(net.app(&a.id).expect("a")).is_some()
+                && testing::ready_peer(net.app(&b.id).expect("b")).is_some()
+        }));
+        for peer in [&a, &b] {
+            let app = net.app_mut(&peer.id).expect("app");
+            testing::join_player(app, &zone, &p2p::HistoryKeyPrefix::from("prefix"));
+            app.world()
+                .resource::<p2p::Libp2pCommandSender>()
+                .send(p2p::Libp2pCommand::SubscribeZone { zone: zone.clone() })
+                .expect("subscribe");
+        }
+        net.app(&a.id)
+            .expect("a")
+            .world()
+            .resource::<p2p::Libp2pCommandSender>()
+            .send(p2p::Libp2pCommand::Dial(b.clone()))
+            .expect("dial");
+        assert!(net.run_until(10, |net| net.router.router.joined_zones.len() == 2));
+        net.router.links.partition(&a.id, &b.id);
+        net.app(&a.id)
+            .expect("a")
+            .world()
+            .resource::<p2p::CommandSender<testing::DummyMessage>>()
+            .send(p2p::Command::PublishInJoinedZone {
+                payload: testing::DummyMessage(42),
+            })
+            .expect("publish");
+        assert!(!net.run_until(
+            50,
+            |net| testing::zone_message_count::<testing::DummyMessage>(
+                net.app(&b.id).expect("b"),
+                &zone
+            ) > 0
+        ));
+        net.router.links.heal(&a.id, &b.id);
+        net.app(&a.id)
+            .expect("a")
+            .world()
+            .resource::<p2p::CommandSender<testing::DummyMessage>>()
+            .send(p2p::Command::PublishInJoinedZone {
+                payload: testing::DummyMessage(43),
+            })
+            .expect("publish");
+        assert!(net.run_until(
+            50,
+            |net| testing::zone_message_count::<testing::DummyMessage>(
+                net.app(&b.id).expect("b"),
+                &zone
+            ) > 0
+        ));
+    }
+}

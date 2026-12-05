@@ -60,6 +60,22 @@ impl<Payload: p2p::traits::Message> SwarmTaskOverride<Payload> {
         cmd: p2p::Command<Payload>,
     ) -> Option<testing::FakeWireClientFrame> {
     }
+    pub(crate) fn track_zone(
+        command: &p2p::Libp2pCommand,
+        subscriptions: &mut p2p::swarm_loop::ZoneSubscriptions,
+    ) {
+    }
+    pub(crate) fn command_frame_for(
+        subscriptions: &mut p2p::swarm_loop::ZoneSubscriptions,
+        events: &tokio::sync::mpsc::UnboundedSender<p2p::Event<Payload>>,
+        cmd: p2p::Command<Payload>,
+    ) -> Option<testing::FakeWireClientFrame> {
+    }
+    pub(crate) fn server_event(
+        subscriptions: &p2p::swarm_loop::ZoneSubscriptions,
+        event: p2p::Libp2pEvent,
+    ) -> p2p::Event<Payload> {
+    }
 }
 
 #[cfg(test)]

@@ -49,6 +49,22 @@ impl OrchestratorShared {
         self.peer_games.insert(peer.clone(), game.clone());
         self.senders.entry(peer.clone()).or_default().push(sender);
     }
+    pub(crate) fn route_frame(
+        router: &mut testing::PeerMessageRouter,
+        peer: &identity::PeerId,
+        frame: testing::FakeWireClientFrame,
+    ) -> Vec<testing::RoutedEvent> {
+        match frame {
+            testing::FakeWireClientFrame::Libp2pCommand(command) => router.route(peer, command),
+            testing::FakeWireClientFrame::Extension(_) => Vec::new(),
+            testing::FakeWireClientFrame::JoinedZoneBytes(data) => {
+                router.route_joined_zone_bytes(peer, data)
+            }
+            testing::FakeWireClientFrame::SpecificZoneBytes { zone, data } => {
+                router.route_specific_zone_bytes(peer, &zone, data)
+            }
+        }
+    }
 }
 
 #[atomic_delegates]

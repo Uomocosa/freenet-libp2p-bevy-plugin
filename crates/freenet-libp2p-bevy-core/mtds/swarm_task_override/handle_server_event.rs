@@ -1,5 +1,3 @@
-use libp2p::gossipsub;
-
 use crate::p2p;
 
 pub fn handle_server_event<Payload: p2p::traits::Message>(
@@ -9,39 +7,12 @@ pub fn handle_server_event<Payload: p2p::traits::Message>(
     events: &tokio::sync::mpsc::UnboundedSender<p2p::Event<Payload>>,
 ) {
     let _ = task.orchestrator_port;
-    if let p2p::Libp2pEvent::Gossip { topic, from, data } = event {
-        let hash = gossipsub::IdentTopic::new(topic.as_str()).hash();
-        if let Some(zone) = subscriptions.zone(&hash) {
-            match bincode::deserialize::<Payload>(&data) {
-                Ok(payload) => {
-                    events
-                        .send(p2p::Event::ZoneMessage {
-                            zone: zone.clone(),
-                            from,
-                            payload,
-                        })
-                        .ok();
-                }
-                Err(error) => {
-                    events
-                        .send(p2p::Event::Error(format!(
-                            "zone payload decode failed: {error}"
-                        )))
-                        .ok();
-                }
-            }
-        } else {
-            events
-                .send(p2p::Event::Libp2p(p2p::Libp2pEvent::Gossip {
-                    topic,
-                    from,
-                    data,
-                }))
-                .ok();
-        }
-    } else {
-        events.send(p2p::Event::Libp2p(event)).ok();
-    }
+    events
+        .send(p2p::SwarmTaskOverride::<Payload>::server_event(
+            subscriptions,
+            event,
+        ))
+        .ok();
 }
 
 #[cfg(test)]
