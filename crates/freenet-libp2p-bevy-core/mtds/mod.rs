@@ -65,6 +65,7 @@ pub mod runner_config;
 #[cfg(all(feature = "testing", feature = "e2e-harness"))]
 pub mod screen_capture;
 pub mod sealed;
+pub mod session_gate;
 pub mod spectator_state;
 pub mod swarm_channels;
 pub mod swarm_loop_state;
