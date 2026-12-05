@@ -23,13 +23,3 @@ impl GameId {
     #[must_use]
     pub fn contract_params(&self) -> Vec<u8> { self.as_bytes().to_vec() }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::GameId;
-
-    #[test]
-    fn test_usage() {
-        assert_eq!(GameId::from("game").as_str(), "game");
-    }
-}

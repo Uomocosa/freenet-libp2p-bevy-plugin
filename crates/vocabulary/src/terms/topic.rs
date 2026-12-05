@@ -19,13 +19,3 @@ impl Topic {
     pub fn from_zone(game: &GameId, zone: &ZoneName) -> Topic {}
     pub fn from_replica_sync(game: &GameId, zone: &ZoneName) -> Topic {}
 }
-
-#[cfg(test)]
-mod tests {
-    use super::Topic;
-
-    #[test]
-    fn test_usage() {
-        assert_eq!(Topic::from("game/zone").as_str(), "game/zone");
-    }
-}

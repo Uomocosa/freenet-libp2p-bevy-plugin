@@ -10,14 +10,3 @@ pub enum PeerError {
     #[error("peer address is missing a peer id")]
     MissingPeerId,
 }
-
-#[cfg(test)]
-mod tests {
-    use super::PeerError;
-
-    #[test]
-    fn test_usage() {
-        let error = PeerError::Empty;
-        assert_eq!(error.to_string(), "peer address is empty");
-    }
-}

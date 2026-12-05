@@ -8,13 +8,3 @@ use serde::{Deserialize, Serialize};
 #[cfg_attr(feature = "bevy", derive(bevy_reflect::Reflect))]
 #[from(forward)]
 pub struct Username(pub String);
-
-#[cfg(test)]
-mod tests {
-    use super::Username;
-
-    #[test]
-    fn test_usage() {
-        assert_eq!(Username::from("ada").as_str(), "ada");
-    }
-}

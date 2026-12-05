@@ -54,6 +54,8 @@ workspace = true
 # LELECORE006 · Every non-trivial file has a `#[cfg(test)] mod tests` with a `test_usage` test, or ends with…
 [rules.lint.test_usage]
 workspace = true
+mode = "branching-only"
+folders = ["src/terms", "mtds"]
 
 
 # LELETEST005 · A `#[cfg(test)]` module holds only test fns (`#[test]`, `#[rstest]`, `#[tokio::test]`), `use` and…

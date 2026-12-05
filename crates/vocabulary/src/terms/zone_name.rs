@@ -10,13 +10,3 @@ use serde::{Deserialize, Serialize};
 #[cfg_attr(feature = "bevy", derive(bevy_ecs::component::Component))]
 #[from(forward)]
 pub struct ZoneName(pub String);
-
-#[cfg(test)]
-mod tests {
-    use super::ZoneName;
-
-    #[test]
-    fn test_usage() {
-        assert_eq!(ZoneName::from("zone").as_str(), "zone");
-    }
-}

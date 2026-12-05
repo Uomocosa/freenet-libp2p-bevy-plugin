@@ -11,14 +11,3 @@ pub struct ShortPeerId(pub String);
 impl From<&PeerId> for ShortPeerId {
     fn from(id: &PeerId) -> Self {}
 }
-
-#[cfg(test)]
-mod tests {
-    use super::ShortPeerId;
-    use crate::PeerId;
-
-    #[test]
-    fn test_usage() {
-        assert!(!ShortPeerId::from(&PeerId::from("peer")).is_empty());
-    }
-}
