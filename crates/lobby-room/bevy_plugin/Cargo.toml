@@ -40,7 +40,7 @@ serde.workspace = true
 serde_json = { version = "=1.0.154", optional = true }
 thiserror.workspace = true
 tokio = { version = "=1.54.1", features = ["rt", "sync", "macros", "rt-multi-thread", "time", "io-util", "net"] }
-libp2p = { version = "=0.57.1", features = ["tokio", "quic", "tcp", "noise", "yamux", "dns", "identify", "ping", "relay", "dcutr", "request-response", "kad", "gossipsub", "mdns", "macros"] }
+libp2p = { version = "=0.56.0", features = ["tokio", "quic", "tcp", "noise", "yamux", "dns", "identify", "ping", "relay", "dcutr", "request-response", "kad", "gossipsub", "mdns", "macros"] }
 tracing = "=0.1.44"
 futures-util = "=0.3.34"
 freenet-stdlib = { workspace = true, features = ["net"] }

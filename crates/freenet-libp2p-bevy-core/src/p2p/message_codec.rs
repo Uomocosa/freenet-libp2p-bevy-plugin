@@ -13,6 +13,7 @@ impl<Req, Resp> Default for MessageCodec<Req, Resp> {
     }
 }
 
+#[async_trait::async_trait]
 impl<Req: p2p::traits::Message, Resp: p2p::traits::Message> Codec for MessageCodec<Req, Resp> {
     type Protocol = StreamProtocol;
     type Request = Req;
