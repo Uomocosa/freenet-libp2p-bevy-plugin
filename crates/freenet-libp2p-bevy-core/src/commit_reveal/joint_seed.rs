@@ -1,0 +1,63 @@
+use std::collections::{BTreeMap, BTreeSet};
+
+use atomic_delegate_macros::atomic_delegates;
+
+use crate::commit_reveal;
+use crate::identity;
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct JointSeed {
+    pub(crate) participants: BTreeSet<identity::PeerId>,
+    pub(crate) phase: commit_reveal::JointSeedPhase,
+    pub(crate) commitments: BTreeMap<identity::PeerId, commit_reveal::ShareCommitment>,
+    pub(crate) shares: BTreeMap<identity::PeerId, commit_reveal::SeedShare>,
+}
+
+impl JointSeed {
+    #[must_use]
+    pub const fn new(participants: BTreeSet<identity::PeerId>) -> Self {
+        Self {
+            participants,
+            phase: commit_reveal::JointSeedPhase::CollectingCommits,
+            commitments: BTreeMap::new(),
+            shares: BTreeMap::new(),
+        }
+    }
+}
+
+#[atomic_delegates]
+impl JointSeed {
+    #[must_use]
+    pub fn missing(&self) -> Vec<identity::PeerId> {}
+
+    pub fn update(
+        &mut self,
+        message: commit_reveal::CommitRevealMessage,
+    ) -> Vec<commit_reveal::JointSeedOutput> {
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::collections::BTreeSet;
+
+    use super::JointSeed;
+    use crate::commit_reveal;
+    use crate::identity;
+
+    #[test]
+    fn test_usage() {
+        let mut participants = BTreeSet::new();
+        participants.insert(identity::PeerId::from("a"));
+        let mut state = JointSeed::new(participants);
+        let outputs = state.update(commit_reveal::CommitRevealMessage::Commit {
+            from: identity::PeerId::from("b"),
+            commitment: commit_reveal::ShareCommitment::from_share(
+                &commit_reveal::SeedShare([1_u8; 32]),
+                &commit_reveal::RevealNonce([2_u8; 32]),
+            ),
+        });
+        assert_eq!(state.missing().len(), 1);
+        assert_eq!(outputs.len(), 1);
+    }
+}

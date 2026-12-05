@@ -1,3 +1,4 @@
+pub mod commit_reveal;
 pub mod direct_dial;
 
 #[cfg(feature = "embedded-node")]

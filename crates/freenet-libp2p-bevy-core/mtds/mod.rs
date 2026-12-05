@@ -23,6 +23,7 @@ pub mod fake_wire_framing;
 pub mod git_hub_checkpoint_board;
 pub mod gossipsub_config;
 pub mod history_bootstrap;
+pub mod joint_seed;
 #[cfg(all(feature = "testing", feature = "e2e-harness"))]
 pub mod keys_builder;
 pub mod libp2p_command;
