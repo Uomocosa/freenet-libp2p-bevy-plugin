@@ -9,6 +9,8 @@ pub fn poll_p2p_events<Payload: p2p::traits::Message>(
     event_channel: Res<p2p::EventReceiver<Payload>>,
     ready: Option<Res<p2p::ReadyChannel>>,
     libp2p_events: Option<Res<p2p::Libp2pEventChannel>>,
+    mut local_peer: ResMut<p2p::LocalPeer>,
+    mut libp2p_event_messages: MessageWriter<p2p::Libp2pEvent>,
 ) {
     let command_channel = command_channel.into_inner();
     let event_channel = event_channel.into_inner();
@@ -56,6 +58,14 @@ pub fn poll_p2p_events<Payload: p2p::traits::Message>(
             if let p2p::Event::Libp2p(libp2p_event) = event {
                 libp2p_events.send(libp2p_event.clone());
             }
+        }
+    }
+    for event in &drained {
+        if let p2p::Event::Libp2p(libp2p_event) = event {
+            if let p2p::Libp2pEvent::Ready(peer) = libp2p_event {
+                **local_peer = Some(peer.clone());
+            }
+            libp2p_event_messages.write(libp2p_event.clone());
         }
     }
     events.extend(drained);

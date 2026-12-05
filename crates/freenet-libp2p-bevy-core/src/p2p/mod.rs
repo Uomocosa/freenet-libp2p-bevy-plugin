@@ -39,11 +39,13 @@ mod basic;
 
 pub use basic::constants::*;
 pub use basic::enums::{
-    ChunkError, Command, Event, Libp2pEvent, PeerConnectionStatus, SnapshotRequest,
-    SnapshotResponse,
+    ChunkError, Command, Event, P2PSet, PeerConnectionStatus, SnapshotRequest, SnapshotResponse,
 };
+pub use basic::messages::Libp2pEvent;
 pub use basic::newtypes::{ChunkIndex, ContentHash, HistoryByteCount, ReplyId};
-pub use basic::resources::{CommandSender, DriverOverride, EventReceiver, Libp2pCommandSender};
+pub use basic::resources::{
+    CommandSender, DriverOverride, EventReceiver, Libp2pCommandSender, LocalPeer,
+};
 pub use basic::structs::{DriverEnds, HistoryChunkId, HistoryManifest};
 
 mod swarm_channels;

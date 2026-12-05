@@ -40,12 +40,17 @@ impl<Payload: p2p::traits::Message> bevy::prelude::Plugin for P2PPlugin<Payload>
         app.insert_resource(p2p::PendingEvents::<Payload>::default());
         app.insert_resource(p2p::PendingCommands::<Payload>::default());
         app.add_message::<p2p::Libp2pCommand>();
+        app.add_message::<p2p::Libp2pEvent>();
+        app.insert_resource(p2p::LocalPeer::default());
         app.insert_resource(p2p::ReadyChannel::default());
         app.insert_resource(p2p::Libp2pEventChannel::default());
         app.insert_resource(p2p::CommandSender(cmd_tx));
         app.insert_resource(p2p::EventReceiver(Mutex::new(Some(event_rx))));
         app.insert_resource(p2p::Libp2pCommandSender(libp2p_tx));
-        app.add_systems(Update, p2p::bevy_systems::poll_p2p_events::<Payload>);
+        app.add_systems(
+            PreUpdate,
+            p2p::bevy_systems::poll_p2p_events::<Payload>.in_set(p2p::P2PSet::Poll),
+        );
         app.add_systems(Last, p2p::bevy_systems::send_libp2p_commands);
         app.add_plugins(peers::TrackingPlugin);
     }
@@ -96,6 +101,12 @@ mod tests {
                 .is_some()
         );
         assert!(app.world().get_resource::<p2p::ReadyChannel>().is_some());
+        assert!(
+            app.world()
+                .get_resource::<Messages<p2p::Libp2pEvent>>()
+                .is_some()
+        );
+        assert!(app.world().get_resource::<p2p::LocalPeer>().is_some());
     }
 
     #[tokio::test(flavor = "multi_thread")]

@@ -90,6 +90,17 @@ mod tests {
                 && testing::ready_peer(net.app(&b.id).expect("b")).is_some()
         }));
         for peer in [&a, &b] {
+            assert_eq!(
+                net.app(&peer.id)
+                    .expect("app")
+                    .world()
+                    .resource::<p2p::LocalPeer>()
+                    .as_ref()
+                    .map(|me| &me.id),
+                Some(&peer.id)
+            );
+        }
+        for peer in [&a, &b] {
             let app = net.app_mut(&peer.id).expect("app");
             testing::join_player(app, &zone, &p2p::HistoryKeyPrefix::from("prefix"));
             app.world()
