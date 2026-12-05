@@ -20,7 +20,7 @@ mod tests {
     use crate::RoomMembership;
     use crate::RoomName;
     use crate::testing;
-    use common_types::UnixTime;
+    use vocabulary::UnixTime;
 
     #[test]
     fn test_usage() {

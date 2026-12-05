@@ -4,7 +4,7 @@
 
 [package]
 
-depends_on = ["common_types"]
+depends_on = ["vocabulary"]
 
 
 [[boundary]]

@@ -62,7 +62,7 @@ check-crate CRATE:
     #!/usr/bin/env bash
     set -euo pipefail
     case "{{ CRATE }}" in
-        common_types) dir=crates/common_types ;;
+        vocabulary) dir=crates/vocabulary ;;
         lobby_contract) dir=crates/lobby-room/freenet_contract ;;
         freenet-libp2p-bevy-core) dir=crates/freenet-libp2p-bevy-core ;;
         freenet-libp2p-bevy-lobby-room) dir=crates/lobby-room/bevy_plugin ;;
@@ -74,7 +74,7 @@ check-crate CRATE:
         lobby_room_e2e) dir=tests/lobby-room ;;
         starboard_e2e) dir=tests/starboard ;;
         *)
-            echo "check-crate: unknown crate '{{ CRATE }}'; known: common_types lobby_contract freenet-libp2p-bevy-core freenet-libp2p-bevy-lobby-room lobby_room_shared_types freenet-libp2p-bevy-plugin lobby_room starboard input_fidelity_e2e lobby_room_e2e starboard_e2e" >&2
+            echo "check-crate: unknown crate '{{ CRATE }}'; known: vocabulary lobby_contract freenet-libp2p-bevy-core freenet-libp2p-bevy-lobby-room lobby_room_shared_types freenet-libp2p-bevy-plugin lobby_room starboard input_fidelity_e2e lobby_room_e2e starboard_e2e" >&2
             exit 1
             ;;
     esac
@@ -99,13 +99,13 @@ lint:
     lele-lint --config lele.toml --check crates/freenet-libp2p-bevy-plugin
     lele-lint --config lele.toml --check crates/lobby-room/freenet_contract
     lele-lint --config lele.toml --check crates/lobby-room/shared_types
-    lele-lint --config lele.toml --check crates/common_types
+    lele-lint --config lele.toml --check crates/vocabulary
     lele-lint crates/freenet-libp2p-bevy-core
     lele-lint crates/lobby-room/bevy_plugin
     lele-lint crates/freenet-libp2p-bevy-plugin
     lele-lint crates/lobby-room/freenet_contract
     lele-lint crates/lobby-room/shared_types
-    lele-lint crates/common_types
+    lele-lint crates/vocabulary
 
 [group('dev')]
 [doc('Run lele-bevy-lint over the Bevy crates.')]
@@ -147,9 +147,9 @@ features:
     cargo check --workspace --all-targets --all-features
 
 [group('gate')]
-[doc('Check the wasm32 targets (common_types, lobby_room_shared_types).')]
+[doc('Check the wasm32 targets (vocabulary, lobby_room_shared_types).')]
 wasm:
-    cargo check -p common_types --target wasm32-unknown-unknown
+    cargo check -p vocabulary --target wasm32-unknown-unknown
     cargo check -p lobby_room_shared_types --target wasm32-unknown-unknown
 
 [group('gate')]

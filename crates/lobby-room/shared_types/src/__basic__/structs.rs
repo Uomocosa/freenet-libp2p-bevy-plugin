@@ -1,9 +1,9 @@
 use serde::{Deserialize, Serialize};
 
 use crate::RoomMembership;
-use common_types::Peer;
-use common_types::UnixTime;
-use common_types::Username;
+use vocabulary::Peer;
+use vocabulary::UnixTime;
+use vocabulary::Username;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "bevy", derive(bevy_reflect::Reflect))]

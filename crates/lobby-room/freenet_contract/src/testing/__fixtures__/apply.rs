@@ -23,8 +23,8 @@ mod tests {
     use crate::Lobby;
     use crate::RoomName;
     use crate::testing;
-    use common_types::UnixTime;
     use freenet_stdlib::prelude::Parameters;
+    use vocabulary::UnixTime;
 
     #[test]
     fn test_usage() {

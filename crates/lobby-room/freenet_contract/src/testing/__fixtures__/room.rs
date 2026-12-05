@@ -1,8 +1,8 @@
 use std::collections::BTreeMap;
 
-use common_types::Peer;
-use common_types::PeerId;
-use common_types::UnixTime;
+use vocabulary::Peer;
+use vocabulary::PeerId;
+use vocabulary::UnixTime;
 
 use crate::Room;
 use crate::RoomMember;
@@ -36,8 +36,8 @@ pub fn room(peer: &str, updated_at: UnixTime, created_at: UnixTime) -> Room {
 mod tests {
     use super::room;
     use crate::RoomMembership;
-    use common_types::PeerId;
-    use common_types::UnixTime;
+    use vocabulary::PeerId;
+    use vocabulary::UnixTime;
 
     #[test]
     fn test_usage() {

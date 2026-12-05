@@ -1,4 +1,4 @@
-use common_types::UnixTime;
+use vocabulary::UnixTime;
 
 use crate::Room;
 use crate::RoomMembership;
@@ -17,7 +17,7 @@ pub fn departed_room(updated_at: UnixTime) -> Room {
 mod tests {
     use super::departed_room;
     use crate::RoomMembership;
-    use common_types::UnixTime;
+    use vocabulary::UnixTime;
 
     #[test]
     fn test_usage() {

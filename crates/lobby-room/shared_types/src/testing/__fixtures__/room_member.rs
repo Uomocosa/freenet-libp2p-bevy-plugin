@@ -1,7 +1,7 @@
-use common_types::Peer;
-use common_types::PeerAddr;
-use common_types::PeerId;
-use common_types::UnixTime;
+use vocabulary::Peer;
+use vocabulary::PeerAddr;
+use vocabulary::PeerId;
+use vocabulary::UnixTime;
 
 use crate::RoomMember;
 use crate::RoomMembership;
@@ -28,8 +28,8 @@ pub fn room_member(
 mod tests {
     use super::room_member;
     use crate::RoomMembership;
-    use common_types::PeerAddr;
-    use common_types::UnixTime;
+    use vocabulary::PeerAddr;
+    use vocabulary::UnixTime;
 
     #[test]
     fn test_usage() {

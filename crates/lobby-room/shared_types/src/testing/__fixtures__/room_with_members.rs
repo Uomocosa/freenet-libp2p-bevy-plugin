@@ -1,6 +1,6 @@
 use std::collections::BTreeMap;
 
-use common_types::UnixTime;
+use vocabulary::UnixTime;
 
 use crate::Room;
 use crate::RoomMember;
@@ -23,7 +23,7 @@ mod tests {
     use super::room_with_members;
     use crate::RoomMembership;
     use crate::testing;
-    use common_types::UnixTime;
+    use vocabulary::UnixTime;
 
     #[test]
     fn test_usage() {

@@ -29,10 +29,10 @@ mod tests {
     use crate::RoomMembership;
     use crate::RoomName;
     use crate::RoomSize;
-    use common_types::Peer;
-    use common_types::PeerId;
-    use common_types::UnixTime;
-    use common_types::ZoneName;
+    use vocabulary::Peer;
+    use vocabulary::PeerId;
+    use vocabulary::UnixTime;
+    use vocabulary::ZoneName;
 
     #[test]
     fn test_usage() {

@@ -2760,24 +2760,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "common_types"
-version = "0.0.15"
-dependencies = [
- "atomic-delegate-macros",
- "bevy_ecs",
- "bevy_reflect",
- "bincode",
- "blake3",
- "derive_more",
- "lele-bevy-state-machine",
- "libp2p-identity",
- "multiaddr",
- "rstest",
- "serde",
- "thiserror 2.0.21",
-]
-
-[[package]]
 name = "concurrent-queue"
 version = "2.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4293,7 +4275,6 @@ dependencies = [
  "bincode",
  "blake3",
  "clap",
- "common_types",
  "derive_more",
  "freenet",
  "futures",
@@ -4311,6 +4292,7 @@ dependencies = [
  "tokio",
  "tracing",
  "tracing-subscriber",
+ "vocabulary",
  "zstd 0.14.3",
 ]
 
@@ -4321,7 +4303,6 @@ dependencies = [
  "atomic-delegate-macros",
  "bevy",
  "bincode",
- "common_types",
  "derive_more",
  "freenet-libp2p-bevy-core",
  "freenet-libp2p-bevy-lobby-room",
@@ -4338,6 +4319,7 @@ dependencies = [
  "tokio",
  "tokio-tungstenite 0.27.0",
  "tracing",
+ "vocabulary",
 ]
 
 [[package]]
@@ -6749,13 +6731,13 @@ version = "0.0.15"
 dependencies = [
  "atomic-delegate-macros",
  "bincode",
- "common_types",
  "derive_more",
  "freenet-macros",
  "freenet-stdlib",
  "lobby_room_shared_types",
  "serde",
  "thiserror 2.0.21",
+ "vocabulary",
 ]
 
 [[package]]
@@ -6803,11 +6785,11 @@ dependencies = [
  "atomic-delegate-macros",
  "bevy_reflect",
  "bincode",
- "common_types",
  "derive_more",
  "serde",
  "serde_json",
  "thiserror 2.0.21",
+ "vocabulary",
 ]
 
 [[package]]
@@ -11086,6 +11068,24 @@ name = "version_check"
 version = "0.9.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
+
+[[package]]
+name = "vocabulary"
+version = "0.0.15"
+dependencies = [
+ "atomic-delegate-macros",
+ "bevy_ecs",
+ "bevy_reflect",
+ "bincode",
+ "blake3",
+ "derive_more",
+ "lele-bevy-state-machine",
+ "libp2p-identity",
+ "multiaddr",
+ "rstest",
+ "serde",
+ "thiserror 2.0.21",
+]
 
 [[package]]
 name = "walkdir"

@@ -10,7 +10,7 @@ mod tests {
     use super::picked_id;
     use crate::RoomMembership;
     use crate::testing;
-    use common_types::UnixTime;
+    use vocabulary::UnixTime;
 
     #[test]
     fn test_usage() {

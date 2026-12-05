@@ -51,7 +51,7 @@ Defaults are tuned for small rooms (≤8 peers): 100 ms heartbeat, `mesh_n_low`
 
 ## Workspace layout
 
-- `crates/common_types/` — bincode wire types shared by the contract and the plugin.
+- `crates/vocabulary/` — shared domain vocabulary: bincode wire types shared by the contract and the plugin.
 - `crates/lobby-room/freenet_contract/` — the Freenet lobby contract (wasm via `just contract`).
 - `crates/freenet-libp2p-bevy-core/` — p2p, room sync, testing harness (no discovery).
 - `crates/lobby-room/bevy_plugin/` — the lobby-room kit: Freenet lobby discovery, the Freenet client, and the default lobby UI (`LobbyRoomPlugins`, `ui::LobbyRoomUiPlugin`, `discovery::...`). Feature `testing`.
@@ -60,7 +60,7 @@ Defaults are tuned for small rooms (≤8 peers): 100 ms heartbeat, `mesh_n_low`
 - `tests/lobby-room/` and `tests/starboard/` — the e2e suites
   (`lobby_room_e2e`, `starboard_e2e`), incl. the `contract_wire` target.
 
-Depend on just `common_types` for the wire types, or on the whole `freenet-libp2p-bevy-plugin` facade for the plugin.
+Depend on just `vocabulary` for the shared domain words and wire types, or on the whole `freenet-libp2p-bevy-plugin` facade for the plugin.
 
 ## Dependencies and releases
 

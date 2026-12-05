@@ -21,8 +21,8 @@ mod tests {
     use crate::RoomMembership;
     use crate::RoomName;
     use crate::testing;
-    use common_types::PeerId;
-    use common_types::UnixTime;
+    use vocabulary::PeerId;
+    use vocabulary::UnixTime;
 
     #[test]
     fn drops_a_room_when_every_member_is_departed_in_either_merge_order() {

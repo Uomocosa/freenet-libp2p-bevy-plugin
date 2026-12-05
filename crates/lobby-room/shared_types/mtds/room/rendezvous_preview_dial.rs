@@ -1,7 +1,7 @@
 use crate::Room;
 use crate::RoomMember;
 use crate::RoomMembership;
-use common_types::PeerId;
+use vocabulary::PeerId;
 
 pub fn rendezvous_preview_dial<'a>(room: &'a Room, me: &PeerId) -> Option<&'a RoomMember> {
     let mut dialable: Vec<&RoomMember> = Vec::new();
@@ -40,9 +40,9 @@ pub fn rendezvous_preview_dial<'a>(room: &'a Room, me: &PeerId) -> Option<&'a Ro
 mod tests {
     use crate::RoomMembership;
     use crate::testing;
-    use common_types::PeerAddr;
-    use common_types::PeerId;
-    use common_types::UnixTime;
+    use vocabulary::PeerAddr;
+    use vocabulary::PeerId;
+    use vocabulary::UnixTime;
 
     #[test]
     fn test_usage() {

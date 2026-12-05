@@ -5,8 +5,8 @@ use serde::{Deserialize, Serialize};
 
 use crate::RoomMember;
 use crate::RoomSize;
-use common_types::PeerId;
-use common_types::UnixTime;
+use vocabulary::PeerId;
+use vocabulary::UnixTime;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "bevy", derive(bevy_reflect::Reflect))]

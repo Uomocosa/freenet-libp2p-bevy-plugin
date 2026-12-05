@@ -1,5 +1,5 @@
-use common_types::PeerAddr;
-use common_types::UnixTime;
+use vocabulary::PeerAddr;
+use vocabulary::UnixTime;
 
 use crate::Room;
 use crate::RoomMembership;
@@ -21,7 +21,7 @@ pub fn room_with_one_member(
 mod tests {
     use super::room_with_one_member;
     use crate::RoomMembership;
-    use common_types::UnixTime;
+    use vocabulary::UnixTime;
 
     #[test]
     fn test_usage() {

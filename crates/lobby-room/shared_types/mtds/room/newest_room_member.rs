@@ -1,5 +1,5 @@
 use crate::Room;
-use common_types::UnixTime;
+use vocabulary::UnixTime;
 
 pub fn newest_room_member(room: &Room) -> UnixTime {
     room.members
@@ -18,9 +18,9 @@ mod tests {
     use crate::RoomMember;
     use crate::RoomMembership;
     use crate::RoomSize;
-    use common_types::Peer;
-    use common_types::PeerId;
-    use common_types::UnixTime;
+    use vocabulary::Peer;
+    use vocabulary::PeerId;
+    use vocabulary::UnixTime;
 
     #[test]
     fn test_usage() {

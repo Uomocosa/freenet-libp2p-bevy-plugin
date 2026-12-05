@@ -1,6 +1,6 @@
 use std::collections::BTreeMap;
 
-use common_types::UnixTime;
+use vocabulary::UnixTime;
 
 use crate::Lobby;
 use crate::RoomName;
@@ -24,7 +24,7 @@ pub fn lobby_with_rooms(count: usize, newest_at: impl Fn(usize) -> UnixTime) -> 
 mod tests {
     use super::lobby_with_rooms;
     use crate::RoomName;
-    use common_types::UnixTime;
+    use vocabulary::UnixTime;
 
     #[test]
     fn test_usage() {

@@ -1,5 +1,5 @@
-use common_types::PeerAddr;
-use common_types::UnixTime;
+use vocabulary::PeerAddr;
+use vocabulary::UnixTime;
 
 use crate::Room;
 use crate::RoomMembership;

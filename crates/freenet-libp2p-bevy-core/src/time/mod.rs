@@ -1,1 +1,1 @@
-pub use common_types::{Deadline, UnixTime};
+pub use vocabulary::{Deadline, UnixTime};
