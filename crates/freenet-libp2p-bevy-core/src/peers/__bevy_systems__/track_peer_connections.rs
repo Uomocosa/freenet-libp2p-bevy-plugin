@@ -8,17 +8,14 @@ use crate::peers;
 
 pub fn track_peer_connections(
     mut commands: Commands,
-    mut tap: Option<ResMut<peers::PeerEventTap>>,
+    mut events: MessageReader<p2p::Libp2pEvent>,
     found_peers: Query<(Entity, &peers::Peer)>,
 ) {
-    let Some(tap) = tap.as_deref_mut() else {
-        return;
-    };
     let mut peer_entity_by_id: HashMap<identity::PeerId, Entity> = HashMap::new();
     for (entity, peer) in &found_peers {
         peer_entity_by_id.insert((**peer).clone(), entity);
     }
-    while let Ok(event) = tap.try_recv() {
+    for event in events.read() {
         match event {
             p2p::Libp2pEvent::PeerConnected(id)
             | p2p::Libp2pEvent::Libp2pConnectionEstablished { peer_id: id, .. } => {
@@ -29,7 +26,7 @@ pub fn track_peer_connections(
                 commands.entity(entity).insert(peers::Connected);
             }
             p2p::Libp2pEvent::PeerDisconnected(id) => {
-                if let Some(entity) = peer_entity_by_id.get(&id).copied() {
+                if let Some(entity) = peer_entity_by_id.get(id).copied() {
                     commands.entity(entity).remove::<peers::Connected>();
                 }
             }

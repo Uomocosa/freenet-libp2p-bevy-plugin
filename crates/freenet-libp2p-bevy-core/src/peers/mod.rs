@@ -5,7 +5,6 @@ pub use basic::components::{
     Connected, HeldBy, HeldZones, HistoryHold, HistoryHolders, HoldOf, InZone, KeepAlive, Me,
     ZoneMembers,
 };
-pub use basic::resources::PeerEventTap;
 
 mod peer;
 pub use peer::Peer;

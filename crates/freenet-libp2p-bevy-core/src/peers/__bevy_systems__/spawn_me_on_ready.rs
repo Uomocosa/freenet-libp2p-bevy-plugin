@@ -5,12 +5,12 @@ use crate::peers;
 
 pub fn spawn_me_on_ready(
     mut commands: Commands,
-    ready: Option<Res<p2p::ReadyChannel>>,
+    local_peer: Res<p2p::LocalPeer>,
     me_entities: Query<Entity, With<peers::Me>>,
     found_peers: Query<(Entity, &peers::Peer)>,
 ) {
-    let snapshot = ready.and_then(|ready| ready.ready_rx.borrow().clone());
-    let Some(me) = snapshot else {
+    let local_peer = local_peer.into_inner();
+    let Some(me) = &**local_peer else {
         return;
     };
     if !me_entities.is_empty() {

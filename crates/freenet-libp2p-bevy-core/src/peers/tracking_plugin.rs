@@ -8,9 +8,8 @@ pub struct TrackingPlugin;
 
 impl bevy::prelude::Plugin for TrackingPlugin {
     fn build(&self, app: &mut App) {
-        if let Some(channel) = app.world().get_resource::<p2p::Libp2pEventChannel>() {
-            app.insert_resource(peers::PeerEventTap(channel.subscribe()));
-        }
+        app.add_message::<p2p::Libp2pEvent>();
+        app.init_resource::<p2p::LocalPeer>();
         app.add_systems(
             Update,
             (
@@ -37,23 +36,24 @@ mod tests {
     fn test_usage() {
         let mut app = App::new();
         app.add_plugins(MinimalPlugins);
-        app.insert_resource(p2p::Libp2pEventChannel::default());
         app.add_plugins(TrackingPlugin);
         app.update();
-        assert!(app.world().get_resource::<peers::PeerEventTap>().is_some());
+        assert!(
+            app.world()
+                .get_resource::<Messages<p2p::Libp2pEvent>>()
+                .is_some()
+        );
+        assert!(app.world().get_resource::<p2p::LocalPeer>().is_some());
     }
 
     #[test]
     fn ready_peer_becomes_the_me_entity() {
         let mut app = App::new();
         app.add_plugins(MinimalPlugins);
-        app.insert_resource(p2p::Libp2pEventChannel::default());
-        let ready = p2p::ReadyChannel::default();
-        ready.ready_tx.send_replace(Some(identity::Peer {
+        app.insert_resource(p2p::LocalPeer(Some(identity::Peer {
             id: identity::PeerId::from("me"),
             addrs: Vec::new(),
-        }));
-        app.insert_resource(ready);
+        })));
         app.add_plugins(TrackingPlugin);
         app.update();
         let mut found = app
@@ -64,6 +64,31 @@ mod tests {
             .map(|peer| (**peer).clone())
             .collect();
         assert_eq!(ids, vec![identity::PeerId::from("me")]);
+    }
+
+    #[test]
+    fn connection_events_track_peer_entities() {
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins);
+        app.add_plugins(TrackingPlugin);
+        let peer = identity::PeerId::from("alice");
+        let connected_ids = |app: &mut App| {
+            let mut found = app
+                .world_mut()
+                .query_filtered::<&peers::Peer, With<peers::Connected>>();
+            found
+                .iter(app.world())
+                .map(|found_peer| (**found_peer).clone())
+                .collect::<Vec<_>>()
+        };
+        app.world_mut()
+            .write_message(p2p::Libp2pEvent::PeerConnected(peer.clone()));
+        app.update();
+        assert_eq!(connected_ids(&mut app), vec![peer.clone()]);
+        app.world_mut()
+            .write_message(p2p::Libp2pEvent::PeerDisconnected(peer));
+        app.update();
+        assert_eq!(connected_ids(&mut app), Vec::<identity::PeerId>::new());
     }
 }
 
@@ -79,8 +104,12 @@ mod build_peers_plugin_tests {
     fn test_usage() {
         let mut app = App::new();
         app.add_plugins(MinimalPlugins);
-        app.insert_resource(p2p::Libp2pEventChannel::default());
         Plugin::build(&peers::TrackingPlugin, &mut app);
-        assert!(app.world().get_resource::<peers::PeerEventTap>().is_some());
+        assert!(
+            app.world()
+                .get_resource::<Messages<p2p::Libp2pEvent>>()
+                .is_some()
+        );
+        assert!(app.world().get_resource::<p2p::LocalPeer>().is_some());
     }
 }
