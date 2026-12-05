@@ -27,7 +27,7 @@ mod tests {
     fn test_usage() {
         let mut log = replica_sync::OpLog::<u32>::default();
         let author = identity::PeerId::from("a");
-        let entry = log.author(&author, 0, 7);
+        let entry = log.author(&author, 7);
         log.apply(
             replica_sync::OpMeta {
                 lamport: 1,

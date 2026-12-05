@@ -77,17 +77,12 @@ impl<A> OpLog<A>
 where
     A: Clone + Send + Sync + 'static,
 {
-    pub fn author(
-        &mut self,
-        me: &identity::PeerId,
-        lamport: u32,
-        action: A,
-    ) -> replica_sync::LogEntry<A> {
+    pub fn author(&mut self, me: &identity::PeerId, action: A) -> replica_sync::LogEntry<A> {
         let seq = self.next_seq;
         self.next_seq = self.next_seq.saturating_add(1);
         replica_sync::LogEntry {
             key: replica_sync::LogEntryKey {
-                lamport,
+                lamport: 0,
                 author: me.clone(),
                 seq,
             },
@@ -104,6 +99,14 @@ where
     pub fn entries_in_order(&self) -> impl Iterator<Item = (&replica_sync::LogEntryKey, &A)> {
         self.entries.iter()
     }
+}
+
+#[atomic_delegates]
+impl<A> OpLog<A>
+where
+    A: p2p::traits::Message,
+{
+    pub fn head_hash(&self) -> replica_sync::LogHeadHash {}
 }
 
 #[atomic_delegates]
@@ -139,7 +142,7 @@ mod tests {
     fn test_usage() {
         let mut log = OpLog::<u32>::default();
         let author = identity::PeerId::from("a");
-        let entry = log.author(&author, 0, 7);
+        let entry = log.author(&author, 7);
         log.apply(
             replica_sync::OpMeta {
                 lamport: 1,
@@ -156,7 +159,7 @@ mod tests {
     fn applying_the_same_log_entry_twice_keeps_one_entry_and_revision_stable() {
         let mut log = OpLog::<u32>::default();
         let author = identity::PeerId::from("a");
-        let entry = log.author(&author, 0, 9);
+        let entry = log.author(&author, 9);
         let meta = replica_sync::OpMeta {
             lamport: 3,
             author: 0,
@@ -177,8 +180,8 @@ mod tests {
         let b = identity::PeerId::from("b");
         let mut left = OpLog::<u32>::default();
         let mut right = OpLog::<u32>::default();
-        let left_a = left.author(&a, 0, 10);
-        let left_b = left.author(&b, 0, 20);
+        let left_a = left.author(&a, 10);
+        let left_b = left.author(&b, 20);
         left.apply(
             replica_sync::OpMeta {
                 lamport: 1,
@@ -228,12 +231,80 @@ mod tests {
         assert_eq!(left.slice_content_hashes(), right.slice_content_hashes());
         assert_eq!(left.snapshot(), right.snapshot());
     }
+
+    #[test]
+    fn head_hash_is_equal_for_same_entries_inserted_in_different_orders() {
+        let a = identity::PeerId::from("a");
+        let b = identity::PeerId::from("b");
+        let mut left = OpLog::<u32>::default();
+        let mut right = OpLog::<u32>::default();
+        let left_a = left.author(&a, 10);
+        let left_b = left.author(&b, 20);
+        left.apply(
+            replica_sync::OpMeta {
+                lamport: 1,
+                author: 1,
+            },
+            &left_a,
+        );
+        left.apply(
+            replica_sync::OpMeta {
+                lamport: 2,
+                author: 2,
+            },
+            &left_b,
+        );
+
+        let right_a = replica_sync::LogEntry {
+            key: replica_sync::LogEntryKey {
+                lamport: 1,
+                author: a.clone(),
+                seq: 0,
+            },
+            action: 10_u32,
+        };
+        let right_b = replica_sync::LogEntry {
+            key: replica_sync::LogEntryKey {
+                lamport: 2,
+                author: b.clone(),
+                seq: 1,
+            },
+            action: 20_u32,
+        };
+        right.apply(
+            replica_sync::OpMeta {
+                lamport: 2,
+                author: 2,
+            },
+            &right_b,
+        );
+        right.apply(
+            replica_sync::OpMeta {
+                lamport: 1,
+                author: 1,
+            },
+            &right_a,
+        );
+
+        assert_eq!(left.head_hash(), right.head_hash());
+
+        let extra = right.author(&a, 30);
+        right.apply(
+            replica_sync::OpMeta {
+                lamport: 3,
+                author: 1,
+            },
+            &extra,
+        );
+        assert_ne!(left.head_hash(), right.head_hash());
+    }
 }
 
 #[cfg(test)]
 mod sim_tests {
     use std::time::Instant;
 
+    use crate::identity;
     use crate::replica_sync;
     use crate::replica_sync::traits::ReplicatedState;
     use crate::testing;
@@ -252,7 +323,7 @@ mod sim_tests {
                         .expect("app")
                         .world_mut()
                         .resource_mut::<replica_sync::OpLog<u32>>();
-                    log.author(&peer.id, 0, action)
+                    log.author(&peer.id, action)
                 };
                 net.app_mut(&peer.id)
                     .expect("app")
@@ -292,6 +363,18 @@ mod sim_tests {
         assert_eq!(logs[0].len(), 15);
         assert_eq!(logs[0], logs[1]);
         assert_eq!(logs[1], logs[2]);
+        let head_hashes: Vec<_> = peers
+            .iter()
+            .map(|peer| {
+                net.app(&peer.id)
+                    .expect("app")
+                    .world()
+                    .resource::<replica_sync::OpLog<u32>>()
+                    .head_hash()
+            })
+            .collect();
+        assert_eq!(head_hashes[0], head_hashes[1]);
+        assert_eq!(head_hashes[1], head_hashes[2]);
     }
 
     #[test]
@@ -299,29 +382,37 @@ mod sim_tests {
         let Some((mut net, peers, _zone)) = testing::sim_log_players(3) else {
             panic!("sim_log_players setup failed");
         };
-        let a = peers[0].clone();
-        let b = peers[1].clone();
-        let c = peers[2].clone();
+        let publish = |net: &mut testing::sim::Net<u8>, peer_id: &identity::PeerId, action| {
+            let entry = net
+                .app_mut(peer_id)
+                .expect("app")
+                .world_mut()
+                .resource_mut::<replica_sync::OpLog<u32>>()
+                .author(peer_id, action);
+            net.app_mut(peer_id)
+                .expect("app")
+                .world_mut()
+                .resource_mut::<replica_sync::PendingOps<replica_sync::OpLog<u32>>>()
+                .send(entry);
+        };
+        let head_hash_of = |net: &testing::sim::Net<u8>, peer_id: &identity::PeerId| {
+            net.app(peer_id)
+                .expect("app")
+                .world()
+                .resource::<replica_sync::OpLog<u32>>()
+                .head_hash()
+        };
         for round in 0..5_u32 {
             for (peer_index, peer) in peers.iter().enumerate() {
-                let action = round * 10 + u32::try_from(peer_index).unwrap_or_default();
-                let entry = {
-                    let mut log = net
-                        .app_mut(&peer.id)
-                        .expect("app")
-                        .world_mut()
-                        .resource_mut::<replica_sync::OpLog<u32>>();
-                    log.author(&peer.id, 0, action)
-                };
-                net.app_mut(&peer.id)
-                    .expect("app")
-                    .world_mut()
-                    .resource_mut::<replica_sync::PendingOps<replica_sync::OpLog<u32>>>()
-                    .send(entry);
+                publish(
+                    &mut net,
+                    &peer.id,
+                    round * 10 + u32::try_from(peer_index).unwrap_or_default(),
+                );
             }
             net.step();
         }
-        let initial_converged = net.run_until(400, |net| {
+        assert!(net.run_until(400, |net| {
             peers.iter().all(|peer| {
                 net.app(&peer.id)
                     .expect("app")
@@ -331,68 +422,63 @@ mod sim_tests {
                     .len()
                     == 15
             })
-        });
-        assert!(initial_converged, "initial convergence failed");
-
-        net.router.links.partition(&a.id, &c.id);
-        net.router.links.partition(&b.id, &c.id);
-
+        }));
+        for peer in [&peers[0], &peers[1]] {
+            net.router.links.partition(&peer.id, &peers[2].id);
+        }
         for round in 0..3_u32 {
-            for (offset, peer) in [&a, &b].iter().enumerate() {
-                let action = 100 + round * 10 + u32::try_from(offset).unwrap_or_default();
-                let entry = {
-                    let mut log = net
-                        .app_mut(&peer.id)
-                        .expect("app")
-                        .world_mut()
-                        .resource_mut::<replica_sync::OpLog<u32>>();
-                    log.author(&peer.id, 0, action)
-                };
-                net.app_mut(&peer.id)
-                    .expect("app")
-                    .world_mut()
-                    .resource_mut::<replica_sync::PendingOps<replica_sync::OpLog<u32>>>()
-                    .send(entry);
+            for (offset, peer) in [&peers[0], &peers[1]].iter().enumerate() {
+                publish(
+                    &mut net,
+                    &peer.id,
+                    100 + round * 10 + u32::try_from(offset).unwrap_or_default(),
+                );
             }
             net.step();
         }
-
-        let ab_converged = net.run_until(400, |net| {
+        assert!(net.run_until(400, |net| {
             let a_log = net
-                .app(&a.id)
+                .app(&peers[0].id)
                 .expect("a")
                 .world()
                 .resource::<replica_sync::OpLog<u32>>()
                 .snapshot();
             let b_log = net
-                .app(&b.id)
+                .app(&peers[1].id)
                 .expect("b")
                 .world()
                 .resource::<replica_sync::OpLog<u32>>()
                 .snapshot();
             a_log.len() == 21 && a_log == b_log
-        });
-        assert!(ab_converged, "A and B did not converge while C partitioned");
-
-        net.router.links.heal(&a.id, &c.id);
-        net.router.links.heal(&b.id, &c.id);
-
-        let healed = net.run_until(2_000, |net| {
+        }));
+        assert_ne!(
+            head_hash_of(&net, &peers[0].id),
+            head_hash_of(&net, &peers[2].id),
+            "hashes should differ while partitioned"
+        );
+        for peer in [&peers[0], &peers[1]] {
+            net.router.links.heal(&peer.id, &peers[2].id);
+        }
+        assert!(net.run_until(2_000, |net| {
             let a_log = net
-                .app(&a.id)
+                .app(&peers[0].id)
                 .expect("a")
                 .world()
                 .resource::<replica_sync::OpLog<u32>>()
                 .snapshot();
             let c_log = net
-                .app(&c.id)
+                .app(&peers[2].id)
                 .expect("c")
                 .world()
                 .resource::<replica_sync::OpLog<u32>>()
                 .snapshot();
             a_log.len() == 21 && a_log == c_log
-        });
-        assert!(healed, "C did not catch up after heal");
+        }));
+        assert_eq!(
+            head_hash_of(&net, &peers[0].id),
+            head_hash_of(&net, &peers[2].id),
+            "hashes should be equal after heal"
+        );
     }
 
     #[test]
@@ -410,7 +496,7 @@ mod sim_tests {
                         .expect("app")
                         .world_mut()
                         .resource_mut::<replica_sync::OpLog<u32>>();
-                    log.author(&peer.id, 0, action)
+                    log.author(&peer.id, action)
                 };
                 net.app_mut(&peer.id)
                     .expect("app")

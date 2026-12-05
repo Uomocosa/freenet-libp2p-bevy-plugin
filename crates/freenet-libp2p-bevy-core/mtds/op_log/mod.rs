@@ -1,8 +1,10 @@
 mod entries_for_slice;
+mod head_hash;
 mod replicated_state_slice_content_hashes;
 mod replicated_state_snapshot;
 mod slice_index_for_key;
 pub use entries_for_slice::entries_for_slice;
+pub use head_hash::head_hash;
 pub use replicated_state_slice_content_hashes::replicated_state_slice_content_hashes;
 pub use replicated_state_snapshot::replicated_state_snapshot;
 pub use slice_index_for_key::slice_index_for_key;

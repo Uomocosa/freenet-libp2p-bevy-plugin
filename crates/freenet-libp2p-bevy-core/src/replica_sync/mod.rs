@@ -10,6 +10,7 @@ pub use basic::constants::SNAPSHOT_PART_REPLY_TIMEOUT;
 pub use basic::enums::{ReplicaSyncSet, ReplicaSyncTopicMessage};
 pub use basic::messages::{JoinFailure, ReplicaInputFromTimer};
 pub use basic::newtypes::ElapsedSinceAppStart;
+pub use basic::newtypes::LogHeadHash;
 pub use basic::resources::{AntiEntropyTimer, HistoryWriteTimer, SyncGame};
 pub use basic::structs::LogEntry;
 pub use basic::structs::LogEntryKey;
