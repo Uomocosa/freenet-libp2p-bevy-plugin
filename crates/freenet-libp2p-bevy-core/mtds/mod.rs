@@ -19,7 +19,6 @@ pub mod fake_network_plugin;
 pub mod fake_network_server;
 #[cfg(feature = "testing")]
 pub mod fake_wire_framing;
-pub mod game_id;
 #[cfg(all(feature = "testing", feature = "e2e-harness"))]
 pub mod git_hub_checkpoint_board;
 pub mod gossipsub_config;
@@ -56,7 +55,6 @@ pub mod run_recording;
 pub mod runner_config;
 #[cfg(all(feature = "testing", feature = "e2e-harness"))]
 pub mod screen_capture;
-pub mod short_peer_id;
 pub mod spectator_state;
 pub mod swarm_channels;
 pub mod swarm_loop_state;
@@ -65,7 +63,6 @@ pub mod swarm_task_override;
 pub mod sync_state;
 #[cfg(feature = "testing")]
 pub mod synthetic_input_queue;
-pub mod topic;
 pub mod transport_mode;
 #[cfg(all(feature = "testing", feature = "e2e-harness"))]
 pub mod unix_nanos;

@@ -1,19 +1,10 @@
-pub use vocabulary::{Peer, PeerAddr, PeerError, PeerId, Username, ZoneName};
-
-mod game_id;
-pub use game_id::GameId;
+pub use vocabulary::{
+    GameId, Peer, PeerAddr, PeerError, PeerId, ShortPeerId, Topic, Username, Zone, ZoneName,
+    game_id,
+};
 
 mod saved_keypair;
 pub use saved_keypair::SavedKeypair;
 
-mod short_peer_id;
-pub use short_peer_id::ShortPeerId;
-
 mod saved_keypair_error;
 pub use saved_keypair_error::SavedKeypairError;
-
-mod zone;
-pub use zone::Zone;
-
-mod topic;
-pub use topic::Topic;

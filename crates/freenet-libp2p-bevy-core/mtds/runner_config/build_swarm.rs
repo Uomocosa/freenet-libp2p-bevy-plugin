@@ -6,6 +6,7 @@ use libp2p::{
 };
 
 use crate::p2p;
+use crate::p2p::traits::SyncProtocol;
 
 pub fn build_swarm<Payload: p2p::traits::Message>(
     config: &p2p::RunnerConfig,
