@@ -7,6 +7,9 @@ mod basic;
 #[path = "__fakes__/mod.rs"]
 pub mod fakes;
 
+#[path = "__fakes__/sim/mod.rs"]
+pub mod sim;
+
 #[path = "__fixtures__/mod.rs"]
 pub mod fixtures;
 
@@ -65,6 +68,7 @@ pub use fakes::peer_message_router::PeerMessageRouter;
 pub use fakes::probe::Probe;
 pub use fakes::stub_board::StubBoard;
 pub use fakes::synthetic_input_queue::SyntheticInputQueue;
+pub use sim::{Driver, EndpointSlot, Link, LinkTable, PeerEndpoint, Router};
 
 pub use fixtures::DummyMessage;
 pub use fixtures::FREENET_NODE_STARTED;
