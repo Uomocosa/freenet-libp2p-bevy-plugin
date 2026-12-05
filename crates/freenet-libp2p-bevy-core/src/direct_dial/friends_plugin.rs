@@ -7,7 +7,7 @@ use crate::peers;
 use crate::presence;
 use crate::time;
 use bevy::prelude::*;
-use lele_bevy_state_machine::{StateMachinePlugin, StateMachineSystems};
+use lele_bevy_state_machine::{Now, StateMachinePlugin, StateMachineSystems};
 
 #[derive(Deref)]
 pub struct FriendsPlugin(pub direct_dial::Config);
@@ -60,7 +60,10 @@ impl bevy::prelude::Plugin for FriendsPlugin {
             });
         app.insert_resource(config);
         app.insert_resource(direct_dial::FriendAddressError(startup_error));
-        let now = time::UnixTime::now();
+        let now = app
+            .world()
+            .get_resource::<Now<time::UnixTime>>()
+            .map_or_else(time::UnixTime::now, |now| **now);
         app.insert_resource(direct_dial::state_machine::DialState::from_peer_book(
             &book, now,
         ));

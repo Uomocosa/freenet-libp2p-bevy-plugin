@@ -6,11 +6,14 @@ use bevy::prelude::App;
 use crate::identity;
 use crate::p2p;
 use crate::testing;
+use crate::time;
 
 pub struct Net<Payload: p2p::traits::Message> {
     pub router: testing::sim::Router,
     pub peers: BTreeMap<identity::PeerId, testing::sim::NetPeer<Payload>>,
     pub step: u64,
+    pub clock: time::UnixTime,
+    pub step_millis: u64,
 }
 
 impl<Payload: p2p::traits::Message> Net<Payload> {
@@ -20,6 +23,8 @@ impl<Payload: p2p::traits::Message> Net<Payload> {
             router: testing::sim::Router::new(game),
             peers: BTreeMap::new(),
             step: 0,
+            clock: time::UnixTime::from_secs(1_000_000),
+            step_millis: 100,
         }
     }
 }
@@ -40,6 +45,12 @@ impl<Payload: p2p::traits::Message> Net<Payload> {
         }
         done(self)
     }
+
+    #[must_use]
+    pub const fn with_step_millis(mut self, step_millis: u64) -> Self {
+        self.step_millis = step_millis;
+        self
+    }
 }
 
 #[rustfmt::skip]
@@ -57,10 +68,15 @@ impl From<testing::TestApp> for App {
 
 #[cfg(test)]
 mod tests {
+    use std::time::Duration;
+
+    use lele_bevy_state_machine::Now;
+
     use super::Net;
     use crate::identity;
     use crate::p2p;
     use crate::testing;
+    use crate::time;
 
     #[test]
     fn test_usage() {
@@ -165,5 +181,28 @@ mod tests {
                 &zone
             ) > 0
         ));
+    }
+
+    #[test]
+    fn steps_advance_every_apps_clock_by_the_step_duration() {
+        let mut net =
+            Net::<testing::DummyMessage>::new(identity::GameId::from("game")).with_step_millis(250);
+        let a = testing::peer("a", &[]);
+        let b = testing::peer("b", &[]);
+        net.add_peer(a.clone(), testing::TestApp::new().into());
+        net.add_peer(b.clone(), testing::TestApp::new().into());
+        let start = net.clock;
+        assert!(!net.run_until(4, |_| false));
+        let expected = start.saturating_add(Duration::from_millis(1_000));
+        for peer in [&a, &b] {
+            assert_eq!(
+                **net
+                    .app(&peer.id)
+                    .expect("app")
+                    .world()
+                    .resource::<Now<time::UnixTime>>(),
+                expected
+            );
+        }
     }
 }

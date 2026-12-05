@@ -1,4 +1,9 @@
+use std::time::Duration;
+
 use bevy::prelude::App;
+use bevy::time::TimeUpdateStrategy;
+use lele_bevy_state_machine::Now;
+use lele_bevy_state_machine::testing::FrozenClock;
 
 use crate::identity;
 use crate::p2p;
@@ -12,6 +17,11 @@ pub fn add_peer<Payload: p2p::traits::Message>(
 ) {
     let slot = testing::EndpointSlot::<Payload>::default();
     let mut app = app;
+    app.insert_resource(FrozenClock);
+    app.insert_resource(Now(net.clock));
+    app.insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_millis(
+        net.step_millis,
+    )));
     app.insert_resource(p2p::DriverOverride::<Payload>(Box::new(testing::Driver(
         slot.clone(),
     ))));

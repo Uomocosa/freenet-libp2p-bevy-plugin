@@ -61,7 +61,7 @@ telegram-bot-helper = { optional = true , git = "https://github.com/Uomocosa/tel
 default = ["embedded-node"]
 e2e-harness = ["testing", "dep:reqwest", "dep:tempfile", "dep:telegram-bot-helper"]
 embedded-node = ["dep:anyhow", "dep:freenet", "dep:tempfile"]
-testing = ["tokio/net", "bevy/bevy_remote"]
+testing = ["tokio/net", "bevy/bevy_remote", "lele-bevy-state-machine/testing"]
 
 [dev-dependencies]
 lele-bevy-preview = { git = "https://github.com/Uomocosa/telegram-bot-helper", tag = "v0.0.20" }

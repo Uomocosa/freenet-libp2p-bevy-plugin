@@ -1,4 +1,5 @@
 use bevy::prelude::{Has, MessageWriter, Query, Res, ResMut};
+use lele_bevy_state_machine::Now;
 
 use crate::identity;
 use crate::p2p;
@@ -9,6 +10,7 @@ use crate::time;
 
 pub fn drive<S: replica_sync::traits::ReplicatedState>(
     game: Res<spectator::SpectatorGame>,
+    now: Res<Now<time::UnixTime>>,
     mut machine: ResMut<spectator::Machine<S::Op>>,
     mut inputs: ResMut<spectator::SpectatorInputs<S::Op, Vec<u8>>>,
     mut count: ResMut<spectator::SpectatorCount>,
@@ -18,7 +20,7 @@ pub fn drive<S: replica_sync::traits::ReplicatedState>(
     players: Query<(&peers::Peer, Has<peers::InZone>, Has<peers::Me>)>,
 ) {
     let game = game.into_inner();
-    let now = time::UnixTime::now();
+    let now = **now.into_inner();
     let players: Vec<identity::PeerId> = players
         .iter()
         .filter(|(_, is_in_zone, is_me)| *is_in_zone && !*is_me)

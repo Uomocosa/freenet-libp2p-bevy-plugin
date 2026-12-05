@@ -3,11 +3,13 @@ use std::sync::Mutex;
 
 use atomic_delegate_macros::atomic_delegates;
 use bevy::prelude::*;
+use lele_bevy_state_machine::Now;
 
 use crate::identity;
 use crate::p2p;
 use crate::replica_sync;
 use crate::spectator;
+use crate::time;
 
 pub struct SpectatorPlugin<S: replica_sync::traits::ReplicatedState> {
     pub game: identity::GameId,
@@ -36,6 +38,23 @@ impl<S: replica_sync::traits::ReplicatedState> bevy::prelude::Plugin for Spectat
             return;
         };
         app.add_message::<spectator::SpectateCommand>();
+        if !app.world().contains_resource::<Now<time::UnixTime>>() {
+            app.insert_resource(Now(time::UnixTime::now()));
+            #[cfg(feature = "testing")]
+            app.add_systems(
+                First,
+                lele_bevy_state_machine::bevy_systems::refresh_now::<time::UnixTime>.run_if(
+                    not(resource_exists::<
+                        lele_bevy_state_machine::testing::FrozenClock,
+                    >),
+                ),
+            );
+            #[cfg(not(feature = "testing"))]
+            app.add_systems(
+                First,
+                lele_bevy_state_machine::bevy_systems::refresh_now::<time::UnixTime>,
+            );
+        }
         app.insert_resource(spectator::SpectatorGame(self.game.clone()));
         app.insert_resource(spectator::SpectatorEvents(Mutex::new(libp2p_events)));
         app.insert_resource(spectator::Machine::<S::Op>::new(self.game.clone()));

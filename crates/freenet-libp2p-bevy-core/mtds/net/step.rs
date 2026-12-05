@@ -1,7 +1,14 @@
+use std::time::Duration;
+
+use lele_bevy_state_machine::Now;
+
 use crate::p2p;
 use crate::testing;
 
 pub fn step<Payload: p2p::traits::Message>(net: &mut testing::sim::Net<Payload>) {
+    net.clock = net
+        .clock
+        .saturating_add(Duration::from_millis(net.step_millis));
     let mut routed_events = Vec::new();
     for (peer_id, peer) in &mut net.peers {
         let (commands, libp2p_commands) = peer.endpoint.drain_commands();
@@ -40,7 +47,9 @@ pub fn step<Payload: p2p::traits::Message>(net: &mut testing::sim::Net<Payload>)
         }
     }
     let now_step = net.step;
+    let now = Now(net.clock);
     for peer in net.peers.values_mut() {
+        peer.app.insert_resource(now);
         peer.flush_and_update(now_step);
     }
     net.step = net.step.saturating_add(1);
