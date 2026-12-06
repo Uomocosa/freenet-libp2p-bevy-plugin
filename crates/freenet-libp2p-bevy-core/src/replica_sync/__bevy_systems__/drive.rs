@@ -5,14 +5,14 @@ use crate::peers;
 use crate::replica_sync;
 
 type ReplicaInputSources<'a, 's, Op> = (
-    Res<'a, replica_sync::bevy_systems::Libp2pEvents>,
+    MessageReader<'a, 's, p2p::Libp2pEvent>,
     MessageReader<'a, 's, replica_sync::ReplicaInputFromTimer<Op>>,
     Res<'a, Time<Real>>,
 );
 
 pub fn drive<Replica: replica_sync::traits::ReplicatedState>(
     mut failures: Option<MessageWriter<replica_sync::JoinFailure>>,
-    (libp2p_events, mut timer_inputs, real_time): ReplicaInputSources<'_, '_, Replica::Op>,
+    (mut libp2p_events, mut timer_inputs, real_time): ReplicaInputSources<'_, '_, Replica::Op>,
     game: Res<replica_sync::SyncGame>,
     mut clock: ResMut<replica_sync::LamportClock>,
     mut state: ResMut<replica_sync::bevy_systems::SyncState<Replica::Op>>,
@@ -22,7 +22,6 @@ pub fn drive<Replica: replica_sync::traits::ReplicatedState>(
     zone_details: Query<replica_sync::ZoneDetails<'_>>,
     member_peers: Query<(&peers::Peer, Has<peers::Connected>, Has<peers::Me>)>,
 ) {
-    let libp2p_events = libp2p_events.into_inner();
     let game = game.into_inner();
     let (zone_commands, mut inputs) =
         replica_sync::bevy_systems::SyncState::<Replica::Op>::zone_inputs_from_entities(
@@ -33,9 +32,9 @@ pub fn drive<Replica: replica_sync::traits::ReplicatedState>(
             &member_peers,
         );
     let mut pending = zone_commands;
-    for event in libp2p_events.drain() {
+    for event in libp2p_events.read() {
         let input = replica_sync::bevy_systems::SyncState::<Replica::Op>::libp2p_event_to_input(
-            &event, &state, &mut clock, game, &*zone,
+            event, &state, &mut clock, game, &*zone,
         );
         inputs.extend(input);
     }

@@ -104,7 +104,6 @@ pub use fixtures::kademlia_record_found::kademlia_record_found;
 pub use fixtures::key::Key;
 pub use fixtures::key_value_map::KeyValueMap;
 pub use fixtures::libp2p_event::libp2p_event;
-pub use fixtures::libp2p_events::libp2p_events;
 #[cfg(feature = "e2e-harness")]
 pub use fixtures::local_board::local_board;
 pub use fixtures::long_peer_id::long_peer_id;

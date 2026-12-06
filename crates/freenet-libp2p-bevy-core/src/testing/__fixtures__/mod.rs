@@ -29,7 +29,6 @@ pub mod kademlia_record_found;
 pub mod key;
 pub mod key_value_map;
 pub mod libp2p_event;
-pub mod libp2p_events;
 #[cfg(feature = "e2e-harness")]
 pub mod local_board;
 pub mod long_peer_id;

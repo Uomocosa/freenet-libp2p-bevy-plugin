@@ -8,14 +8,14 @@ use crate::replica_sync;
 pub fn write_ops<Replica: replica_sync::traits::ReplicatedState>(
     mut writer: ResMut<replica_sync::PendingOps<Replica>>,
     mut clock: ResMut<replica_sync::LamportClock>,
-    ready: Res<p2p::ReadyChannel>,
+    local_peer: Res<p2p::LocalPeer>,
     me_zones: Query<&peers::InZone, With<peers::Me>>,
     zone_names: Query<&identity::ZoneName>,
     game: Res<replica_sync::SyncGame>,
     mut zone: ResMut<Replica>,
     mut commands: MessageWriter<p2p::Libp2pCommand>,
 ) {
-    let ready = ready.into_inner();
+    let local_peer = local_peer.into_inner();
     let game = game.into_inner();
     let ops = writer.take_all();
     if ops.is_empty() {
@@ -26,7 +26,7 @@ pub fn write_ops<Replica: replica_sync::traits::ReplicatedState>(
         .next()
         .and_then(|in_zone| zone_names.get(**in_zone).ok())
         .cloned();
-    let (Some(zone_name), Some(me)) = (current, ready.ready_rx.borrow().clone()) else {
+    let (Some(zone_name), Some(me)) = (current, (**local_peer).clone()) else {
         writer.restore(ops);
         return;
     };

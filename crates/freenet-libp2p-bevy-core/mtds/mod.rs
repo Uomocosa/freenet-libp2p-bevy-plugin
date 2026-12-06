@@ -27,7 +27,6 @@ pub mod joint_seed;
 #[cfg(all(feature = "testing", feature = "e2e-harness"))]
 pub mod keys_builder;
 pub mod libp2p_command;
-pub mod libp2p_events;
 #[cfg(all(feature = "testing", feature = "e2e-harness"))]
 pub mod local_checkpoint_board;
 #[cfg(all(feature = "testing", feature = "e2e-harness"))]
