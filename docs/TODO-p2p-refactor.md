@@ -8,12 +8,22 @@ partition tests), no-UI builds (feature `ui`), `OpLog` + head hash, `Sealed<T>`,
 session header + version gate, libp2p 0.56 (js-sys pin), verdigris-p2p branch + `crates/p2p` scaffold.
 Safety tag: `pre-p2p-refactor`.
 
+Done on 2026-12-05/06: step 0 vocabulary layout + lele.toml (65bb46d), test_usage branching-only (0f95c45);
+test tiers: `just test` skips `*_preview`, `just previews` renders 2 at a time, `just test-all` runs both (ef7b1ef).
+
 ## 1. Untangle the engine from libp2p/tokio (prerequisite for the crate split)
-- [ ] 1a. Read-only plan: list every libp2p/tokio type used outside `p2p/` (direct_dial, replica_sync, spectator, peers, presence,
+- [x] 1a. Read-only plan: list every libp2p/tokio type used outside `p2p/` (direct_dial, replica_sync, spectator, peers, presence,
       plugin config). Start from `.local-run/orchestrator/2026-12-05-p2p-refactor/plan-step2-result.md` section 2.
 - [ ] 1b. One driver inbox instead of `tokio::broadcast` taps: net-engine drains driver events once per frame and fans them out
       as Bevy `Message`s (`Libp2pEventChannel`, `DialEventTap`, spectator/replica taps go away).
+      Progress: 1b-1 `Libp2pEvent` Message + `LocalPeer` + `P2PSet::Poll` (543def2), 1b-2 peers (6e9d30a),
+      1b-3 direct_dial + `ObservedAddr` (750ef0d), 1b-4 replica_sync (5cbbf98). Left: 1b-5 spectator, 1b-6 lobby discovery,
+      1b-7 cleanup (delete `Libp2pEventChannel`, port testing helpers, starboard `ReadyChannel` readers).
+- [ ] 1b+. `Link`: trait `p2p::traits::Link` (send/drain) + Resource `p2p::Link<Payload>`; TokioLink in the driver, SimLink
+      (Vec outbox/inbox, `drain()` = `mem::take`); merge the two command channels; drop DriverEnds/CommandSender/EventReceiver/
+      Libp2pCommandSender.
 - [ ] 1c. Split `Libp2pCommand` into protocol words (vocabulary) and libp2p-only commands (driver).
+      Data words move to vocabulary. Optional: drop `App` from `SwarmDriver::start` so the traits can live in vocabulary.
 - [ ] 1d. `SavedKeypair` and keypair building move to the libp2p side; `GameId::sync_protocol` already did.
 - [ ] 1e. `ReplicatedState` bounds on `bevy_ecs` Resource, not the bevy prelude.
 - Done when: `grep -rn "libp2p::\|tokio::" <engine modules>` only hits `tokio::sync` channel types (allowed) or nothing.
@@ -26,6 +36,7 @@ Safety tag: `pre-p2p-refactor`.
 - [ ] 2d. `crates/sim`: `testing::sim::*` + its fixtures (no libp2p, no TCP).
 - [ ] 2e. `crates/lobby` (ECS only) stays; facade `freenet-libp2p-bevy-plugin` re-exports by feature.
 - [ ] 2f. Delete `freenet-libp2p-bevy-core` once empty. Update README crate list.
+- Each new crate gets a `lele.toml` from the boundary templates (copy the vocabulary crate's layout, step 0).
 - Done when: `cargo tree -p net-engine` has no libp2p/tokio runtime/freenet/bevy_render; `cargo nextest -p sim` builds without libp2p.
 
 ## 3. UI into its own crate
@@ -40,6 +51,7 @@ Safety tag: `pre-p2p-refactor`.
 - [ ] 4c. **Investigate `FakeNetworkServer` / `SwarmTaskOverride` (TCP fake):** list what still uses it (lobby e2e, BRP tests),
       whether the sim covers each case, and decide: remove it, or keep it as the slow tier. Write the decision here.
 - [ ] 4d. Run the real-network e2e tier (mainnet, Windows runner) after the big moves (first run on libp2p 0.56).
+- [ ] 4f. Tokio `multi_thread` tests -> `worker_threads = 2`; TCP tests -> sim once 1b+ lands.
 - [ ] 4e. Look at the 5 slow starboard preview tests (60-185 s each, pre-existing): options to speed them up.
 
 ## 5. Verdigris p2p (branch `verdigris-p2p`), not blocked by engine work
