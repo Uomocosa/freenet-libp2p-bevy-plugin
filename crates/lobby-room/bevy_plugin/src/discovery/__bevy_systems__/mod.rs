@@ -16,6 +16,9 @@ pub use send_quit_on_exit::send_quit_on_exit;
 mod start_discovery_when_swarm_ready;
 pub use start_discovery_when_swarm_ready::start_discovery_when_swarm_ready;
 
+mod send_local_peer_to_lobby_task;
+pub use send_local_peer_to_lobby_task::send_local_peer_to_lobby_task;
+
 mod translate_libp2p_events_to_discovery_inputs;
 pub use translate_libp2p_events_to_discovery_inputs::translate_libp2p_events_to_discovery_inputs;
 

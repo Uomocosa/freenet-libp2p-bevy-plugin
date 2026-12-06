@@ -23,6 +23,9 @@ pub struct HeartbeatTargetSender(
     pub tokio::sync::watch::Sender<Vec<discovery::state_machine::HeartbeatTarget>>,
 );
 
+#[derive(Resource, Debug, Deref)]
+pub struct LocalPeerSender(pub Mutex<Option<tokio::sync::oneshot::Sender<identity::Peer>>>);
+
 #[derive(Resource, Debug, Default, Clone, PartialEq, Eq, Deref)]
 pub struct LobbyRows(pub Vec<discovery::LobbyRow>);
 

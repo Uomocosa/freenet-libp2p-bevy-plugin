@@ -4,7 +4,6 @@ use bevy::prelude::Resource;
 use crate::discovery;
 use crate::freenet;
 use crate::identity;
-use crate::p2p;
 
 #[derive(Resource, Debug, Clone)]
 pub struct Config {
@@ -34,7 +33,7 @@ impl Config {
     pub async fn run(
         &self,
         endpoint: discovery::FreenetPort,
-        swarm: p2p::SwarmChannels,
+        ready: tokio::sync::oneshot::Receiver<identity::Peer>,
         target: tokio::sync::watch::Receiver<Vec<discovery::state_machine::HeartbeatTarget>>,
         lobbies: tokio::sync::mpsc::UnboundedSender<discovery::Lobby>,
         peers: tokio::sync::mpsc::UnboundedSender<Vec<freenet::FreenetPeer>>,

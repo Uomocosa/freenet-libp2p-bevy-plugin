@@ -8,10 +8,6 @@ use crate::discovery;
 use crate::testing;
 
 pub fn spawn_lobby_task(plugin: &discovery::Plugin, app: &mut App) {
-    let Some(swarm) = discovery::Plugin::swarm_channels(app) else {
-        error!(target: "discovery", "discovery: p2p resources missing, discovery disabled");
-        return;
-    };
     let (target_tx, target_rx) = tokio::sync::watch::channel(Vec::new());
     let (lobby_tx, lobby_rx) = tokio::sync::mpsc::unbounded_channel();
     let (peers_tx, peers_rx) = tokio::sync::mpsc::unbounded_channel();
@@ -48,10 +44,12 @@ pub fn spawn_lobby_task(plugin: &discovery::Plugin, app: &mut App) {
         error!(target: "discovery", "discovery: FreenetPort missing, discovery disabled");
         return;
     };
+    let (ready_tx, ready_rx) = tokio::sync::oneshot::channel();
+    app.insert_resource(discovery::LocalPeerSender(Mutex::new(Some(ready_tx))));
     let config = (**plugin).clone();
     tokio::spawn(async move {
         config
-            .run(endpoint, swarm, target_rx, lobby_tx, peers_tx)
+            .run(endpoint, ready_rx, target_rx, lobby_tx, peers_tx)
             .await;
     });
 }
@@ -71,8 +69,15 @@ mod tests {
         spawn_lobby_task(&plugin, &mut app);
         assert!(
             app.world()
+                .get_resource::<discovery::LocalPeerSender>()
+                .is_none(),
+            "without FreenetPort the lobby task is not spawned"
+        );
+        assert!(
+            app.world()
                 .get_resource::<discovery::LobbyUpdateReceiver>()
-                .is_none()
+                .is_some(),
+            "channel resources are still created before the FreenetPort check"
         );
     }
 }

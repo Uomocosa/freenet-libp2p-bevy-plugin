@@ -1,16 +1,16 @@
 use crate::discovery;
 use crate::freenet;
-use crate::p2p;
+use crate::identity;
 
 pub async fn run(
     config: &discovery::Config,
     endpoint: discovery::FreenetPort,
-    mut swarm: p2p::SwarmChannels,
+    ready: tokio::sync::oneshot::Receiver<identity::Peer>,
     target_rx: tokio::sync::watch::Receiver<Vec<discovery::state_machine::HeartbeatTarget>>,
     lobby_tx: tokio::sync::mpsc::UnboundedSender<discovery::Lobby>,
     peers_tx: tokio::sync::mpsc::UnboundedSender<Vec<freenet::FreenetPeer>>,
 ) {
-    let Some(ready) = swarm.wait_ready().await else {
+    let Ok(ready) = ready.await else {
         return;
     };
     let freenet_config = discovery::LobbyTaskConfig {
@@ -33,21 +33,11 @@ pub async fn run(
 mod tests {
     use super::run;
     use crate::discovery;
-    use crate::p2p;
 
     #[tokio::test(start_paused = true)]
     async fn test_usage() {
         let config = discovery::Config::default();
-        let (libp2p_commands, _libp2p_rx) = tokio::sync::mpsc::unbounded_channel();
-        let (libp2p_events, _event_rx) = tokio::sync::broadcast::channel(16);
-        let (_ready_tx, ready_rx) = tokio::sync::watch::channel(None);
-        let (_observed_tx, observed_rx) = tokio::sync::watch::channel(None);
-        let channels = p2p::SwarmChannels {
-            commands: libp2p_commands,
-            events: libp2p_events.subscribe(),
-            ready: ready_rx,
-            observed: observed_rx,
-        };
+        let (_ready_tx, ready_rx) = tokio::sync::oneshot::channel();
         let (_target_tx, target_rx) = tokio::sync::watch::channel(Vec::new());
         let (lobby_tx, _lobby_rx) = tokio::sync::mpsc::unbounded_channel();
         let (peers_tx, _peers_rx) = tokio::sync::mpsc::unbounded_channel();
@@ -56,7 +46,7 @@ mod tests {
             run(
                 &config,
                 discovery::FreenetPort(0),
-                channels,
+                ready_rx,
                 target_rx,
                 lobby_tx,
                 peers_tx,

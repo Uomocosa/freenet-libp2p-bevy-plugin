@@ -45,6 +45,8 @@ impl bevy::prelude::Plugin for Plugin {
                 discovery::bevy_systems::start_discovery_when_swarm_ready.run_if(not(
                     resource_exists::<discovery::state_machine::DiscoveryState>,
                 )),
+                discovery::bevy_systems::send_local_peer_to_lobby_task
+                    .run_if(resource_exists::<discovery::LocalPeerSender>),
                 discovery::bevy_systems::translate_libp2p_events_to_discovery_inputs,
                 discovery::bevy_systems::lobby_updates_to_discovery_inputs,
                 discovery::bevy_systems::own_addrs_to_discovery_inputs,
@@ -123,7 +125,6 @@ impl bevy::prelude::Plugin for Plugin {
 impl Plugin {
     pub(crate) fn publish_presence(app: &mut App) {}
     pub(crate) fn spawn_lobby_task(&self, app: &mut App) {}
-    pub(crate) fn swarm_channels(app: &App) -> Option<p2p::SwarmChannels> {}
 }
 // no test_usage necessary
 
@@ -148,6 +149,35 @@ mod build_plugin_tests {
         let plugin = discovery::Plugin::new(discovery::Config::default());
         Plugin::build(&plugin, &mut app);
         assert!(app.world().get_resource::<discovery::Config>().is_some());
+    }
+
+    #[test]
+    fn send_local_peer_to_lobby_task_sends_once_when_local_peer_is_known() {
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins);
+        let (ready_tx, mut ready_rx) = tokio::sync::oneshot::channel();
+        app.insert_resource(discovery::LocalPeerSender(std::sync::Mutex::new(Some(
+            ready_tx,
+        ))));
+        app.insert_resource(p2p::LocalPeer(None));
+        app.add_systems(
+            Update,
+            discovery::bevy_systems::send_local_peer_to_lobby_task
+                .run_if(resource_exists::<discovery::LocalPeerSender>),
+        );
+        app.update();
+        assert!(matches!(
+            ready_rx.try_recv(),
+            Err(tokio::sync::oneshot::error::TryRecvError::Empty)
+        ));
+
+        let peer = identity::Peer {
+            id: identity::PeerId::from("me"),
+            addrs: vec![identity::PeerAddr::from("/ip4/1.2.3.4/tcp/4001")],
+        };
+        *app.world_mut().resource_mut::<p2p::LocalPeer>() = p2p::LocalPeer(Some(peer.clone()));
+        app.update();
+        assert_eq!(ready_rx.try_recv().ok(), Some(peer));
     }
 
     #[tokio::test]
