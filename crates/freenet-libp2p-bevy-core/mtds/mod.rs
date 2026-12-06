@@ -72,6 +72,7 @@ pub mod swarm_task_override;
 pub mod sync_state;
 #[cfg(feature = "testing")]
 pub mod synthetic_input_queue;
+pub mod tokio_link;
 pub mod transport_mode;
 #[cfg(all(feature = "testing", feature = "e2e-harness"))]
 pub mod unix_nanos;

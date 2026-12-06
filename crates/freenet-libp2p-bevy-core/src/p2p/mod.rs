@@ -44,7 +44,8 @@ pub use basic::enums::{
 pub use basic::messages::Libp2pEvent;
 pub use basic::newtypes::{ChunkIndex, ContentHash, HistoryByteCount, ReplyId};
 pub use basic::resources::{
-    CommandSender, DriverOverride, EventReceiver, Libp2pCommandSender, LocalPeer, ObservedAddr,
+    CommandSender, DriverOverride, EventReceiver, Libp2pCommandSender, Link, LocalPeer,
+    ObservedAddr,
 };
 pub use basic::structs::{DriverEnds, HistoryChunkId, HistoryManifest};
 
@@ -61,6 +62,9 @@ pub use pending_commands::PendingCommands;
 
 pub mod pending_events;
 pub use pending_events::PendingEvents;
+
+pub mod tokio_link;
+pub use tokio_link::TokioLink;
 
 #[cfg(feature = "testing")]
 mod swarm_task_override;
