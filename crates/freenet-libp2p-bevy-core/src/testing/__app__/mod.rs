@@ -1,4 +1,3 @@
-pub mod connect_and_seed_kad;
 #[cfg(feature = "ui")]
 pub mod e2e_driver_app;
 #[cfg(feature = "ui")]
@@ -9,7 +8,6 @@ pub mod friends_app_with_book;
 pub mod harness;
 pub mod join_player;
 pub mod network_node;
-pub mod prepare_second_zone;
 pub mod publish_zone_message;
 pub mod sim_log_players;
 pub mod sim_player_pair;
@@ -18,13 +16,8 @@ pub mod sim_spectator_trio;
 pub mod sim_stream_and_preview;
 pub mod spawn_joined_zone;
 pub mod spectate;
-pub mod spectator_node;
-pub mod spectator_pair;
 pub mod stop_spectating;
 pub mod sync_app_with_capture;
 pub mod test_app;
-pub mod wait_connected;
 pub mod wait_connected_to_all;
-pub mod wait_for_history;
 pub mod wait_for_sim_history;
-pub mod wait_ready;

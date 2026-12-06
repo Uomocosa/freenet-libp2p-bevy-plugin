@@ -25,7 +25,6 @@ pub mod traits;
 #[cfg(feature = "e2e-harness")]
 pub use app::harness;
 
-pub use app::connect_and_seed_kad::connect_and_seed_kad;
 #[cfg(feature = "ui")]
 pub use app::e2e_driver_app::e2e_driver_app;
 #[cfg(feature = "ui")]
@@ -34,7 +33,6 @@ pub use app::fake_network_plugin::FakeNetworkPlugin;
 pub use app::friends_app_with_book::friends_app_with_book;
 pub use app::join_player::join_player;
 pub use app::network_node::network_node;
-pub use app::prepare_second_zone::prepare_second_zone;
 pub use app::publish_zone_message::publish_zone_message;
 pub use app::sim_log_players::sim_log_players;
 pub use app::sim_player_pair::sim_player_pair;
@@ -43,16 +41,11 @@ pub use app::sim_spectator_trio::sim_spectator_trio;
 pub use app::sim_stream_and_preview::sim_stream_and_preview;
 pub use app::spawn_joined_zone::spawn_joined_zone;
 pub use app::spectate::spectate;
-pub use app::spectator_node::spectator_node;
-pub use app::spectator_pair::spectator_pair;
 pub use app::stop_spectating::stop_spectating;
 pub use app::sync_app_with_capture::sync_app_with_capture;
 pub use app::test_app::TestApp;
-pub use app::wait_connected::wait_connected;
 pub use app::wait_connected_to_all::wait_connected_to_all;
-pub use app::wait_for_history::wait_for_history;
 pub use app::wait_for_sim_history::wait_for_sim_history;
-pub use app::wait_ready::wait_ready;
 
 pub use basic::enums::{
     FakeWireClientFrame, FakeWireServerFrame, KeyStep, KeyStepError, PointerStep, SyntheticInput,
@@ -139,7 +132,6 @@ pub use fixtures::swarm_loop_state::swarm_loop_state;
 pub use fixtures::swarm_task_override::swarm_task_override;
 pub use fixtures::typed_key::TypedKey;
 pub use fixtures::wait_for_message::wait_for_message;
-pub use fixtures::wait_until::wait_until;
 pub use fixtures::zone_subscriptions::zone_subscriptions;
 
 pub use queries::captured_outputs::captured_outputs;
