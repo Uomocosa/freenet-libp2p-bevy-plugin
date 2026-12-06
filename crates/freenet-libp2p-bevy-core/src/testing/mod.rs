@@ -73,7 +73,7 @@ pub use fakes::peer_message_router::PeerMessageRouter;
 pub use fakes::probe::Probe;
 pub use fakes::stub_board::StubBoard;
 pub use fakes::synthetic_input_queue::SyntheticInputQueue;
-pub use sim::{Driver, EndpointSlot, Link, LinkTable, PeerEndpoint, Router};
+pub use sim::{Driver, EndpointSlot, LinkTable, NetworkLink, PeerEndpoint, Router};
 
 pub use fixtures::DummyMessage;
 pub use fixtures::FREENET_NODE_STARTED;

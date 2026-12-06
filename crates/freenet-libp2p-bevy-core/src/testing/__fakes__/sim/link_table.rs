@@ -5,8 +5,8 @@ use crate::testing;
 
 #[derive(Default)]
 pub struct LinkTable {
-    links: BTreeMap<(identity::PeerId, identity::PeerId), testing::Link>,
-    fallback: testing::Link,
+    links: BTreeMap<(identity::PeerId, identity::PeerId), testing::NetworkLink>,
+    fallback: testing::NetworkLink,
 }
 
 impl LinkTable {
@@ -39,11 +39,15 @@ impl LinkTable {
 
     pub fn heal_all(&mut self) {
         self.links.clear();
-        self.fallback = testing::Link::default();
+        self.fallback = testing::NetworkLink::default();
     }
 
     #[must_use]
-    pub fn link(&self, first: &identity::PeerId, second: &identity::PeerId) -> testing::Link {
+    pub fn link(
+        &self,
+        first: &identity::PeerId,
+        second: &identity::PeerId,
+    ) -> testing::NetworkLink {
         let pair = Self::ordered_pair(first, second);
         self.links.get(&pair).copied().unwrap_or(self.fallback)
     }
@@ -51,7 +55,7 @@ impl LinkTable {
 
 #[rustfmt::skip]
 impl LinkTable {
-    pub const fn set_fallback(&mut self, fallback: testing::Link) { self.fallback = fallback; }
+    pub const fn set_fallback(&mut self, fallback: testing::NetworkLink) { self.fallback = fallback; }
 }
 
 impl LinkTable {
@@ -92,7 +96,7 @@ mod tests {
         let mut links = LinkTable::new();
         let first = identity::PeerId::from("a");
         let second = identity::PeerId::from("b");
-        links.set_fallback(testing::Link {
+        links.set_fallback(testing::NetworkLink {
             latency_steps: 2,
             is_partitioned: true,
         });
@@ -107,7 +111,7 @@ mod tests {
         let first = identity::PeerId::from("a");
         let second = identity::PeerId::from("b");
         links.set_latency(&first, &second, 2);
-        links.set_fallback(testing::Link {
+        links.set_fallback(testing::NetworkLink {
             latency_steps: 1,
             is_partitioned: true,
         });
