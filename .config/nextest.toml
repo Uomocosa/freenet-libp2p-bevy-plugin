@@ -9,5 +9,9 @@ render = { max-threads = 2 }
 filter = "test(/_preview(::|$)/)"
 test-group = "render"
 
+# Per-test timings/results of the last run (incl. hook runs): <target-dir>/nextest/default/junit.xml
+[profile.default.junit]
+path = "junit.xml"
+
 [profile.worker]
 default-filter = "not test(/_plugin::tests::/) and not test(/_preview(::|$)/)"
