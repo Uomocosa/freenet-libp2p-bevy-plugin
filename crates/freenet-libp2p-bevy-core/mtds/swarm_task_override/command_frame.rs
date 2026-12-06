@@ -4,7 +4,7 @@ use crate::testing;
 pub fn command_frame<Payload: p2p::traits::Message>(
     task: &p2p::SwarmTaskOverride<Payload>,
     subscriptions: &mut p2p::swarm_loop::ZoneSubscriptions,
-    events: &tokio::sync::mpsc::UnboundedSender<p2p::Event<Payload>>,
+    events: &mut Vec<p2p::Event<Payload>>,
     cmd: p2p::Command<Payload>,
 ) -> Option<testing::FakeWireClientFrame> {
     let _ = task.orchestrator_port;
@@ -27,16 +27,17 @@ mod tests {
             },
             marker: std::marker::PhantomData,
         };
-        let (event_tx, _event_rx) = tokio::sync::mpsc::unbounded_channel();
+        let mut events = Vec::new();
         let frame = command_frame(
             &task,
             &mut p2p::swarm_loop::ZoneSubscriptions::new(identity::GameId::from("game")),
-            &event_tx,
+            &mut events,
             p2p::Command::PublishInJoinedZone { payload: 7u8 },
         );
         assert!(matches!(
             frame,
             Some(crate::testing::FakeWireClientFrame::JoinedZoneBytes(_))
         ));
+        assert!(events.is_empty());
     }
 }

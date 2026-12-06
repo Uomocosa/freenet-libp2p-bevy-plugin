@@ -56,7 +56,7 @@ impl<Payload: p2p::traits::Message> SwarmTaskOverride<Payload> {
     pub(crate) fn command_frame(
         &self,
         subscriptions: &mut p2p::swarm_loop::ZoneSubscriptions,
-        events: &tokio::sync::mpsc::UnboundedSender<p2p::Event<Payload>>,
+        events: &mut Vec<p2p::Event<Payload>>,
         cmd: p2p::Command<Payload>,
     ) -> Option<testing::FakeWireClientFrame> {
     }
@@ -67,7 +67,7 @@ impl<Payload: p2p::traits::Message> SwarmTaskOverride<Payload> {
     }
     pub(crate) fn command_frame_for(
         subscriptions: &mut p2p::swarm_loop::ZoneSubscriptions,
-        events: &tokio::sync::mpsc::UnboundedSender<p2p::Event<Payload>>,
+        events: &mut Vec<p2p::Event<Payload>>,
         cmd: p2p::Command<Payload>,
     ) -> Option<testing::FakeWireClientFrame> {
     }

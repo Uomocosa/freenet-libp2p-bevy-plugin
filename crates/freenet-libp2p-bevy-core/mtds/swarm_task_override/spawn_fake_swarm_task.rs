@@ -46,7 +46,12 @@ pub fn spawn_fake_swarm_task<Payload: p2p::traits::Message>(
             tokio::select! {
                 cmd = commands.recv() => {
                     let Some(cmd) = cmd else { break };
-                    let Some(frame) = task_override.command_frame(&mut subscriptions, &events, cmd) else { continue };
+                    let mut command_errors = Vec::new();
+                    let frame = task_override.command_frame(&mut subscriptions, &mut command_errors, cmd);
+                    for event in command_errors {
+                        events.send(event).ok();
+                    }
+                    let Some(frame) = frame else { continue };
                     if !framing.write_frame(&mut writer, &frame).await {
                         tracing::error!(target: "testing", "fake swarm: command write failed");
                         break;

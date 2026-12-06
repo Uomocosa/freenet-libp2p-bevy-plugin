@@ -13,11 +13,16 @@ pub fn step<Payload: p2p::traits::Message>(net: &mut testing::sim::Net<Payload>)
     for (peer_id, peer) in &mut net.peers {
         let (commands, libp2p_commands) = peer.endpoint.drain_commands();
         for command in commands {
-            let Some(frame) = p2p::SwarmTaskOverride::<Payload>::command_frame_for(
+            let mut command_errors = Vec::new();
+            let frame = p2p::SwarmTaskOverride::<Payload>::command_frame_for(
                 &mut peer.endpoint.zones,
-                &peer.endpoint.ends.events,
+                &mut command_errors,
                 command,
-            ) else {
+            );
+            for event in command_errors {
+                peer.endpoint.ends.events.send(event).ok();
+            }
+            let Some(frame) = frame else {
                 continue;
             };
             routed_events.extend(
