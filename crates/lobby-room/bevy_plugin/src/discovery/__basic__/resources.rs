@@ -2,19 +2,15 @@ use std::collections::BTreeMap;
 use std::sync::Mutex;
 
 use bevy::prelude::{Reflect, Resource};
-use derive_more::{Deref, DerefMut};
+use derive_more::Deref;
 use tokio::sync::mpsc::UnboundedReceiver;
 
 use crate::discovery;
 use crate::freenet;
 use crate::identity;
-use crate::p2p;
 
 #[derive(Resource, Debug, Clone, Copy, PartialEq, Eq, Deref)]
 pub struct FreenetPort(pub u16);
-
-#[derive(Resource, Debug, Deref, DerefMut)]
-pub struct Libp2pEventTap(pub tokio::sync::broadcast::Receiver<p2p::Libp2pEvent>);
 
 #[derive(Resource, Debug, Deref)]
 pub struct LobbyUpdateReceiver(pub Mutex<Option<UnboundedReceiver<discovery::Lobby>>>);

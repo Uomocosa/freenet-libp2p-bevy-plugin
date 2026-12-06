@@ -5,22 +5,17 @@ use crate::identity;
 use crate::p2p;
 
 pub fn own_addrs_to_discovery_inputs(
-    ready: Option<ResMut<p2p::ReadyChannel>>,
+    observed_addr: Res<p2p::ObservedAddr>,
     mut inputs: MessageWriter<discovery::state_machine::Input>,
 ) {
-    let Some(mut ready) = ready else {
-        return;
-    };
-    let Ok(has_changed) = ready.observed_rx.has_changed() else {
-        return;
-    };
-    if !has_changed {
+    if !observed_addr.is_changed() {
         return;
     }
-    let Some(addrs) = ready.observed_rx.borrow_and_update().clone() else {
+    let observed_addr = observed_addr.into_inner();
+    let Some(addr) = observed_addr.as_ref().cloned() else {
         return;
     };
     inputs.write(discovery::state_machine::Input::OwnAddrsChanged(
-        identity::PeerAddr::dialable(addrs),
+        identity::PeerAddr::dialable(vec![addr]),
     ));
 }

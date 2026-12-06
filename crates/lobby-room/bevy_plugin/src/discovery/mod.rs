@@ -13,8 +13,8 @@ pub use basic::messages::{Command, Event};
 
 mod command_bytes;
 pub use basic::resources::{
-    FreenetPeersReceiver, FreenetPort, HeartbeatTargetSender, Libp2pEventTap, LobbyRows,
-    LobbyUpdateReceiver, RoomFriendNames, RoomRoster,
+    FreenetPeersReceiver, FreenetPort, HeartbeatTargetSender, LobbyRows, LobbyUpdateReceiver,
+    RoomFriendNames, RoomRoster,
 };
 pub use basic::structs::{JoinedRoom, LobbyRow, LobbyTaskChannels, RoomFriend, RoomRosterEntry};
 pub use basic::type_aliases::Members;

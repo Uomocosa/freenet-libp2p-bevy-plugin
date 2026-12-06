@@ -28,9 +28,9 @@ impl bevy::prelude::Plugin for Plugin {
         app.add_message::<discovery::Command>();
         app.add_message::<discovery::Event>();
         app.add_message::<p2p::Libp2pCommand>();
-        if let Some(channel) = app.world().get_resource::<p2p::Libp2pEventChannel>() {
-            app.insert_resource(discovery::Libp2pEventTap(channel.subscribe()));
-        }
+        app.add_message::<p2p::Libp2pEvent>();
+        app.init_resource::<p2p::LocalPeer>();
+        app.init_resource::<p2p::ObservedAddr>();
         app.add_plugins(
             StateMachinePlugin::<discovery::state_machine::DiscoveryState>::default()
                 .periodic()
@@ -159,10 +159,7 @@ mod build_plugin_tests {
             id: identity::PeerId::from("me"),
             addrs: vec![identity::PeerAddr::from("/ip4/1.2.3.4/tcp/4001")],
         };
-        app.world()
-            .resource::<p2p::ReadyChannel>()
-            .ready_tx
-            .send_replace(Some(peer));
+        *app.world_mut().resource_mut::<p2p::LocalPeer>() = p2p::LocalPeer(Some(peer));
         app.update();
         app.update();
         let room = discovery::RoomName::from("room-a");
@@ -207,10 +204,7 @@ mod build_plugin_tests {
             id: identity::PeerId::from("me"),
             addrs: vec![identity::PeerAddr::from("/ip4/1.2.3.4/tcp/4001")],
         };
-        app.world()
-            .resource::<p2p::ReadyChannel>()
-            .ready_tx
-            .send_replace(Some(peer));
+        *app.world_mut().resource_mut::<p2p::LocalPeer>() = p2p::LocalPeer(Some(peer));
         app.update();
         app.update();
         let state = app
@@ -226,10 +220,7 @@ mod build_plugin_tests {
             id: identity::PeerId::from("me"),
             addrs: vec![identity::PeerAddr::from("/ip4/1.2.3.4/tcp/4001")],
         };
-        app.world()
-            .resource::<p2p::ReadyChannel>()
-            .ready_tx
-            .send_replace(Some(peer));
+        *app.world_mut().resource_mut::<p2p::LocalPeer>() = p2p::LocalPeer(Some(peer));
         app.update();
         app.update();
         let (tx, mut rx) = tokio::sync::mpsc::unbounded_channel();
@@ -260,10 +251,7 @@ mod build_plugin_tests {
             id: identity::PeerId::from("me"),
             addrs: vec![identity::PeerAddr::from("/ip4/1.2.3.4/tcp/4001")],
         };
-        app.world()
-            .resource::<p2p::ReadyChannel>()
-            .ready_tx
-            .send_replace(Some(peer));
+        *app.world_mut().resource_mut::<p2p::LocalPeer>() = p2p::LocalPeer(Some(peer));
         app.update();
         app.update();
         app.world_mut()

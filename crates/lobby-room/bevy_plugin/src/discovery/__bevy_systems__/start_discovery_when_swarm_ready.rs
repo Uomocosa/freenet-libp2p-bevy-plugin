@@ -5,13 +5,11 @@ use crate::p2p;
 
 pub fn start_discovery_when_swarm_ready(
     mut commands: Commands,
-    ready: Option<Res<p2p::ReadyChannel>>,
+    local_peer: Res<p2p::LocalPeer>,
     config: Option<Res<discovery::Config>>,
 ) {
-    let Some(ready) = ready.map(Res::into_inner) else {
-        return;
-    };
-    let Some(peer) = ready.ready_rx.borrow().clone() else {
+    let local_peer = local_peer.into_inner();
+    let Some(peer) = local_peer.as_ref().cloned() else {
         return;
     };
     let Some(config) = config.map(Res::into_inner) else {
