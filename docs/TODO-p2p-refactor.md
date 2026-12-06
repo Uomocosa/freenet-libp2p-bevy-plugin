@@ -22,7 +22,15 @@ test tiers: `just test` skips `*_preview`, `just previews` renders 2 at a time, 
       TCP fake), `testing::sim::Link` (Vec outbox/inbox, `drain()` = `mem::take`; old latency type renamed `NetworkLink`);
       one command channel (`Command::Net`); `SwarmDriver::start(game, app)`, each driver inserts its Link; `P2PSet::Send`.
       Done 2026-12-06: 4c84b5f, 5b2ce9f, 03f083d, cd7bf63, 67fbbb0, 171810f, 83d52ea, ea57365, 9fea9e9, ea03761.
-- [ ] 1c. Split `NetCommand` into protocol words (vocabulary) and libp2p-only commands (driver).
+- [x] 1c. `Libp2pCommand` -> `vocabulary::NetCommand` (protocol words; core re-exports `p2p::NetCommand`). Field types moved to
+      vocabulary (2957bce, 8c13138, 65bdd51, 98813a6 `HistoryRecordKey` + driver-side `kad::RecordKey`, f51dd20 `ReplicaResponse`,
+      `ReplicaRequest`), ef15df8 the switch: `AddKadPeer` -> `AddReachablePeer`, `FetchSnapshot` -> `FetchReplica { page }`,
+      `RespondSnapshot` -> `RespondReplicaRequest { id, response }`; `ReserveRelay`/`SetMdns` deleted (no libp2p-only enum needed);
+      sim router has no wildcard arm; `merge_and_write_history_records` -> `replica_sync::traits::HistoryRecordWrites`.
+- [ ] 1f. Driver owns replica paging: libp2p driver splits/reassembles the serialized replica, sim sends it whole, the
+      replica_sync reducer drops page tracking; `FetchReplica { peer_id, zone }` and `ReplicaResponse::Replica` lose `page`/`total`.
+- [ ] (parked) A full replica = all its slices (`Replica = [ReplicaSlice]`): joining fetches every slice listed by
+      `slice_content_hashes()`; needs real slicing in every replica incl. test fakes.
       Data words move to vocabulary. Optional: drop `App` from `SwarmDriver::start` so the traits can live in vocabulary.
 - [x] 1d. `SavedKeypair` and keypair building move to the libp2p side (`p2p::SavedKeypair` + `p2p::SavedKeypairError`, `or_generated`); `GameId::sync_protocol` already did.
 - [x] 1e. `ReplicatedState` bounds on `bevy_ecs` Resource, not the bevy prelude.
