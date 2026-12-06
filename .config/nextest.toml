@@ -19,7 +19,6 @@ filter = """
   package(=freenet-libp2p-bevy-core) & (
     test(=plugin::p2p_plugin::tests::transport_only_three_swarms_receive_a_room_payload_exactly_once) |
     test(=plugin::p2p_plugin::tests::kademlia_history_record_survives_its_writer_leaving) |
-    test(=spectator::plugin::spectator_plugin::tests::two_spectators_on_one_zone_are_counted_separately) |
     test(=spectator::plugin::spectator_plugin::tests::a_spectator_streams_one_zone_and_previews_another_at_once)
   )
 ) | (

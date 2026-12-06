@@ -79,7 +79,6 @@ mod tests {
     use super::SpectatorPlugin;
     use crate::identity;
     use crate::p2p;
-    use crate::peers;
     use crate::plugin;
     use crate::replica_sync;
     use crate::spectator;
@@ -186,60 +185,34 @@ mod tests {
         );
     }
 
-    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-    async fn two_spectators_on_one_zone_are_counted_separately() {
-        let prepared = testing::spectator_pair(MAX_ROUNDS, SETTLE);
-        assert!(prepared.is_some(), "the two peers never prepared");
-        let Some((mut player, mut first, zone, prefix)) = prepared else {
+    #[test]
+    fn two_spectators_on_one_zone_are_counted_separately_on_the_sim() {
+        let prepared = testing::sim_spectator_trio();
+        assert!(prepared.is_some(), "the peers never prepared");
+        let Some((mut net, player, first, second, zone, prefix)) = prepared else {
             return;
         };
-        let game = identity::GameId::from("game-spectator");
-        let mut second = testing::spectator_node(&game, None);
-        let second_raw = testing::wait_ready(&mut second, MAX_ROUNDS, SETTLE)
-            .expect("the second spectator never became ready");
-        let second_peer = testing::dialable(&second_raw);
-        let player_peer = testing::ready_peer(&player).expect("the player never became ready");
+        for spectator in [&first, &second] {
+            testing::spectate(
+                net.app_mut(&spectator.id).expect("spectator"),
+                spectator::SpectateSlot::Preview,
+                zone.clone(),
+                prefix.clone(),
+            );
+        }
         assert!(
-            testing::connect_and_seed_kad(
-                &mut second,
-                &testing::dialable(&player_peer),
-                MAX_ROUNDS,
-                SETTLE
-            ),
-            "the second spectator never connected"
-        );
-        player
-            .world_mut()
-            .resource_mut::<p2p::Link<u8>>()
-            .send(p2p::Command::Net(p2p::NetCommand::AddReachablePeer(
-                second_peer,
-            )));
-        second
-            .world_mut()
-            .spawn((peers::Peer::from(second_raw.id), peers::Me));
-        testing::spectate(
-            &mut first,
-            spectator::SpectateSlot::Preview,
-            zone.clone(),
-            prefix.clone(),
-        );
-        testing::spectate(&mut second, spectator::SpectateSlot::Preview, zone, prefix);
-        assert!(
-            testing::wait_until(MAX_ROUNDS, SETTLE, |_| {
-                player.update();
-                first.update();
-                second.update();
-                testing::spectator_count(&player) == 2
+            net.run_until(SIM_MAX_STEPS, |net| {
+                testing::spectator_count(net.app(&player.id).expect("player")) == 2
             }),
             "the player never counted both spectators"
         );
-        testing::stop_spectating(&mut first, spectator::SpectateSlot::Preview);
+        testing::stop_spectating(
+            net.app_mut(&first.id).expect("first spectator"),
+            spectator::SpectateSlot::Preview,
+        );
         assert!(
-            testing::wait_until(MAX_ROUNDS, SETTLE, |_| {
-                player.update();
-                first.update();
-                second.update();
-                testing::spectator_count(&player) == 1
+            net.run_until(SIM_MAX_STEPS, |net| {
+                testing::spectator_count(net.app(&player.id).expect("player")) == 1
             }),
             "the player never dropped the stopped spectator"
         );

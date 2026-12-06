@@ -39,6 +39,7 @@ pub use app::publish_zone_message::publish_zone_message;
 pub use app::sim_log_players::sim_log_players;
 pub use app::sim_player_pair::sim_player_pair;
 pub use app::sim_spectator_pair::sim_spectator_pair;
+pub use app::sim_spectator_trio::sim_spectator_trio;
 pub use app::spawn_joined_zone::spawn_joined_zone;
 pub use app::spectate::spectate;
 pub use app::spectator_node::spectator_node;
