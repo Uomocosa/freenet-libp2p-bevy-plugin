@@ -1,12 +1,12 @@
 [profile.default]
 slow-timeout = "60s"
-default-filter = "not test(/_preview(::|$)/) and not test(/_slow(::|$)/)"
+default-filter = "not test(/_(png|scene|mp4)_preview(::|$)/) and not test(/_slow(::|$)/)"
 
 [test-groups]
 render = { max-threads = 2 }
 
 [[profile.default.overrides]]
-filter = "test(/_preview(::|$)/)"
+filter = "test(/_(png|scene|mp4)_preview(::|$)/)"
 test-group = "render"
 
 # Per-test timings/results of the last run (incl. hook runs): <target-dir>/nextest/default/junit.xml
@@ -14,4 +14,4 @@ test-group = "render"
 path = "junit.xml"
 
 [profile.worker]
-default-filter = "not test(/_plugin::tests::/) and not test(/_preview(::|$)/) and not test(/_slow(::|$)/)"
+default-filter = "not test(/_plugin::tests::/) and not test(/_(png|scene|mp4)_preview(::|$)/) and not test(/_slow(::|$)/)"

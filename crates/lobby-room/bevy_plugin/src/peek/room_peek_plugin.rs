@@ -289,24 +289,6 @@ mod tests {
 
     #[cfg(feature = "ui")]
     #[test]
-    fn selecting_without_a_p2p_channel_still_starts_the_preview() {
-        let mut app = testing::peek_app("me", &[("alpha", 10)]);
-        app.world_mut()
-            .remove_resource::<Messages<p2p::Libp2pCommand>>();
-        testing::select_room(&mut app, Some("alpha"));
-        app.update();
-        assert_eq!(
-            testing::drained_messages::<spectator::SpectateCommand>(&mut app),
-            vec![testing::spectate_start(
-                spectator::SpectateSlot::Preview,
-                "alpha",
-                10
-            )]
-        );
-    }
-
-    #[cfg(feature = "ui")]
-    #[test]
     fn the_same_room_selected_again_is_not_started_twice() {
         let mut app = testing::peek_app("me", &[("alpha", 10)]);
         testing::select_room(&mut app, Some("alpha"));

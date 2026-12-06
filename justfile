@@ -398,7 +398,7 @@ previews *FLAGS:
     #!/usr/bin/env bash
     set -euo pipefail
     if [[ " {{ FLAGS }} " == *" --resend "* ]]; then export LELE_PREVIEW_RESEND_ALL=1; fi
-    LP_NUM_THREADS=4 VK_ICD_FILENAMES={{ _lavapipe }} cargo nextest run --workspace --all-targets --all-features --ignore-default-filter -E 'test(/_preview(::|$)/)'
+    LP_NUM_THREADS=4 VK_ICD_FILENAMES={{ _lavapipe }} cargo nextest run --workspace --all-targets --all-features --ignore-default-filter -E 'test(/_(png|scene|mp4)_preview(::|$)/)'
 
 [group('gate')]
 [doc('Every *_slow test (over 30 s; not in just test).')]
