@@ -1,7 +1,6 @@
 #[path = "__basic__/mod.rs"]
 mod basic;
 
-pub use basic::aliases::ReplicaSliceContentHashes;
 pub use basic::aliases::ZoneDetails;
 pub use basic::constants::HISTORY_RECORD_REPLY_TIMEOUT;
 pub use basic::constants::PART_BYTES;
@@ -28,11 +27,7 @@ pub use lamport_clock::LamportClock;
 mod op_log;
 pub use op_log::OpLog;
 
-mod replica_slice_content_hash;
-pub use replica_slice_content_hash::ReplicaSliceContentHash;
-
-mod replica_slice_index;
-pub use replica_slice_index::ReplicaSliceIndex;
+pub use vocabulary::{ReplicaSliceContentHash, ReplicaSliceContentHashes, ReplicaSliceIndex};
 
 #[path = "__traits__/mod.rs"]
 pub mod traits;

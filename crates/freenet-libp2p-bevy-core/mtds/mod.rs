@@ -55,8 +55,6 @@ pub mod peer_message_router;
 pub mod polling;
 #[cfg(feature = "ui")]
 pub mod popup_placement;
-pub mod replica_slice_content_hash;
-pub mod replica_slice_index;
 pub mod replica_state;
 #[cfg(feature = "testing")]
 pub mod router;
