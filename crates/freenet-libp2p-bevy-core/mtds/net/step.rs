@@ -11,31 +11,17 @@ pub fn step<Payload: p2p::traits::Message>(net: &mut testing::sim::Net<Payload>)
         .saturating_add(Duration::from_millis(net.step_millis));
     let mut routed_events = Vec::new();
     for (peer_id, peer) in &mut net.peers {
-        let (commands, libp2p_commands) = peer.endpoint.drain_commands();
-        for command in commands {
+        for command in peer.endpoint.link.take_outbox() {
             let mut command_errors = Vec::new();
             let frame = p2p::SwarmTaskOverride::<Payload>::command_frame_for(
                 &mut peer.endpoint.zones,
                 &mut command_errors,
                 command,
             );
-            for event in command_errors {
-                peer.endpoint.ends.events.send(event).ok();
-            }
+            peer.endpoint.link.push_inbox(command_errors);
             let Some(frame) = frame else {
                 continue;
             };
-            routed_events.extend(
-                testing::orchestrator_shared::OrchestratorShared::route_frame(
-                    &mut net.router.router,
-                    peer_id,
-                    frame,
-                ),
-            );
-        }
-        for command in libp2p_commands {
-            p2p::SwarmTaskOverride::<Payload>::track_zone(&command, &mut peer.endpoint.zones);
-            let frame = testing::FakeWireClientFrame::Libp2pCommand(command);
             routed_events.extend(
                 testing::orchestrator_shared::OrchestratorShared::route_frame(
                     &mut net.router.router,

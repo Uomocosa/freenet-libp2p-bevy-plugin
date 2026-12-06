@@ -8,9 +8,14 @@ use crate::testing;
 pub struct Driver<Payload: p2p::traits::Message>(pub testing::EndpointSlot<Payload>);
 
 impl<Payload: p2p::traits::Message> p2p::traits::SwarmDriver<Payload> for Driver<Payload> {
-    fn start(self: Box<Self>, ends: p2p::DriverEnds<Payload>, _app: &mut App) {
+    fn start(self: Box<Self>, ends: p2p::DriverEnds<Payload>, app: &mut App) {
+        let link = testing::sim::Link::<Payload>::default();
+        app.insert_resource(p2p::Link::<Payload>(Box::new(link.clone())));
         if let Ok(mut slot) = self.lock() {
-            *slot = Some(ends);
+            *slot = Some(testing::sim::Endpoint {
+                link,
+                game: ends.game,
+            });
         }
     }
 }
@@ -36,6 +41,6 @@ mod tests {
             ),
         ));
         app.update();
-        assert!(slot.take_ends().is_some());
+        assert!(slot.take_endpoint().is_some());
     }
 }

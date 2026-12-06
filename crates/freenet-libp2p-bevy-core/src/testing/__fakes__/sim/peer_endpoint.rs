@@ -8,8 +8,7 @@ use crate::testing;
 
 pub struct PeerEndpoint<Payload: p2p::traits::Message> {
     pub peer: identity::Peer,
-    pub game: identity::GameId,
-    pub ends: p2p::DriverEnds<Payload>,
+    pub link: testing::sim::Link<Payload>,
     pub zones: p2p::swarm_loop::ZoneSubscriptions,
     pub due: VecDeque<(u64, p2p::Event<Payload>)>,
 }
@@ -20,13 +19,11 @@ impl<Payload: p2p::traits::Message> PeerEndpoint<Payload> {
         slot: &testing::EndpointSlot<Payload>,
         peer: identity::Peer,
     ) -> Option<Self> {
-        let ends = slot.take_ends()?;
-        let game = ends.game.clone();
+        let endpoint = slot.take_endpoint()?;
         Some(Self {
             peer,
-            game: game.clone(),
-            ends,
-            zones: p2p::swarm_loop::ZoneSubscriptions::new(game),
+            link: endpoint.link,
+            zones: p2p::swarm_loop::ZoneSubscriptions::new(endpoint.game),
             due: VecDeque::new(),
         })
     }
@@ -34,9 +31,6 @@ impl<Payload: p2p::traits::Message> PeerEndpoint<Payload> {
 
 #[atomic_delegates]
 impl<Payload: p2p::traits::Message> PeerEndpoint<Payload> {
-    #[must_use]
-    pub fn drain_commands(&mut self) -> (Vec<p2p::Command<Payload>>, Vec<p2p::Libp2pCommand>) {}
-
     pub fn flush_due(&mut self, now_step: u64) {}
 }
 
@@ -81,33 +75,5 @@ mod tests {
             [p2p::Event::Libp2p(p2p::Libp2pEvent::PeerConnected(peer))]
                 if peer == &identity::PeerId::from("b")
         ));
-    }
-
-    #[test]
-    fn both_command_receivers_are_drained() {
-        let slot = testing::EndpointSlot::<testing::DummyMessage>::default();
-        let (command_tx, command_rx) = tokio::sync::mpsc::unbounded_channel();
-        let (libp2p_tx, libp2p_rx) = tokio::sync::mpsc::unbounded_channel();
-        let (events, _events_rx) = tokio::sync::mpsc::unbounded_channel();
-        *slot.lock().unwrap() = Some(p2p::DriverEnds {
-            commands: command_rx,
-            libp2p_commands: libp2p_rx,
-            events,
-            game: identity::GameId::from("game"),
-        });
-        let mut endpoint =
-            PeerEndpoint::try_from_slot(&slot, testing::peer("a", &[])).expect("endpoint");
-        command_tx
-            .send(p2p::Command::Net(p2p::Libp2pCommand::MeasureHistoryStore))
-            .unwrap();
-        libp2p_tx
-            .send(p2p::Libp2pCommand::MeasureHistoryStore)
-            .unwrap();
-        let (commands, libp2p_commands) = endpoint.drain_commands();
-        assert!(matches!(commands.as_slice(), [p2p::Command::Net(_)]));
-        assert_eq!(
-            libp2p_commands,
-            vec![p2p::Libp2pCommand::MeasureHistoryStore]
-        );
     }
 }

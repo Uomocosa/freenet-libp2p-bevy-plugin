@@ -10,6 +10,7 @@ pub mod net_peer;
 pub mod peer_endpoint;
 pub mod router;
 
+pub use basic::structs::Endpoint;
 pub use basic::structs::LinkEnds;
 pub use basic::structs::NetworkLink;
 pub use driver::Driver;
