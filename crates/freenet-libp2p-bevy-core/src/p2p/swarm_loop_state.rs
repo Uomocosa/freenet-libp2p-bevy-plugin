@@ -18,7 +18,7 @@ pub struct SwarmLoopState<Payload: p2p::traits::Message> {
     pub(crate) subscriptions: p2p::swarm_loop::ZoneSubscriptions,
     pub(crate) snapshot_replies: p2p::swarm_loop::PendingSnapshotReplies,
     pub(crate) replica_sync_requests_in_flight:
-        BTreeMap<request_response::OutboundRequestId, p2p::SnapshotRequest>,
+        BTreeMap<request_response::OutboundRequestId, p2p::ReplicaRequest>,
     pub(crate) listen_addrs: Vec<identity::PeerAddr>,
     pub(crate) ready_deadline: Option<tokio::time::Instant>,
     pub(crate) mode: p2p::TransportMode,
@@ -86,7 +86,7 @@ impl<Payload: p2p::traits::Message> SwarmLoopState<Payload> {
     pub fn send_replica_sync_request(
         &mut self,
         peer_id: &identity::PeerId,
-        request: p2p::SnapshotRequest,
+        request: p2p::ReplicaRequest,
     ) {
     }
     pub fn subscribe_zone(&mut self, zone: identity::ZoneName) {}
@@ -111,7 +111,7 @@ impl<Payload: p2p::traits::Message> SwarmLoopState<Payload> {
     pub fn handle_replica_sync(
         &mut self,
         peer: &libp2p::PeerId,
-        message: request_response::Message<p2p::SnapshotRequest, p2p::SnapshotResponse>,
+        message: request_response::Message<p2p::ReplicaRequest, p2p::ReplicaResponse>,
     ) {
     }
     pub fn handle_swarm_event(
@@ -441,7 +441,7 @@ mod tests {
             panic!("expected a zone sync failure");
         };
         assert_eq!(from, peer);
-        assert_eq!(request, p2p::SnapshotRequest::Fetch { zone, part: 0 });
+        assert_eq!(request, p2p::ReplicaRequest::Replica { zone, page: 0 });
     }
 
     #[test]
@@ -461,9 +461,6 @@ mod tests {
             panic!("expected a zone sync failure");
         };
         assert_eq!(from, peer);
-        assert_eq!(
-            request,
-            p2p::SnapshotRequest::FetchReplicaSlice { zone, index }
-        );
+        assert_eq!(request, p2p::ReplicaRequest::Slice { zone, index });
     }
 }

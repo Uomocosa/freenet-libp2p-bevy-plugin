@@ -51,7 +51,7 @@ impl<Op> SyncState<Op> {
         zone: &Replica,
         zone_name: identity::ZoneName,
         part: u32,
-    ) -> p2p::SnapshotResponse {
+    ) -> p2p::ReplicaResponse {
     }
     pub(crate) fn libp2p_event_to_input<Replica: replica_sync::traits::ReplicatedState>(
         event: &p2p::Libp2pEvent,

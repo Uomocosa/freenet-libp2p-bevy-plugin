@@ -58,7 +58,7 @@ pub enum Libp2pCommand {
     },
     RespondSnapshot {
         id: p2p::ReplyId,
-        frame: p2p::SnapshotResponse,
+        frame: p2p::ReplicaResponse,
     },
     Publish {
         topic: identity::Topic,

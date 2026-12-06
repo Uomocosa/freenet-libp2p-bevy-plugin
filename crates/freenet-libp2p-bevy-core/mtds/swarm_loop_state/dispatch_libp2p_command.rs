@@ -66,17 +66,17 @@ pub fn dispatch_libp2p_command<Payload: p2p::traits::Message>(
             zone,
             part,
         } => {
-            state.send_replica_sync_request(&peer_id, p2p::SnapshotRequest::Fetch { zone, part });
+            state.send_replica_sync_request(
+                &peer_id,
+                p2p::ReplicaRequest::Replica { zone, page: part },
+            );
         }
         p2p::Libp2pCommand::FetchReplicaSlice {
             peer_id,
             zone,
             index,
         } => {
-            state.send_replica_sync_request(
-                &peer_id,
-                p2p::SnapshotRequest::FetchReplicaSlice { zone, index },
-            );
+            state.send_replica_sync_request(&peer_id, p2p::ReplicaRequest::Slice { zone, index });
         }
         p2p::Libp2pCommand::RespondSnapshot { id, frame } => {
             tracing::debug!(target: "p2p", id = ?id, "snapshot respond requested");

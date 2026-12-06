@@ -43,12 +43,12 @@ pub fn libp2p_event_to_input<Replica: replica_sync::traits::ReplicatedState>(
             Some(replica_sync::state_machine::Input::SnapshotMissingFromZoneMember)
         }
         p2p::Libp2pEvent::ReplicaSyncRequestFailed { from, request } => match request {
-            p2p::SnapshotRequest::Fetch { .. } => Some(
+            p2p::ReplicaRequest::Replica { .. } => Some(
                 replica_sync::state_machine::Input::RequestToZoneMemberFailed {
                     from: from.clone(),
                 },
             ),
-            p2p::SnapshotRequest::FetchReplicaSlice { index, .. } => Some(
+            p2p::ReplicaRequest::Slice { index, .. } => Some(
                 replica_sync::state_machine::Input::ReplicaSliceRequestFailed {
                     from: from.clone(),
                     index: *index,
@@ -85,7 +85,7 @@ pub fn libp2p_event_to_input<Replica: replica_sync::traits::ReplicatedState>(
                 data: data.clone(),
             })
         }
-        p2p::Libp2pEvent::SnapshotRequest { id, zone, part, .. } => Some(
+        p2p::Libp2pEvent::ReplicaRequest { id, zone, part, .. } => Some(
             replica_sync::state_machine::Input::SnapshotPartRequestedByZoneMember {
                 id: *id,
                 zone: zone.clone(),

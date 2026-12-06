@@ -95,8 +95,8 @@ pub fn perform<Replica: replica_sync::traits::ReplicatedState>(
             index,
         } => {
             let frame = bincode::serialize(&zone.slice_snapshot(index)).map_or_else(
-                |_| p2p::SnapshotResponse::Missing { zone: name.clone() },
-                |data| p2p::SnapshotResponse::ReplicaSlice {
+                |_| p2p::ReplicaResponse::Missing { zone: name.clone() },
+                |data| p2p::ReplicaResponse::Slice {
                     zone: name.clone(),
                     index,
                     data,

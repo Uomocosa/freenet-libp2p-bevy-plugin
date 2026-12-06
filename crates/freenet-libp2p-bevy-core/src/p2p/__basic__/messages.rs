@@ -54,7 +54,7 @@ pub enum Libp2pEvent {
         from: identity::PeerId,
         data: Vec<u8>,
     },
-    SnapshotRequest {
+    ReplicaRequest {
         id: p2p::ReplyId,
         from: identity::PeerId,
         zone: identity::ZoneName,
@@ -73,7 +73,7 @@ pub enum Libp2pEvent {
     },
     ReplicaSyncRequestFailed {
         from: identity::PeerId,
-        request: p2p::SnapshotRequest,
+        request: p2p::ReplicaRequest,
     },
     ReplicaSliceRequest {
         id: p2p::ReplyId,

@@ -19,32 +19,14 @@ pub enum ChunkError {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub enum SnapshotRequest {
-    Fetch {
+pub enum ReplicaRequest {
+    Replica {
         zone: identity::ZoneName,
-        part: u32,
+        page: u32,
     },
-    FetchReplicaSlice {
+    Slice {
         zone: identity::ZoneName,
         index: replica_sync::ReplicaSliceIndex,
-    },
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub enum SnapshotResponse {
-    Part {
-        zone: identity::ZoneName,
-        part: u32,
-        total: u32,
-        data: Vec<u8>,
-    },
-    Missing {
-        zone: identity::ZoneName,
-    },
-    ReplicaSlice {
-        zone: identity::ZoneName,
-        index: replica_sync::ReplicaSliceIndex,
-        data: Vec<u8>,
     },
 }
 

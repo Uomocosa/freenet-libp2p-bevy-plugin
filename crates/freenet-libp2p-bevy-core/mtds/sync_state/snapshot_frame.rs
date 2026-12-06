@@ -6,9 +6,9 @@ pub fn snapshot_frame<Replica: replica_sync::traits::ReplicatedState>(
     zone: &Replica,
     zone_name: identity::ZoneName,
     part: u32,
-) -> p2p::SnapshotResponse {
+) -> p2p::ReplicaResponse {
     let Ok(bytes) = bincode::serialize(&zone.snapshot()) else {
-        return p2p::SnapshotResponse::Missing { zone: zone_name };
+        return p2p::ReplicaResponse::Missing { zone: zone_name };
     };
     let parts = if bytes.is_empty() {
         vec![Vec::new()]
@@ -21,13 +21,13 @@ pub fn snapshot_frame<Replica: replica_sync::traits::ReplicatedState>(
         .ok()
         .and_then(|index| parts.get(index).cloned());
     match data {
-        Some(data) => p2p::SnapshotResponse::Part {
+        Some(data) => p2p::ReplicaResponse::Replica {
             zone: zone_name,
-            part,
+            page: part,
             total,
             data,
         },
-        None => p2p::SnapshotResponse::Missing { zone: zone_name },
+        None => p2p::ReplicaResponse::Missing { zone: zone_name },
     }
 }
 
@@ -48,9 +48,9 @@ mod tests {
         let frame = snapshot_frame(&zone, name.clone(), 0);
         assert!(matches!(
             frame,
-            p2p::SnapshotResponse::Part { total: 1, .. }
+            p2p::ReplicaResponse::Replica { total: 1, .. }
         ));
         let missing = snapshot_frame(&zone, name, 7);
-        assert!(matches!(missing, p2p::SnapshotResponse::Missing { .. }));
+        assert!(matches!(missing, p2p::ReplicaResponse::Missing { .. }));
     }
 }

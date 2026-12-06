@@ -4,7 +4,7 @@ use crate::p2p;
 pub fn send_replica_sync_request<Payload: p2p::traits::Message>(
     state: &mut p2p::SwarmLoopState<Payload>,
     peer_id: &identity::PeerId,
-    request: p2p::SnapshotRequest,
+    request: p2p::ReplicaRequest,
 ) {
     tracing::debug!(target: "p2p", peer = %peer_id, request = ?request, "zone sync request sent");
     let Ok(libp2p_id) = peer_id.parse::<libp2p::PeerId>() else {
@@ -40,9 +40,9 @@ mod tests {
     fn test_usage() {
         let (mut state, mut rx) = testing::swarm_loop_state::<u32>().expect("swarm loop state");
         let peer = identity::PeerId::from("not-a-peer-id");
-        let request = p2p::SnapshotRequest::Fetch {
+        let request = p2p::ReplicaRequest::Replica {
             zone: identity::ZoneName::from("r"),
-            part: 0,
+            page: 0,
         };
         send_replica_sync_request(&mut state, &peer, request.clone());
         let Ok(p2p::Event::Libp2p(p2p::Libp2pEvent::ReplicaSyncRequestFailed {

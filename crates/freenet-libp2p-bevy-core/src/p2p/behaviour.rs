@@ -12,7 +12,7 @@ pub struct Behaviour<Payload: p2p::traits::Message> {
     pub request_response: request_response::Behaviour<p2p::MessageCodec<Payload>>,
     pub peer_exchange: request_response::Behaviour<p2p::MessageCodec<Vec<u8>>>,
     pub replica_sync:
-        request_response::Behaviour<p2p::MessageCodec<p2p::SnapshotRequest, p2p::SnapshotResponse>>,
+        request_response::Behaviour<p2p::MessageCodec<p2p::ReplicaRequest, p2p::ReplicaResponse>>,
     pub kademlia: kad::Behaviour<MemoryStore>,
     pub identify: identify::Behaviour,
     pub ping: ping::Behaviour,

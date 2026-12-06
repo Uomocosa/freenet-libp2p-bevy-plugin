@@ -5,7 +5,7 @@ use libp2p::request_response;
 pub fn handle_replica_sync<Payload: p2p::traits::Message>(
     state: &mut p2p::SwarmLoopState<Payload>,
     peer: &libp2p::PeerId,
-    message: request_response::Message<p2p::SnapshotRequest, p2p::SnapshotResponse>,
+    message: request_response::Message<p2p::ReplicaRequest, p2p::ReplicaResponse>,
 ) {
     match message {
         request_response::Message::Request {
@@ -14,18 +14,18 @@ pub fn handle_replica_sync<Payload: p2p::traits::Message>(
             let id = state.snapshot_replies.insert(channel);
             let from = identity::PeerId(peer.to_string());
             match request {
-                p2p::SnapshotRequest::Fetch { zone, part } => {
+                p2p::ReplicaRequest::Replica { zone, page } => {
                     state
                         .event_tx
-                        .send(p2p::Event::Libp2p(p2p::Libp2pEvent::SnapshotRequest {
+                        .send(p2p::Event::Libp2p(p2p::Libp2pEvent::ReplicaRequest {
                             id,
                             from,
                             zone,
-                            part,
+                            part: page,
                         }))
                         .ok();
                 }
-                p2p::SnapshotRequest::FetchReplicaSlice { zone, index } => {
+                p2p::ReplicaRequest::Slice { zone, index } => {
                     state
                         .event_tx
                         .send(p2p::Event::Libp2p(p2p::Libp2pEvent::ReplicaSliceRequest {
@@ -47,22 +47,22 @@ pub fn handle_replica_sync<Payload: p2p::traits::Message>(
             tracing::debug!(target: "p2p", peer = %peer, "snapshot response received");
             let from = identity::PeerId(peer.to_string());
             let event = match response {
-                p2p::SnapshotResponse::Part {
+                p2p::ReplicaResponse::Replica {
                     zone,
-                    part,
+                    page,
                     total,
                     data,
                 } => p2p::Libp2pEvent::SnapshotPart {
                     from,
                     zone,
-                    part,
+                    part: page,
                     total,
                     data,
                 },
-                p2p::SnapshotResponse::Missing { zone } => {
+                p2p::ReplicaResponse::Missing { zone } => {
                     p2p::Libp2pEvent::SnapshotMissing { from, zone }
                 }
-                p2p::SnapshotResponse::ReplicaSlice { zone, index, data } => {
+                p2p::ReplicaResponse::Slice { zone, index, data } => {
                     p2p::Libp2pEvent::ReplicaSlice {
                         from,
                         zone,
@@ -92,9 +92,9 @@ mod tests {
         let zone = identity::ZoneName::from("zone-1");
         let request_id = state.swarm.behaviour_mut().replica_sync.send_request(
             &peer,
-            p2p::SnapshotRequest::Fetch {
+            p2p::ReplicaRequest::Replica {
                 zone: zone.clone(),
-                part: 0,
+                page: 0,
             },
         );
         handle_replica_sync(
@@ -102,7 +102,7 @@ mod tests {
             &peer,
             request_response::Message::Response {
                 request_id,
-                response: p2p::SnapshotResponse::Missing { zone: zone.clone() },
+                response: p2p::ReplicaResponse::Missing { zone: zone.clone() },
             },
         );
         assert!(matches!(

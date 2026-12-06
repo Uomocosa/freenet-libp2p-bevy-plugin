@@ -305,12 +305,12 @@ mod tests {
         assert!(matches!(
             events.as_slice(),
             [testing::RoutedEvent {
-                event: p2p::Libp2pEvent::SnapshotRequest { part: 0, .. },
+                event: p2p::Libp2pEvent::ReplicaRequest { part: 0, .. },
                 ..
             }] if events[0].to == identity::PeerId::from("b")
         ));
         let request_id = match &events[0].event {
-            p2p::Libp2pEvent::SnapshotRequest { id, .. } => *id,
+            p2p::Libp2pEvent::ReplicaRequest { id, .. } => *id,
             _ => p2p::ReplyId(0),
         };
         let responder = identity::PeerId::from("b");
@@ -318,9 +318,9 @@ mod tests {
             &responder,
             p2p::Libp2pCommand::RespondSnapshot {
                 id: request_id,
-                frame: p2p::SnapshotResponse::Part {
+                frame: p2p::ReplicaResponse::Replica {
                     zone: zone.clone(),
-                    part: 0,
+                    page: 0,
                     total: 1,
                     data: vec![9],
                 },
@@ -361,7 +361,7 @@ mod tests {
                 to: requester,
                 event: p2p::Libp2pEvent::ReplicaSyncRequestFailed {
                     from: identity::PeerId::from("b"),
-                    request: p2p::SnapshotRequest::Fetch { zone, part: 2 },
+                    request: p2p::ReplicaRequest::Replica { zone, page: 2 },
                 },
             }]
         );
@@ -386,7 +386,7 @@ mod tests {
                 to: requester,
                 event: p2p::Libp2pEvent::ReplicaSyncRequestFailed {
                     from: identity::PeerId::from("ghost"),
-                    request: p2p::SnapshotRequest::FetchReplicaSlice {
+                    request: p2p::ReplicaRequest::Slice {
                         zone,
                         index: replica_sync::ReplicaSliceIndex(1),
                     },
@@ -426,7 +426,7 @@ mod tests {
             &responder,
             p2p::Libp2pCommand::RespondSnapshot {
                 id: request_id,
-                frame: p2p::SnapshotResponse::ReplicaSlice {
+                frame: p2p::ReplicaResponse::Slice {
                     zone: zone.clone(),
                     index,
                     data: vec![5],
@@ -462,7 +462,7 @@ mod tests {
             },
         );
         let request_id = match &events[0].event {
-            p2p::Libp2pEvent::SnapshotRequest { id, .. } => *id,
+            p2p::Libp2pEvent::ReplicaRequest { id, .. } => *id,
             _ => p2p::ReplyId(0),
         };
         let responder = identity::PeerId::from("b");
@@ -470,7 +470,7 @@ mod tests {
             &responder,
             p2p::Libp2pCommand::RespondSnapshot {
                 id: request_id,
-                frame: p2p::SnapshotResponse::Missing { zone: zone.clone() },
+                frame: p2p::ReplicaResponse::Missing { zone: zone.clone() },
             },
         );
         assert_eq!(
@@ -493,7 +493,7 @@ mod tests {
             &responder,
             p2p::Libp2pCommand::RespondSnapshot {
                 id: p2p::ReplyId(99),
-                frame: p2p::SnapshotResponse::Missing {
+                frame: p2p::ReplicaResponse::Missing {
                     zone: identity::ZoneName::from("zone-a"),
                 },
             },

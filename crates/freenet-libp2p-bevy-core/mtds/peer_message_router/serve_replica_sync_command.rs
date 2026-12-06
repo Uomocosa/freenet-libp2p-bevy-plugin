@@ -17,7 +17,7 @@ pub fn serve_replica_sync_command(
             if router.is_connected(from, &peer_id) {
                 vec![testing::RoutedEvent {
                     to: peer_id,
-                    event: p2p::Libp2pEvent::SnapshotRequest {
+                    event: p2p::Libp2pEvent::ReplicaRequest {
                         id,
                         from: from.clone(),
                         zone,
@@ -29,7 +29,7 @@ pub fn serve_replica_sync_command(
                     to: from.clone(),
                     event: p2p::Libp2pEvent::ReplicaSyncRequestFailed {
                         from: peer_id,
-                        request: p2p::SnapshotRequest::Fetch { zone, part },
+                        request: p2p::ReplicaRequest::Replica { zone, page: part },
                     },
                 }]
             }
@@ -55,7 +55,7 @@ pub fn serve_replica_sync_command(
                     to: from.clone(),
                     event: p2p::Libp2pEvent::ReplicaSyncRequestFailed {
                         from: peer_id,
-                        request: p2p::SnapshotRequest::FetchReplicaSlice { zone, index },
+                        request: p2p::ReplicaRequest::Slice { zone, index },
                     },
                 }]
             }
@@ -65,23 +65,23 @@ pub fn serve_replica_sync_command(
                 return Vec::new();
             };
             let event = match frame {
-                p2p::SnapshotResponse::Part {
+                p2p::ReplicaResponse::Replica {
                     zone,
-                    part,
+                    page,
                     total,
                     data,
                 } => p2p::Libp2pEvent::SnapshotPart {
                     from: from.clone(),
                     zone,
-                    part,
+                    part: page,
                     total,
                     data,
                 },
-                p2p::SnapshotResponse::Missing { zone } => p2p::Libp2pEvent::SnapshotMissing {
+                p2p::ReplicaResponse::Missing { zone } => p2p::Libp2pEvent::SnapshotMissing {
                     from: from.clone(),
                     zone,
                 },
-                p2p::SnapshotResponse::ReplicaSlice { zone, index, data } => {
+                p2p::ReplicaResponse::Slice { zone, index, data } => {
                     p2p::Libp2pEvent::ReplicaSlice {
                         from: from.clone(),
                         zone,
@@ -123,7 +123,7 @@ mod tests {
             events[0].event,
             p2p::Libp2pEvent::ReplicaSyncRequestFailed {
                 from: identity::PeerId::from("ghost"),
-                request: p2p::SnapshotRequest::FetchReplicaSlice {
+                request: p2p::ReplicaRequest::Slice {
                     zone: identity::ZoneName::from("zone-1"),
                     index: replica_sync::ReplicaSliceIndex(1),
                 },

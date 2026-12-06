@@ -32,16 +32,14 @@ pub use libp2p_driver::Libp2pDriver;
 mod basic;
 
 pub use basic::constants::*;
-pub use basic::enums::{
-    ChunkError, Command, Event, P2PSet, PeerConnectionStatus, SnapshotRequest, SnapshotResponse,
-};
+pub use basic::enums::{ChunkError, Command, Event, P2PSet, PeerConnectionStatus, ReplicaRequest};
 pub use basic::messages::Libp2pEvent;
 pub use basic::newtypes::HistoryByteCount;
 pub use basic::resources::{DriverOverride, Link, LocalPeer, ObservedAddr};
 pub use basic::structs::HistoryManifest;
 pub use vocabulary::{
-    ChunkIndex, ContentHash, HistoryChunkId, HistoryKeyPrefix, HistoryRecordKey, ReplyId,
-    ZoneHistoryRecordKind,
+    ChunkIndex, ContentHash, HistoryChunkId, HistoryKeyPrefix, HistoryRecordKey, ReplicaResponse,
+    ReplyId, ZoneHistoryRecordKind,
 };
 
 pub mod gossipsub_config;
