@@ -15,6 +15,7 @@ pub mod sim_log_players;
 pub mod sim_player_pair;
 pub mod sim_spectator_pair;
 pub mod sim_spectator_trio;
+pub mod sim_stream_and_preview;
 pub mod spawn_joined_zone;
 pub mod spectate;
 pub mod spectator_node;

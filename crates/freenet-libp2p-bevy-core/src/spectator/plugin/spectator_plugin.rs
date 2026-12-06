@@ -74,8 +74,6 @@ impl<S: replica_sync::traits::ReplicatedState> SpectatorPlugin<S> {}
 
 #[cfg(test)]
 mod tests {
-    use std::time::Duration;
-
     use super::SpectatorPlugin;
     use crate::identity;
     use crate::p2p;
@@ -84,8 +82,6 @@ mod tests {
     use crate::spectator;
     use crate::testing;
 
-    const SETTLE: Duration = Duration::from_millis(20);
-    const MAX_ROUNDS: usize = 800;
     const PUSH_EVERY: usize = 25;
     const SIM_MAX_STEPS: u64 = 200;
     const SIM_SETTLE_STEPS: u64 = 100;
@@ -304,106 +300,102 @@ mod tests {
         );
     }
 
-    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-    async fn a_spectator_streams_one_zone_and_previews_another_at_once() {
-        let prepared = testing::spectator_pair(MAX_ROUNDS, SETTLE);
-        assert!(prepared.is_some(), "the two peers never prepared");
-        let Some((mut stream_player, mut spectator, stream_zone, stream_prefix)) = prepared else {
-            return;
-        };
-        let game = identity::GameId::from("game-spectator");
-        let preview_zone = identity::ZoneName::from("zone-preview");
-        let Some((mut preview_player, preview_prefix)) =
-            testing::prepare_second_zone(&mut spectator, &game, &preview_zone, MAX_ROUNDS, SETTLE)
+    #[test]
+    fn a_spectator_streams_one_zone_and_previews_another_at_once_on_the_sim() {
+        let Some((
+            mut net,
+            stream_player,
+            spectator,
+            preview_player,
+            stream_zone,
+            stream_prefix,
+            preview_zone,
+            preview_prefix,
+        )) = testing::sim_stream_and_preview()
         else {
-            panic!("the preview player never prepared");
+            panic!("the peers never prepared");
         };
-        let mut stream_events = testing::libp2p_event_cursor(&stream_player);
-        assert!(
-            testing::wait_for_history(
-                &mut stream_player,
-                &mut stream_events,
-                &stream_prefix,
-                MAX_ROUNDS,
-                SETTLE
-            ),
-            "the stream player never wrote its history"
-        );
-
         testing::spectate(
-            &mut spectator,
+            net.app_mut(&spectator.id).expect("spectator"),
             spectator::SpectateSlot::Stream,
             stream_zone,
             stream_prefix,
         );
         testing::spectate(
-            &mut spectator,
+            net.app_mut(&spectator.id).expect("spectator"),
             spectator::SpectateSlot::Preview,
             preview_zone,
             preview_prefix,
         );
-
         for slot in [
             spectator::SpectateSlot::Stream,
             spectator::SpectateSlot::Preview,
         ] {
             assert!(
-                testing::wait_until(MAX_ROUNDS, SETTLE, |_| {
-                    stream_player.update();
-                    preview_player.update();
-                    spectator.update();
-                    testing::is_live_with(&mut spectator, slot, 1, 10)
+                net.run_until(SIM_MAX_STEPS, |net| {
+                    testing::is_live_with(
+                        net.app_mut(&spectator.id).expect("spectator"),
+                        slot,
+                        1,
+                        10,
+                    )
                 }),
                 "a slot never bootstrapped from its own zone history"
             );
+            let mut round = 0;
             assert!(
-                testing::wait_until(MAX_ROUNDS, SETTLE, |round| {
+                net.run_until(SIM_MAX_STEPS, |net| {
                     if round % PUSH_EVERY == 0 {
-                        for player in [&mut stream_player, &mut preview_player] {
-                            player
+                        for player in [&stream_player, &preview_player] {
+                            net.app_mut(&player.id)
+                                .expect("player")
                                 .world_mut()
                                 .resource_mut::<replica_sync::PendingOps<testing::KeyValueMap>>()
                                 .ops
                                 .push(testing::KeyValueOp { key: 2, value: 20 });
                         }
                     }
-                    stream_player.update();
-                    preview_player.update();
-                    spectator.update();
-                    testing::is_live_with(&mut spectator, slot, 2, 20)
+                    round = round.saturating_add(1);
+                    testing::is_live_with(
+                        net.app_mut(&spectator.id).expect("spectator"),
+                        slot,
+                        2,
+                        20,
+                    )
                 }),
                 "a slot never saw a live op in its own zone"
             );
         }
         assert!(
-            testing::wait_until(MAX_ROUNDS, SETTLE, |_| {
-                stream_player.update();
-                preview_player.update();
-                spectator.update();
-                testing::spectator_count(&stream_player) == 1
-                    && testing::spectator_count(&preview_player) == 1
+            net.run_until(SIM_MAX_STEPS, |net| {
+                testing::spectator_count(net.app(&stream_player.id).expect("player")) == 1
+                    && testing::spectator_count(net.app(&preview_player.id).expect("player")) == 1
             }),
             "both zones never counted the spectator"
         );
-
-        testing::stop_spectating(&mut spectator, spectator::SpectateSlot::Preview);
-
+        testing::stop_spectating(
+            net.app_mut(&spectator.id).expect("spectator"),
+            spectator::SpectateSlot::Preview,
+        );
         assert!(
-            testing::wait_until(MAX_ROUNDS, SETTLE, |_| {
-                stream_player.update();
-                preview_player.update();
-                spectator.update();
-                testing::spectator_count(&stream_player) == 1
-                    && testing::spectator_count(&preview_player) == 0
+            net.run_until(SIM_MAX_STEPS, |net| {
+                testing::spectator_count(net.app(&stream_player.id).expect("player")) == 1
+                    && testing::spectator_count(net.app(&preview_player.id).expect("player")) == 0
             }),
             "stopping the preview never dropped its zone count"
         );
         assert!(
-            !testing::has_spectated(&mut spectator, spectator::SpectateSlot::Preview),
+            !testing::has_spectated(
+                net.app_mut(&spectator.id).expect("spectator"),
+                spectator::SpectateSlot::Preview
+            ),
             "stopping the preview never removed its Spectated entity"
         );
         assert!(
-            testing::has_spectated(&mut spectator, spectator::SpectateSlot::Stream),
+            testing::has_spectated(
+                net.app_mut(&spectator.id).expect("spectator"),
+                spectator::SpectateSlot::Stream
+            ),
             "stopping the preview removed the stream Spectated entity"
         );
     }
