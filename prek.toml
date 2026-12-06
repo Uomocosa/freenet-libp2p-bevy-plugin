@@ -63,9 +63,9 @@ stages = ["pre-commit"]
 
 [[repos.hooks]]
 id = "test"
-name = "just test"
+name = "just test-all"
 language = "system"
-entry = "just test"
+entry = "just test-all"
 pass_filenames = false
 always_run = true
 priority = "tests"

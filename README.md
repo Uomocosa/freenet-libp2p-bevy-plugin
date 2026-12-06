@@ -111,6 +111,7 @@ just lobby-room-demo    # detached; defaults --username lele --ui default (args 
 just starboard-demo --username <name>   # detached
 just e2e | just e2e-mainnet | just e2e-record
 just previews [--resend]   # render all UI previews (2 at a time; `just test` skips them); --resend re-sends all to Telegram
+just slow                  # every *_slow test (over 30 s; not in just test)
 just contract   # build the lobby contract wasm
 just freenet-harness   # freenet contract harness (CRDT laws) against the lobby contract
 just setup      # one-time per clone: install the prek git hooks

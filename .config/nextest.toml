@@ -1,6 +1,6 @@
 [profile.default]
 slow-timeout = "60s"
-default-filter = "not test(/_preview(::|$)/)"
+default-filter = "not test(/_preview(::|$)/) and not test(/_slow(::|$)/)"
 
 [test-groups]
 render = { max-threads = 2 }
@@ -14,4 +14,4 @@ test-group = "render"
 path = "junit.xml"
 
 [profile.worker]
-default-filter = "not test(/_plugin::tests::/) and not test(/_preview(::|$)/)"
+default-filter = "not test(/_plugin::tests::/) and not test(/_preview(::|$)/) and not test(/_slow(::|$)/)"

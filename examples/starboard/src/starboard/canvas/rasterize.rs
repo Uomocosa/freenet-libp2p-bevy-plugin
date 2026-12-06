@@ -320,14 +320,7 @@ mod tests {
         );
     }
 
-    #[rstest]
-    #[case::circle_red(Shape::Circle, PaletteColor(0))]
-    #[case::square_blue(Shape::Square, PaletteColor(6))]
-    #[case::star_yellow(Shape::Star, PaletteColor(11))]
-    fn diagonal_stroke_matches_the_dense_reference(
-        #[case] shape: Shape,
-        #[case] color: PaletteColor,
-    ) {
+    fn assert_diagonal_stroke_matches_dense_reference(shape: Shape, color: PaletteColor) {
         let stroke = DrawOp {
             action: DrawAction::Paint(color),
             shape,
@@ -350,6 +343,21 @@ mod tests {
                 sampled.mask
             );
         }
+    }
+
+    #[rstest]
+    #[case::circle_red(Shape::Circle, PaletteColor(0))]
+    #[case::square_blue(Shape::Square, PaletteColor(6))]
+    fn diagonal_stroke_matches_the_dense_reference(
+        #[case] shape: Shape,
+        #[case] color: PaletteColor,
+    ) {
+        assert_diagonal_stroke_matches_dense_reference(shape, color);
+    }
+
+    #[test]
+    fn diagonal_star_yellow_stroke_matches_the_dense_reference_slow() {
+        assert_diagonal_stroke_matches_dense_reference(Shape::Star, PaletteColor(11));
     }
 
     /// A spline stroke, flattened as the drawer sends it, paints exactly the cells that its

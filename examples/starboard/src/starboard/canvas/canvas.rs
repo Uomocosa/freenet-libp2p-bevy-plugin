@@ -523,41 +523,48 @@ mod tests {
         }
     }
 
-    #[test]
-    fn snapshot_sizes_for_1k_and_10k_random_strokes() {
-        for stroke_count in [1_000_u64, 10_000_u64] {
-            let mut canvas = Canvas::default();
-            for seed in 1..=stroke_count {
-                let (meta, op) = sample_op(seed);
-                canvas.apply(meta, &op);
-            }
-            let touched_tiles: Vec<_> = canvas
-                .tiles
-                .iter()
-                .enumerate()
-                .filter_map(|(idx, maybe_tile)| {
-                    maybe_tile
-                        .as_ref()
-                        .map(|tile| starboard::canvas::TouchedTile {
-                            id: starboard::canvas::TileId(u16::try_from(idx).unwrap_or(0)),
-                            cells: tile.iter().cloned().collect(),
-                        })
-                })
-                .collect();
-            let raw_bytes = touched_tiles
-                .len()
-                .saturating_mul(starboard::canvas::CELLS_PER_TILE)
-                .saturating_mul(std::mem::size_of::<starboard::canvas::Cell>());
-            let bincode_bytes = bincode::serialize(&touched_tiles).map_or(0, |bytes| bytes.len());
-            let compressed = canvas.snapshot();
-            println!(
-                "strokes={stroke_count} touched_tiles={} raw_bytes={raw_bytes} bincode_bytes={bincode_bytes} zstd_bytes={}",
-                touched_tiles.len(),
-                compressed.len()
-            );
-            assert_ne!(touched_tiles, []);
-            assert!(!compressed.is_empty());
-            assert!(compressed.len() < bincode_bytes);
+    fn assert_snapshot_sizes_for_random_strokes(stroke_count: u64) {
+        let mut canvas = Canvas::default();
+        for seed in 1..=stroke_count {
+            let (meta, op) = sample_op(seed);
+            canvas.apply(meta, &op);
         }
+        let touched_tiles: Vec<_> = canvas
+            .tiles
+            .iter()
+            .enumerate()
+            .filter_map(|(idx, maybe_tile)| {
+                maybe_tile
+                    .as_ref()
+                    .map(|tile| starboard::canvas::TouchedTile {
+                        id: starboard::canvas::TileId(u16::try_from(idx).unwrap_or(0)),
+                        cells: tile.iter().cloned().collect(),
+                    })
+            })
+            .collect();
+        let raw_bytes = touched_tiles
+            .len()
+            .saturating_mul(starboard::canvas::CELLS_PER_TILE)
+            .saturating_mul(std::mem::size_of::<starboard::canvas::Cell>());
+        let bincode_bytes = bincode::serialize(&touched_tiles).map_or(0, |bytes| bytes.len());
+        let compressed = canvas.snapshot();
+        println!(
+            "strokes={stroke_count} touched_tiles={} raw_bytes={raw_bytes} bincode_bytes={bincode_bytes} zstd_bytes={}",
+            touched_tiles.len(),
+            compressed.len()
+        );
+        assert_ne!(touched_tiles, []);
+        assert!(!compressed.is_empty());
+        assert!(compressed.len() < bincode_bytes);
+    }
+
+    #[test]
+    fn snapshot_sizes_for_1k_random_strokes() {
+        assert_snapshot_sizes_for_random_strokes(1_000_u64);
+    }
+
+    #[test]
+    fn snapshot_sizes_for_10k_random_strokes_slow() {
+        assert_snapshot_sizes_for_random_strokes(10_000_u64);
     }
 }
