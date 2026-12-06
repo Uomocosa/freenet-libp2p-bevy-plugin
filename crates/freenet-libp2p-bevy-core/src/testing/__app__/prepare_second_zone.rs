@@ -35,10 +35,7 @@ pub fn prepare_second_zone(
         .resource_mut::<testing::KeyValueMap>()
         .entries
         .insert(1, 10);
-    let mut events = player
-        .world()
-        .resource::<p2p::Libp2pEventChannel>()
-        .subscribe();
+    let mut events = testing::libp2p_event_cursor(&player);
     testing::wait_for_history(&mut player, &mut events, &prefix, rounds, settle)
         .then_some((player, prefix))
 }

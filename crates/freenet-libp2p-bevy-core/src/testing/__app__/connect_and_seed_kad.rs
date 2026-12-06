@@ -13,10 +13,7 @@ pub fn connect_and_seed_kad(
     rounds: usize,
     settle: Duration,
 ) -> bool {
-    let mut events = app
-        .world()
-        .resource::<p2p::Libp2pEventChannel>()
-        .subscribe();
+    let mut events = testing::libp2p_event_cursor(app);
     let sender = app.world().resource::<p2p::Libp2pCommandSender>();
     let _ = sender.send(p2p::Libp2pCommand::AddKadPeer(peer.clone()));
     let _ = sender.send(p2p::Libp2pCommand::Dial(peer.clone()));
@@ -35,7 +32,7 @@ mod tests {
     #[test]
     fn test_usage() {
         let mut app = testing::TestApp::new();
-        app.insert_resource(p2p::Libp2pEventChannel::default());
+        app.add_message::<p2p::Libp2pEvent>();
         let (sender, mut commands) = tokio::sync::mpsc::unbounded_channel();
         app.insert_resource(p2p::Libp2pCommandSender(sender));
         let peer = testing::peer("a", &[]);

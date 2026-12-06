@@ -117,10 +117,7 @@ mod tests {
         let Some((mut player, mut spectator, zone, prefix)) = prepared else {
             return;
         };
-        let mut player_events = player
-            .world()
-            .resource::<p2p::Libp2pEventChannel>()
-            .subscribe();
+        let mut player_events = testing::libp2p_event_cursor(&player);
         assert!(
             testing::wait_for_history(&mut player, &mut player_events, &prefix, MAX_ROUNDS, SETTLE),
             "the player never wrote its history"
@@ -184,19 +181,18 @@ mod tests {
         let Some((mut net, player, spectator, zone, prefix)) = prepared else {
             return;
         };
-        let mut player_events = net
-            .app(&player.id)
-            .expect("player")
-            .world()
-            .resource::<p2p::Libp2pEventChannel>()
-            .subscribe();
+        let mut player_events = testing::libp2p_event_cursor(net.app(&player.id).expect("player"));
         assert!(
-            net.run_until(SIM_MAX_STEPS, |_| {
-                while let Ok(event) = player_events.try_recv() {
+            net.run_until(SIM_MAX_STEPS, |net| {
+                let app = net.app(&player.id).expect("player");
+                let messages = app
+                    .world()
+                    .resource::<bevy::prelude::Messages<p2p::Libp2pEvent>>();
+                for event in player_events.read(messages) {
                     if let p2p::Libp2pEvent::HistoryRecordStored {
                         id: p2p::ZoneHistoryRecordKind::Manifest(stored),
                     } = event
-                        && stored == prefix
+                        && stored == &prefix
                     {
                         return true;
                     }
@@ -337,10 +333,7 @@ mod tests {
         let Ok(data) = bincode::serialize(&42u8) else {
             return;
         };
-        let mut player_events = player
-            .world()
-            .resource::<p2p::Libp2pEventChannel>()
-            .subscribe();
+        let mut player_events = testing::libp2p_event_cursor(&player);
         assert!(
             testing::wait_for_history(&mut player, &mut player_events, &prefix, MAX_ROUNDS, SETTLE),
             "the player never wrote its history"
@@ -421,10 +414,7 @@ mod tests {
         else {
             panic!("the preview player never prepared");
         };
-        let mut stream_events = stream_player
-            .world()
-            .resource::<p2p::Libp2pEventChannel>()
-            .subscribe();
+        let mut stream_events = testing::libp2p_event_cursor(&stream_player);
         assert!(
             testing::wait_for_history(
                 &mut stream_player,

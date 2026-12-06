@@ -1,6 +1,7 @@
 use std::time::Duration;
 
-use bevy::prelude::App;
+use bevy::ecs::message::MessageCursor;
+use bevy::prelude::{App, Messages};
 
 use crate::identity;
 use crate::p2p;
@@ -9,16 +10,17 @@ use crate::testing;
 #[must_use]
 pub fn wait_connected(
     app: &mut App,
-    events: &mut tokio::sync::broadcast::Receiver<p2p::Libp2pEvent>,
+    events: &mut MessageCursor<p2p::Libp2pEvent>,
     peer: &identity::PeerId,
     rounds: usize,
     settle: Duration,
 ) -> bool {
     testing::wait_until(rounds, settle, |_| {
         app.update();
-        while let Ok(event) = events.try_recv() {
+        let messages = app.world().resource::<Messages<p2p::Libp2pEvent>>();
+        for event in events.read(messages) {
             if let p2p::Libp2pEvent::PeerConnected(id) = event
-                && &id == peer
+                && id == peer
             {
                 return true;
             }
@@ -31,6 +33,8 @@ pub fn wait_connected(
 mod tests {
     use std::time::Duration;
 
+    use bevy::prelude::Messages;
+
     use crate::identity;
     use crate::p2p;
     use crate::testing;
@@ -40,17 +44,12 @@ mod tests {
     #[test]
     fn test_usage() {
         let mut app = testing::TestApp::new();
-        app.insert_resource(p2p::Libp2pEventChannel::default());
-        let mut events = app
-            .world()
-            .resource::<p2p::Libp2pEventChannel>()
-            .subscribe();
+        app.add_message::<p2p::Libp2pEvent>();
+        let mut events = testing::libp2p_event_cursor(&app);
         let peer = identity::PeerId::from("a");
-        app.world()
-            .resource::<p2p::Libp2pEventChannel>()
-            .tx
-            .send(p2p::Libp2pEvent::PeerConnected(peer.clone()))
-            .expect("send");
+        app.world_mut()
+            .resource_mut::<Messages<p2p::Libp2pEvent>>()
+            .write(p2p::Libp2pEvent::PeerConnected(peer.clone()));
         assert!(wait_connected(
             &mut app,
             &mut events,

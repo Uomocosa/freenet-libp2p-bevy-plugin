@@ -28,14 +28,10 @@ mod tests {
     #[test]
     fn test_usage() {
         let mut app = testing::TestApp::new();
-        app.insert_resource(p2p::ReadyChannel::default());
+        app.insert_resource(p2p::LocalPeer::default());
         assert!(wait_ready(&mut app, 1, Duration::ZERO).is_none());
         let peer = testing::peer("a", &[]);
-        app.world()
-            .resource::<p2p::ReadyChannel>()
-            .ready_tx
-            .send(Some(peer.clone()))
-            .expect("send");
+        *app.world_mut().resource_mut::<p2p::LocalPeer>() = p2p::LocalPeer(Some(peer.clone()));
         assert_eq!(wait_ready(&mut app, 1, Duration::ZERO), Some(peer));
     }
 }

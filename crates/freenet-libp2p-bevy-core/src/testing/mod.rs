@@ -150,6 +150,7 @@ pub use queries::has_spectated::has_spectated;
 pub use queries::is_live_with::is_live_with;
 pub use queries::is_subscribed::is_subscribed;
 pub use queries::lease_outputs::lease_outputs;
+pub use queries::libp2p_event_cursor::libp2p_event_cursor;
 pub use queries::libp2p_event_from_kademlia_result::libp2p_event_from_kademlia_result;
 #[cfg(feature = "ui")]
 pub use queries::node_centre::NodeCentre;
