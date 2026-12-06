@@ -52,19 +52,20 @@ pub fn sim_spectator_pair() -> Option<(
         .world_mut()
         .spawn((peers::Peer::from(spectator.id.clone()), peers::Me));
     {
-        let sender = net
-            .app(&spectator.id)?
-            .world()
-            .resource::<p2p::Libp2pCommandSender>();
-        let _ = sender.send(p2p::Libp2pCommand::AddKadPeer(player.clone()));
-        let _ = sender.send(p2p::Libp2pCommand::Dial(player.clone()));
+        let app = net.app_mut(&spectator.id)?;
+        let mut link = app.world_mut().resource_mut::<p2p::Link<u8>>();
+        link.send(p2p::Command::Net(p2p::Libp2pCommand::AddKadPeer(
+            player.clone(),
+        )));
+        link.send(p2p::Command::Net(p2p::Libp2pCommand::Dial(player.clone())));
     }
     {
-        let _ = net
-            .app(&player.id)?
-            .world()
-            .resource::<p2p::Libp2pCommandSender>()
-            .send(p2p::Libp2pCommand::AddKadPeer(spectator.clone()));
+        net.app_mut(&player.id)?
+            .world_mut()
+            .resource_mut::<p2p::Link<u8>>()
+            .send(p2p::Command::Net(p2p::Libp2pCommand::AddKadPeer(
+                spectator.clone(),
+            )));
     }
     let is_connected = net.run_until(10, |net| {
         net.router.router.is_connected(&player.id, &spectator.id)

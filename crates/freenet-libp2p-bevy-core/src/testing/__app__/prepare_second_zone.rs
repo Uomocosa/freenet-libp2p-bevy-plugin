@@ -21,13 +21,12 @@ pub fn prepare_second_zone(
         return None;
     }
     let spectator_peer = testing::ready_peer(spectator)?;
-    let _ =
-        player
-            .world()
-            .resource::<p2p::Libp2pCommandSender>()
-            .send(p2p::Libp2pCommand::AddKadPeer(testing::dialable(
-                &spectator_peer,
-            )));
+    player
+        .world_mut()
+        .resource_mut::<p2p::Link<u8>>()
+        .send(p2p::Command::Net(p2p::Libp2pCommand::AddKadPeer(
+            testing::dialable(&spectator_peer),
+        )));
     let prefix = p2p::HistoryKeyPrefix::new(game, zone, time::UnixTime::now());
     testing::join_player(&mut player, zone, &prefix);
     player

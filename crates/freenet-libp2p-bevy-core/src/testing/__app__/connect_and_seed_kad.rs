@@ -14,9 +14,13 @@ pub fn connect_and_seed_kad(
     settle: Duration,
 ) -> bool {
     let mut events = testing::libp2p_event_cursor(app);
-    let sender = app.world().resource::<p2p::Libp2pCommandSender>();
-    let _ = sender.send(p2p::Libp2pCommand::AddKadPeer(peer.clone()));
-    let _ = sender.send(p2p::Libp2pCommand::Dial(peer.clone()));
+    {
+        let mut link = app.world_mut().resource_mut::<p2p::Link<u8>>();
+        link.send(p2p::Command::Net(p2p::Libp2pCommand::AddKadPeer(
+            peer.clone(),
+        )));
+        link.send(p2p::Command::Net(p2p::Libp2pCommand::Dial(peer.clone())));
+    }
     testing::wait_connected(app, &mut events, &peer.id, rounds, settle)
 }
 
@@ -33,17 +37,21 @@ mod tests {
     fn test_usage() {
         let mut app = testing::TestApp::new();
         app.add_message::<p2p::Libp2pEvent>();
-        let (sender, mut commands) = tokio::sync::mpsc::unbounded_channel();
-        app.insert_resource(p2p::Libp2pCommandSender(sender));
+        let (commands, mut command_receiver) = tokio::sync::mpsc::unbounded_channel();
+        let (_events, event_receiver) = tokio::sync::mpsc::unbounded_channel();
+        app.insert_resource(p2p::Link::<u8>(Box::new(p2p::TokioLink {
+            commands,
+            events: std::sync::Mutex::new(Some(event_receiver)),
+        })));
         let peer = testing::peer("a", &[]);
         assert!(!connect_and_seed_kad(&mut app, &peer, 1, Duration::ZERO));
         assert!(matches!(
-            commands.try_recv(),
-            Ok(p2p::Libp2pCommand::AddKadPeer(got)) if got.id == peer.id
+            command_receiver.try_recv(),
+            Ok(p2p::Command::Net(p2p::Libp2pCommand::AddKadPeer(got))) if got.id == peer.id
         ));
         assert!(matches!(
-            commands.try_recv(),
-            Ok(p2p::Libp2pCommand::Dial(got)) if got.id == peer.id
+            command_receiver.try_recv(),
+            Ok(p2p::Command::Net(p2p::Libp2pCommand::Dial(got))) if got.id == peer.id
         ));
     }
 }

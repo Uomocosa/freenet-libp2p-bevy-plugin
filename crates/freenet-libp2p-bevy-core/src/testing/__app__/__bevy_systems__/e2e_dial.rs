@@ -5,10 +5,7 @@ use serde_json::Value;
 use crate::identity;
 use crate::p2p;
 
-pub fn e2e_dial(
-    In(params): In<Option<Value>>,
-    sender: Option<Res<p2p::Libp2pCommandSender>>,
-) -> BrpResult {
+pub fn e2e_dial(In(params): In<Option<Value>>, link: Option<ResMut<p2p::Link<u8>>>) -> BrpResult {
     let addrs: String =
         serde_json::from_value(params.unwrap_or(Value::Null)).map_err(BrpError::internal)?;
     let mut parsed = Vec::new();
@@ -24,11 +21,9 @@ pub fn e2e_dial(
         id: first.id.clone(),
         addrs: parsed.iter().flat_map(|peer| peer.addrs.clone()).collect(),
     };
-    let Some(sender) = sender else {
-        return Err(BrpError::internal("no libp2p command channel"));
+    let Some(mut link) = link else {
+        return Err(BrpError::internal("no p2p link"));
     };
-    sender
-        .send(p2p::Libp2pCommand::Dial(peer))
-        .map_err(|error| BrpError::internal(error.to_string()))?;
+    link.send(p2p::Command::Net(p2p::Libp2pCommand::Dial(peer)));
     Ok(Value::Null)
 }

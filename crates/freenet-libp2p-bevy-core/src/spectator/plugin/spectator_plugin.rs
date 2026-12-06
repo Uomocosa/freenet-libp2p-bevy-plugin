@@ -356,7 +356,7 @@ mod tests {
         assert!(
             testing::wait_until(MAX_ROUNDS, SETTLE, |round| {
                 if round % PUSH_EVERY == 0 {
-                    testing::publish_zone_message(&player, &topic, &data);
+                    testing::publish_zone_message(&mut player, &topic, &data);
                 }
                 player.update();
                 spectator.update();
@@ -385,7 +385,7 @@ mod tests {
         let mut kept_receiving = false;
         for round in 0..200 {
             if round % PUSH_EVERY == 0 {
-                testing::publish_zone_message(&player, &topic, &data);
+                testing::publish_zone_message(&mut player, &topic, &data);
             }
             player.update();
             spectator.update();

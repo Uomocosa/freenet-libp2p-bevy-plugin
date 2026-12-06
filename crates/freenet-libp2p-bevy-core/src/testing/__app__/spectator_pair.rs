@@ -30,10 +30,12 @@ pub fn spectator_pair(
     if !testing::connect_and_seed_kad(&mut spectator, &player_peer, rounds, settle) {
         return None;
     }
-    let _ = player
-        .world()
-        .resource::<p2p::Libp2pCommandSender>()
-        .send(p2p::Libp2pCommand::AddKadPeer(spectator_peer));
+    player
+        .world_mut()
+        .resource_mut::<p2p::Link<u8>>()
+        .send(p2p::Command::Net(p2p::Libp2pCommand::AddKadPeer(
+            spectator_peer,
+        )));
     let prefix = p2p::HistoryKeyPrefix::new(&game, &zone, time::UnixTime::now());
     testing::join_player(&mut player, &zone, &prefix);
     player

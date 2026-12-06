@@ -3,14 +3,13 @@ use bevy::prelude::App;
 use crate::identity;
 use crate::p2p;
 
-pub fn publish_zone_message(app: &App, topic: &identity::Topic, data: &[u8]) {
-    let _ = app
-        .world()
-        .resource::<p2p::Libp2pCommandSender>()
-        .send(p2p::Libp2pCommand::Publish {
+pub fn publish_zone_message(app: &mut App, topic: &identity::Topic, data: &[u8]) {
+    app.world_mut()
+        .resource_mut::<p2p::Link<u8>>()
+        .send(p2p::Command::Net(p2p::Libp2pCommand::Publish {
             topic: topic.clone(),
             data: data.to_vec(),
-        });
+        }));
 }
 
 #[cfg(test)]
@@ -24,13 +23,17 @@ mod tests {
     #[test]
     fn test_usage() {
         let mut app = testing::TestApp::new();
-        let (sender, mut commands) = tokio::sync::mpsc::unbounded_channel();
-        app.insert_resource(p2p::Libp2pCommandSender(sender));
+        let (commands, mut command_receiver) = tokio::sync::mpsc::unbounded_channel();
+        let (_events, event_receiver) = tokio::sync::mpsc::unbounded_channel();
+        app.insert_resource(p2p::Link::<u8>(Box::new(p2p::TokioLink {
+            commands,
+            events: std::sync::Mutex::new(Some(event_receiver)),
+        })));
         let topic = identity::Topic::from("topic");
-        publish_zone_message(&app, &topic, &[7]);
+        publish_zone_message(&mut app, &topic, &[7]);
         assert!(matches!(
-            commands.try_recv(),
-            Ok(p2p::Libp2pCommand::Publish { topic: got, data }) if got == topic && data == vec![7]
+            command_receiver.try_recv(),
+            Ok(p2p::Command::Net(p2p::Libp2pCommand::Publish { topic: got, data })) if got == topic && data == vec![7]
         ));
     }
 }

@@ -41,21 +41,20 @@ where
     }
     for (left_index, left) in peers.iter().enumerate() {
         for right in peers.iter().skip(left_index.saturating_add(1)) {
-            let _ = net
-                .app(&left.id)?
-                .world()
-                .resource::<p2p::Libp2pCommandSender>()
-                .send(p2p::Libp2pCommand::AddKadPeer(right.clone()));
-            let _ = net
-                .app(&left.id)?
-                .world()
-                .resource::<p2p::Libp2pCommandSender>()
-                .send(p2p::Libp2pCommand::Dial(right.clone()));
-            let _ = net
-                .app(&right.id)?
-                .world()
-                .resource::<p2p::Libp2pCommandSender>()
-                .send(p2p::Libp2pCommand::AddKadPeer(left.clone()));
+            {
+                let app = net.app_mut(&left.id)?;
+                let mut link = app.world_mut().resource_mut::<p2p::Link<u8>>();
+                link.send(p2p::Command::Net(p2p::Libp2pCommand::AddKadPeer(
+                    right.clone(),
+                )));
+                link.send(p2p::Command::Net(p2p::Libp2pCommand::Dial(right.clone())));
+            }
+            net.app_mut(&right.id)?
+                .world_mut()
+                .resource_mut::<p2p::Link<u8>>()
+                .send(p2p::Command::Net(p2p::Libp2pCommand::AddKadPeer(
+                    left.clone(),
+                )));
         }
     }
     let all_connected = net.run_until(60, |net| {
