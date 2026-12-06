@@ -48,9 +48,6 @@ pub use basic::resources::{
 };
 pub use basic::structs::{DriverEnds, HistoryChunkId, HistoryManifest};
 
-mod swarm_channels;
-pub use swarm_channels::SwarmChannels;
-
 pub mod gossipsub_config;
 pub use gossipsub_config::GossipsubConfig;
 
@@ -64,12 +61,6 @@ pub use pending_commands::PendingCommands;
 
 pub mod pending_events;
 pub use pending_events::PendingEvents;
-
-pub mod ready_channel;
-pub use ready_channel::ReadyChannel;
-
-pub mod libp2p_event_channel;
-pub use libp2p_event_channel::Libp2pEventChannel;
 
 #[cfg(feature = "testing")]
 mod swarm_task_override;

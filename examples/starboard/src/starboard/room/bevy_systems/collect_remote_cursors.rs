@@ -9,7 +9,7 @@ use crate::starboard;
 
 pub fn collect_remote_cursors(
     status: Option<Res<DiscoveryState>>,
-    ready: Option<Res<p2p::ReadyChannel>>,
+    local_peer: Option<Res<p2p::LocalPeer>>,
     events: Option<ResMut<p2p::PendingEvents<starboard::room::CursorUpdate>>>,
     spectated: Query<&spectator::Spectated<starboard::canvas::Canvas>>,
     mut cursors: ResMut<starboard::room::RemoteCursors>,
@@ -17,7 +17,7 @@ pub fn collect_remote_cursors(
     mut shown_zones: Local<BTreeMap<spectator::SpectateSlot, identity::ZoneName>>,
 ) {
     let status = status.map(Res::into_inner);
-    let own = ready.and_then(|ready| ready.ready_rx.borrow().clone().map(|peer| peer.id));
+    let own = local_peer.and_then(|local_peer| (**local_peer).clone().map(|peer| peer.id));
     let own_zone = status
         .as_ref()
         .and_then(|status| status.room.as_ref())
@@ -163,19 +163,14 @@ mod tests {
         let mut app = App::new();
         app.add_plugins(MinimalPlugins);
         app.insert_resource(status);
-        app.init_resource::<p2p::ReadyChannel>();
+        app.insert_resource(p2p::LocalPeer(Some(identity::Peer {
+            id: identity::PeerId::from("peer-a"),
+            addrs: Vec::new(),
+        })));
         app.init_resource::<p2p::PendingEvents<starboard::room::CursorUpdate>>();
         app.init_resource::<starboard::room::RemoteCursors>();
         app.init_resource::<starboard::preview::SlotCursors>();
         app.add_systems(Update, collect_remote_cursors);
-        let _ = app
-            .world()
-            .resource::<p2p::ReadyChannel>()
-            .ready_tx
-            .send(Some(identity::Peer {
-                id: identity::PeerId::from("peer-a"),
-                addrs: Vec::new(),
-            }));
         app
     }
 

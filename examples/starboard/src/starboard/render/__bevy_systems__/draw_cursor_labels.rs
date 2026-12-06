@@ -7,7 +7,7 @@ use crate::starboard;
 
 pub fn draw_cursor_labels(
     state: Option<Res<DiscoveryState>>,
-    ready: Option<Res<p2p::ReadyChannel>>,
+    local_peer: Option<Res<p2p::LocalPeer>>,
     spectated: Query<&spectator::Spectated<starboard::canvas::Canvas>>,
     cursors: Query<
         (
@@ -23,9 +23,8 @@ pub fn draw_cursor_labels(
     >,
 ) {
     let state = state.map(Res::into_inner);
-    let me = ready
-        .map(Res::into_inner)
-        .and_then(|ready| ready.ready_rx.borrow().clone())
+    let me = local_peer
+        .and_then(|local_peer| (**local_peer).clone())
         .map(|me| me.id);
     let stream_zone = spectated
         .iter()

@@ -15,10 +15,9 @@ test tiers: `just test` skips `*_preview`, `just previews` renders 2 at a time, 
 - [x] 1a. Read-only plan: list every libp2p/tokio type used outside `p2p/` (direct_dial, replica_sync, spectator, peers, presence,
       plugin config). Start from `.local-run/orchestrator/2026-12-05-p2p-refactor/plan-step2-result.md` section 2.
 - [ ] 1b. One driver inbox instead of `tokio::broadcast` taps: net-engine drains driver events once per frame and fans them out
-      as Bevy `Message`s (`Libp2pEventChannel`, `DialEventTap`, spectator/replica taps go away).
+      as Bevy `Message`s (libp2p-event broadcast tap, `DialEventTap`, spectator/replica taps go away).
       Progress: 1b-1 `Libp2pEvent` Message + `LocalPeer` + `P2PSet::Poll` (543def2), 1b-2 peers (6e9d30a),
-      1b-3 direct_dial + `ObservedAddr` (750ef0d), 1b-4 replica_sync (5cbbf98). Left: 1b-5 spectator, 1b-6 lobby discovery,
-      1b-7 cleanup (delete `Libp2pEventChannel`, port testing helpers, starboard `ReadyChannel` readers).
+      1b-3 direct_dial + `ObservedAddr` (750ef0d), 1b-4 replica_sync (5cbbf98), 1b-7 cleanup (deleted libp2p-event/ready/swarm broadcast channels; testing helpers + starboard/examples read messages/resources). Left: 1b-5 spectator, 1b-6 lobby discovery.
 - [ ] 1b+. `Link`: trait `p2p::traits::Link` (send/drain) + Resource `p2p::Link<Payload>`; TokioLink in the driver, SimLink
       (Vec outbox/inbox, `drain()` = `mem::take`); merge the two command channels; drop DriverEnds/CommandSender/EventReceiver/
       Libp2pCommandSender.

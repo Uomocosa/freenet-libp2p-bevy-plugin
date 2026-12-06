@@ -98,11 +98,7 @@ pub fn dialable(peer: &identity::Peer) -> identity::Peer {
 }
 
 pub fn ready(app: &App) -> Option<identity::Peer> {
-    app.world()
-        .resource::<p2p::ReadyChannel>()
-        .ready_rx
-        .borrow()
-        .clone()
+    (**app.world().resource::<p2p::LocalPeer>()).clone()
 }
 
 pub fn wait_ready(app: &mut App) -> identity::Peer {
@@ -119,8 +115,8 @@ pub fn wait_ready(app: &mut App) -> identity::Peer {
 pub fn dial(app: &mut App, target: &identity::Peer) {
     let mut events = ConnectionEvents(
         app.world()
-            .resource::<p2p::Libp2pEventChannel>()
-            .subscribe(),
+            .resource::<Messages<p2p::Libp2pEvent>>()
+            .get_cursor(),
     );
     app.world()
         .resource::<p2p::Libp2pCommandSender>()

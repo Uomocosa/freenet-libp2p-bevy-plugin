@@ -43,8 +43,6 @@ impl<Payload: p2p::traits::Message> bevy::prelude::Plugin for P2PPlugin<Payload>
         app.add_message::<p2p::Libp2pEvent>();
         app.insert_resource(p2p::LocalPeer::default());
         app.insert_resource(p2p::ObservedAddr::default());
-        app.insert_resource(p2p::ReadyChannel::default());
-        app.insert_resource(p2p::Libp2pEventChannel::default());
         app.insert_resource(p2p::CommandSender(cmd_tx));
         app.insert_resource(p2p::EventReceiver(Mutex::new(Some(event_rx))));
         app.insert_resource(p2p::Libp2pCommandSender(libp2p_tx));
@@ -96,12 +94,6 @@ mod tests {
                 .get_resource::<Messages<p2p::Libp2pCommand>>()
                 .is_some()
         );
-        assert!(
-            app.world()
-                .get_resource::<p2p::Libp2pEventChannel>()
-                .is_some()
-        );
-        assert!(app.world().get_resource::<p2p::ReadyChannel>().is_some());
         assert!(
             app.world()
                 .get_resource::<Messages<p2p::Libp2pEvent>>()

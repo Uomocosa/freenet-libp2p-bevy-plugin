@@ -7,8 +7,6 @@ pub fn poll_p2p_events<Payload: p2p::traits::Message>(
     mut commands: ResMut<p2p::PendingCommands<Payload>>,
     command_channel: Res<p2p::CommandSender<Payload>>,
     event_channel: Res<p2p::EventReceiver<Payload>>,
-    ready: Option<Res<p2p::ReadyChannel>>,
-    libp2p_events: Option<Res<p2p::Libp2pEventChannel>>,
     mut local_peer: ResMut<p2p::LocalPeer>,
     mut observed_addr: ResMut<p2p::ObservedAddr>,
     mut libp2p_event_messages: MessageWriter<p2p::Libp2pEvent>,
@@ -39,26 +37,6 @@ pub fn poll_p2p_events<Payload: p2p::traits::Message>(
                 tracing::warn!("p2p error: {message}");
             }
             _ => {}
-        }
-    }
-    if let Some(ready) = ready {
-        for event in &drained {
-            match event {
-                p2p::Event::Libp2p(p2p::Libp2pEvent::Ready(me)) => {
-                    ready.ready_tx.send_replace(Some(me.clone()));
-                }
-                p2p::Event::Libp2p(p2p::Libp2pEvent::ObservedAddr(addr)) => {
-                    ready.observed_tx.send_replace(Some(vec![addr.clone()]));
-                }
-                _ => {}
-            }
-        }
-    }
-    if let Some(libp2p_events) = libp2p_events {
-        for event in &drained {
-            if let p2p::Event::Libp2p(libp2p_event) = event {
-                libp2p_events.send(libp2p_event.clone());
-            }
         }
     }
     for event in &drained {

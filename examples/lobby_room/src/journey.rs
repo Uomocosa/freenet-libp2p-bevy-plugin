@@ -60,12 +60,10 @@ mod tests {
         app.init_resource::<discovery::LobbyRows>();
         app.init_resource::<discovery::RoomFriendNames>();
         app.init_resource::<discovery::RoomRoster>();
-        let ready_channel = p2p::ReadyChannel::default();
-        ready_channel.ready_tx.send_replace(Some(identity::Peer {
+        app.insert_resource(p2p::LocalPeer(Some(identity::Peer {
             id: identity::PeerId::from("me"),
             addrs: Vec::new(),
-        }));
-        app.insert_resource(ready_channel);
+        })));
         app.add_plugins((
             ui::discovery::LobbyRoomUiPlugin,
             ui::discovery::PreviewFriendsCardPlugin,

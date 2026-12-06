@@ -66,7 +66,6 @@ pub mod screen_capture;
 pub mod sealed;
 pub mod session_gate;
 pub mod spectator_state;
-pub mod swarm_channels;
 pub mod swarm_loop_state;
 #[cfg(feature = "testing")]
 pub mod swarm_task_override;
