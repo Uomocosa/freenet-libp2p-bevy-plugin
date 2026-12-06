@@ -56,10 +56,12 @@ test tiers: `just test` skips `*_preview`, `just previews` renders 2 at a time, 
 - [ ] 4a. Vocabulary phrases for sim scenarios (`ALICE.joins(zone)`, `partition([A],[B])`, `net.run_until(..)`), applied by
       rewriting the existing sim tests (they are verbose: see `src/testing/__fakes__/sim/net.rs` tests).
 - [ ] 4b. Port more fake-network tests to the sim (lobby discovery/peek scenarios first).
-- [ ] 4c. **Investigate `FakeNetworkServer` / `SwarmTaskOverride` (TCP fake):** list what still uses it (lobby e2e, BRP tests),
-      whether the sim covers each case, and decide: remove it, or keep it as the slow tier. Write the decision here.
+- [x] 4c. **Investigate `FakeNetworkServer` / `SwarmTaskOverride` (TCP fake):** decision (2026-12-06): KEEP the TCP fake for
+      the e2e/BRP/UI tier (`starboard_e2e` / `lobby_room_e2e` / input-fidelity). The in-process sim is decoupled from
+      `SwarmTaskOverride` (maps moved to `testing::FakeWire`); full removal only once the e2e fake tier is retired (step 8).
 - [ ] 4d. Run the real-network e2e tier (mainnet, Windows runner) after the big moves (first run on libp2p 0.56).
-- [ ] 4f. TCP tests -> sim now that 1b+ landed. (Done: `worker_threads = 2` + nextest `network` group of 4, 047e9ca.)
+- [x] 4f. TCP tests -> sim now that 1b+ landed. 10 tests ported to the sim, 1 duplicate deleted, 2 real transport/kad tests
+      kept in the fast suite, 29 e2e stay `#[ignore]`; commits 169e762, 8c2e47f, 0d38827, 2c642cc, b78ca92, 2539adf, 859d14a, this one.
 - [ ] 4e. Look at the 5 slow starboard preview tests (60-185 s each, pre-existing): options to speed them up.
 
 ## 5. Verdigris p2p (branch `verdigris-p2p`), not blocked by engine work

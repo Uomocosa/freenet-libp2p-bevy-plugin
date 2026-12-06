@@ -13,7 +13,7 @@ pub fn step<Payload: p2p::traits::Message>(net: &mut testing::sim::Net<Payload>)
     for (peer_id, peer) in &mut net.peers {
         for command in peer.endpoint.link.take_outbox() {
             let mut command_errors = Vec::new();
-            let frame = p2p::SwarmTaskOverride::<Payload>::command_frame_for(
+            let frame = testing::FakeWire::command_frame_for(
                 &mut peer.endpoint.zones,
                 &mut command_errors,
                 command,

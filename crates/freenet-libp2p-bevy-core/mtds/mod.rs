@@ -18,6 +18,8 @@ pub mod fake_network_plugin;
 #[cfg(feature = "testing")]
 pub mod fake_network_server;
 #[cfg(feature = "testing")]
+pub mod fake_wire;
+#[cfg(feature = "testing")]
 pub mod fake_wire_framing;
 #[cfg(all(feature = "testing", feature = "e2e-harness"))]
 pub mod git_hub_checkpoint_board;

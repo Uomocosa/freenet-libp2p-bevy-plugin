@@ -8,7 +8,7 @@ pub fn command_frame_for<Payload: p2p::traits::Message>(
 ) -> Option<testing::FakeWireClientFrame> {
     match cmd {
         p2p::Command::Net(command) => {
-            p2p::SwarmTaskOverride::<Payload>::track_zone(&command, subscriptions);
+            testing::FakeWire::track_zone(&command, subscriptions);
             Some(testing::FakeWireClientFrame::NetCommand(command))
         }
         p2p::Command::PublishInJoinedZone { payload } => {

@@ -1,6 +1,5 @@
 use bevy::prelude::App;
 
-use crate::mtds;
 use crate::p2p;
 use crate::testing;
 
@@ -11,7 +10,7 @@ pub struct NetPeer<Payload: p2p::traits::Message> {
 
 impl<Payload: p2p::traits::Message> NetPeer<Payload> {
     pub fn receive(&mut self, at_step: u64, event: p2p::Libp2pEvent) {
-        let event = mtds::swarm_task_override::server_event::<Payload>(&self.endpoint.zones, event);
+        let event = testing::FakeWire::server_event::<Payload>(&self.endpoint.zones, event);
         self.endpoint.enqueue(at_step, event);
     }
 

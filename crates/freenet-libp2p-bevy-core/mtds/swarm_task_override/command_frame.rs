@@ -8,7 +8,7 @@ pub fn command_frame<Payload: p2p::traits::Message>(
     cmd: p2p::Command<Payload>,
 ) -> Option<testing::FakeWireClientFrame> {
     let _ = task.orchestrator_port;
-    p2p::SwarmTaskOverride::<Payload>::command_frame_for(subscriptions, events, cmd)
+    testing::FakeWire::command_frame_for(subscriptions, events, cmd)
 }
 
 #[cfg(test)]

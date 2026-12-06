@@ -62,6 +62,7 @@ pub use fakes::fake_machine_state::FakeMachineState;
 pub use fakes::fake_network_server::FakeNetworkServer;
 pub use fakes::fake_replica::FakeReplica;
 pub use fakes::fake_task_handles::FakeTaskHandles;
+pub use fakes::fake_wire::FakeWire;
 pub use fakes::fake_wire_framing::FakeWireFraming;
 pub use fakes::no_fake_network_kit::NoFakeNetworkKit;
 pub(crate) use fakes::orchestrator_shared;

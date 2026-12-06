@@ -1,4 +1,5 @@
 use crate::p2p;
+use crate::testing;
 
 pub fn handle_server_event<Payload: p2p::traits::Message>(
     task: &p2p::SwarmTaskOverride<Payload>,
@@ -8,10 +9,7 @@ pub fn handle_server_event<Payload: p2p::traits::Message>(
 ) {
     let _ = task.orchestrator_port;
     events
-        .send(p2p::SwarmTaskOverride::<Payload>::server_event(
-            subscriptions,
-            event,
-        ))
+        .send(testing::FakeWire::server_event(subscriptions, event))
         .ok();
 }
 
