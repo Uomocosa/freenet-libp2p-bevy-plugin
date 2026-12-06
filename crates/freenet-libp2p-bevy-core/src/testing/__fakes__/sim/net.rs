@@ -115,14 +115,13 @@ mod tests {
             .send(p2p::Libp2pCommand::Dial(b.clone()))
             .expect("dial");
         assert!(net.run_until(10, |net| net.router.router.joined_zones.len() == 2));
-        net.app(&a.id)
+        net.app_mut(&a.id)
             .expect("a")
-            .world()
-            .resource::<p2p::CommandSender<testing::DummyMessage>>()
+            .world_mut()
+            .resource_mut::<p2p::Link<testing::DummyMessage>>()
             .send(p2p::Command::PublishInJoinedZone {
                 payload: testing::DummyMessage(42),
-            })
-            .expect("publish");
+            });
         assert!(net.run_until(
             50,
             |net| testing::zone_message_count::<testing::DummyMessage>(
@@ -160,14 +159,13 @@ mod tests {
             .expect("dial");
         assert!(net.run_until(10, |net| net.router.router.joined_zones.len() == 2));
         net.router.links.partition(&a.id, &b.id);
-        net.app(&a.id)
+        net.app_mut(&a.id)
             .expect("a")
-            .world()
-            .resource::<p2p::CommandSender<testing::DummyMessage>>()
+            .world_mut()
+            .resource_mut::<p2p::Link<testing::DummyMessage>>()
             .send(p2p::Command::PublishInJoinedZone {
                 payload: testing::DummyMessage(42),
-            })
-            .expect("publish");
+            });
         assert!(!net.run_until(
             50,
             |net| testing::zone_message_count::<testing::DummyMessage>(
@@ -176,14 +174,13 @@ mod tests {
             ) > 0
         ));
         net.router.links.heal(&a.id, &b.id);
-        net.app(&a.id)
+        net.app_mut(&a.id)
             .expect("a")
-            .world()
-            .resource::<p2p::CommandSender<testing::DummyMessage>>()
+            .world_mut()
+            .resource_mut::<p2p::Link<testing::DummyMessage>>()
             .send(p2p::Command::PublishInJoinedZone {
                 payload: testing::DummyMessage(43),
-            })
-            .expect("publish");
+            });
         assert!(net.run_until(
             50,
             |net| testing::zone_message_count::<testing::DummyMessage>(

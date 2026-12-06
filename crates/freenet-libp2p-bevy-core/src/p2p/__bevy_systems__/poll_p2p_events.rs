@@ -5,29 +5,15 @@ use crate::p2p;
 pub fn poll_p2p_events<Payload: p2p::traits::Message>(
     mut events: ResMut<p2p::PendingEvents<Payload>>,
     mut commands: ResMut<p2p::PendingCommands<Payload>>,
-    command_channel: Res<p2p::CommandSender<Payload>>,
-    event_channel: Res<p2p::EventReceiver<Payload>>,
+    mut link: ResMut<p2p::Link<Payload>>,
     mut local_peer: ResMut<p2p::LocalPeer>,
     mut observed_addr: ResMut<p2p::ObservedAddr>,
     mut libp2p_event_messages: MessageWriter<p2p::Libp2pEvent>,
 ) {
-    let command_channel = command_channel.into_inner();
-    let event_channel = event_channel.into_inner();
     for command in commands.take_all() {
-        command_channel.send(command).ok();
+        link.send(command);
     }
-    let drained = event_channel.lock().map_or_else(
-        |_| Vec::new(),
-        |mut guard| {
-            let mut drained = Vec::new();
-            if let Some(rx) = guard.as_mut() {
-                while let Ok(event) = rx.try_recv() {
-                    drained.push(event);
-                }
-            }
-            drained
-        },
-    );
+    let drained = link.drain();
     for event in &drained {
         match event {
             p2p::Event::Libp2p(p2p::Libp2pEvent::Ready(me)) => {

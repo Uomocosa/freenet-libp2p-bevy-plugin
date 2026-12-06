@@ -36,6 +36,10 @@ impl<Payload: p2p::traits::Message> bevy::prelude::Plugin for P2PPlugin<Payload>
                     keypair: self.runner_keypair(),
                 }),
             };
+        app.insert_resource(p2p::Link::<Payload>(Box::new(p2p::TokioLink {
+            commands: cmd_tx,
+            events: Mutex::new(Some(event_rx)),
+        })));
         driver.start(ends, app);
         app.insert_resource(p2p::PendingEvents::<Payload>::default());
         app.insert_resource(p2p::PendingCommands::<Payload>::default());
@@ -43,8 +47,6 @@ impl<Payload: p2p::traits::Message> bevy::prelude::Plugin for P2PPlugin<Payload>
         app.add_message::<p2p::Libp2pEvent>();
         app.insert_resource(p2p::LocalPeer::default());
         app.insert_resource(p2p::ObservedAddr::default());
-        app.insert_resource(p2p::CommandSender(cmd_tx));
-        app.insert_resource(p2p::EventReceiver(Mutex::new(Some(event_rx))));
         app.insert_resource(p2p::Libp2pCommandSender(libp2p_tx));
         app.add_systems(
             PreUpdate,
@@ -87,6 +89,11 @@ mod tests {
         assert!(
             app.world()
                 .get_resource::<p2p::PendingEvents<testing::DummyMessage>>()
+                .is_some()
+        );
+        assert!(
+            app.world()
+                .get_resource::<p2p::Link<testing::DummyMessage>>()
                 .is_some()
         );
         assert!(
@@ -327,7 +334,7 @@ mod build_plugin_tests {
         );
         assert!(
             app.world()
-                .get_resource::<p2p::CommandSender<testing::DummyMessage>>()
+                .get_resource::<p2p::Link<testing::DummyMessage>>()
                 .is_some()
         );
         assert!(
