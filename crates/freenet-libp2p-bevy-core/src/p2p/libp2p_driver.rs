@@ -1,5 +1,8 @@
+use std::sync::Mutex;
+
 use bevy::prelude::App;
 
+use crate::identity;
 use crate::p2p;
 
 pub struct Libp2pDriver {
@@ -8,9 +11,19 @@ pub struct Libp2pDriver {
 }
 
 impl<Payload: p2p::traits::Message> p2p::traits::SwarmDriver<Payload> for Libp2pDriver {
-    fn start(self: Box<Self>, ends: p2p::DriverEnds<Payload>, _app: &mut App) {
+    fn start(self: Box<Self>, _game: identity::GameId, app: &mut App) {
         let Self { config, keypair } = *self;
-        let _runner = config.spawn_runner::<Payload>(ends.commands, ends.events, keypair);
+        let ((commands, command_rx), (event_tx, event_rx)) = (
+            tokio::sync::mpsc::unbounded_channel::<p2p::Command<Payload>>(),
+            tokio::sync::mpsc::unbounded_channel::<p2p::Event<Payload>>(),
+        );
+        let _ = (
+            app.insert_resource(p2p::Link::<Payload>(Box::new(p2p::TokioLink {
+                commands,
+                events: Mutex::new(Some(event_rx)),
+            }))),
+            config.spawn_runner::<Payload>(command_rx, event_tx, keypair),
+        );
     }
 }
 

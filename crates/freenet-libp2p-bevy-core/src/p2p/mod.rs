@@ -44,7 +44,7 @@ pub use basic::enums::{
 pub use basic::messages::Libp2pEvent;
 pub use basic::newtypes::{ChunkIndex, ContentHash, HistoryByteCount, ReplyId};
 pub use basic::resources::{DriverOverride, Link, LocalPeer, ObservedAddr};
-pub use basic::structs::{DriverEnds, HistoryChunkId, HistoryManifest};
+pub use basic::structs::{HistoryChunkId, HistoryManifest};
 
 pub mod gossipsub_config;
 pub use gossipsub_config::GossipsubConfig;

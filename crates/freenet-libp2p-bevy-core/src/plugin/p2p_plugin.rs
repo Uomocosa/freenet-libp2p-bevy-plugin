@@ -6,7 +6,6 @@ use crate::p2p;
 use crate::peers;
 use crate::plugin;
 use bevy::prelude::*;
-use std::sync::Mutex;
 
 #[derive(Deref)]
 pub struct P2PPlugin<Payload: p2p::traits::Message>(pub plugin::Config<Payload>);
@@ -14,13 +13,6 @@ pub struct P2PPlugin<Payload: p2p::traits::Message>(pub plugin::Config<Payload>)
 #[rustfmt::skip]
 impl<Payload: p2p::traits::Message> bevy::prelude::Plugin for P2PPlugin<Payload> {
     fn build(&self, app: &mut App) {
-        let (cmd_tx, cmd_rx) = tokio::sync::mpsc::unbounded_channel();
-        let (event_tx, event_rx) = tokio::sync::mpsc::unbounded_channel();
-        let ends = p2p::DriverEnds {
-            commands: cmd_rx,
-            events: event_tx,
-            game: self.game.clone(),
-        };
         let driver: Box<dyn p2p::traits::SwarmDriver<Payload>> =
             match app.world_mut().remove_resource::<p2p::DriverOverride<Payload>>() {
                 Some(p2p::DriverOverride(driver)) => driver,
@@ -34,11 +26,7 @@ impl<Payload: p2p::traits::Message> bevy::prelude::Plugin for P2PPlugin<Payload>
                     keypair: self.runner_keypair(),
                 }),
             };
-        app.insert_resource(p2p::Link::<Payload>(Box::new(p2p::TokioLink {
-            commands: cmd_tx,
-            events: Mutex::new(Some(event_rx)),
-        })));
-        driver.start(ends, app);
+        driver.start(self.game.clone(), app);
         app.insert_resource(p2p::PendingEvents::<Payload>::default());
         app.insert_resource(p2p::PendingCommands::<Payload>::default());
         app.add_message::<p2p::Libp2pCommand>();

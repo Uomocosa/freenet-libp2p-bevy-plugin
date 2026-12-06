@@ -1,4 +1,5 @@
 use std::marker::PhantomData;
+use std::sync::Mutex;
 
 use atomic_delegate_macros::atomic_delegates;
 use bevy::prelude::App;
@@ -18,8 +19,18 @@ pub struct SwarmTaskOverride<Payload> {
 impl<Payload: p2p::traits::Message> p2p::traits::SwarmDriver<Payload>
     for SwarmTaskOverride<Payload>
 {
-    fn start(self: Box<Self>, ends: p2p::DriverEnds<Payload>, app: &mut App) {
-        let handle = self.spawn_fake_swarm_task(ends.commands, ends.events, ends.game);
+    fn start(self: Box<Self>, game: identity::GameId, app: &mut App) {
+        let ((commands, command_rx), (event_tx, event_rx)) = (
+            tokio::sync::mpsc::unbounded_channel::<p2p::Command<Payload>>(),
+            tokio::sync::mpsc::unbounded_channel::<p2p::Event<Payload>>(),
+        );
+        let handle = {
+            app.insert_resource(p2p::Link::<Payload>(Box::new(p2p::TokioLink {
+                commands,
+                events: Mutex::new(Some(event_rx)),
+            })));
+            self.spawn_fake_swarm_task(command_rx, event_tx, game)
+        };
         if let Some(mut handles) = app
             .world_mut()
             .get_resource_mut::<testing::FakeTaskHandles>()

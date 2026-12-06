@@ -1,6 +1,7 @@
 use bevy::prelude::App;
 use derive_more::Deref;
 
+use crate::identity;
 use crate::p2p;
 use crate::testing;
 
@@ -8,14 +9,11 @@ use crate::testing;
 pub struct Driver<Payload: p2p::traits::Message>(pub testing::EndpointSlot<Payload>);
 
 impl<Payload: p2p::traits::Message> p2p::traits::SwarmDriver<Payload> for Driver<Payload> {
-    fn start(self: Box<Self>, ends: p2p::DriverEnds<Payload>, app: &mut App) {
+    fn start(self: Box<Self>, game: identity::GameId, app: &mut App) {
         let link = testing::sim::Link::<Payload>::default();
         app.insert_resource(p2p::Link::<Payload>(Box::new(link.clone())));
         if let Ok(mut slot) = self.lock() {
-            *slot = Some(testing::sim::Endpoint {
-                link,
-                game: ends.game,
-            });
+            *slot = Some(testing::sim::Endpoint { link, game });
         }
     }
 }
