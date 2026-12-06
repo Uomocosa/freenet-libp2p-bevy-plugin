@@ -118,10 +118,11 @@ pub fn dial(app: &mut App, target: &identity::Peer) {
             .resource::<Messages<p2p::Libp2pEvent>>()
             .get_cursor(),
     );
-    app.world()
-        .resource::<p2p::Libp2pCommandSender>()
-        .send(p2p::Libp2pCommand::Dial(dialable(target)))
-        .expect("dial");
+    app.world_mut()
+        .resource_mut::<p2p::Link<starboard::room::CursorUpdate>>()
+        .send(p2p::Command::Net(p2p::Libp2pCommand::Dial(dialable(
+            target,
+        ))));
     events.wait_connected(app, &target.id);
 }
 

@@ -39,6 +39,7 @@ impl<Payload: p2p::traits::Message> bevy::prelude::Plugin for P2PPlugin<Payload>
         app.insert_resource(p2p::Link::<Payload>(Box::new(p2p::TokioLink {
             commands: cmd_tx,
             events: Mutex::new(Some(event_rx)),
+            _libp2p_command_sender_keepalive: libp2p_tx,
         })));
         driver.start(ends, app);
         app.insert_resource(p2p::PendingEvents::<Payload>::default());
@@ -47,12 +48,14 @@ impl<Payload: p2p::traits::Message> bevy::prelude::Plugin for P2PPlugin<Payload>
         app.add_message::<p2p::Libp2pEvent>();
         app.insert_resource(p2p::LocalPeer::default());
         app.insert_resource(p2p::ObservedAddr::default());
-        app.insert_resource(p2p::Libp2pCommandSender(libp2p_tx));
         app.add_systems(
             PreUpdate,
             p2p::bevy_systems::poll_p2p_events::<Payload>.in_set(p2p::P2PSet::Poll),
         );
-        app.add_systems(Last, p2p::bevy_systems::send_libp2p_commands);
+        app.add_systems(
+            Last,
+            p2p::bevy_systems::send_libp2p_commands::<Payload>.in_set(p2p::P2PSet::Send),
+        );
         app.add_plugins(peers::TrackingPlugin);
     }
 }
@@ -335,11 +338,6 @@ mod build_plugin_tests {
         assert!(
             app.world()
                 .get_resource::<p2p::Link<testing::DummyMessage>>()
-                .is_some()
-        );
-        assert!(
-            app.world()
-                .get_resource::<p2p::Libp2pCommandSender>()
                 .is_some()
         );
     }

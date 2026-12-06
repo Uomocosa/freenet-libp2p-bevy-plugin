@@ -115,7 +115,7 @@ impl bevy::prelude::Plugin for Plugin {
         app.configure_sets(
             Last,
             StateMachineSystems::perform_outputs::<discovery::state_machine::DiscoveryState>()
-                .before(p2p::bevy_systems::send_libp2p_commands),
+                .before(p2p::P2PSet::Send),
         );
         self.spawn_lobby_task(app);
     }
@@ -183,8 +183,9 @@ mod build_plugin_tests {
     #[tokio::test]
     async fn joining_a_room_subscribes_the_swarm_to_the_room_topic() {
         let mut app = testing::discovery_app_with_swarm();
-        let (tx, mut rx) = tokio::sync::mpsc::unbounded_channel();
-        app.insert_resource(p2p::Libp2pCommandSender(tx));
+        let link = freenet_libp2p_bevy_core::testing::sim::Link::<u8>::default();
+        let mut link_handle = link.clone();
+        app.insert_resource(p2p::Link::<u8>(Box::new(link)));
         let peer = identity::Peer {
             id: identity::PeerId::from("me"),
             addrs: vec![identity::PeerAddr::from("/ip4/1.2.3.4/tcp/4001")],
@@ -201,10 +202,11 @@ mod build_plugin_tests {
         app.update();
         app.update();
         let mut saw_subscribe = false;
-        while let Ok(command) = rx.try_recv() {
+        for command in link_handle.take_outbox() {
             if matches!(
                 &command,
-                p2p::Libp2pCommand::SubscribeZone { zone: joined } if *joined == *room
+                p2p::Command::Net(p2p::Libp2pCommand::SubscribeZone { zone: joined })
+                    if *joined == *room
             ) {
                 saw_subscribe = true;
             }
@@ -253,8 +255,9 @@ mod build_plugin_tests {
         *app.world_mut().resource_mut::<p2p::LocalPeer>() = p2p::LocalPeer(Some(peer));
         app.update();
         app.update();
-        let (tx, mut rx) = tokio::sync::mpsc::unbounded_channel();
-        app.insert_resource(p2p::Libp2pCommandSender(tx));
+        let link = freenet_libp2p_bevy_core::testing::sim::Link::<u8>::default();
+        let mut link_handle = link.clone();
+        app.insert_resource(p2p::Link::<u8>(Box::new(link)));
         app.world_mut()
             .resource_mut::<Messages<discovery::state_machine::Input>>()
             .write(discovery::state_machine::Input::Libp2pEvent(
@@ -266,8 +269,11 @@ mod build_plugin_tests {
         app.update();
         app.update();
         let mut measurements = 0;
-        while let Ok(command) = rx.try_recv() {
-            if command == p2p::Libp2pCommand::MeasureHistoryStore {
+        for command in link_handle.take_outbox() {
+            if matches!(
+                command,
+                p2p::Command::Net(p2p::Libp2pCommand::MeasureHistoryStore)
+            ) {
                 measurements += 1;
             }
         }
@@ -302,15 +308,17 @@ mod build_plugin_tests {
             .resource_mut::<discovery::state_machine::DiscoveryState>()
             .connected
             .insert(alice.clone());
-        let (cmd_tx, mut cmd_rx) = tokio::sync::mpsc::unbounded_channel();
-        app.insert_resource(p2p::Libp2pCommandSender(cmd_tx));
+        let link = freenet_libp2p_bevy_core::testing::sim::Link::<u8>::default();
+        let mut link_handle = link.clone();
+        app.insert_resource(p2p::Link::<u8>(Box::new(link)));
         app.world_mut().write_message(AppExit::Success);
         app.update();
         let mut saw_handshake = false;
-        while let Ok(command) = cmd_rx.try_recv() {
+        for command in link_handle.take_outbox() {
             if matches!(
                 &command,
-                p2p::Libp2pCommand::PeerExchange { peer_id, .. } if *peer_id == alice
+                p2p::Command::Net(p2p::Libp2pCommand::PeerExchange { peer_id, .. })
+                    if *peer_id == alice
             ) {
                 saw_handshake = true;
             }

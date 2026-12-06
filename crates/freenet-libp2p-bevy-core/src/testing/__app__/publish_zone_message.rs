@@ -25,9 +25,11 @@ mod tests {
         let mut app = testing::TestApp::new();
         let (commands, mut command_receiver) = tokio::sync::mpsc::unbounded_channel();
         let (_events, event_receiver) = tokio::sync::mpsc::unbounded_channel();
+        let (libp2p_tx, _libp2p_rx) = tokio::sync::mpsc::unbounded_channel();
         app.insert_resource(p2p::Link::<u8>(Box::new(p2p::TokioLink {
             commands,
             events: std::sync::Mutex::new(Some(event_receiver)),
+            _libp2p_command_sender_keepalive: libp2p_tx,
         })));
         let topic = identity::Topic::from("topic");
         publish_zone_message(&mut app, &topic, &[7]);

@@ -39,9 +39,11 @@ mod tests {
         app.add_message::<p2p::Libp2pEvent>();
         let (commands, mut command_receiver) = tokio::sync::mpsc::unbounded_channel();
         let (_events, event_receiver) = tokio::sync::mpsc::unbounded_channel();
+        let (libp2p_tx, _libp2p_rx) = tokio::sync::mpsc::unbounded_channel();
         app.insert_resource(p2p::Link::<u8>(Box::new(p2p::TokioLink {
             commands,
             events: std::sync::Mutex::new(Some(event_receiver)),
+            _libp2p_command_sender_keepalive: libp2p_tx,
         })));
         let peer = testing::peer("a", &[]);
         assert!(!connect_and_seed_kad(&mut app, &peer, 1, Duration::ZERO));

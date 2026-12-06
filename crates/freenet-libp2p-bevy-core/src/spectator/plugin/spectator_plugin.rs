@@ -287,10 +287,12 @@ mod tests {
             ),
             "the second spectator never connected"
         );
-        let _ = player
-            .world()
-            .resource::<p2p::Libp2pCommandSender>()
-            .send(p2p::Libp2pCommand::AddKadPeer(second_peer));
+        player
+            .world_mut()
+            .resource_mut::<p2p::Link<u8>>()
+            .send(p2p::Command::Net(p2p::Libp2pCommand::AddKadPeer(
+                second_peer,
+            )));
         second
             .world_mut()
             .spawn((peers::Peer::from(second_raw.id), peers::Me));

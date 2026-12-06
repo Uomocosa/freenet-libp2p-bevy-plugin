@@ -103,17 +103,17 @@ mod tests {
         for peer in [&a, &b] {
             let app = net.app_mut(&peer.id).expect("app");
             testing::join_player(app, &zone, &p2p::HistoryKeyPrefix::from("prefix"));
-            app.world()
-                .resource::<p2p::Libp2pCommandSender>()
-                .send(p2p::Libp2pCommand::SubscribeZone { zone: zone.clone() })
-                .expect("subscribe");
+            app.world_mut()
+                .resource_mut::<p2p::Link<testing::DummyMessage>>()
+                .send(p2p::Command::Net(p2p::Libp2pCommand::SubscribeZone {
+                    zone: zone.clone(),
+                }));
         }
-        net.app(&a.id)
+        net.app_mut(&a.id)
             .expect("a")
-            .world()
-            .resource::<p2p::Libp2pCommandSender>()
-            .send(p2p::Libp2pCommand::Dial(b.clone()))
-            .expect("dial");
+            .world_mut()
+            .resource_mut::<p2p::Link<testing::DummyMessage>>()
+            .send(p2p::Command::Net(p2p::Libp2pCommand::Dial(b.clone())));
         assert!(net.run_until(10, |net| net.router.router.joined_zones.len() == 2));
         net.app_mut(&a.id)
             .expect("a")
@@ -146,17 +146,17 @@ mod tests {
         for peer in [&a, &b] {
             let app = net.app_mut(&peer.id).expect("app");
             testing::join_player(app, &zone, &p2p::HistoryKeyPrefix::from("prefix"));
-            app.world()
-                .resource::<p2p::Libp2pCommandSender>()
-                .send(p2p::Libp2pCommand::SubscribeZone { zone: zone.clone() })
-                .expect("subscribe");
+            app.world_mut()
+                .resource_mut::<p2p::Link<testing::DummyMessage>>()
+                .send(p2p::Command::Net(p2p::Libp2pCommand::SubscribeZone {
+                    zone: zone.clone(),
+                }));
         }
-        net.app(&a.id)
+        net.app_mut(&a.id)
             .expect("a")
-            .world()
-            .resource::<p2p::Libp2pCommandSender>()
-            .send(p2p::Libp2pCommand::Dial(b.clone()))
-            .expect("dial");
+            .world_mut()
+            .resource_mut::<p2p::Link<testing::DummyMessage>>()
+            .send(p2p::Command::Net(p2p::Libp2pCommand::Dial(b.clone())));
         assert!(net.run_until(10, |net| net.router.router.joined_zones.len() == 2));
         net.router.links.partition(&a.id, &b.id);
         net.app_mut(&a.id)

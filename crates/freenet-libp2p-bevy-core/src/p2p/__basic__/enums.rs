@@ -8,6 +8,7 @@ use crate::replica_sync;
 #[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum P2PSet {
     Poll,
+    Send,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

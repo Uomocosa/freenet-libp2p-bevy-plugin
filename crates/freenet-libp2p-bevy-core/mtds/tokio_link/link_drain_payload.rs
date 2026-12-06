@@ -26,9 +26,11 @@ mod tests {
     fn test_usage() {
         let (commands, _receiver) = tokio::sync::mpsc::unbounded_channel();
         let (sent, events) = tokio::sync::mpsc::unbounded_channel::<p2p::Event<()>>();
+        let (libp2p_tx, _libp2p_rx) = tokio::sync::mpsc::unbounded_channel();
         let link = p2p::TokioLink {
             commands,
             events: std::sync::Mutex::new(Some(events)),
+            _libp2p_command_sender_keepalive: libp2p_tx,
         };
         sent.send(p2p::Event::Error("boom".to_string())).ok();
         let drained = link_drain_payload(&link);
