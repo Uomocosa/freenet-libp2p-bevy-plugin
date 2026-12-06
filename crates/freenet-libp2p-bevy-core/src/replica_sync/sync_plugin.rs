@@ -182,15 +182,12 @@ mod build_plugin_tests {
         );
     }
 
-    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-    async fn drive_reads_libp2p_event_messages() {
+    #[test]
+    fn drive_reads_libp2p_event_messages() {
         let game = identity::GameId::from("game");
         let mut app = App::new();
         app.add_plugins(MinimalPlugins);
-        app.add_plugins(plugin::P2PPlugin(
-            plugin::Config::<u8>::new(p2p::TransportMode::Both, p2p::MdnsMode::Disabled)
-                .with_game(game.clone()),
-        ));
+        app.add_message::<p2p::NetCommand>();
         app.add_plugins(replica_sync::SyncPlugin::<testing::KeyValueReplica>::new(
             game,
         ));
@@ -238,15 +235,12 @@ mod build_plugin_tests {
         );
     }
 
-    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-    async fn write_ops_applies_pending_ops_to_the_replica() {
+    #[test]
+    fn write_ops_applies_pending_ops_to_the_replica() {
         let game = identity::GameId::from("game");
         let mut app = App::new();
         app.add_plugins(MinimalPlugins);
-        app.add_plugins(plugin::P2PPlugin(
-            plugin::Config::<u8>::new(p2p::TransportMode::Both, p2p::MdnsMode::Disabled)
-                .with_game(game.clone()),
-        ));
+        app.add_message::<p2p::NetCommand>();
         app.add_plugins(replica_sync::SyncPlugin::<testing::KeyValueReplica>::new(
             game,
         ));
