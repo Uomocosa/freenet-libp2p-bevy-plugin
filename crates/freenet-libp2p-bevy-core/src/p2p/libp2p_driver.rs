@@ -10,12 +10,7 @@ pub struct Libp2pDriver {
 impl<Payload: p2p::traits::Message> p2p::traits::SwarmDriver<Payload> for Libp2pDriver {
     fn start(self: Box<Self>, ends: p2p::DriverEnds<Payload>, _app: &mut App) {
         let Self { config, keypair } = *self;
-        let _runner = config.spawn_runner::<Payload>(
-            ends.commands,
-            ends.libp2p_commands,
-            ends.events,
-            keypair,
-        );
+        let _runner = config.spawn_runner::<Payload>(ends.commands, ends.events, keypair);
     }
 }
 

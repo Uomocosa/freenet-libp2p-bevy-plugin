@@ -15,11 +15,9 @@ pub struct P2PPlugin<Payload: p2p::traits::Message>(pub plugin::Config<Payload>)
 impl<Payload: p2p::traits::Message> bevy::prelude::Plugin for P2PPlugin<Payload> {
     fn build(&self, app: &mut App) {
         let (cmd_tx, cmd_rx) = tokio::sync::mpsc::unbounded_channel();
-        let (libp2p_tx, libp2p_rx) = tokio::sync::mpsc::unbounded_channel();
         let (event_tx, event_rx) = tokio::sync::mpsc::unbounded_channel();
         let ends = p2p::DriverEnds {
             commands: cmd_rx,
-            libp2p_commands: libp2p_rx,
             events: event_tx,
             game: self.game.clone(),
         };
@@ -39,7 +37,6 @@ impl<Payload: p2p::traits::Message> bevy::prelude::Plugin for P2PPlugin<Payload>
         app.insert_resource(p2p::Link::<Payload>(Box::new(p2p::TokioLink {
             commands: cmd_tx,
             events: Mutex::new(Some(event_rx)),
-            _libp2p_command_sender_keepalive: libp2p_tx,
         })));
         driver.start(ends, app);
         app.insert_resource(p2p::PendingEvents::<Payload>::default());
@@ -123,8 +120,10 @@ mod tests {
         let is_room_message = |event: &p2p::Event<testing::DummyMessage>| matches!(event, p2p::Event::ZoneMessage { zone: seen, .. } if seen == &room);
 
         for node in [&mut hub, &mut left, &mut right] {
-            node.libp2p_commands
-                .send(p2p::Libp2pCommand::SubscribeZone { zone: room.clone() })
+            node.commands
+                .send(p2p::Command::Net(p2p::Libp2pCommand::SubscribeZone {
+                    zone: room.clone(),
+                }))
                 .unwrap();
         }
 
@@ -147,12 +146,16 @@ mod tests {
             panic!("right did not become ready");
         };
 
-        left.libp2p_commands
-            .send(p2p::Libp2pCommand::Dial(testing::dialable(&hub_peer)))
+        left.commands
+            .send(p2p::Command::Net(p2p::Libp2pCommand::Dial(
+                testing::dialable(&hub_peer),
+            )))
             .unwrap();
         right
-            .libp2p_commands
-            .send(p2p::Libp2pCommand::Dial(testing::dialable(&hub_peer)))
+            .commands
+            .send(p2p::Command::Net(p2p::Libp2pCommand::Dial(
+                testing::dialable(&hub_peer),
+            )))
             .unwrap();
 
         assert!(
@@ -233,12 +236,10 @@ mod tests {
             panic!("reader did not become ready");
         };
         for node in [&writer, &reader] {
-            node.libp2p_commands
-                .send(p2p::Libp2pCommand::AddKadPeer(middle_peer.clone()))
-                .unwrap();
-            node.libp2p_commands
-                .send(p2p::Libp2pCommand::Dial(middle_peer.clone()))
-                .unwrap();
+            let add = p2p::Command::Net(p2p::Libp2pCommand::AddKadPeer(middle_peer.clone()));
+            let dial = p2p::Command::Net(p2p::Libp2pCommand::Dial(middle_peer.clone()));
+            node.commands.send(add).unwrap();
+            node.commands.send(dial).unwrap();
         }
         assert!(
             testing::wait_connected_to_all(
@@ -252,12 +253,12 @@ mod tests {
         let chunk_value: Vec<u8> = (0..60 * 1024).map(|i: u32| i.to_le_bytes()[0]).collect();
         let ttl = Duration::from_secs(90);
         for (id, value) in [(&manifest, vec![7, 7, 7]), (&chunk, chunk_value.clone())] {
-            let command = p2p::Libp2pCommand::PutHistoryRecord {
+            let command = p2p::Command::Net(p2p::Libp2pCommand::PutHistoryRecord {
                 id: id.clone(),
                 value,
                 ttl,
-            };
-            writer.libp2p_commands.send(command).unwrap();
+            });
+            writer.commands.send(command).unwrap();
             let event = testing::wait_for_message(
                 &mut writer.events,
                 HISTORY_EVENT_TIMEOUT,
@@ -273,8 +274,9 @@ mod tests {
         }
         writer.handle.abort();
         for (id, value) in [(&manifest, vec![7, 7, 7]), (&chunk, chunk_value)] {
-            let command = p2p::Libp2pCommand::GetHistoryRecord { id: id.clone() };
-            reader.libp2p_commands.send(command).unwrap();
+            let command =
+                p2p::Command::Net(p2p::Libp2pCommand::GetHistoryRecord { id: id.clone() });
+            reader.commands.send(command).unwrap();
             let event = testing::wait_for_message(
                 &mut reader.events,
                 HISTORY_EVENT_TIMEOUT,
@@ -292,10 +294,10 @@ mod tests {
             );
         }
         let unknown = testing::manifest("nope");
-        let command = p2p::Libp2pCommand::GetHistoryRecord {
+        let command = p2p::Command::Net(p2p::Libp2pCommand::GetHistoryRecord {
             id: unknown.clone(),
-        };
-        reader.libp2p_commands.send(command).unwrap();
+        });
+        reader.commands.send(command).unwrap();
         let event = testing::wait_for_message(
             &mut reader.events,
             HISTORY_EVENT_TIMEOUT,

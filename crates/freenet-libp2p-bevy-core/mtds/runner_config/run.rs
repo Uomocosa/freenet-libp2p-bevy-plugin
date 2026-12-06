@@ -10,7 +10,6 @@ use crate::p2p;
 pub async fn run<Payload: p2p::traits::Message>(
     config: &p2p::RunnerConfig,
     mut cmd_rx: tokio::sync::mpsc::UnboundedReceiver<p2p::Command<Payload>>,
-    mut libp2p_rx: tokio::sync::mpsc::UnboundedReceiver<p2p::Libp2pCommand>,
     event_tx: tokio::sync::mpsc::UnboundedSender<p2p::Event<Payload>>,
     keypair: Keypair,
 ) {
@@ -63,13 +62,6 @@ pub async fn run<Payload: p2p::traits::Message>(
             }
             cmd = cmd_rx.recv() => {
                 if !state.dispatch_command(&config.gossipsub, cmd) {
-                    break;
-                }
-            }
-            libp2p_cmd = libp2p_rx.recv() => {
-                if let Some(libp2p_command) = libp2p_cmd {
-                    state.dispatch_libp2p_command(libp2p_command);
-                } else {
                     break;
                 }
             }

@@ -19,8 +19,7 @@ impl<Payload: p2p::traits::Message> p2p::traits::SwarmDriver<Payload>
     for SwarmTaskOverride<Payload>
 {
     fn start(self: Box<Self>, ends: p2p::DriverEnds<Payload>, app: &mut App) {
-        let handle =
-            self.spawn_fake_swarm_task(ends.commands, ends.libp2p_commands, ends.events, ends.game);
+        let handle = self.spawn_fake_swarm_task(ends.commands, ends.events, ends.game);
         if let Some(mut handles) = app
             .world_mut()
             .get_resource_mut::<testing::FakeTaskHandles>()
@@ -35,16 +34,9 @@ impl<Payload: p2p::traits::Message> SwarmTaskOverride<Payload> {
     pub(crate) fn spawn_fake_swarm_task(
         self,
         commands: tokio::sync::mpsc::UnboundedReceiver<p2p::Command<Payload>>,
-        libp2p_commands: tokio::sync::mpsc::UnboundedReceiver<p2p::Libp2pCommand>,
         events: tokio::sync::mpsc::UnboundedSender<p2p::Event<Payload>>,
         game: identity::GameId,
     ) -> tokio::task::JoinHandle<()> {
-    }
-    pub(crate) fn track_zone_command(
-        &self,
-        command: &p2p::Libp2pCommand,
-        subscriptions: &mut p2p::swarm_loop::ZoneSubscriptions,
-    ) {
     }
     pub(crate) fn handle_server_event(
         &self,

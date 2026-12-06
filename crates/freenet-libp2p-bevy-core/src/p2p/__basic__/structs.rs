@@ -20,7 +20,6 @@ pub struct HistoryManifest {
 
 pub struct DriverEnds<Payload: p2p::traits::Message> {
     pub commands: UnboundedReceiver<p2p::Command<Payload>>,
-    pub libp2p_commands: UnboundedReceiver<p2p::Libp2pCommand>,
     pub events: UnboundedSender<p2p::Event<Payload>>,
     pub game: identity::GameId,
 }

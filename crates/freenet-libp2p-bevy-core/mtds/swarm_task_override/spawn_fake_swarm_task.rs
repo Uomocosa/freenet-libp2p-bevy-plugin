@@ -6,7 +6,6 @@ use crate::testing;
 pub fn spawn_fake_swarm_task<Payload: p2p::traits::Message>(
     task_override: p2p::SwarmTaskOverride<Payload>,
     mut commands: tokio::sync::mpsc::UnboundedReceiver<p2p::Command<Payload>>,
-    mut libp2p_commands: tokio::sync::mpsc::UnboundedReceiver<p2p::Libp2pCommand>,
     events: tokio::sync::mpsc::UnboundedSender<p2p::Event<Payload>>,
     game: identity::GameId,
 ) -> tokio::task::JoinHandle<()> {
@@ -57,15 +56,6 @@ pub fn spawn_fake_swarm_task<Payload: p2p::traits::Message>(
                         break;
                     }
                 }
-                cmd = libp2p_commands.recv() => {
-                    let Some(command) = cmd else { break };
-                    task_override.track_zone_command(&command, &mut subscriptions);
-                    let frame = testing::FakeWireClientFrame::Libp2pCommand(command);
-                    if !framing.write_frame(&mut writer, &frame).await {
-                        tracing::error!(target: "testing", "fake swarm: command write failed");
-                        break;
-                    }
-                }
                 incoming = server_frames.recv() => {
                     let Some(frame) = incoming else {
                         tracing::error!(target: "testing", "fake swarm: server stream ended");
@@ -100,12 +90,10 @@ mod tests {
             marker: std::marker::PhantomData,
         };
         let (_cmd_tx, cmd_rx) = tokio::sync::mpsc::unbounded_channel();
-        let (_libp2p_tx, libp2p_rx) = tokio::sync::mpsc::unbounded_channel();
         let (event_tx, mut event_rx) = tokio::sync::mpsc::unbounded_channel();
         let handle = spawn_fake_swarm_task(
             task_override,
             cmd_rx,
-            libp2p_rx,
             event_tx,
             identity::GameId::from("game"),
         );

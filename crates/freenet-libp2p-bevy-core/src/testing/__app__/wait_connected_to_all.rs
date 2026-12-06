@@ -42,12 +42,10 @@ mod tests {
     #[tokio::test]
     async fn test_usage() {
         let (commands, _command_rx) = tokio::sync::mpsc::unbounded_channel();
-        let (libp2p_commands, _libp2p_rx) = tokio::sync::mpsc::unbounded_channel();
         let (event_tx, events) = tokio::sync::mpsc::unbounded_channel();
         let handle = tokio::spawn(async {});
         let mut node = testing::Node::<testing::DummyMessage> {
             commands,
-            libp2p_commands,
             events,
             handle,
         };

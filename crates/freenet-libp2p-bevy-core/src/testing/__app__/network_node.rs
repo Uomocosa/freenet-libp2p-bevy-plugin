@@ -7,7 +7,6 @@ pub fn network_node<Payload: p2p::traits::Message>(
     game: &identity::GameId,
 ) -> testing::Node<Payload> {
     let (commands, command_rx) = tokio::sync::mpsc::unbounded_channel();
-    let (libp2p_commands, libp2p_rx) = tokio::sync::mpsc::unbounded_channel();
     let (event_tx, events) = tokio::sync::mpsc::unbounded_channel();
     let config = p2p::RunnerConfig {
         mode: p2p::TransportMode::Tcp,
@@ -17,13 +16,11 @@ pub fn network_node<Payload: p2p::traits::Message>(
     };
     let handle = config.spawn_runner::<Payload>(
         command_rx,
-        libp2p_rx,
         event_tx,
         libp2p::identity::Keypair::generate_ed25519(),
     );
     testing::Node {
         commands,
-        libp2p_commands,
         events,
         handle,
     }
