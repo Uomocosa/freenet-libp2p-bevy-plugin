@@ -24,4 +24,5 @@ pub mod test_app;
 pub mod wait_connected;
 pub mod wait_connected_to_all;
 pub mod wait_for_history;
+pub mod wait_for_sim_history;
 pub mod wait_ready;

@@ -49,6 +49,7 @@ pub use app::test_app::TestApp;
 pub use app::wait_connected::wait_connected;
 pub use app::wait_connected_to_all::wait_connected_to_all;
 pub use app::wait_for_history::wait_for_history;
+pub use app::wait_for_sim_history::wait_for_sim_history;
 pub use app::wait_ready::wait_ready;
 
 pub use basic::enums::{

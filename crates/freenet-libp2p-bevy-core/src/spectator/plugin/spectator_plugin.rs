@@ -89,6 +89,7 @@ mod tests {
     const MAX_ROUNDS: usize = 800;
     const PUSH_EVERY: usize = 25;
     const SIM_MAX_STEPS: u64 = 200;
+    const SIM_SETTLE_STEPS: u64 = 100;
 
     #[tokio::test]
     async fn test_usage() {
@@ -118,24 +119,8 @@ mod tests {
         let Some((mut net, player, spectator, zone, prefix)) = prepared else {
             return;
         };
-        let mut player_events = testing::libp2p_event_cursor(net.app(&player.id).expect("player"));
         assert!(
-            net.run_until(SIM_MAX_STEPS, |net| {
-                let app = net.app(&player.id).expect("player");
-                let messages = app
-                    .world()
-                    .resource::<bevy::prelude::Messages<p2p::Libp2pEvent>>();
-                for event in player_events.read(messages) {
-                    if let p2p::Libp2pEvent::HistoryRecordStored {
-                        id: p2p::ZoneHistoryRecordKind::Manifest(stored),
-                    } = event
-                        && stored == &prefix
-                    {
-                        return true;
-                    }
-                }
-                false
-            }),
+            testing::wait_for_sim_history(&mut net, &player, &prefix, SIM_MAX_STEPS),
             "the player never wrote its history"
         );
         testing::spectate(
@@ -260,11 +245,11 @@ mod tests {
         );
     }
 
-    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-    async fn a_non_member_spectator_receives_zone_messages_until_stop() {
-        let prepared = testing::spectator_pair(MAX_ROUNDS, SETTLE);
+    #[test]
+    fn a_non_member_spectator_receives_zone_messages_until_stop_on_the_sim() {
+        let prepared = testing::sim_spectator_pair();
         assert!(prepared.is_some(), "the two peers never prepared");
-        let Some((mut player, mut spectator, zone, prefix)) = prepared else {
+        let Some((mut net, player, spectator, zone, prefix)) = prepared else {
             return;
         };
         let game = identity::GameId::from("game-spectator");
@@ -272,67 +257,74 @@ mod tests {
         let Ok(data) = bincode::serialize(&42u8) else {
             return;
         };
-        let mut player_events = testing::libp2p_event_cursor(&player);
         assert!(
-            testing::wait_for_history(&mut player, &mut player_events, &prefix, MAX_ROUNDS, SETTLE),
+            testing::wait_for_sim_history(&mut net, &player, &prefix, SIM_MAX_STEPS),
             "the player never wrote its history"
         );
         testing::spectate(
-            &mut spectator,
+            net.app_mut(&spectator.id).expect("spectator"),
             spectator::SpectateSlot::Preview,
             zone.clone(),
             prefix,
         );
         assert!(
-            testing::wait_until(MAX_ROUNDS, SETTLE, |_| {
-                player.update();
-                spectator.update();
-                testing::is_live_with(&mut spectator, spectator::SpectateSlot::Preview, 1, 10)
+            net.run_until(SIM_MAX_STEPS, |net| {
+                testing::is_live_with(
+                    net.app_mut(&spectator.id).expect("spectator"),
+                    spectator::SpectateSlot::Preview,
+                    1,
+                    10,
+                )
             }),
             "the spectator never bootstrapped from the zone history"
         );
+        let mut round = 0;
         assert!(
-            testing::wait_until(MAX_ROUNDS, SETTLE, |round| {
+            net.run_until(SIM_MAX_STEPS, |net| {
                 if round % PUSH_EVERY == 0 {
-                    testing::publish_zone_message(&mut player, &topic, &data);
+                    testing::publish_zone_message(
+                        net.app_mut(&player.id).expect("player"),
+                        &topic,
+                        &data,
+                    );
                 }
-                player.update();
-                spectator.update();
-                testing::zone_message_count::<u8>(&spectator, &zone) > 0
+                round = round.saturating_add(1);
+                testing::zone_message_count::<u8>(net.app(&spectator.id).expect("spectator"), &zone)
+                    > 0
             }),
             "the spectator never saw a zone message on the watched topic"
         );
-        testing::stop_spectating(&mut spectator, spectator::SpectateSlot::Preview);
+        testing::stop_spectating(
+            net.app_mut(&spectator.id).expect("spectator"),
+            spectator::SpectateSlot::Preview,
+        );
         assert!(
-            testing::wait_until(MAX_ROUNDS, SETTLE, |_| {
-                player.update();
-                spectator.update();
-                !testing::has_spectated(&mut spectator, spectator::SpectateSlot::Preview)
+            net.run_until(SIM_MAX_STEPS, |net| {
+                !testing::has_spectated(
+                    net.app_mut(&spectator.id).expect("spectator"),
+                    spectator::SpectateSlot::Preview,
+                )
             }),
             "Stop never removed Spectated"
         );
-        for _ in 0..100 {
-            player.update();
-            spectator.update();
-            std::thread::sleep(SETTLE);
-        }
-        spectator
+        let _ = net.run_until(SIM_SETTLE_STEPS, |_| false);
+        net.app_mut(&spectator.id)
+            .expect("spectator")
             .world_mut()
             .resource_mut::<p2p::PendingEvents<u8>>()
             .take_all();
-        let mut kept_receiving = false;
-        for round in 0..200 {
+        let mut round = 0;
+        let kept_receiving = net.run_until(SIM_MAX_STEPS, |net| {
             if round % PUSH_EVERY == 0 {
-                testing::publish_zone_message(&mut player, &topic, &data);
+                testing::publish_zone_message(
+                    net.app_mut(&player.id).expect("player"),
+                    &topic,
+                    &data,
+                );
             }
-            player.update();
-            spectator.update();
-            if testing::zone_message_count::<u8>(&spectator, &zone) > 0 {
-                kept_receiving = true;
-                break;
-            }
-            std::thread::sleep(SETTLE);
-        }
+            round = round.saturating_add(1);
+            testing::zone_message_count::<u8>(net.app(&spectator.id).expect("spectator"), &zone) > 0
+        });
         assert!(
             !kept_receiving,
             "the spectator kept receiving zone messages after Stop"
