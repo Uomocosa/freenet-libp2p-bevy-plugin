@@ -24,7 +24,7 @@ test tiers: `just test` skips `*_preview`, `just previews` renders 2 at a time, 
       Done 2026-12-06: 4c84b5f, 5b2ce9f, 03f083d, cd7bf63, 67fbbb0, 171810f, 83d52ea, ea57365, 9fea9e9, ea03761.
 - [ ] 1c. Split `Libp2pCommand` into protocol words (vocabulary) and libp2p-only commands (driver).
       Data words move to vocabulary. Optional: drop `App` from `SwarmDriver::start` so the traits can live in vocabulary.
-- [ ] 1d. `SavedKeypair` and keypair building move to the libp2p side; `GameId::sync_protocol` already did.
+- [x] 1d. `SavedKeypair` and keypair building move to the libp2p side (`p2p::SavedKeypair` + `p2p::SavedKeypairError`, `or_generated`); `GameId::sync_protocol` already did.
 - [ ] 1e. `ReplicatedState` bounds on `bevy_ecs` Resource, not the bevy prelude.
 - Done when: `grep -rn "libp2p::\|tokio::" <engine modules>` only hits `tokio::sync` channel types (allowed) or nothing.
 

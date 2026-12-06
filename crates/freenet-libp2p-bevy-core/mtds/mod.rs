@@ -63,6 +63,7 @@ pub mod router;
 #[cfg(all(feature = "testing", feature = "e2e-harness"))]
 pub mod run_recording;
 pub mod runner_config;
+pub mod saved_keypair;
 #[cfg(all(feature = "testing", feature = "e2e-harness"))]
 pub mod screen_capture;
 pub mod sealed;

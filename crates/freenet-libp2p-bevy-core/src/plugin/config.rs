@@ -8,7 +8,7 @@ pub struct Config<Payload: p2p::traits::Message> {
     pub mdns: p2p::MdnsMode,
     pub game: identity::GameId,
     pub gossipsub: p2p::GossipsubConfig,
-    pub keypair: Option<identity::SavedKeypair>,
+    pub keypair: Option<p2p::SavedKeypair>,
     pub marker: PhantomData<Payload>,
 }
 
@@ -38,15 +38,15 @@ impl<Payload: p2p::traits::Message> Config<Payload> {
     }
 
     #[must_use]
-    pub fn with_keypair(mut self, keypair: identity::SavedKeypair) -> Self {
+    pub fn with_keypair(mut self, keypair: p2p::SavedKeypair) -> Self {
         self.keypair = Some(keypair);
         self
     }
+}
 
-    pub(crate) fn runner_keypair(&self) -> libp2p::identity::Keypair {
-        let configured = self.keypair.as_ref().map(|saved| (**saved).clone());
-        configured.unwrap_or_else(libp2p::identity::Keypair::generate_ed25519)
-    }
+#[rustfmt::skip]
+impl<Payload: p2p::traits::Message> Config<Payload> {
+    pub(crate) fn runner_keypair(&self) -> libp2p::identity::Keypair { p2p::SavedKeypair::or_generated(self.keypair.as_ref()) }
 }
 
 #[cfg(test)]
@@ -63,10 +63,12 @@ mod tests {
             Config::<testing::DummyMessage>::new(p2p::TransportMode::Both, p2p::MdnsMode::Disabled)
                 .with_game(identity::GameId::from("test"));
         assert!(config.keypair.is_none());
+        let unset_peer_id = config.runner_keypair().public().to_peer_id();
         let dir = tempfile::tempdir().expect("tempdir");
         let path = dir.path().join("id.identity");
-        let saved = identity::SavedKeypair::try_from(path.as_path()).expect("saved");
+        let saved = p2p::SavedKeypair::try_from(path.as_path()).expect("saved");
         let expected = saved.public().to_peer_id();
+        assert_ne!(unset_peer_id, expected);
         let configured = config.with_keypair(saved);
         assert_eq!(configured.runner_keypair().public().to_peer_id(), expected);
     }

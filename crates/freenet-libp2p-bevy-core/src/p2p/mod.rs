@@ -49,6 +49,12 @@ pub use basic::structs::{HistoryChunkId, HistoryManifest};
 pub mod gossipsub_config;
 pub use gossipsub_config::GossipsubConfig;
 
+pub mod saved_keypair;
+pub use saved_keypair::SavedKeypair;
+
+pub mod saved_keypair_error;
+pub use saved_keypair_error::SavedKeypairError;
+
 pub(crate) mod swarm_loop;
 
 pub mod swarm_loop_state;

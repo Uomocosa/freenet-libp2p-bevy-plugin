@@ -1,12 +1,13 @@
+use atomic_delegate_macros::atomic_delegates;
 use derive_more::Deref;
 
-use crate::identity;
+use crate::p2p;
 
 #[derive(Debug, Clone, Deref)]
 pub struct SavedKeypair(libp2p::identity::Keypair);
 
 impl TryFrom<&std::path::Path> for SavedKeypair {
-    type Error = identity::SavedKeypairError;
+    type Error = p2p::SavedKeypairError;
 
     fn try_from(path: &std::path::Path) -> Result<Self, Self::Error> {
         match std::fs::read(path) {
@@ -45,26 +46,31 @@ impl TryFrom<&std::path::Path> for SavedKeypair {
     }
 }
 
+#[atomic_delegates]
+impl SavedKeypair {
+    pub fn or_generated(saved: Option<&Self>) -> libp2p::identity::Keypair {}
+}
+
 #[cfg(test)]
 mod tests {
-    use crate::identity;
+    use crate::p2p;
 
     #[test]
     fn test_usage() {
         let dir = tempfile::tempdir().expect("tempdir");
         let path = dir.path().join("id.identity");
-        let first = identity::SavedKeypair::try_from(path.as_path()).expect("create");
-        let second = identity::SavedKeypair::try_from(path.as_path()).expect("load");
+        let first = p2p::SavedKeypair::try_from(path.as_path()).expect("create");
+        let second = p2p::SavedKeypair::try_from(path.as_path()).expect("load");
         assert_eq!(first.public().to_peer_id(), second.public().to_peer_id());
     }
 
     #[test]
     fn distinct_paths_give_distinct_peers() {
         let dir = tempfile::tempdir().expect("tempdir");
-        let first = identity::SavedKeypair::try_from(dir.path().join("a.identity").as_path())
-            .expect("first");
-        let second = identity::SavedKeypair::try_from(dir.path().join("b.identity").as_path())
-            .expect("second");
+        let first =
+            p2p::SavedKeypair::try_from(dir.path().join("a.identity").as_path()).expect("first");
+        let second =
+            p2p::SavedKeypair::try_from(dir.path().join("b.identity").as_path()).expect("second");
         assert_ne!(first.public().to_peer_id(), second.public().to_peer_id());
     }
 
@@ -73,7 +79,7 @@ mod tests {
         let dir = tempfile::tempdir().expect("tempdir");
         let path = dir.path().join("bad.identity");
         std::fs::write(&path, b"not a keypair").expect("write");
-        let result = identity::SavedKeypair::try_from(path.as_path());
+        let result = p2p::SavedKeypair::try_from(path.as_path());
         assert!(result.is_err());
         let raw = std::fs::read(&path).expect("read");
         assert_eq!(raw, b"not a keypair");
@@ -85,7 +91,7 @@ mod tests {
         use std::os::unix::fs::PermissionsExt;
         let dir = tempfile::tempdir().expect("tempdir");
         let path = dir.path().join("nested").join("id.identity");
-        identity::SavedKeypair::try_from(path.as_path()).expect("create");
+        p2p::SavedKeypair::try_from(path.as_path()).expect("create");
         let mode = std::fs::metadata(&path)
             .expect("metadata")
             .permissions()
