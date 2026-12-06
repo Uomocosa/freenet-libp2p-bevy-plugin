@@ -11,7 +11,7 @@ filter = "test(/_(png|scene|mp4)_preview(::|$)/)"
 test-group = "render"
 
 # Real-network tests (open sockets / swarm runtimes): run at most 4 at a time.
-# 42 tests total (all had #[tokio::test(flavor = "multi_thread", worker_threads = 2)]).
+# 40 tests total (all had #[tokio::test(flavor = "multi_thread", worker_threads = 2)]).
 # The e2e binary filters match only the named network tests (no test_usage helpers).
 [[profile.default.overrides]]
 filter = """
@@ -19,11 +19,6 @@ filter = """
   package(=freenet-libp2p-bevy-core) & (
     test(=plugin::p2p_plugin::tests::transport_only_three_swarms_receive_a_room_payload_exactly_once) |
     test(=plugin::p2p_plugin::tests::kademlia_history_record_survives_its_writer_leaving)
-  )
-) | (
-  package(=starboard) & (
-    test(=starboard::app::starboard_plugin::tests::a_held_stroke_is_on_the_drawers_canvas_and_board_before_release) |
-    test(=starboard::app::starboard_plugin::tests::a_held_stroke_shows_on_the_other_peer_before_release_and_its_extension_too)
   )
 ) | (
   package(=starboard_e2e) & binary(=e2e) & (

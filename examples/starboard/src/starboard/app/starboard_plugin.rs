@@ -511,8 +511,6 @@ mod tests {
         board_scene(name, build).run(&config()).expect("preview");
     }
 
-    const CONVERGE_BUDGET: std::time::Duration = std::time::Duration::from_secs(10);
-
     const FIRST_SCRIPTED_CELL: starboard::canvas::CellPos =
         starboard::canvas::CellPos { x: 200, y: 300 };
 
@@ -789,132 +787,118 @@ mod tests {
             && board_pixel(app, cell) == Some(starboard::render::palette_rgba(color))
     }
 
-    fn pump_until_shown(
-        apps: &mut [App],
-        viewer: usize,
+    fn sim_pump_until_shown(
+        net: &mut freenet_libp2p_bevy_plugin::testing::sim::Net<starboard::room::CursorUpdate>,
+        viewer: &identity::PeerId,
         cells: &[starboard::canvas::CellPos],
         color: starboard::identity::PaletteColor,
     ) {
-        let started = std::time::Instant::now();
-        loop {
-            for app in apps.iter_mut() {
-                app.update();
-            }
-            let Some(view) = apps.get_mut(viewer) else {
-                panic!("no viewer app");
+        let shown = net.run_until(SIM_CONVERGE_STEPS, |net| {
+            let Some(view) = net.app_mut(viewer) else {
+                return false;
             };
-            if cells.iter().all(|cell| cell_shown(view, *cell, color)) {
-                return;
-            }
-            assert!(
-                started.elapsed() <= CONVERGE_BUDGET,
-                "viewer never showed the held stroke"
-            );
-            std::thread::sleep(test_harness::SETTLE);
-        }
+            cells.iter().all(|cell| cell_shown(view, *cell, color))
+        });
+        assert!(shown, "viewer never showed the held stroke");
     }
 
-    fn joined_pair(game: &identity::GameId, room: &discovery::RoomName) -> Vec<App> {
-        let mut apps = vec![
-            test_harness::node_with(game, None),
-            test_harness::node_with(game, None),
-        ];
-        let peers: Vec<identity::Peer> = apps.iter_mut().map(test_harness::wait_ready).collect();
-
-        test_harness::dial(&mut apps[1], &peers[0]);
-
-        for (index, app) in apps.iter_mut().enumerate() {
-            let others = peers
-                .iter()
-                .enumerate()
-                .filter(|(other, _)| *other != index)
-                .map(|(_, peer)| peer.id.clone())
-                .collect();
-            test_harness::join(app, room, others);
-        }
-        apps
-    }
-
-    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-    async fn a_held_stroke_is_on_the_drawers_canvas_and_board_before_release() {
+    #[test]
+    fn a_held_stroke_is_on_the_drawers_canvas_and_board_before_release_on_the_sim() {
         let game = identity::GameId::from("game");
         let room = discovery::RoomName::from("room-live");
-        let mut apps = joined_pair(&game, &room);
-        for _ in 0..50 {
-            for app in &mut apps {
-                app.update();
-            }
-            tokio::time::sleep(test_harness::SETTLE).await;
-        }
-        spawn_window(&mut apps[0]);
+        let mut net = test_harness::sim_net(&game);
+        let a = test_harness::add_sim_node(&mut net, &game, "a", &room);
+        let b = test_harness::add_sim_node(&mut net, &game, "b", &room);
+        assert!(
+            net.run_until(10, |net| {
+                freenet_libp2p_bevy_plugin::testing::ready_peer(net.app(&a.id).expect("a"))
+                    .is_some()
+                    && freenet_libp2p_bevy_plugin::testing::ready_peer(net.app(&b.id).expect("b"))
+                        .is_some()
+            }),
+            "the nodes never became ready"
+        );
+        test_harness::sim_dial(&mut net, &b, &a);
+        test_harness::join(net.app_mut(&a.id).expect("a"), &room, vec![b.id.clone()]);
+        test_harness::join(net.app_mut(&b.id).expect("b"), &room, vec![a.id.clone()]);
+        let _ = net.run_until(50, |_| false);
+        spawn_window(net.app_mut(&a.id).expect("a"));
 
-        let color = apps[0]
+        let color = net
+            .app(&a.id)
+            .expect("a")
             .world()
             .resource::<starboard::input::OwnBrush>()
             .color;
         let path = stroke_path();
         let (&start, rest) = path.split_first().expect("a path");
-        start_held_stroke(&mut apps[0], start);
-        drag_held(&mut apps[0], rest);
+        start_held_stroke(net.app_mut(&a.id).expect("a"), start);
+        drag_held(net.app_mut(&a.id).expect("a"), rest);
 
         let (_, shown_while_held) = path.split_last().expect("a path");
-        pump_until_shown(&mut apps, 0, shown_while_held, color);
+        sim_pump_until_shown(&mut net, &a.id, shown_while_held, color);
         assert!(
-            held(&apps[0]),
+            held(net.app(&a.id).expect("a")),
             "the stroke is still held when it is checked"
         );
-        release_left(&mut apps[0]);
-        pump_until_shown(&mut apps, 0, &path, color);
+        release_left(net.app_mut(&a.id).expect("a"));
+        sim_pump_until_shown(&mut net, &a.id, &path, color);
     }
 
-    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-    async fn a_held_stroke_shows_on_the_other_peer_before_release_and_its_extension_too() {
+    #[test]
+    fn a_held_stroke_shows_on_the_other_peer_before_release_and_its_extension_too_on_the_sim() {
         let game = identity::GameId::from("game");
         let room = discovery::RoomName::from("room-live");
-        let mut apps = joined_pair(&game, &room);
-        for _ in 0..50 {
-            for app in &mut apps {
-                app.update();
-            }
-            tokio::time::sleep(test_harness::SETTLE).await;
-        }
-        spawn_window(&mut apps[0]);
+        let mut net = test_harness::sim_net(&game);
+        let a = test_harness::add_sim_node(&mut net, &game, "a", &room);
+        let b = test_harness::add_sim_node(&mut net, &game, "b", &room);
+        assert!(
+            net.run_until(10, |net| {
+                freenet_libp2p_bevy_plugin::testing::ready_peer(net.app(&a.id).expect("a"))
+                    .is_some()
+                    && freenet_libp2p_bevy_plugin::testing::ready_peer(net.app(&b.id).expect("b"))
+                        .is_some()
+            }),
+            "the nodes never became ready"
+        );
+        test_harness::sim_dial(&mut net, &b, &a);
+        test_harness::join(net.app_mut(&a.id).expect("a"), &room, vec![b.id.clone()]);
+        test_harness::join(net.app_mut(&b.id).expect("b"), &room, vec![a.id.clone()]);
+        let _ = net.run_until(50, |_| false);
+        spawn_window(net.app_mut(&a.id).expect("a"));
 
-        let color = apps[0]
+        let color = net
+            .app(&a.id)
+            .expect("a")
             .world()
             .resource::<starboard::input::OwnBrush>()
             .color;
         let path = stroke_path();
         let (&start, rest) = path.split_first().expect("a path");
         let (partial, extension) = rest.split_at(3);
-        start_held_stroke(&mut apps[0], start);
-        drag_held(&mut apps[0], partial);
+        start_held_stroke(net.app_mut(&a.id).expect("a"), start);
+        drag_held(net.app_mut(&a.id).expect("a"), partial);
 
         let (seen_so_far, _) = path.split_at(3);
-        pump_until_shown(&mut apps, 1, seen_so_far, color);
-        assert!(held(&apps[0]), "peer A still holds the button");
+        sim_pump_until_shown(&mut net, &b.id, seen_so_far, color);
+        assert!(
+            held(net.app(&a.id).expect("a")),
+            "peer A still holds the button"
+        );
 
-        drag_held(&mut apps[0], extension);
+        drag_held(net.app_mut(&a.id).expect("a"), extension);
         let (_, shown_while_held) = path.split_last().expect("a path");
-        pump_until_shown(&mut apps, 1, shown_while_held, color);
-        assert!(held(&apps[0]), "peer A still holds the button");
+        sim_pump_until_shown(&mut net, &b.id, shown_while_held, color);
+        assert!(
+            held(net.app(&a.id).expect("a")),
+            "peer A still holds the button"
+        );
 
-        release_left(&mut apps[0]);
-        let started = std::time::Instant::now();
-        loop {
-            for app in &mut apps {
-                app.update();
-            }
-            let hashes: Vec<u64> = apps.iter().map(canvas_hash).collect();
-            if hashes.first() == hashes.last() {
-                return;
-            }
-            assert!(
-                started.elapsed() <= CONVERGE_BUDGET,
-                "canvases did not converge after release: {hashes:?}"
-            );
-            tokio::time::sleep(test_harness::SETTLE).await;
-        }
+        release_left(net.app_mut(&a.id).expect("a"));
+        let converged = net.run_until(SIM_CONVERGE_STEPS, |net| {
+            canvas_hash(net.app(&a.id).expect("a")) == canvas_hash(net.app(&b.id).expect("b"))
+        });
+        assert!(converged, "canvases did not converge after release");
     }
 
     const STROKE_SUBSTEPS: u16 = 6;
