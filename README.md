@@ -106,11 +106,11 @@ space-in-path `tikv-jemalloc-sys` workaround), with `jobs = 6`.
 ## Tasks
 
 ```sh
-just build | just clippy | just fmt | just test | just lint | just bevy-lint
+just build | just clippy | just fmt | just test | just test-all | just lint | just bevy-lint
 just lobby-room-demo    # detached; defaults --username lele --ui default (args pass through)
 just starboard-demo --username <name>   # detached
 just e2e | just e2e-mainnet | just e2e-record
-just previews [--resend]   # render UI previews; --resend re-sends all to Telegram
+just previews [--resend]   # render all UI previews (2 at a time; `just test` skips them); --resend re-sends all to Telegram
 just contract   # build the lobby contract wasm
 just freenet-harness   # freenet contract harness (CRDT laws) against the lobby contract
 just setup      # one-time per clone: install the prek git hooks

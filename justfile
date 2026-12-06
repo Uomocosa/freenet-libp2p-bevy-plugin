@@ -131,6 +131,10 @@ sync-methods:
 test:
     VK_ICD_FILENAMES={{ _lavapipe }} cargo nextest run --workspace --all-targets --all-features
 
+[group('gate')]
+[doc('Fast suite plus every preview (before UI pushes or a large batch).')]
+test-all: test previews
+
 # every feature combination users can pick must compile
 [group('gate')]
 [doc('Check every feature combination users can pick.')]
@@ -394,7 +398,7 @@ previews *FLAGS:
     #!/usr/bin/env bash
     set -euo pipefail
     if [[ " {{ FLAGS }} " == *" --resend "* ]]; then export LELE_PREVIEW_RESEND_ALL=1; fi
-    VK_ICD_FILENAMES={{ _lavapipe }} cargo nextest run --workspace --all-targets --all-features -E 'test(/_preview$/)'
+    LP_NUM_THREADS=4 VK_ICD_FILENAMES={{ _lavapipe }} cargo nextest run --workspace --all-targets --all-features --ignore-default-filter -E 'test(/_preview(::|$)/)'
 
 # The only way to rebuild the lobby contract wasm. build.rs was removed because it
 # inherited RUSTC_WORKSPACE_WRAPPER=clippy-driver from `cargo clippy`, which rebuilt
