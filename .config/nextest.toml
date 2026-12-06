@@ -22,9 +22,6 @@ filter = """
   )
 ) | (
   package(=starboard) & (
-    test(=starboard::app::starboard_plugin::tests::two_apps_converge_on_the_painted_canvas) |
-    test(=starboard::app::starboard_plugin::tests::two_apps_painting_the_same_cells_right_after_joining_converge) |
-    test(=starboard::app::starboard_plugin::tests::a_joiner_learns_the_creators_room_subscription_and_both_converge) |
     test(=starboard::app::starboard_plugin::tests::a_held_stroke_is_on_the_drawers_canvas_and_board_before_release) |
     test(=starboard::app::starboard_plugin::tests::a_held_stroke_shows_on_the_other_peer_before_release_and_its_extension_too)
   )

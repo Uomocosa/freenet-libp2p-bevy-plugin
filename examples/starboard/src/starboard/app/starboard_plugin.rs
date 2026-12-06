@@ -542,193 +542,145 @@ mod tests {
         starboard::canvas::hash_canvas(app.world().resource::<starboard::canvas::Canvas>())
     }
 
-    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-    async fn two_apps_converge_on_the_painted_canvas() {
+    const SIM_CONVERGE_STEPS: u64 = 2000;
+
+    #[test]
+    fn two_apps_converge_on_the_painted_canvas_on_the_sim() {
         let game = identity::GameId::from("game");
         let room = discovery::RoomName::from("room-ae");
-        let mut apps = vec![
-            test_harness::node_with(&game, None),
-            test_harness::node_with(&game, None),
-        ];
-        let peers: Vec<identity::Peer> = apps.iter_mut().map(test_harness::wait_ready).collect();
-
-        test_harness::dial(&mut apps[1], &peers[0]);
-
-        for (index, app) in apps.iter_mut().enumerate() {
-            let others = peers
-                .iter()
-                .enumerate()
-                .filter(|(other, _)| *other != index)
-                .map(|(_, peer)| peer.id.clone())
-                .collect();
-            test_harness::join(app, &room, others);
-        }
-        for _ in 0..50 {
-            for app in &mut apps {
-                app.update();
-            }
-            tokio::time::sleep(test_harness::SETTLE).await;
-        }
-
+        let mut net = test_harness::sim_net(&game);
+        let a = test_harness::add_sim_node(&mut net, &game, "a", &room);
+        let b = test_harness::add_sim_node(&mut net, &game, "b", &room);
+        assert!(
+            net.run_until(10, |net| {
+                freenet_libp2p_bevy_plugin::testing::ready_peer(net.app(&a.id).expect("a"))
+                    .is_some()
+                    && freenet_libp2p_bevy_plugin::testing::ready_peer(net.app(&b.id).expect("b"))
+                        .is_some()
+            }),
+            "the nodes never became ready"
+        );
+        test_harness::sim_dial(&mut net, &b, &a);
+        test_harness::join(net.app_mut(&a.id).expect("a"), &room, vec![b.id.clone()]);
+        test_harness::join(net.app_mut(&b.id).expect("b"), &room, vec![a.id.clone()]);
+        let _ = net.run_until(50, |_| false);
         for op in scripted_ops() {
-            apps[0]
+            net.app_mut(&a.id)
+                .expect("a")
                 .world_mut()
                 .write_message(starboard::input::PendingLocalDraw(op.clone()));
-            apps[0].update();
+            let _ = net.run_until(1, |_| false);
         }
-
-        let started = std::time::Instant::now();
-        loop {
-            for app in &mut apps {
-                app.update();
-            }
-            let hashes: Vec<u64> = apps.iter().map(canvas_hash).collect();
-            if hashes.first() == hashes.last() {
-                for app in &apps {
-                    let cell = starboard::canvas::read_cell(
-                        app.world().resource::<starboard::canvas::Canvas>(),
-                        FIRST_SCRIPTED_CELL,
-                    );
-                    assert!(
-                        cell.top.color.is_some(),
-                        "converged on an empty canvas: {hashes:?}"
-                    );
-                }
-                return;
-            }
-            assert!(
-                started.elapsed() <= CONVERGE_BUDGET,
-                "canvases did not converge: {hashes:?}"
+        assert!(
+            net.run_until(SIM_CONVERGE_STEPS, |net| {
+                canvas_hash(net.app(&a.id).expect("a")) == canvas_hash(net.app(&b.id).expect("b"))
+            }),
+            "canvases did not converge"
+        );
+        for peer in [&a, &b] {
+            let cell = starboard::canvas::read_cell(
+                net.app(&peer.id)
+                    .expect("peer")
+                    .world()
+                    .resource::<starboard::canvas::Canvas>(),
+                FIRST_SCRIPTED_CELL,
             );
-            tokio::time::sleep(test_harness::SETTLE).await;
+            assert!(cell.top.color.is_some(), "converged on an empty canvas");
         }
     }
 
-    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-    async fn two_apps_painting_the_same_cells_right_after_joining_converge() {
-        let _ = tracing_subscriber::fmt()
-            .with_env_filter(
-                tracing_subscriber::EnvFilter::try_from_default_env()
-                    .unwrap_or_else(|_| tracing_subscriber::EnvFilter::new("replica_sync=debug")),
-            )
-            .with_ansi(false)
-            .try_init();
+    #[test]
+    fn two_apps_painting_the_same_cells_right_after_joining_converge_on_the_sim() {
         let game = identity::GameId::from("game");
         let room = discovery::RoomName::from("room-ae");
-        let mut apps = vec![
-            test_harness::node_with(&game, None),
-            test_harness::node_with(&game, None),
-        ];
-        let peers: Vec<identity::Peer> = apps.iter_mut().map(test_harness::wait_ready).collect();
-
-        test_harness::dial(&mut apps[1], &peers[0]);
-
-        for (index, app) in apps.iter_mut().enumerate() {
-            let others = peers
-                .iter()
-                .enumerate()
-                .filter(|(other, _)| *other != index)
-                .map(|(_, peer)| peer.id.clone())
-                .collect();
-            test_harness::join(app, &room, others);
-        }
-
+        let mut net = test_harness::sim_net(&game);
+        let a = test_harness::add_sim_node(&mut net, &game, "a", &room);
+        let b = test_harness::add_sim_node(&mut net, &game, "b", &room);
+        assert!(
+            net.run_until(10, |net| {
+                freenet_libp2p_bevy_plugin::testing::ready_peer(net.app(&a.id).expect("a"))
+                    .is_some()
+                    && freenet_libp2p_bevy_plugin::testing::ready_peer(net.app(&b.id).expect("b"))
+                        .is_some()
+            }),
+            "the nodes never became ready"
+        );
+        test_harness::sim_dial(&mut net, &b, &a);
+        test_harness::join(net.app_mut(&a.id).expect("a"), &room, vec![b.id.clone()]);
+        test_harness::join(net.app_mut(&b.id).expect("b"), &room, vec![a.id.clone()]);
+        let _ = net.run_until(50, |_| false);
         for op in scripted_ops() {
-            for app in &mut apps {
-                app.world_mut()
+            for peer in [&a, &b] {
+                net.app_mut(&peer.id)
+                    .expect("peer")
+                    .world_mut()
                     .write_message(starboard::input::PendingLocalDraw(op.clone()));
-                app.update();
             }
+            let _ = net.run_until(1, |_| false);
         }
-
-        let started = std::time::Instant::now();
-        loop {
-            for app in &mut apps {
-                app.update();
-            }
-            let hashes: Vec<u64> = apps.iter().map(canvas_hash).collect();
-            if hashes.first() == hashes.last() {
-                for app in &apps {
-                    let cell = starboard::canvas::read_cell(
-                        app.world().resource::<starboard::canvas::Canvas>(),
-                        FIRST_SCRIPTED_CELL,
-                    );
-                    assert!(
-                        cell.top.color.is_some(),
-                        "converged on an empty canvas: {hashes:?}"
-                    );
-                }
-                return;
-            }
-            assert!(
-                started.elapsed() <= CONVERGE_BUDGET,
-                "canvases did not converge: {hashes:?}"
+        assert!(
+            net.run_until(SIM_CONVERGE_STEPS, |net| {
+                canvas_hash(net.app(&a.id).expect("a")) == canvas_hash(net.app(&b.id).expect("b"))
+            }),
+            "canvases did not converge"
+        );
+        for peer in [&a, &b] {
+            let cell = starboard::canvas::read_cell(
+                net.app(&peer.id)
+                    .expect("peer")
+                    .world()
+                    .resource::<starboard::canvas::Canvas>(),
+                FIRST_SCRIPTED_CELL,
             );
-            tokio::time::sleep(test_harness::SETTLE).await;
+            assert!(cell.top.color.is_some(), "converged on an empty canvas");
         }
     }
 
-    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-    async fn a_joiner_learns_the_creators_room_subscription_and_both_converge() {
-        let _ = tracing_subscriber::fmt()
-            .with_env_filter(
-                tracing_subscriber::EnvFilter::try_from_default_env()
-                    .unwrap_or_else(|_| tracing_subscriber::EnvFilter::new("replica_sync=debug")),
-            )
-            .with_ansi(false)
-            .try_init();
+    #[test]
+    fn a_joiner_learns_the_creators_room_subscription_and_both_converge_on_the_sim() {
         let game = identity::GameId::from("game");
         let room = discovery::RoomName::from("room-ae");
-        let mut apps = vec![
-            test_harness::node_with(&game, None),
-            test_harness::node_with(&game, None),
-        ];
-        let peers: Vec<identity::Peer> = apps.iter_mut().map(test_harness::wait_ready).collect();
-
-        test_harness::join(&mut apps[0], &room, Vec::new());
-        for _ in 0..20 {
-            apps[0].update();
-            tokio::time::sleep(test_harness::SETTLE).await;
-        }
-
-        test_harness::dial(&mut apps[1], &peers[0]);
-        test_harness::join(&mut apps[1], &room, vec![peers[0].id.clone()]);
-
+        let mut net = test_harness::sim_net(&game);
+        let a = test_harness::add_sim_node(&mut net, &game, "a", &room);
+        let b = test_harness::add_sim_node(&mut net, &game, "b", &room);
+        assert!(
+            net.run_until(10, |net| {
+                freenet_libp2p_bevy_plugin::testing::ready_peer(net.app(&a.id).expect("a"))
+                    .is_some()
+                    && freenet_libp2p_bevy_plugin::testing::ready_peer(net.app(&b.id).expect("b"))
+                        .is_some()
+            }),
+            "the nodes never became ready"
+        );
+        test_harness::join(net.app_mut(&a.id).expect("a"), &room, Vec::new());
+        let _ = net.run_until(20, |_| false);
+        test_harness::sim_dial(&mut net, &b, &a);
+        test_harness::join(net.app_mut(&b.id).expect("b"), &room, vec![a.id.clone()]);
+        let _ = net.run_until(50, |_| false);
         for op in scripted_ops() {
-            apps[1]
-                .world_mut()
-                .write_message(starboard::input::PendingLocalDraw(op.clone()));
-            apps[1].update();
-            apps[0]
-                .world_mut()
-                .write_message(starboard::input::PendingLocalDraw(op.clone()));
-            apps[0].update();
+            for peer in [&b, &a] {
+                net.app_mut(&peer.id)
+                    .expect("peer")
+                    .world_mut()
+                    .write_message(starboard::input::PendingLocalDraw(op.clone()));
+            }
+            let _ = net.run_until(1, |_| false);
         }
-
-        let started = std::time::Instant::now();
-        loop {
-            for app in &mut apps {
-                app.update();
-            }
-            let hashes: Vec<u64> = apps.iter().map(canvas_hash).collect();
-            if hashes.first() == hashes.last() {
-                for app in &apps {
-                    let cell = starboard::canvas::read_cell(
-                        app.world().resource::<starboard::canvas::Canvas>(),
-                        FIRST_SCRIPTED_CELL,
-                    );
-                    assert!(
-                        cell.top.color.is_some(),
-                        "converged on an empty canvas: {hashes:?}"
-                    );
-                }
-                return;
-            }
-            assert!(
-                started.elapsed() <= CONVERGE_BUDGET,
-                "canvases did not converge: {hashes:?}"
+        assert!(
+            net.run_until(SIM_CONVERGE_STEPS, |net| {
+                canvas_hash(net.app(&a.id).expect("a")) == canvas_hash(net.app(&b.id).expect("b"))
+            }),
+            "canvases did not converge"
+        );
+        for peer in [&a, &b] {
+            let cell = starboard::canvas::read_cell(
+                net.app(&peer.id)
+                    .expect("peer")
+                    .world()
+                    .resource::<starboard::canvas::Canvas>(),
+                FIRST_SCRIPTED_CELL,
             );
-            tokio::time::sleep(test_harness::SETTLE).await;
+            assert!(cell.top.color.is_some(), "converged on an empty canvas");
         }
     }
 

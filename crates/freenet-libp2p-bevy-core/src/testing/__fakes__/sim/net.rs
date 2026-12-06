@@ -57,6 +57,8 @@ impl<Payload: p2p::traits::Message> Net<Payload> {
     #[must_use]
     pub fn app(&self, peer: &identity::PeerId) -> Option<&App> { self.peers.get(peer).map(|entry| &entry.app) }
     pub fn app_mut(&mut self, peer: &identity::PeerId) -> Option<&mut App> { self.peers.get_mut(peer).map(|entry| &mut entry.app) }
+    #[must_use]
+    pub fn is_connected(&self, a: &identity::PeerId, b: &identity::PeerId) -> bool { self.router.router.is_connected(a, b) }
 }
 
 impl From<testing::TestApp> for App {
@@ -129,6 +131,23 @@ mod tests {
                 &zone
             ) > 0
         ));
+    }
+
+    #[test]
+    fn is_connected_reports_router_links() {
+        let mut net = Net::<testing::DummyMessage>::new(identity::GameId::from("game"));
+        let a = testing::peer("a", &[]);
+        let b = testing::peer("b", &[]);
+        net.add_peer(a.clone(), testing::TestApp::new().into());
+        net.add_peer(b.clone(), testing::TestApp::new().into());
+        assert!(!net.is_connected(&a.id, &b.id));
+        net.router
+            .router
+            .connected_peers
+            .entry(a.id.clone())
+            .or_default()
+            .insert(b.id.clone());
+        assert!(net.is_connected(&a.id, &b.id));
     }
 
     #[test]
