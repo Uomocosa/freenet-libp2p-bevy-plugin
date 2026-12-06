@@ -9,7 +9,7 @@ pub fn put_history_record<Payload: p2p::traits::Message>(
     ttl: Duration,
 ) {
     let record = kad::Record {
-        key: id.history_record_key(),
+        key: kad::RecordKey::new(&id.history_record_key()),
         value,
         publisher: None,
         expires: std::time::Instant::now().checked_add(ttl),

@@ -12,10 +12,11 @@ pub fn measure_history_store<Payload: p2p::traits::Message>(
         .store_mut()
         .records()
         .filter_map(|record| {
-            let prefix = match p2p::ZoneHistoryRecordKind::parse_history_record_key(&record.key)? {
-                p2p::ZoneHistoryRecordKind::Manifest(prefix) => prefix,
-                p2p::ZoneHistoryRecordKind::Chunk(chunk) => chunk.prefix,
-            };
+            let prefix =
+                match p2p::ZoneHistoryRecordKind::parse_history_record_key(record.key.as_ref())? {
+                    p2p::ZoneHistoryRecordKind::Manifest(prefix) => prefix,
+                    p2p::ZoneHistoryRecordKind::Chunk(chunk) => chunk.prefix,
+                };
             Some((
                 prefix,
                 u64::try_from(record.value.len()).unwrap_or(u64::MAX),

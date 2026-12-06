@@ -79,4 +79,3 @@ pub mod transport_mode;
 pub mod unix_nanos;
 #[cfg(all(feature = "testing", feature = "e2e-harness"))]
 pub mod window_origin;
-pub mod zone_history_record_kind;

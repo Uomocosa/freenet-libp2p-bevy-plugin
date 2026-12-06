@@ -6,3 +6,4 @@ pub mod replica_slice_index;
 pub mod short_peer_id;
 pub mod topic;
 pub mod unix_time;
+pub mod zone_history_record_kind;

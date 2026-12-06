@@ -30,7 +30,7 @@ pub fn dispatch_libp2p_command<Payload: p2p::traits::Message>(
             state.put_history_record(&id, value, ttl);
         }
         p2p::Libp2pCommand::GetHistoryRecord { id } => {
-            let key = id.history_record_key();
+            let key = libp2p::kad::RecordKey::new(&id.history_record_key());
             state.swarm.behaviour_mut().kademlia.get_record(key);
         }
         p2p::Libp2pCommand::MeasureHistoryStore => {

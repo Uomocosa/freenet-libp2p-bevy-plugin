@@ -10,10 +10,10 @@ pub fn remove_history_records<Payload: p2p::traits::Message>(
         .records()
         .filter(|record| {
             matches!(
-                p2p::ZoneHistoryRecordKind::parse_history_record_key(&record.key),
+                p2p::ZoneHistoryRecordKind::parse_history_record_key(record.key.as_ref()),
                 Some(p2p::ZoneHistoryRecordKind::Manifest(ref found)) if found == prefix
             ) || matches!(
-                p2p::ZoneHistoryRecordKind::parse_history_record_key(&record.key),
+                p2p::ZoneHistoryRecordKind::parse_history_record_key(record.key.as_ref()),
                 Some(p2p::ZoneHistoryRecordKind::Chunk(ref chunk)) if chunk.prefix == *prefix
             )
         })

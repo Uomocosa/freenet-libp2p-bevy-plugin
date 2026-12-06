@@ -7,9 +7,6 @@ pub use message_codec::MessageCodec;
 pub mod behaviour;
 pub use behaviour::Behaviour;
 
-pub mod zone_history_record_kind;
-pub use zone_history_record_kind::ZoneHistoryRecordKind;
-
 pub mod chunked_snapshot;
 pub use chunked_snapshot::ChunkedSnapshot;
 
@@ -42,7 +39,10 @@ pub use basic::messages::Libp2pEvent;
 pub use basic::newtypes::HistoryByteCount;
 pub use basic::resources::{DriverOverride, Link, LocalPeer, ObservedAddr};
 pub use basic::structs::HistoryManifest;
-pub use vocabulary::{ChunkIndex, ContentHash, HistoryChunkId, HistoryKeyPrefix, ReplyId};
+pub use vocabulary::{
+    ChunkIndex, ContentHash, HistoryChunkId, HistoryKeyPrefix, HistoryRecordKey, ReplyId,
+    ZoneHistoryRecordKind,
+};
 
 pub mod gossipsub_config;
 pub use gossipsub_config::GossipsubConfig;

@@ -43,7 +43,7 @@ mod tests {
     fn test_usage_reports_missing_and_stored_records() {
         let (state, mut rx) = testing::swarm_loop_state::<u32>().expect("swarm loop state");
         let chunk = testing::history_chunk("abc", "def", 5);
-        let key = chunk.history_record_key();
+        let key = kad::RecordKey::new(&chunk.history_record_key());
         let missing =
             kad::QueryResult::GetRecord(Err(kad::GetRecordError::Timeout { key: key.clone() }));
         let stored = kad::QueryResult::PutRecord(Ok(kad::PutRecordOk { key }));

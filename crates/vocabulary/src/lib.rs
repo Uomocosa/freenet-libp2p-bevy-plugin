@@ -1,9 +1,10 @@
 mod terms;
 
 pub use terms::{
-    ChunkIndex, ContentHash, Deadline, GameId, HistoryChunkId, HistoryKeyPrefix, Peer, PeerAddr,
-    PeerError, PeerId, ReplicaSliceContentHash, ReplicaSliceContentHashes, ReplicaSliceIndex,
-    ReplyId, ShortPeerId, Topic, UnixTime, Username, Zone, ZoneName,
+    ChunkIndex, ContentHash, Deadline, GameId, HistoryChunkId, HistoryKeyPrefix, HistoryRecordKey,
+    Peer, PeerAddr, PeerError, PeerId, ReplicaSliceContentHash, ReplicaSliceContentHashes,
+    ReplicaSliceIndex, ReplyId, ShortPeerId, Topic, UnixTime, Username, Zone,
+    ZoneHistoryRecordKind, ZoneName,
 };
 
 #[path = "../mtds/mod.rs"]

@@ -1,11 +1,11 @@
 use libp2p::kad;
 
 #[must_use]
-pub fn kademlia_record_found(key: kad::RecordKey) -> kad::QueryResult {
+pub fn kademlia_record_found(key: impl AsRef<[u8]>) -> kad::QueryResult {
     kad::QueryResult::GetRecord(Ok(kad::GetRecordOk::FoundRecord(kad::PeerRecord {
         peer: None,
         record: kad::Record {
-            key,
+            key: kad::RecordKey::new(&key),
             value: vec![1, 2, 3],
             publisher: None,
             expires: None,
