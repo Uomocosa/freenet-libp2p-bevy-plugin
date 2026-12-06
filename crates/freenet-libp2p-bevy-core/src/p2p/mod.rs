@@ -42,9 +42,10 @@ pub use basic::enums::{
     ChunkError, Command, Event, P2PSet, PeerConnectionStatus, SnapshotRequest, SnapshotResponse,
 };
 pub use basic::messages::Libp2pEvent;
-pub use basic::newtypes::{ChunkIndex, ContentHash, HistoryByteCount, ReplyId};
+pub use basic::newtypes::HistoryByteCount;
 pub use basic::resources::{DriverOverride, Link, LocalPeer, ObservedAddr};
 pub use basic::structs::{HistoryChunkId, HistoryManifest};
+pub use vocabulary::{ChunkIndex, ContentHash, ReplyId};
 
 pub mod gossipsub_config;
 pub use gossipsub_config::GossipsubConfig;

@@ -1,8 +1,8 @@
 mod terms;
 
 pub use terms::{
-    Deadline, GameId, Peer, PeerAddr, PeerError, PeerId, ShortPeerId, Topic, UnixTime, Username,
-    Zone, ZoneName,
+    ChunkIndex, ContentHash, Deadline, GameId, Peer, PeerAddr, PeerError, PeerId, ReplyId,
+    ShortPeerId, Topic, UnixTime, Username, Zone, ZoneName,
 };
 
 #[path = "../mtds/mod.rs"]
