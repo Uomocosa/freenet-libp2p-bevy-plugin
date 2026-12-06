@@ -6,7 +6,7 @@ pub use basic::enums::{
     BootstrapOutcome, InZoneInput, InZoneOutput, MachineInput, MachineOutput, SpectateFreshness,
     SpectateSlot,
 };
-pub use basic::resources::{SpectatorCount, SpectatorEvents, SpectatorGame, SpectatorInputs};
+pub use basic::resources::{SpectatorCount, SpectatorGame, SpectatorInputs};
 pub use basic::structs::PendingHistory;
 
 mod history_bootstrap;

@@ -1,5 +1,4 @@
 use std::marker::PhantomData;
-use std::sync::Mutex;
 
 use atomic_delegate_macros::atomic_delegates;
 use bevy::prelude::*;
@@ -29,14 +28,7 @@ impl<S: replica_sync::traits::ReplicatedState> SpectatorPlugin<S> {
 #[rustfmt::skip]
 impl<S: replica_sync::traits::ReplicatedState> bevy::prelude::Plugin for SpectatorPlugin<S> {
     fn build(&self, app: &mut App) {
-        let Some(libp2p_events) = app
-            .world()
-            .get_resource::<p2p::Libp2pEventChannel>()
-            .map(p2p::Libp2pEventChannel::subscribe)
-        else {
-            tracing::error!(target: "spectator", "spectator: p2p Libp2pEventChannel missing");
-            return;
-        };
+        app.add_message::<p2p::Libp2pEvent>();
         app.add_message::<spectator::SpectateCommand>();
         if !app.world().contains_resource::<Now<time::UnixTime>>() {
             app.insert_resource(Now(time::UnixTime::now()));
@@ -56,7 +48,6 @@ impl<S: replica_sync::traits::ReplicatedState> bevy::prelude::Plugin for Spectat
             );
         }
         app.insert_resource(spectator::SpectatorGame(self.game.clone()));
-        app.insert_resource(spectator::SpectatorEvents(Mutex::new(libp2p_events)));
         app.insert_resource(spectator::Machine::<S::Op>::new(self.game.clone()));
         app.insert_resource(spectator::SpectatorInputs::<S::Op, Vec<u8>>(Vec::new()));
         app.init_resource::<spectator::HistoryBootstrap<Vec<u8>>>();

@@ -1,4 +1,4 @@
-use bevy::prelude::{MessageWriter, Query, Res, ResMut};
+use bevy::prelude::{MessageReader, MessageWriter, Query, Res, ResMut};
 
 use crate::identity;
 use crate::p2p;
@@ -7,7 +7,7 @@ use crate::spectator;
 
 pub fn route_topic_messages<S: replica_sync::traits::ReplicatedState>(
     game: Res<spectator::SpectatorGame>,
-    events: Res<spectator::SpectatorEvents>,
+    mut libp2p_events: MessageReader<p2p::Libp2pEvent>,
     machine: Res<spectator::Machine<S::Op>>,
     mut bootstrap: ResMut<spectator::HistoryBootstrap<Vec<u8>>>,
     mut inputs: ResMut<spectator::SpectatorInputs<S::Op, Vec<u8>>>,
@@ -16,11 +16,8 @@ pub fn route_topic_messages<S: replica_sync::traits::ReplicatedState>(
 ) {
     let game = game.into_inner();
     let machine = machine.into_inner();
-    let Ok(mut receiver) = events.into_inner().lock() else {
-        return;
-    };
-    while let Ok(event) = receiver.try_recv() {
-        match event {
+    for event in libp2p_events.read() {
+        match event.clone() {
             p2p::Libp2pEvent::Ready(peer) => inputs.push(spectator::MachineInput::Session(
                 spectator::state_machine::SpectateInput::LocalPeer(Some(peer.id)),
             )),
