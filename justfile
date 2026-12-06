@@ -35,6 +35,13 @@ build:
 t PATTERN="" *FLAGS:
     VK_ICD_FILENAMES={{ _lavapipe }} cargo nextest run --workspace --all-targets --all-features -E 'test(/{{ PATTERN }}/)' {{ FLAGS }}
 
+# Builds only PACKAGE's test binaries: a workspace-wide `t` re-links every test binary
+# (GBs of linker RAM) even for a one-test filter. Default while iterating.
+[group('dev')]
+[doc('Run tests of ONE package matching PATTERN (builds only that package).')]
+tp PACKAGE PATTERN="" *FLAGS:
+    VK_ICD_FILENAMES={{ _lavapipe }} cargo nextest run -p {{ PACKAGE }} --all-targets --all-features -E 'test(/{{ PATTERN }}/)' {{ FLAGS }}
+
 # The worker profile hides the `*_plugin::tests` suites, which assemble whole apps, and the
 # `*_preview` encode tests (the orchestrator's full `just test` covers them); the rest of a
 # crate's rdeps still runs. rdeps(CRATE) includes CRATE itself.
