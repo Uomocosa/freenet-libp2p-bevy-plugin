@@ -8,7 +8,7 @@ const PEERS: usize = 3;
 const MESSAGES_DEADLINE: Duration = Duration::from_secs(60);
 const SETTLE: Duration = Duration::from_secs(5);
 
-#[tokio::test(flavor = "multi_thread")]
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 #[ignore = "needs an X display and the lavapipe ICD; run with --run-ignored all"]
 async fn room_messaging() -> Result<(), String> {
     let net = BrpNetwork::prepare().await?;

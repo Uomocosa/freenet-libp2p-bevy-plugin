@@ -17,7 +17,7 @@ fn expect_never_listed(peer: &str, reason: &str) -> Result<(), String> {
     }
 }
 
-#[tokio::test(flavor = "multi_thread")]
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 #[ignore = "needs an X display and the lavapipe ICD; run with --run-ignored all"]
 async fn starboard_bad_token() -> Result<(), String> {
     let net = BrpNetwork::prepare().await?;

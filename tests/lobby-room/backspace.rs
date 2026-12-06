@@ -5,7 +5,7 @@ use crate::common::build_package_bin;
 
 const ALICE_WINDOW: (i32, i32) = (0, 0);
 
-#[tokio::test(flavor = "multi_thread")]
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 #[ignore = "needs an X display and the lavapipe ICD; run with --run-ignored all"]
 async fn lobby_room_backspace() -> Result<(), String> {
     let net = BrpNetwork::prepare().await?;

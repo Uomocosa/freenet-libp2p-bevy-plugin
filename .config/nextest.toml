@@ -4,10 +4,77 @@ default-filter = "not test(/_(png|scene|mp4)_preview(::|$)/) and not test(/_slow
 
 [test-groups]
 render = { max-threads = 2 }
+network = { max-threads = 4 }
 
 [[profile.default.overrides]]
 filter = "test(/_(png|scene|mp4)_preview(::|$)/)"
 test-group = "render"
+
+# Real-network tests (open sockets / swarm runtimes): run at most 4 at a time.
+# 42 tests total (all had #[tokio::test(flavor = "multi_thread", worker_threads = 2)]).
+# The e2e binary filters match only the named network tests (no test_usage helpers).
+[[profile.default.overrides]]
+filter = """
+(
+  package(=freenet-libp2p-bevy-core) & (
+    test(=plugin::p2p_plugin::tests::transport_only_three_swarms_receive_a_room_payload_exactly_once) |
+    test(=plugin::p2p_plugin::tests::kademlia_history_record_survives_its_writer_leaving) |
+    test(=replica_sync::sync_plugin::build_plugin_tests::drive_reads_libp2p_event_messages) |
+    test(=replica_sync::sync_plugin::build_plugin_tests::write_ops_applies_pending_ops_to_the_replica) |
+    test(=spectator::plugin::spectator_plugin::tests::a_spectator_sees_live_ops_and_the_count_round_trips) |
+    test(=spectator::plugin::spectator_plugin::tests::two_spectators_on_one_zone_are_counted_separately) |
+    test(=spectator::plugin::spectator_plugin::tests::a_non_member_spectator_receives_zone_messages_until_stop) |
+    test(=spectator::plugin::spectator_plugin::tests::a_spectator_streams_one_zone_and_previews_another_at_once)
+  )
+) | (
+  package(=starboard) & (
+    test(=starboard::app::starboard_plugin::tests::two_apps_converge_on_the_painted_canvas) |
+    test(=starboard::app::starboard_plugin::tests::two_apps_painting_the_same_cells_right_after_joining_converge) |
+    test(=starboard::app::starboard_plugin::tests::a_joiner_learns_the_creators_room_subscription_and_both_converge) |
+    test(=starboard::app::starboard_plugin::tests::a_held_stroke_is_on_the_drawers_canvas_and_board_before_release) |
+    test(=starboard::app::starboard_plugin::tests::a_held_stroke_shows_on_the_other_peer_before_release_and_its_extension_too)
+  )
+) | (
+  package(=starboard_e2e) & binary(=e2e) & (
+    test(=bad_token::starboard_bad_token) |
+    test(=boot_race_heals::starboard_boot_race_heals) |
+    test(=concurrent_strokes_converge::concurrent_strokes_converge) |
+    test(=direct_dial::direct_dial) |
+    test(=friends_reconnect::friends_reconnect) |
+    test(=history_holder_killed::starboard_history_holder_killed) |
+    test(=history_restore::starboard_history_restore) |
+    test(=history_room_gone::starboard_history_room_gone) |
+    test(=known_peers::known_peers) |
+    test(=late_join::starboard_late_join) |
+    test(=leave_rejoin::starboard_leave_rejoin) |
+    test(=one_peer_paints::one_peer_paints) |
+    test(=peer_killed::starboard_peer_killed) |
+    test(=room_auto_deletion::starboard_room_auto_deletion) |
+    test(=room_preview::starboard_room_preview) |
+    test(=simultaneous_paint::starboard_simultaneous_paint) |
+    test(=starboard_e2e::starboard_e2e) |
+    test(=zone_stream_and_preview::starboard_zone_stream_and_preview)
+  )
+) | (
+  package(=lobby_room_e2e) & binary(=e2e) & (
+    test(=backspace::lobby_room_backspace) |
+    test(=discovery::lobby_room_discovery) |
+    test(=freenet_relaunch::freenet_relaunch) |
+    test(=freenet_ring::freenet_ring) |
+    test(=join::lobby_room_join) |
+    test(=room_messaging::room_messaging) |
+    test(=two_peers_meet::lobby_room_two_peers_meet)
+  )
+) | (
+  package(=input_fidelity_e2e) & binary(=e2e) & (
+    test(=input_fidelity::synthetic_input_matches_real_os_input) |
+    test(=real_driver::tests::real_driver_plays_the_script) |
+    test(=repeat_and_same_frame::synthetic_repeat_and_same_frame_are_recorded) |
+    test(=synthetic_driver::tests::synthetic_driver_plays_the_script)
+  )
+)
+"""
+test-group = "network"
 
 # Per-test timings/results of the last run (incl. hook runs): <target-dir>/nextest/default/junit.xml
 [profile.default.junit]

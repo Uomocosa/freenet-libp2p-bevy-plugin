@@ -7,7 +7,7 @@ use crate::common::build_package_bin;
 const HEARTBEATS_BEFORE_CRASH: Duration = Duration::from_secs(90);
 const ROOM_AUTO_DELETION_EXPIRY_WINDOW: Duration = Duration::from_mins(12);
 
-#[tokio::test(flavor = "multi_thread")]
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 #[ignore = "needs an X display, the lavapipe ICD and a real network; run with --run-ignored all"]
 async fn starboard_room_auto_deletion() -> Result<(), String> {
     Network::from_env().require_real("starboard_room_auto_deletion")?;

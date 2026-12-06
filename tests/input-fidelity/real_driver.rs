@@ -387,7 +387,7 @@ mod tests {
         assert_eq!(us_keycode('!'), None);
     }
 
-    #[tokio::test(flavor = "multi_thread")]
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     #[ignore = "needs a private Xvfb and the lavapipe ICD; run with: just input-fidelity"]
     async fn real_driver_plays_the_script() -> Result<(), String> {
         let run_dir = Path::new(env!("CARGO_MANIFEST_DIR"))

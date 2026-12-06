@@ -27,7 +27,7 @@ fn keyboard_sequence(records: &[InputRecord]) -> Vec<(KeyLabel, PressState, bool
     sequence
 }
 
-#[tokio::test(flavor = "multi_thread")]
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 #[ignore = "needs a private Xvfb and the lavapipe ICD; run with: just input-fidelity"]
 async fn synthetic_repeat_and_same_frame_are_recorded() -> Result<(), String> {
     let run_dir = Path::new(env!("CARGO_MANIFEST_DIR"))

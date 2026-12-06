@@ -15,7 +15,7 @@ const PREVIEW_BUDGET: Duration = Duration::from_secs(60);
 const LEASE_BUDGET: Duration = Duration::from_secs(60);
 const CURSOR_BUDGET: Duration = Duration::from_secs(60);
 
-#[tokio::test(flavor = "multi_thread")]
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 #[ignore = "needs an X display and the lavapipe ICD; run with --run-ignored all"]
 async fn starboard_room_preview() -> Result<(), String> {
     let net = BrpNetwork::prepare().await?;

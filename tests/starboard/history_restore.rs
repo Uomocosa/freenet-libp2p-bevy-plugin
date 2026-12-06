@@ -18,7 +18,7 @@ const QUIET: Duration = Duration::from_secs(3);
 const CONTENT_BUDGET: Duration = Duration::from_secs(120);
 const HISTORY_BUDGET: Duration = Duration::from_secs(120);
 
-#[tokio::test(flavor = "multi_thread")]
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 #[ignore = "needs an X display, the lavapipe ICD and a real network; run with --run-ignored all"]
 async fn starboard_history_restore() -> Result<(), String> {
     Network::from_env().require_real("starboard_history_restore")?;

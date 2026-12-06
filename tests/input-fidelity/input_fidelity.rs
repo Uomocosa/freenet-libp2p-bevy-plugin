@@ -47,7 +47,7 @@ async fn play_with_real(bin: &Path, display: &str) -> Result<Vec<InputRecord>, S
     Ok(records)
 }
 
-#[tokio::test(flavor = "multi_thread")]
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 #[ignore = "needs a private Xvfb and the lavapipe ICD; run with: just input-fidelity"]
 async fn synthetic_input_matches_real_os_input() -> Result<(), String> {
     let run_dir = run_dir("compare")?;

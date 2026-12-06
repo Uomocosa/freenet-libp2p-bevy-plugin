@@ -6,7 +6,7 @@ use crate::common::build_package_bin;
 
 const SETTLE: Duration = Duration::from_secs(5);
 
-#[tokio::test(flavor = "multi_thread")]
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 #[ignore = "needs an X display, the lavapipe ICD and a real network; run with --run-ignored all"]
 async fn starboard_boot_race_heals() -> Result<(), String> {
     Network::from_env().require_real("starboard_boot_race_heals")?;

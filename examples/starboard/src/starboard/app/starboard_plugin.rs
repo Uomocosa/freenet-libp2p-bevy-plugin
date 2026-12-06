@@ -542,7 +542,7 @@ mod tests {
         starboard::canvas::hash_canvas(app.world().resource::<starboard::canvas::Canvas>())
     }
 
-    #[tokio::test(flavor = "multi_thread")]
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn two_apps_converge_on_the_painted_canvas() {
         let game = identity::GameId::from("game");
         let room = discovery::RoomName::from("room-ae");
@@ -604,7 +604,7 @@ mod tests {
         }
     }
 
-    #[tokio::test(flavor = "multi_thread")]
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn two_apps_painting_the_same_cells_right_after_joining_converge() {
         let _ = tracing_subscriber::fmt()
             .with_env_filter(
@@ -668,7 +668,7 @@ mod tests {
         }
     }
 
-    #[tokio::test(flavor = "multi_thread")]
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn a_joiner_learns_the_creators_room_subscription_and_both_converge() {
         let _ = tracing_subscriber::fmt()
             .with_env_filter(
@@ -883,7 +883,7 @@ mod tests {
         apps
     }
 
-    #[tokio::test(flavor = "multi_thread")]
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn a_held_stroke_is_on_the_drawers_canvas_and_board_before_release() {
         let game = identity::GameId::from("game");
         let room = discovery::RoomName::from("room-live");
@@ -915,7 +915,7 @@ mod tests {
         pump_until_shown(&mut apps, 0, &path, color);
     }
 
-    #[tokio::test(flavor = "multi_thread")]
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn a_held_stroke_shows_on_the_other_peer_before_release_and_its_extension_too() {
         let game = identity::GameId::from("game");
         let room = discovery::RoomName::from("room-live");

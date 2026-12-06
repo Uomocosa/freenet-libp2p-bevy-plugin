@@ -22,7 +22,7 @@ const ERASE_STROKES: &[Stroke] = &[
 const OTHERS_IN_TWO: usize = 1;
 const QUIET: Duration = Duration::from_secs(3);
 
-#[tokio::test(flavor = "multi_thread")]
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 #[ignore = "needs an X display and the lavapipe ICD; run with --run-ignored all"]
 async fn starboard_history_room_gone() -> Result<(), String> {
     let net = BrpNetwork::prepare().await?;

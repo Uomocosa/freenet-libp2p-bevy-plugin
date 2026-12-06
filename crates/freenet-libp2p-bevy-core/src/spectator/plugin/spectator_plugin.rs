@@ -111,7 +111,7 @@ mod tests {
         );
     }
 
-    #[tokio::test(flavor = "multi_thread")]
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn a_spectator_sees_live_ops_and_the_count_round_trips() {
         let prepared = testing::spectator_pair(MAX_ROUNDS, SETTLE);
         assert!(prepared.is_some(), "the two peers never prepared");
@@ -265,7 +265,7 @@ mod tests {
         );
     }
 
-    #[tokio::test(flavor = "multi_thread")]
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn two_spectators_on_one_zone_are_counted_separately() {
         let prepared = testing::spectator_pair(MAX_ROUNDS, SETTLE);
         assert!(prepared.is_some(), "the two peers never prepared");
@@ -322,7 +322,7 @@ mod tests {
         );
     }
 
-    #[tokio::test(flavor = "multi_thread")]
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn a_non_member_spectator_receives_zone_messages_until_stop() {
         let prepared = testing::spectator_pair(MAX_ROUNDS, SETTLE);
         assert!(prepared.is_some(), "the two peers never prepared");
@@ -401,7 +401,7 @@ mod tests {
         );
     }
 
-    #[tokio::test(flavor = "multi_thread")]
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn a_spectator_streams_one_zone_and_previews_another_at_once() {
         let prepared = testing::spectator_pair(MAX_ROUNDS, SETTLE);
         assert!(prepared.is_some(), "the two peers never prepared");

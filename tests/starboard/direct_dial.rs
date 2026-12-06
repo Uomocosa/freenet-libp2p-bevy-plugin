@@ -3,7 +3,7 @@ use freenet_libp2p_bevy_plugin::testing::{FREENET_NODE_STARTED, Network};
 use crate::brp::{BrpNetwork, DirectDialPeer, PEER_WINDOWS};
 use crate::common::build_package_bin;
 
-#[tokio::test(flavor = "multi_thread")]
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 #[ignore = "needs an X display and the lavapipe ICD; run with --run-ignored all"]
 async fn direct_dial() -> Result<(), String> {
     let net = BrpNetwork::prepare_for(Network::DirectDial).await?;

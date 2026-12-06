@@ -110,7 +110,7 @@ mod tests {
         assert!(app.world().get_resource::<p2p::ObservedAddr>().is_some());
     }
 
-    #[tokio::test(flavor = "multi_thread")]
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn transport_only_three_swarms_receive_a_room_payload_exactly_once() {
         let game = identity::GameId::from("game");
         let room = identity::ZoneName::from("room-a");
@@ -204,7 +204,7 @@ mod tests {
         right.handle.abort();
     }
 
-    #[tokio::test(flavor = "multi_thread")]
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn kademlia_history_record_survives_its_writer_leaving() {
         let game = identity::GameId::from("game");
         let mut writer = testing::network_node::<testing::DummyMessage>(&game);

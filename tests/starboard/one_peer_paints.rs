@@ -14,7 +14,7 @@ const LINE: Stroke = Stroke(&[
 const CONTENT_DEADLINE: Duration = Duration::from_secs(60);
 const QUIET: Duration = Duration::from_secs(2);
 
-#[tokio::test(flavor = "multi_thread")]
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 #[ignore = "needs an X display and the lavapipe ICD; run with --run-ignored all"]
 async fn one_peer_paints() -> Result<(), String> {
     let net = BrpNetwork::prepare().await?;

@@ -182,7 +182,7 @@ mod build_plugin_tests {
         );
     }
 
-    #[tokio::test(flavor = "multi_thread")]
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn drive_reads_libp2p_event_messages() {
         let game = identity::GameId::from("game");
         let mut app = App::new();
@@ -238,7 +238,7 @@ mod build_plugin_tests {
         );
     }
 
-    #[tokio::test(flavor = "multi_thread")]
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn write_ops_applies_pending_ops_to_the_replica() {
         let game = identity::GameId::from("game");
         let mut app = App::new();

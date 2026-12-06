@@ -98,7 +98,7 @@ async fn wait_until_preview_beside_stream(
     }
 }
 
-#[tokio::test(flavor = "multi_thread")]
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 #[ignore = "needs an X display and the lavapipe ICD; run with --run-ignored all"]
 async fn starboard_zone_stream_and_preview() -> Result<(), String> {
     let net = BrpNetwork::prepare().await?;

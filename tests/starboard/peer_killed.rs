@@ -24,7 +24,7 @@ const CRASH_AFTER: Duration = Duration::from_secs(5);
 const QUIET: Duration = Duration::from_secs(3);
 const CONVERGE_DEADLINE: Duration = Duration::from_secs(60);
 
-#[tokio::test(flavor = "multi_thread")]
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 #[ignore = "needs an X display and the lavapipe ICD; run with --run-ignored all"]
 async fn starboard_peer_killed() -> Result<(), String> {
     let net = BrpNetwork::prepare().await?;
