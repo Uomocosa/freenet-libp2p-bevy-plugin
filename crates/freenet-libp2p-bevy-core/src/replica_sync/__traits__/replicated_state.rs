@@ -2,7 +2,7 @@ use crate::p2p;
 use crate::replica_sync;
 
 pub trait ReplicatedState:
-    Default + bevy::prelude::Resource<Mutability = bevy::ecs::component::Mutable>
+    Default + bevy_ecs::resource::Resource<Mutability = bevy_ecs::component::Mutable>
 {
     type Op: p2p::traits::Message;
     type Snapshot: p2p::traits::Message;

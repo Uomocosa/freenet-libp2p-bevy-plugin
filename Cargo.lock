@@ -4240,6 +4240,7 @@ dependencies = [
  "async-trait",
  "atomic-delegate-macros 0.0.16",
  "bevy",
+ "bevy_ecs",
  "bincode",
  "blake3",
  "chacha20poly1305",

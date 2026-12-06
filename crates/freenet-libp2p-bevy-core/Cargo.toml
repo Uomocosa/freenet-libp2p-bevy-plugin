@@ -36,6 +36,7 @@ anyhow = { version = "=1.0.104", optional = true }
 async-trait = "=0.1.92"
 atomic-delegate-macros.workspace = true
 bevy = { version = "=0.20.1", default-features = false }
+bevy_ecs = { version = "=0.20.1", default-features = false }
 vocabulary = { workspace = true, features = ["bevy"] }
 lele-bevy-state-machine.workspace = true
 derive_more = { workspace = true, features = ["deref", "deref_mut", "display", "from"] }
