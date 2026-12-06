@@ -18,9 +18,10 @@ test tiers: `just test` skips `*_preview`, `just previews` renders 2 at a time, 
       as Bevy `Message`s (libp2p-event broadcast tap, `DialEventTap`, spectator/replica taps go away).
       Progress: 1b-1 `Libp2pEvent` Message + `LocalPeer` + `P2PSet::Poll` (543def2), 1b-2 peers (6e9d30a),
       1b-3 direct_dial + `ObservedAddr` (750ef0d), 1b-4 replica_sync (5cbbf98), 1b-7 cleanup (deleted libp2p-event/ready/swarm broadcast channels; testing helpers + starboard/examples read messages/resources). 1b-5 spectator (1591a2b), 1b-6 lobby discovery (a1613ef). 1b done.
-- [ ] 1b+. `Link`: trait `p2p::traits::Link` (send/drain) + Resource `p2p::Link<Payload>`; TokioLink in the driver, SimLink
-      (Vec outbox/inbox, `drain()` = `mem::take`); merge the two command channels; drop DriverEnds/CommandSender/EventReceiver/
-      Libp2pCommandSender.
+- [x] 1b+. `Link`: trait `p2p::traits::Link` (send/drain) + Resource `p2p::Link<Payload>`; `p2p::TokioLink` (libp2p driver,
+      TCP fake), `testing::sim::Link` (Vec outbox/inbox, `drain()` = `mem::take`; old latency type renamed `NetworkLink`);
+      one command channel (`Command::Net`); `SwarmDriver::start(game, app)`, each driver inserts its Link; `P2PSet::Send`.
+      Done 2026-12-06: 4c84b5f, 5b2ce9f, 03f083d, cd7bf63, 67fbbb0, 171810f, 83d52ea, ea57365, 9fea9e9, ea03761.
 - [ ] 1c. Split `Libp2pCommand` into protocol words (vocabulary) and libp2p-only commands (driver).
       Data words move to vocabulary. Optional: drop `App` from `SwarmDriver::start` so the traits can live in vocabulary.
 - [ ] 1d. `SavedKeypair` and keypair building move to the libp2p side; `GameId::sync_protocol` already did.
@@ -50,7 +51,7 @@ test tiers: `just test` skips `*_preview`, `just previews` renders 2 at a time, 
 - [ ] 4c. **Investigate `FakeNetworkServer` / `SwarmTaskOverride` (TCP fake):** list what still uses it (lobby e2e, BRP tests),
       whether the sim covers each case, and decide: remove it, or keep it as the slow tier. Write the decision here.
 - [ ] 4d. Run the real-network e2e tier (mainnet, Windows runner) after the big moves (first run on libp2p 0.56).
-- [ ] 4f. Tokio `multi_thread` tests -> `worker_threads = 2`; TCP tests -> sim once 1b+ lands.
+- [ ] 4f. TCP tests -> sim now that 1b+ landed. (Done: `worker_threads = 2` + nextest `network` group of 4, 047e9ca.)
 - [ ] 4e. Look at the 5 slow starboard preview tests (60-185 s each, pre-existing): options to speed them up.
 
 ## 5. Verdigris p2p (branch `verdigris-p2p`), not blocked by engine work
