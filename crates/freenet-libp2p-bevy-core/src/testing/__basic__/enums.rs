@@ -10,7 +10,7 @@ use crate::testing;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum FakeWireClientFrame {
-    Libp2pCommand(p2p::Libp2pCommand),
+    NetCommand(p2p::NetCommand),
     JoinedZoneBytes(Vec<u8>),
     SpecificZoneBytes {
         zone: identity::ZoneName,

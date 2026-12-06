@@ -64,7 +64,7 @@ impl<Payload: p2p::traits::Message> SwarmTaskOverride<Payload> {
     ) -> Option<testing::FakeWireClientFrame> {
     }
     pub(crate) fn track_zone(
-        command: &p2p::Libp2pCommand,
+        command: &p2p::NetCommand,
         subscriptions: &mut p2p::swarm_loop::ZoneSubscriptions,
     ) {
     }

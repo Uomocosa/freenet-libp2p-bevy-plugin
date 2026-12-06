@@ -16,10 +16,10 @@ pub fn connect_and_seed_kad(
     let mut events = testing::libp2p_event_cursor(app);
     {
         let mut link = app.world_mut().resource_mut::<p2p::Link<u8>>();
-        link.send(p2p::Command::Net(p2p::Libp2pCommand::AddKadPeer(
+        link.send(p2p::Command::Net(p2p::NetCommand::AddReachablePeer(
             peer.clone(),
         )));
-        link.send(p2p::Command::Net(p2p::Libp2pCommand::Dial(peer.clone())));
+        link.send(p2p::Command::Net(p2p::NetCommand::Dial(peer.clone())));
     }
     testing::wait_connected(app, &mut events, &peer.id, rounds, settle)
 }
@@ -47,11 +47,11 @@ mod tests {
         assert!(!connect_and_seed_kad(&mut app, &peer, 1, Duration::ZERO));
         assert!(matches!(
             command_receiver.try_recv(),
-            Ok(p2p::Command::Net(p2p::Libp2pCommand::AddKadPeer(got))) if got.id == peer.id
+            Ok(p2p::Command::Net(p2p::NetCommand::AddReachablePeer(got))) if got.id == peer.id
         ));
         assert!(matches!(
             command_receiver.try_recv(),
-            Ok(p2p::Command::Net(p2p::Libp2pCommand::Dial(got))) if got.id == peer.id
+            Ok(p2p::Command::Net(p2p::NetCommand::Dial(got))) if got.id == peer.id
         ));
     }
 }

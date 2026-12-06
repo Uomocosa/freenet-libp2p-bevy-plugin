@@ -8,10 +8,7 @@ pub fn dial(
     from: &identity::PeerId,
     to: &identity::PeerId,
 ) -> Vec<testing::RoutedEvent> {
-    router.route(
-        from,
-        p2p::Libp2pCommand::Dial(testing::peer(to.as_str(), &[])),
-    )
+    router.route(from, p2p::NetCommand::Dial(testing::peer(to.as_str(), &[])))
 }
 
 #[cfg(test)]

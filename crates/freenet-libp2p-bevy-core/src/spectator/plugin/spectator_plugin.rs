@@ -29,7 +29,7 @@ impl<S: replica_sync::traits::ReplicatedState> SpectatorPlugin<S> {
 impl<S: replica_sync::traits::ReplicatedState> bevy::prelude::Plugin for SpectatorPlugin<S> {
     fn build(&self, app: &mut App) {
         app.add_message::<p2p::Libp2pEvent>();
-        app.add_message::<p2p::Libp2pCommand>();
+        app.add_message::<p2p::NetCommand>();
         app.add_message::<spectator::SpectateCommand>();
         if !app.world().contains_resource::<Now<time::UnixTime>>() {
             app.insert_resource(Now(time::UnixTime::now()));
@@ -290,7 +290,7 @@ mod tests {
         player
             .world_mut()
             .resource_mut::<p2p::Link<u8>>()
-            .send(p2p::Command::Net(p2p::Libp2pCommand::AddKadPeer(
+            .send(p2p::Command::Net(p2p::NetCommand::AddReachablePeer(
                 second_peer,
             )));
         second

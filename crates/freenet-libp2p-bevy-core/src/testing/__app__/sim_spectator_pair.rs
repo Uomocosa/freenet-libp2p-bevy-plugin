@@ -54,16 +54,16 @@ pub fn sim_spectator_pair() -> Option<(
     {
         let app = net.app_mut(&spectator.id)?;
         let mut link = app.world_mut().resource_mut::<p2p::Link<u8>>();
-        link.send(p2p::Command::Net(p2p::Libp2pCommand::AddKadPeer(
+        link.send(p2p::Command::Net(p2p::NetCommand::AddReachablePeer(
             player.clone(),
         )));
-        link.send(p2p::Command::Net(p2p::Libp2pCommand::Dial(player.clone())));
+        link.send(p2p::Command::Net(p2p::NetCommand::Dial(player.clone())));
     }
     {
         net.app_mut(&player.id)?
             .world_mut()
             .resource_mut::<p2p::Link<u8>>()
-            .send(p2p::Command::Net(p2p::Libp2pCommand::AddKadPeer(
+            .send(p2p::Command::Net(p2p::NetCommand::AddReachablePeer(
                 spectator.clone(),
             )));
     }

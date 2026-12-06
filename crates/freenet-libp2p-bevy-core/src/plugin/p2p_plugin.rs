@@ -29,7 +29,7 @@ impl<Payload: p2p::traits::Message> bevy::prelude::Plugin for P2PPlugin<Payload>
         driver.start(self.game.clone(), app);
         app.insert_resource(p2p::PendingEvents::<Payload>::default());
         app.insert_resource(p2p::PendingCommands::<Payload>::default());
-        app.add_message::<p2p::Libp2pCommand>();
+        app.add_message::<p2p::NetCommand>();
         app.add_message::<p2p::Libp2pEvent>();
         app.insert_resource(p2p::LocalPeer::default());
         app.insert_resource(p2p::ObservedAddr::default());
@@ -39,7 +39,7 @@ impl<Payload: p2p::traits::Message> bevy::prelude::Plugin for P2PPlugin<Payload>
         );
         app.add_systems(
             Last,
-            p2p::bevy_systems::send_libp2p_commands::<Payload>.in_set(p2p::P2PSet::Send),
+            p2p::bevy_systems::send_net_commands::<Payload>.in_set(p2p::P2PSet::Send),
         );
         app.add_plugins(peers::TrackingPlugin);
     }
@@ -86,7 +86,7 @@ mod tests {
         );
         assert!(
             app.world()
-                .get_resource::<Messages<p2p::Libp2pCommand>>()
+                .get_resource::<Messages<p2p::NetCommand>>()
                 .is_some()
         );
         assert!(
@@ -109,7 +109,7 @@ mod tests {
 
         for node in [&mut hub, &mut left, &mut right] {
             node.commands
-                .send(p2p::Command::Net(p2p::Libp2pCommand::SubscribeZone {
+                .send(p2p::Command::Net(p2p::NetCommand::SubscribeZone {
                     zone: room.clone(),
                 }))
                 .unwrap();
@@ -135,15 +135,15 @@ mod tests {
         };
 
         left.commands
-            .send(p2p::Command::Net(p2p::Libp2pCommand::Dial(
-                testing::dialable(&hub_peer),
-            )))
+            .send(p2p::Command::Net(p2p::NetCommand::Dial(testing::dialable(
+                &hub_peer,
+            ))))
             .unwrap();
         right
             .commands
-            .send(p2p::Command::Net(p2p::Libp2pCommand::Dial(
-                testing::dialable(&hub_peer),
-            )))
+            .send(p2p::Command::Net(p2p::NetCommand::Dial(testing::dialable(
+                &hub_peer,
+            ))))
             .unwrap();
 
         assert!(
@@ -224,8 +224,8 @@ mod tests {
             panic!("reader did not become ready");
         };
         for node in [&writer, &reader] {
-            let add = p2p::Command::Net(p2p::Libp2pCommand::AddKadPeer(middle_peer.clone()));
-            let dial = p2p::Command::Net(p2p::Libp2pCommand::Dial(middle_peer.clone()));
+            let add = p2p::Command::Net(p2p::NetCommand::AddReachablePeer(middle_peer.clone()));
+            let dial = p2p::Command::Net(p2p::NetCommand::Dial(middle_peer.clone()));
             node.commands.send(add).unwrap();
             node.commands.send(dial).unwrap();
         }
@@ -241,7 +241,7 @@ mod tests {
         let chunk_value: Vec<u8> = (0..60 * 1024).map(|i: u32| i.to_le_bytes()[0]).collect();
         let ttl = Duration::from_secs(90);
         for (id, value) in [(&manifest, vec![7, 7, 7]), (&chunk, chunk_value.clone())] {
-            let command = p2p::Command::Net(p2p::Libp2pCommand::PutHistoryRecord {
+            let command = p2p::Command::Net(p2p::NetCommand::PutHistoryRecord {
                 id: id.clone(),
                 value,
                 ttl,
@@ -262,8 +262,7 @@ mod tests {
         }
         writer.handle.abort();
         for (id, value) in [(&manifest, vec![7, 7, 7]), (&chunk, chunk_value)] {
-            let command =
-                p2p::Command::Net(p2p::Libp2pCommand::GetHistoryRecord { id: id.clone() });
+            let command = p2p::Command::Net(p2p::NetCommand::GetHistoryRecord { id: id.clone() });
             reader.commands.send(command).unwrap();
             let event = testing::wait_for_message(
                 &mut reader.events,
@@ -282,7 +281,7 @@ mod tests {
             );
         }
         let unknown = testing::manifest("nope");
-        let command = p2p::Command::Net(p2p::Libp2pCommand::GetHistoryRecord {
+        let command = p2p::Command::Net(p2p::NetCommand::GetHistoryRecord {
             id: unknown.clone(),
         });
         reader.commands.send(command).unwrap();

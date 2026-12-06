@@ -94,7 +94,7 @@ impl<Payload: p2p::traits::Message> SwarmLoopState<Payload> {
     pub fn watch_zone(&mut self, zone: identity::ZoneName) {}
     pub fn unwatch_zone(&mut self, zone: &identity::ZoneName) {}
     pub fn dial_mdns_peers(&mut self, peers: Vec<(libp2p::PeerId, libp2p::Multiaddr)>) {}
-    pub fn dispatch_libp2p_command(&mut self, command: p2p::Libp2pCommand) {}
+    pub fn dispatch_net_command(&mut self, command: p2p::NetCommand) {}
     pub fn handle_gossipsub(&mut self, gossip_event: gossipsub::Event) {}
     pub fn handle_message(
         &mut self,
@@ -271,7 +271,7 @@ mod tests {
     async fn test_usage() {
         let (mut state, _rx) = testing::swarm_loop_state::<u32>().expect("swarm loop state");
         let topic = identity::Topic::from("global/topic");
-        state.dispatch_libp2p_command(p2p::Libp2pCommand::Subscribe {
+        state.dispatch_net_command(p2p::NetCommand::Subscribe {
             topic: topic.clone(),
         });
         let hash = IdentTopic::new(topic.as_str()).hash();
@@ -293,7 +293,7 @@ mod tests {
             identity::Topic::from_zone(&state.subscriptions.game, &zone).as_str(),
         )
         .hash();
-        state.dispatch_libp2p_command(p2p::Libp2pCommand::SubscribeZone { zone: zone.clone() });
+        state.dispatch_net_command(p2p::NetCommand::SubscribeZone { zone: zone.clone() });
         assert_eq!(state.subscriptions.zone(&hash), Some(&zone));
         assert!(
             state
@@ -303,7 +303,7 @@ mod tests {
                 .topics()
                 .any(|t| *t == hash)
         );
-        state.dispatch_libp2p_command(p2p::Libp2pCommand::UnsubscribeZone { zone });
+        state.dispatch_net_command(p2p::NetCommand::UnsubscribeZone { zone });
         assert!(state.subscriptions.zone(&hash).is_none());
         assert!(
             !state
@@ -320,7 +320,7 @@ mod tests {
         let (mut state, _rx) = testing::swarm_loop_state::<u32>().expect("swarm loop state");
         let topic = identity::Topic::from("global/topic");
         let hash = IdentTopic::new(topic.as_str()).hash();
-        state.dispatch_libp2p_command(p2p::Libp2pCommand::Subscribe {
+        state.dispatch_net_command(p2p::NetCommand::Subscribe {
             topic: topic.clone(),
         });
         assert!(
@@ -331,7 +331,7 @@ mod tests {
                 .topics()
                 .any(|t| *t == hash)
         );
-        state.dispatch_libp2p_command(p2p::Libp2pCommand::Unsubscribe { topic });
+        state.dispatch_net_command(p2p::NetCommand::Unsubscribe { topic });
         assert!(
             !state
                 .swarm
@@ -430,10 +430,10 @@ mod tests {
         let (mut state, mut rx) = testing::swarm_loop_state::<u32>().expect("swarm loop state");
         let peer = identity::PeerId::from("not-a-peer-id");
         let zone = identity::ZoneName::from("r");
-        state.dispatch_libp2p_command(p2p::Libp2pCommand::FetchSnapshot {
+        state.dispatch_net_command(p2p::NetCommand::FetchReplica {
             peer_id: peer.clone(),
             zone: zone.clone(),
-            part: 0,
+            page: 0,
         });
         let Ok(p2p::Event::Libp2p(p2p::Libp2pEvent::ReplicaSyncRequestFailed { from, request })) =
             rx.try_recv()
@@ -450,7 +450,7 @@ mod tests {
         let peer = identity::PeerId::from("not-a-peer-id");
         let zone = identity::ZoneName::from("r");
         let index = replica_sync::ReplicaSliceIndex(2);
-        state.dispatch_libp2p_command(p2p::Libp2pCommand::FetchReplicaSlice {
+        state.dispatch_net_command(p2p::NetCommand::FetchReplicaSlice {
             peer_id: peer.clone(),
             zone: zone.clone(),
             index,

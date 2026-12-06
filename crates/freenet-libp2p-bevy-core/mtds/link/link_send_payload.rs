@@ -23,7 +23,7 @@ mod tests {
         let mut link = testing::sim::Link::<()>::default();
         link_send_payload(
             &link,
-            p2p::Command::Net(p2p::Libp2pCommand::MeasureHistoryStore),
+            p2p::Command::Net(p2p::NetCommand::MeasureHistoryStore),
         );
         assert_eq!(link.take_outbox().len(), 1);
     }

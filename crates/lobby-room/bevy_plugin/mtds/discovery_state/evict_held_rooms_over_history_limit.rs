@@ -35,11 +35,9 @@ pub fn evict_held_rooms_over_history_limit(
             continue;
         };
         tracing::warn!(target: "discovery", room = %room.as_str(), "history over the size limit: evicted held room");
-        outputs.push(Output::Libp2pCommand(
-            p2p::Libp2pCommand::RemoveHistoryRecords {
-                prefix: prefix_of(&room, held.created_at),
-            },
-        ));
+        outputs.push(Output::NetCommand(p2p::NetCommand::RemoveHistoryRecords {
+            prefix: prefix_of(&room, held.created_at),
+        }));
         state.evicted_rooms.insert(room, held.created_at);
     }
     outputs
@@ -75,9 +73,9 @@ mod tests {
         let outputs = evict_held_rooms_over_history_limit(&mut state, &measured);
         assert_eq!(
             outputs,
-            vec![Output::Libp2pCommand(
-                p2p::Libp2pCommand::RemoveHistoryRecords { prefix }
-            )]
+            vec![Output::NetCommand(p2p::NetCommand::RemoveHistoryRecords {
+                prefix
+            })]
         );
         assert!(state.held_rooms.is_empty());
         let targets = state.heartbeat_targets();

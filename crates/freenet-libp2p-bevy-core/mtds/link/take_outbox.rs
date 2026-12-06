@@ -21,7 +21,7 @@ mod tests {
     #[test]
     fn test_usage() {
         let mut link = testing::sim::Link::<()>::default();
-        link.send(p2p::Command::Net(p2p::Libp2pCommand::MeasureHistoryStore));
+        link.send(p2p::Command::Net(p2p::NetCommand::MeasureHistoryStore));
         let outbox = take_outbox(&link);
         assert_eq!(outbox.len(), 1);
     }

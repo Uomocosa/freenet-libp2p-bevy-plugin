@@ -24,7 +24,7 @@ mod tests {
         };
         link_send_payload(
             &link,
-            p2p::Command::Net(p2p::Libp2pCommand::MeasureHistoryStore),
+            p2p::Command::Net(p2p::NetCommand::MeasureHistoryStore),
         );
         assert!(!link.commands.is_closed());
         assert!(received.try_recv().is_ok());

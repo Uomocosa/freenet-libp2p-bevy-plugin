@@ -5,7 +5,7 @@ use crate::replica_sync;
 
 #[derive(Resource)]
 pub struct CapturedOutputs<Op: Send + Sync + 'static> {
-    pub commands: Vec<p2p::Libp2pCommand>,
+    pub commands: Vec<p2p::NetCommand>,
     pub inputs: Vec<replica_sync::state_machine::Input<Op>>,
 }
 

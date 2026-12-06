@@ -75,11 +75,11 @@ mod tests {
         assert_eq!(
             handle_lobby(&mut state, lobby.clone(), time::UnixTime::from_secs(10)),
             vec![
-                Output::Libp2pCommand(p2p::Libp2pCommand::AddKadPeer(identity::Peer {
+                Output::NetCommand(p2p::NetCommand::AddReachablePeer(identity::Peer {
                     id: identity::PeerId::from("a"),
                     addrs: vec![identity::PeerAddr::from("/ip4/1")],
                 })),
-                Output::Libp2pCommand(p2p::Libp2pCommand::Dial(identity::Peer {
+                Output::NetCommand(p2p::NetCommand::Dial(identity::Peer {
                     id: identity::PeerId::from("a"),
                     addrs: vec![identity::PeerAddr::from("/ip4/1")],
                 })),
@@ -141,7 +141,7 @@ mod tests {
         let dialed: Vec<_> = outputs
             .iter()
             .filter_map(|output| match output {
-                Output::Libp2pCommand(p2p::Libp2pCommand::Dial(peer)) => {
+                Output::NetCommand(p2p::NetCommand::Dial(peer)) => {
                     Some(peer.id.as_str().to_owned())
                 }
                 _ => None,

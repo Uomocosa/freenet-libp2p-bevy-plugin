@@ -9,7 +9,7 @@ pub fn route_specific_zone_bytes(
     data: Vec<u8>,
 ) -> Vec<testing::RoutedEvent> {
     let topic = identity::Topic::from_zone(&router.game, zone);
-    router.route(from, p2p::Libp2pCommand::Publish { topic, data })
+    router.route(from, p2p::NetCommand::Publish { topic, data })
 }
 
 #[cfg(test)]
@@ -28,11 +28,11 @@ mod tests {
         let zone = identity::ZoneName::from("zone-a");
         router.route(
             &subscriber,
-            p2p::Libp2pCommand::SubscribeZone { zone: zone.clone() },
+            p2p::NetCommand::SubscribeZone { zone: zone.clone() },
         );
         router.route(
             &publisher,
-            p2p::Libp2pCommand::Dial(identity::Peer {
+            p2p::NetCommand::Dial(identity::Peer {
                 id: subscriber.clone(),
                 addrs: Vec::new(),
             }),
@@ -59,7 +59,7 @@ mod tests {
         let zone = identity::ZoneName::from("zone-a");
         router.route(
             &publisher,
-            p2p::Libp2pCommand::Dial(identity::Peer {
+            p2p::NetCommand::Dial(identity::Peer {
                 id: listener,
                 addrs: Vec::new(),
             }),

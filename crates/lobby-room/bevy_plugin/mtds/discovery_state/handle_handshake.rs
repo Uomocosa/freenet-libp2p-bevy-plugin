@@ -84,7 +84,7 @@ mod tests {
             outputs.as_slice(),
             [
                 Output::Notify(discovery::Event::RoomMembersUpdated),
-                Output::Libp2pCommand(p2p::Libp2pCommand::PeerExchange { .. }),
+                Output::NetCommand(p2p::NetCommand::PeerExchange { .. }),
             ]
         ));
         let left = bincode::serialize(&Handshake::default()).unwrap_or_default();

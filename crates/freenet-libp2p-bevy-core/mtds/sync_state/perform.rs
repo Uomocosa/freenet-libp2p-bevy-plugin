@@ -5,6 +5,7 @@ use bevy::prelude::MessageWriter;
 use crate::identity;
 use crate::p2p;
 use crate::replica_sync;
+use crate::replica_sync::traits::HistoryRecordWrites;
 
 pub fn perform<Replica: replica_sync::traits::ReplicatedState>(
     output: replica_sync::state_machine::Output<Replica::Op>,
@@ -12,18 +13,18 @@ pub fn perform<Replica: replica_sync::traits::ReplicatedState>(
     clock: replica_sync::LamportClock,
     per_zone_bytes: p2p::HistoryByteCount,
     record_ttl: Duration,
-    pending: &mut Vec<p2p::Libp2pCommand>,
+    pending: &mut Vec<p2p::NetCommand>,
     failures: &mut Option<MessageWriter<replica_sync::JoinFailure>>,
     game: &identity::GameId,
 ) {
-    use p2p::Libp2pCommand;
+    use p2p::NetCommand;
     use replica_sync::state_machine::Output;
     match output {
         Output::FetchSnapshotPartFromZoneMember { peer, zone, part } => {
-            pending.push(Libp2pCommand::FetchSnapshot {
+            pending.push(NetCommand::FetchReplica {
                 peer_id: peer,
                 zone,
-                part,
+                page: part,
             });
         }
         Output::SendSnapshotPartToZoneMember {
@@ -34,7 +35,10 @@ pub fn perform<Replica: replica_sync::traits::ReplicatedState>(
             let frame = replica_sync::bevy_systems::SyncState::<Replica::Op>::snapshot_frame(
                 zone, name, part,
             );
-            pending.push(Libp2pCommand::RespondSnapshot { id, frame });
+            pending.push(NetCommand::RespondReplicaRequest {
+                id,
+                response: frame,
+            });
         }
         Output::Merge { bytes } => {
             if let Ok(snapshot) = bincode::deserialize::<Replica::Snapshot>(&bytes) {
@@ -42,14 +46,13 @@ pub fn perform<Replica: replica_sync::traits::ReplicatedState>(
             }
         }
         Output::Apply { meta, op } => zone.apply(meta, &op),
-        Output::GetHistoryRecord { id } => pending.push(Libp2pCommand::GetHistoryRecord { id }),
+        Output::GetHistoryRecord { id } => pending.push(NetCommand::GetHistoryRecord { id }),
         Output::MergeAndWriteHistory {
             prefix,
             stored_manifest,
             stored_snapshot,
         } => {
-            pending.extend(p2p::Libp2pCommand::merge_and_write_history_records(
-                zone,
+            pending.extend(zone.merge_and_write_history_records(
                 &prefix,
                 stored_manifest.as_ref(),
                 stored_snapshot.as_deref(),
@@ -76,14 +79,14 @@ pub fn perform<Replica: replica_sync::traits::ReplicatedState>(
                     hashes,
                 };
             if let Ok(data) = bincode::serialize(&msg) {
-                pending.push(Libp2pCommand::Publish {
+                pending.push(NetCommand::Publish {
                     topic: identity::Topic::from_replica_sync(game, &zone),
                     data,
                 });
             }
         }
         Output::FetchReplicaSlice { peer, zone, index } => {
-            pending.push(Libp2pCommand::FetchReplicaSlice {
+            pending.push(NetCommand::FetchReplicaSlice {
                 peer_id: peer,
                 zone,
                 index,
@@ -102,7 +105,10 @@ pub fn perform<Replica: replica_sync::traits::ReplicatedState>(
                     data,
                 },
             );
-            pending.push(Libp2pCommand::RespondSnapshot { id, frame });
+            pending.push(NetCommand::RespondReplicaRequest {
+                id,
+                response: frame,
+            });
         }
     }
 }

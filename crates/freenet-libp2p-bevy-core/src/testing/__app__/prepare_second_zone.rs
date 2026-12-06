@@ -24,7 +24,7 @@ pub fn prepare_second_zone(
     player
         .world_mut()
         .resource_mut::<p2p::Link<u8>>()
-        .send(p2p::Command::Net(p2p::Libp2pCommand::AddKadPeer(
+        .send(p2p::Command::Net(p2p::NetCommand::AddReachablePeer(
             testing::dialable(&spectator_peer),
         )));
     let prefix = p2p::HistoryKeyPrefix::new(game, zone, time::UnixTime::now());

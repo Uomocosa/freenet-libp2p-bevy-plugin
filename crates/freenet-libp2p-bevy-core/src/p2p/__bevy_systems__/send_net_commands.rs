@@ -2,8 +2,8 @@ use bevy::prelude::*;
 
 use crate::p2p;
 
-pub fn send_libp2p_commands<Payload: p2p::traits::Message>(
-    mut commands: MessageReader<p2p::Libp2pCommand>,
+pub fn send_net_commands<Payload: p2p::traits::Message>(
+    mut commands: MessageReader<p2p::NetCommand>,
     link: Option<ResMut<p2p::Link<Payload>>>,
 ) {
     let Some(mut link) = link else {

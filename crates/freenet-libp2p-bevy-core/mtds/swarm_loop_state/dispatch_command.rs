@@ -6,8 +6,8 @@ pub fn dispatch_command<Payload: p2p::traits::Message>(
     cmd: Option<p2p::Command<Payload>>,
 ) -> bool {
     match cmd {
-        Some(p2p::Command::Net(libp2p_command)) => {
-            state.dispatch_libp2p_command(libp2p_command);
+        Some(p2p::Command::Net(net_command)) => {
+            state.dispatch_net_command(net_command);
         }
         Some(p2p::Command::Send { peer_id, payload }) => {
             if let Ok(libp2p_id) = peer_id.parse::<libp2p::PeerId>() {
@@ -40,7 +40,7 @@ mod tests {
     #[tokio::test]
     async fn test_usage() {
         let (mut state, _rx) = testing::swarm_loop_state::<Vec<u8>>().expect("swarm loop state");
-        let subscribe = p2p::Command::Net(p2p::Libp2pCommand::Subscribe {
+        let subscribe = p2p::Command::Net(p2p::NetCommand::Subscribe {
             topic: identity::Topic::from("global/topic"),
         });
         assert!(dispatch_command(
@@ -60,7 +60,7 @@ mod tests {
     async fn subscribe_zone_registers_its_topic_and_joins_it() {
         let (mut state, _rx) = testing::swarm_loop_state::<Vec<u8>>().expect("swarm loop state");
         let zone = identity::ZoneName::from("zone-a");
-        let command = p2p::Command::Net(p2p::Libp2pCommand::SubscribeZone { zone: zone.clone() });
+        let command = p2p::Command::Net(p2p::NetCommand::SubscribeZone { zone: zone.clone() });
         assert!(dispatch_command(
             &mut state,
             &p2p::GossipsubConfig::default(),

@@ -5,13 +5,13 @@ use crate::testing;
 pub fn serve_replica_sync_command(
     router: &mut testing::PeerMessageRouter,
     from: &identity::PeerId,
-    command: p2p::Libp2pCommand,
+    command: p2p::NetCommand,
 ) -> Vec<testing::RoutedEvent> {
     match command {
-        p2p::Libp2pCommand::FetchSnapshot {
+        p2p::NetCommand::FetchReplica {
             peer_id,
             zone,
-            part,
+            page,
         } => {
             let id = router.claim_reply_id(from);
             if router.is_connected(from, &peer_id) {
@@ -21,7 +21,7 @@ pub fn serve_replica_sync_command(
                         id,
                         from: from.clone(),
                         zone,
-                        part,
+                        part: page,
                     },
                 }]
             } else {
@@ -29,12 +29,12 @@ pub fn serve_replica_sync_command(
                     to: from.clone(),
                     event: p2p::Libp2pEvent::ReplicaSyncRequestFailed {
                         from: peer_id,
-                        request: p2p::ReplicaRequest::Replica { zone, page: part },
+                        request: p2p::ReplicaRequest::Replica { zone, page },
                     },
                 }]
             }
         }
-        p2p::Libp2pCommand::FetchReplicaSlice {
+        p2p::NetCommand::FetchReplicaSlice {
             peer_id,
             zone,
             index,
@@ -60,11 +60,11 @@ pub fn serve_replica_sync_command(
                 }]
             }
         }
-        p2p::Libp2pCommand::RespondSnapshot { id, frame } => {
+        p2p::NetCommand::RespondReplicaRequest { id, response } => {
             let Some(requester) = router.pending_snapshot_replies.remove(&id) else {
                 return Vec::new();
             };
-            let event = match frame {
+            let event = match response {
                 p2p::ReplicaResponse::Replica {
                     zone,
                     page,
@@ -111,7 +111,7 @@ mod tests {
     fn test_usage() {
         let mut router = testing::PeerMessageRouter::new(identity::GameId::from("game"));
         let from = identity::PeerId::from("a");
-        let command = p2p::Libp2pCommand::FetchReplicaSlice {
+        let command = p2p::NetCommand::FetchReplicaSlice {
             peer_id: identity::PeerId::from("ghost"),
             zone: identity::ZoneName::from("zone-1"),
             index: replica_sync::ReplicaSliceIndex(1),

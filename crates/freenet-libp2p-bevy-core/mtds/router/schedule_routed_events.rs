@@ -35,7 +35,7 @@ mod tests {
         let _ = testing::subscribe(&mut sim.router, &subscriber, "news");
         let routed = sim.router.route(
             &publisher,
-            p2p::Libp2pCommand::Publish {
+            p2p::NetCommand::Publish {
                 topic: identity::Topic::from("news"),
                 data: vec![1],
             },

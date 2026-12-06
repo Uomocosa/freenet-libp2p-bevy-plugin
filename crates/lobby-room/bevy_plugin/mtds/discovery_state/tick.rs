@@ -15,9 +15,7 @@ pub fn tick(state: &mut DiscoveryState, now: time::UnixTime) -> Vec<Output> {
     outputs.extend(state.drop_members_past_grace(now));
     outputs.extend(state.drop_lobby_members_whose_lease_lapsed(now));
     outputs.extend(state.wait_for_contract_self_heal(now));
-    outputs.push(Output::Libp2pCommand(
-        p2p::Libp2pCommand::MeasureHistoryStore,
-    ));
+    outputs.push(Output::NetCommand(p2p::NetCommand::MeasureHistoryStore));
     outputs
 }
 #[cfg(test)]
@@ -56,8 +54,8 @@ mod tests {
             .iter()
             .filter(|output| {
                 **output
-                    == discovery::state_machine::Output::Libp2pCommand(
-                        p2p::Libp2pCommand::MeasureHistoryStore,
+                    == discovery::state_machine::Output::NetCommand(
+                        p2p::NetCommand::MeasureHistoryStore,
                     )
             })
             .count();

@@ -61,7 +61,7 @@ mod tests {
         let _ = testing::subscribe(&mut sim.router, &subscriber, "news");
         let routed = sim.router.route(
             &publisher,
-            p2p::Libp2pCommand::Publish {
+            p2p::NetCommand::Publish {
                 topic: identity::Topic::from("news"),
                 data: vec![1],
             },
@@ -78,7 +78,7 @@ mod tests {
         let _ = testing::subscribe(&mut sim.router, &subscriber, "news");
         let routed = sim.router.route(
             &publisher,
-            p2p::Libp2pCommand::Publish {
+            p2p::NetCommand::Publish {
                 topic: identity::Topic::from("news"),
                 data: vec![1],
             },
@@ -98,7 +98,7 @@ mod tests {
         let _ = testing::subscribe(&mut sim.router, &subscriber, "news");
         let routed = sim.router.route(
             &publisher,
-            p2p::Libp2pCommand::Publish {
+            p2p::NetCommand::Publish {
                 topic: identity::Topic::from("news"),
                 data: vec![1],
             },
@@ -115,7 +115,7 @@ mod tests {
         sim.links.partition(&peer, &peer);
         let routed = sim.router.route(
             &peer,
-            p2p::Libp2pCommand::PutHistoryRecord {
+            p2p::NetCommand::PutHistoryRecord {
                 id: testing::manifest("record"),
                 value: vec![1],
                 ttl: std::time::Duration::from_secs(90),

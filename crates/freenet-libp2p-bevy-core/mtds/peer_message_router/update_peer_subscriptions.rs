@@ -5,22 +5,22 @@ use crate::testing;
 pub fn update_peer_subscriptions(
     router: &mut testing::PeerMessageRouter,
     from: &identity::PeerId,
-    command: p2p::Libp2pCommand,
+    command: p2p::NetCommand,
 ) -> Vec<testing::RoutedEvent> {
     match command {
-        p2p::Libp2pCommand::Subscribe { topic } => {
+        p2p::NetCommand::Subscribe { topic } => {
             router
                 .subscribed_topics
                 .entry(from.clone())
                 .or_default()
                 .insert(topic);
         }
-        p2p::Libp2pCommand::Unsubscribe { topic } => {
+        p2p::NetCommand::Unsubscribe { topic } => {
             if let Some(topics) = router.subscribed_topics.get_mut(from) {
                 topics.remove(&topic);
             }
         }
-        p2p::Libp2pCommand::SubscribeZone { zone } => {
+        p2p::NetCommand::SubscribeZone { zone } => {
             let topic = identity::Topic::from_zone(&router.game, &zone);
             router
                 .subscribed_topics
@@ -29,7 +29,7 @@ pub fn update_peer_subscriptions(
                 .insert(topic);
             router.joined_zones.insert(from.clone(), zone);
         }
-        p2p::Libp2pCommand::UnsubscribeZone { zone } => {
+        p2p::NetCommand::UnsubscribeZone { zone } => {
             let topic = identity::Topic::from_zone(&router.game, &zone);
             let is_watched = router
                 .watched_zones
@@ -42,7 +42,7 @@ pub fn update_peer_subscriptions(
                 router.joined_zones.remove(from);
             }
         }
-        p2p::Libp2pCommand::WatchZone { zone } => {
+        p2p::NetCommand::WatchZone { zone } => {
             let topic = identity::Topic::from_zone(&router.game, &zone);
             router
                 .subscribed_topics
@@ -57,7 +57,7 @@ pub fn update_peer_subscriptions(
                 .or_insert(0);
             *watchers = watchers.saturating_add(1);
         }
-        p2p::Libp2pCommand::UnwatchZone { zone } => {
+        p2p::NetCommand::UnwatchZone { zone } => {
             let topic = identity::Topic::from_zone(&router.game, &zone);
             let Some(remaining) = router
                 .watched_zones
@@ -98,17 +98,14 @@ mod tests {
         let events = update_peer_subscriptions(
             &mut router,
             &peer,
-            p2p::Libp2pCommand::Subscribe {
+            p2p::NetCommand::Subscribe {
                 topic: topic.clone(),
             },
         );
         assert_eq!(events, Vec::new());
         assert!(testing::is_subscribed(&router, &peer));
-        let events = update_peer_subscriptions(
-            &mut router,
-            &peer,
-            p2p::Libp2pCommand::Unsubscribe { topic },
-        );
+        let events =
+            update_peer_subscriptions(&mut router, &peer, p2p::NetCommand::Unsubscribe { topic });
         assert_eq!(events, Vec::new());
         assert!(!testing::is_subscribed(&router, &peer));
     }
@@ -121,7 +118,7 @@ mod tests {
         let events = update_peer_subscriptions(
             &mut router,
             &peer,
-            p2p::Libp2pCommand::SubscribeZone { zone: zone.clone() },
+            p2p::NetCommand::SubscribeZone { zone: zone.clone() },
         );
         assert_eq!(events, Vec::new());
         let topic = identity::Topic::from_zone(&identity::GameId::from("game"), &zone);
@@ -135,7 +132,7 @@ mod tests {
         let events = update_peer_subscriptions(
             &mut router,
             &peer,
-            p2p::Libp2pCommand::UnsubscribeZone { zone },
+            p2p::NetCommand::UnsubscribeZone { zone },
         );
         assert_eq!(events, Vec::new());
         assert!(!testing::is_subscribed(&router, &peer));
@@ -150,7 +147,7 @@ mod tests {
         update_peer_subscriptions(
             &mut router,
             &peer,
-            p2p::Libp2pCommand::WatchZone { zone: zone.clone() },
+            p2p::NetCommand::WatchZone { zone: zone.clone() },
         );
         let topic = identity::Topic::from_zone(&identity::GameId::from("game"), &zone);
         assert!(
@@ -160,7 +157,7 @@ mod tests {
                 .is_some_and(|topics| topics.contains(&topic))
         );
         assert!(!router.joined_zones.contains_key(&peer));
-        update_peer_subscriptions(&mut router, &peer, p2p::Libp2pCommand::UnwatchZone { zone });
+        update_peer_subscriptions(&mut router, &peer, p2p::NetCommand::UnwatchZone { zone });
         assert!(!testing::is_subscribed(&router, &peer));
     }
 
@@ -174,13 +171,13 @@ mod tests {
             update_peer_subscriptions(
                 &mut router,
                 &peer,
-                p2p::Libp2pCommand::WatchZone { zone: zone.clone() },
+                p2p::NetCommand::WatchZone { zone: zone.clone() },
             );
         }
         update_peer_subscriptions(
             &mut router,
             &peer,
-            p2p::Libp2pCommand::UnwatchZone { zone: zone.clone() },
+            p2p::NetCommand::UnwatchZone { zone: zone.clone() },
         );
         assert!(
             router
@@ -188,7 +185,7 @@ mod tests {
                 .get(&peer)
                 .is_some_and(|topics| topics.contains(&topic))
         );
-        update_peer_subscriptions(&mut router, &peer, p2p::Libp2pCommand::UnwatchZone { zone });
+        update_peer_subscriptions(&mut router, &peer, p2p::NetCommand::UnwatchZone { zone });
         assert!(!testing::is_subscribed(&router, &peer));
     }
 
@@ -197,7 +194,7 @@ mod tests {
         let mut router = testing::PeerMessageRouter::new(identity::GameId::from("game"));
         let peer = testing::registered_peer(&mut router, "a");
         let zone = identity::ZoneName::from("zone-a");
-        update_peer_subscriptions(&mut router, &peer, p2p::Libp2pCommand::UnwatchZone { zone });
+        update_peer_subscriptions(&mut router, &peer, p2p::NetCommand::UnwatchZone { zone });
         assert!(!testing::is_subscribed(&router, &peer));
         assert!(!router.watched_zones.contains_key(&peer));
     }
@@ -211,25 +208,25 @@ mod tests {
             update_peer_subscriptions(
                 &mut router,
                 &peer,
-                p2p::Libp2pCommand::WatchZone { zone: zone.clone() },
+                p2p::NetCommand::WatchZone { zone: zone.clone() },
             );
         }
         update_peer_subscriptions(
             &mut router,
             &peer,
-            p2p::Libp2pCommand::SubscribeZone { zone: zone.clone() },
+            p2p::NetCommand::SubscribeZone { zone: zone.clone() },
         );
         update_peer_subscriptions(
             &mut router,
             &peer,
-            p2p::Libp2pCommand::UnwatchZone { zone: zone.clone() },
+            p2p::NetCommand::UnwatchZone { zone: zone.clone() },
         );
         assert!(testing::is_subscribed(&router, &peer));
         assert_eq!(router.joined_zones.get(&peer), Some(&zone));
         update_peer_subscriptions(
             &mut router,
             &peer,
-            p2p::Libp2pCommand::UnwatchZone { zone: zone.clone() },
+            p2p::NetCommand::UnwatchZone { zone: zone.clone() },
         );
         assert!(testing::is_subscribed(&router, &peer));
         assert_eq!(router.joined_zones.get(&peer), Some(&zone));
@@ -243,17 +240,17 @@ mod tests {
         update_peer_subscriptions(
             &mut router,
             &peer,
-            p2p::Libp2pCommand::SubscribeZone { zone: zone.clone() },
+            p2p::NetCommand::SubscribeZone { zone: zone.clone() },
         );
         update_peer_subscriptions(
             &mut router,
             &peer,
-            p2p::Libp2pCommand::WatchZone { zone: zone.clone() },
+            p2p::NetCommand::WatchZone { zone: zone.clone() },
         );
         update_peer_subscriptions(
             &mut router,
             &peer,
-            p2p::Libp2pCommand::UnwatchZone { zone: zone.clone() },
+            p2p::NetCommand::UnwatchZone { zone: zone.clone() },
         );
         assert!(testing::is_subscribed(&router, &peer));
         assert_eq!(router.joined_zones.get(&peer), Some(&zone));
@@ -267,21 +264,21 @@ mod tests {
         update_peer_subscriptions(
             &mut router,
             &peer,
-            p2p::Libp2pCommand::WatchZone { zone: zone.clone() },
+            p2p::NetCommand::WatchZone { zone: zone.clone() },
         );
         update_peer_subscriptions(
             &mut router,
             &peer,
-            p2p::Libp2pCommand::SubscribeZone { zone: zone.clone() },
+            p2p::NetCommand::SubscribeZone { zone: zone.clone() },
         );
         update_peer_subscriptions(
             &mut router,
             &peer,
-            p2p::Libp2pCommand::UnsubscribeZone { zone: zone.clone() },
+            p2p::NetCommand::UnsubscribeZone { zone: zone.clone() },
         );
         assert!(testing::is_subscribed(&router, &peer));
         assert!(!router.joined_zones.contains_key(&peer));
-        update_peer_subscriptions(&mut router, &peer, p2p::Libp2pCommand::UnwatchZone { zone });
+        update_peer_subscriptions(&mut router, &peer, p2p::NetCommand::UnwatchZone { zone });
         assert!(!testing::is_subscribed(&router, &peer));
     }
 
@@ -293,12 +290,12 @@ mod tests {
         update_peer_subscriptions(
             &mut router,
             &peer,
-            p2p::Libp2pCommand::SubscribeZone { zone: zone.clone() },
+            p2p::NetCommand::SubscribeZone { zone: zone.clone() },
         );
         update_peer_subscriptions(
             &mut router,
             &peer,
-            p2p::Libp2pCommand::UnsubscribeZone {
+            p2p::NetCommand::UnsubscribeZone {
                 zone: identity::ZoneName::from("zone-b"),
             },
         );

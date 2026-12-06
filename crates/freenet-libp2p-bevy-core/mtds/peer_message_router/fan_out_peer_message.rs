@@ -5,10 +5,10 @@ use crate::testing;
 pub fn fan_out_peer_message(
     router: &testing::PeerMessageRouter,
     from: &identity::PeerId,
-    command: p2p::Libp2pCommand,
+    command: p2p::NetCommand,
 ) -> Vec<testing::RoutedEvent> {
     match command {
-        p2p::Libp2pCommand::Publish { topic, data } => {
+        p2p::NetCommand::Publish { topic, data } => {
             let Some(connected) = router.connected_peers.get(from) else {
                 return Vec::new();
             };
@@ -31,7 +31,7 @@ pub fn fan_out_peer_message(
                 })
                 .collect()
         }
-        p2p::Libp2pCommand::PeerExchange { peer_id, data } => {
+        p2p::NetCommand::PeerExchange { peer_id, data } => {
             if !router.is_connected(from, &peer_id) {
                 return Vec::new();
             }
@@ -58,7 +58,7 @@ mod tests {
     fn test_usage() {
         let mut router = testing::PeerMessageRouter::new(identity::GameId::from("game"));
         let from = identity::PeerId::from("a");
-        let command = p2p::Libp2pCommand::PeerExchange {
+        let command = p2p::NetCommand::PeerExchange {
             peer_id: identity::PeerId::from("ghost"),
             data: vec![3],
         };
@@ -76,7 +76,7 @@ mod tests {
             .entry(subscriber.clone())
             .or_default()
             .insert(topic.clone());
-        let publish = p2p::Libp2pCommand::Publish {
+        let publish = p2p::NetCommand::Publish {
             topic: topic.clone(),
             data: vec![1],
         };

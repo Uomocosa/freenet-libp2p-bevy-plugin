@@ -6,7 +6,7 @@ use crate::p2p;
 pub fn publish_zone_message(app: &mut App, topic: &identity::Topic, data: &[u8]) {
     app.world_mut()
         .resource_mut::<p2p::Link<u8>>()
-        .send(p2p::Command::Net(p2p::Libp2pCommand::Publish {
+        .send(p2p::Command::Net(p2p::NetCommand::Publish {
             topic: topic.clone(),
             data: data.to_vec(),
         }));
@@ -33,7 +33,7 @@ mod tests {
         publish_zone_message(&mut app, &topic, &[7]);
         assert!(matches!(
             command_receiver.try_recv(),
-            Ok(p2p::Command::Net(p2p::Libp2pCommand::Publish { topic: got, data })) if got == topic && data == vec![7]
+            Ok(p2p::Command::Net(p2p::NetCommand::Publish { topic: got, data })) if got == topic && data == vec![7]
         ));
     }
 }

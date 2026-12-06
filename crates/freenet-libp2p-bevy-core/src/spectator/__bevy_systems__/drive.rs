@@ -15,7 +15,7 @@ pub fn drive<S: replica_sync::traits::ReplicatedState>(
     mut inputs: ResMut<spectator::SpectatorInputs<S::Op, Vec<u8>>>,
     mut count: ResMut<spectator::SpectatorCount>,
     mut bootstrap: ResMut<spectator::HistoryBootstrap<Vec<u8>>>,
-    mut network: MessageWriter<p2p::Libp2pCommand>,
+    mut network: MessageWriter<p2p::NetCommand>,
     mut spectated: Query<&mut spectator::Spectated<S>>,
     players: Query<(&peers::Peer, Has<peers::InZone>, Has<peers::Me>)>,
 ) {

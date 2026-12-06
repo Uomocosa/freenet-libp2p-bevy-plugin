@@ -32,7 +32,7 @@ pub enum ReplicaRequest {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum Command<Payload> {
-    Net(p2p::Libp2pCommand),
+    Net(p2p::NetCommand),
     Send {
         peer_id: identity::PeerId,
         payload: Payload,

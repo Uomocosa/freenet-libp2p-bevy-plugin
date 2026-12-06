@@ -43,7 +43,7 @@ mod tests {
         let lonely = testing::registered_peer(&mut router, "c");
         router.route(
             &dialer,
-            p2p::Libp2pCommand::Dial(identity::Peer {
+            p2p::NetCommand::Dial(identity::Peer {
                 id: target.clone(),
                 addrs: Vec::new(),
             }),
@@ -58,7 +58,7 @@ mod tests {
         );
         let events = router.route(
             &dialer,
-            p2p::Libp2pCommand::Dial(identity::Peer {
+            p2p::NetCommand::Dial(identity::Peer {
                 id: target,
                 addrs: Vec::new(),
             }),
@@ -88,13 +88,13 @@ mod tests {
         let target = testing::registered_peer(&mut router, "b");
         router.route(
             &target,
-            p2p::Libp2pCommand::Subscribe {
+            p2p::NetCommand::Subscribe {
                 topic: identity::Topic::from("some/topic"),
             },
         );
         router.route(
             &dialer,
-            p2p::Libp2pCommand::Dial(identity::Peer {
+            p2p::NetCommand::Dial(identity::Peer {
                 id: target.clone(),
                 addrs: Vec::new(),
             }),
@@ -102,7 +102,7 @@ mod tests {
         remove_peer(&mut router, &target);
         let events = router.route(
             &target,
-            p2p::Libp2pCommand::Publish {
+            p2p::NetCommand::Publish {
                 topic: identity::Topic::from("some/topic"),
                 data: vec![1],
             },

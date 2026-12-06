@@ -13,7 +13,7 @@ pub fn write_ops<Replica: replica_sync::traits::ReplicatedState>(
     zone_names: Query<&identity::ZoneName>,
     game: Res<replica_sync::SyncGame>,
     mut zone: ResMut<Replica>,
-    mut commands: MessageWriter<p2p::Libp2pCommand>,
+    mut commands: MessageWriter<p2p::NetCommand>,
 ) {
     let local_peer = local_peer.into_inner();
     let game = game.into_inner();
@@ -46,7 +46,7 @@ pub fn write_ops<Replica: replica_sync::traits::ReplicatedState>(
         let Ok(data) = bincode::serialize(&message) else {
             continue;
         };
-        commands.write(p2p::Libp2pCommand::Publish {
+        commands.write(p2p::NetCommand::Publish {
             topic: topic.clone(),
             data,
         });

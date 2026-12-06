@@ -105,7 +105,7 @@ mod tests {
             testing::join_player(app, &zone, &p2p::HistoryKeyPrefix::from("prefix"));
             app.world_mut()
                 .resource_mut::<p2p::Link<testing::DummyMessage>>()
-                .send(p2p::Command::Net(p2p::Libp2pCommand::SubscribeZone {
+                .send(p2p::Command::Net(p2p::NetCommand::SubscribeZone {
                     zone: zone.clone(),
                 }));
         }
@@ -113,7 +113,7 @@ mod tests {
             .expect("a")
             .world_mut()
             .resource_mut::<p2p::Link<testing::DummyMessage>>()
-            .send(p2p::Command::Net(p2p::Libp2pCommand::Dial(b.clone())));
+            .send(p2p::Command::Net(p2p::NetCommand::Dial(b.clone())));
         assert!(net.run_until(10, |net| net.router.router.joined_zones.len() == 2));
         net.app_mut(&a.id)
             .expect("a")
@@ -148,7 +148,7 @@ mod tests {
             testing::join_player(app, &zone, &p2p::HistoryKeyPrefix::from("prefix"));
             app.world_mut()
                 .resource_mut::<p2p::Link<testing::DummyMessage>>()
-                .send(p2p::Command::Net(p2p::Libp2pCommand::SubscribeZone {
+                .send(p2p::Command::Net(p2p::NetCommand::SubscribeZone {
                     zone: zone.clone(),
                 }));
         }
@@ -156,7 +156,7 @@ mod tests {
             .expect("a")
             .world_mut()
             .resource_mut::<p2p::Link<testing::DummyMessage>>()
-            .send(p2p::Command::Net(p2p::Libp2pCommand::Dial(b.clone())));
+            .send(p2p::Command::Net(p2p::NetCommand::Dial(b.clone())));
         assert!(net.run_until(10, |net| net.router.router.joined_zones.len() == 2));
         net.router.links.partition(&a.id, &b.id);
         net.app_mut(&a.id)

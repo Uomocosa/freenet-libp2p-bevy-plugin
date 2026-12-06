@@ -44,7 +44,7 @@ impl PeerMessageRouter {
     pub fn route(
         &mut self,
         from: &identity::PeerId,
-        command: p2p::Libp2pCommand,
+        command: p2p::NetCommand,
     ) -> Vec<testing::RoutedEvent> {
     }
     pub fn route_joined_zone_bytes(
@@ -74,7 +74,7 @@ impl PeerMessageRouter {
     pub(crate) fn update_peer_subscriptions(
         &mut self,
         from: &identity::PeerId,
-        command: p2p::Libp2pCommand,
+        command: p2p::NetCommand,
     ) -> Vec<testing::RoutedEvent> {
     }
     pub(crate) fn is_connected(&self, first: &identity::PeerId, second: &identity::PeerId) -> bool {
@@ -82,19 +82,19 @@ impl PeerMessageRouter {
     pub(crate) fn serve_history_command(
         &mut self,
         from: &identity::PeerId,
-        command: p2p::Libp2pCommand,
+        command: p2p::NetCommand,
     ) -> Vec<testing::RoutedEvent> {
     }
     pub(crate) fn serve_replica_sync_command(
         &mut self,
         from: &identity::PeerId,
-        command: p2p::Libp2pCommand,
+        command: p2p::NetCommand,
     ) -> Vec<testing::RoutedEvent> {
     }
     pub(crate) fn fan_out_peer_message(
         &self,
         from: &identity::PeerId,
-        command: p2p::Libp2pCommand,
+        command: p2p::NetCommand,
     ) -> Vec<testing::RoutedEvent> {
     }
 }
@@ -130,7 +130,7 @@ mod tests {
         let id = testing::manifest("abc");
         let events = router.serve_history_command(
             &peer,
-            p2p::Libp2pCommand::PutHistoryRecord {
+            p2p::NetCommand::PutHistoryRecord {
                 id: id.clone(),
                 value: vec![1, 2, 3],
                 ttl: std::time::Duration::from_secs(90),
@@ -143,10 +143,8 @@ mod tests {
                 event: p2p::Libp2pEvent::HistoryRecordStored { id: id.clone() },
             }]
         );
-        let events = router.serve_history_command(
-            &peer,
-            p2p::Libp2pCommand::GetHistoryRecord { id: id.clone() },
-        );
+        let events = router
+            .serve_history_command(&peer, p2p::NetCommand::GetHistoryRecord { id: id.clone() });
         assert_eq!(
             events,
             vec![testing::RoutedEvent {
@@ -164,10 +162,8 @@ mod tests {
         let mut router = testing::PeerMessageRouter::new(identity::GameId::from("game"));
         let peer = testing::registered_peer(&mut router, "a");
         let id = testing::manifest("missing");
-        let events = router.serve_history_command(
-            &peer,
-            p2p::Libp2pCommand::GetHistoryRecord { id: id.clone() },
-        );
+        let events = router
+            .serve_history_command(&peer, p2p::NetCommand::GetHistoryRecord { id: id.clone() });
         assert_eq!(
             events,
             vec![testing::RoutedEvent {
@@ -185,14 +181,14 @@ mod tests {
         let id = testing::manifest("shared");
         router.serve_history_command(
             &writer,
-            p2p::Libp2pCommand::PutHistoryRecord {
+            p2p::NetCommand::PutHistoryRecord {
                 id: id.clone(),
                 value: vec![7],
                 ttl: std::time::Duration::from_secs(90),
             },
         );
         let events =
-            router.serve_history_command(&reader, p2p::Libp2pCommand::GetHistoryRecord { id });
+            router.serve_history_command(&reader, p2p::NetCommand::GetHistoryRecord { id });
         assert!(matches!(
             events.as_slice(),
             [testing::RoutedEvent {
@@ -209,7 +205,7 @@ mod tests {
         let prefix = p2p::HistoryKeyPrefix::from("abc");
         router.serve_history_command(
             &peer,
-            p2p::Libp2pCommand::PutHistoryRecord {
+            p2p::NetCommand::PutHistoryRecord {
                 id: p2p::ZoneHistoryRecordKind::Manifest(prefix.clone()),
                 value: vec![1, 2, 3],
                 ttl: std::time::Duration::from_secs(90),
@@ -217,7 +213,7 @@ mod tests {
         );
         router.serve_history_command(
             &peer,
-            p2p::Libp2pCommand::PutHistoryRecord {
+            p2p::NetCommand::PutHistoryRecord {
                 id: p2p::ZoneHistoryRecordKind::Chunk(p2p::HistoryChunkId {
                     prefix: prefix.clone(),
                     content_hash: p2p::ContentHash::from("h"),
@@ -227,7 +223,7 @@ mod tests {
                 ttl: std::time::Duration::from_secs(90),
             },
         );
-        let events = router.serve_history_command(&peer, p2p::Libp2pCommand::MeasureHistoryStore);
+        let events = router.serve_history_command(&peer, p2p::NetCommand::MeasureHistoryStore);
         assert_eq!(
             events,
             vec![testing::RoutedEvent {
@@ -246,7 +242,7 @@ mod tests {
         for name in ["gone", "kept"] {
             router.serve_history_command(
                 &peer,
-                p2p::Libp2pCommand::PutHistoryRecord {
+                p2p::NetCommand::PutHistoryRecord {
                     id: testing::manifest(name),
                     value: vec![1],
                     ttl: std::time::Duration::from_secs(90),
@@ -255,14 +251,14 @@ mod tests {
         }
         let events = router.serve_history_command(
             &peer,
-            p2p::Libp2pCommand::RemoveHistoryRecords {
+            p2p::NetCommand::RemoveHistoryRecords {
                 prefix: p2p::HistoryKeyPrefix::from("gone"),
             },
         );
         assert_eq!(events, Vec::new());
         let events = router.serve_history_command(
             &peer,
-            p2p::Libp2pCommand::GetHistoryRecord {
+            p2p::NetCommand::GetHistoryRecord {
                 id: testing::manifest("gone"),
             },
         );
@@ -275,7 +271,7 @@ mod tests {
         ));
         let events = router.serve_history_command(
             &peer,
-            p2p::Libp2pCommand::GetHistoryRecord {
+            p2p::NetCommand::GetHistoryRecord {
                 id: testing::manifest("kept"),
             },
         );
@@ -296,10 +292,10 @@ mod tests {
         let zone = identity::ZoneName::from("zone-a");
         let events = router.serve_replica_sync_command(
             &requester,
-            p2p::Libp2pCommand::FetchSnapshot {
+            p2p::NetCommand::FetchReplica {
                 peer_id: identity::PeerId::from("b"),
                 zone: zone.clone(),
-                part: 0,
+                page: 0,
             },
         );
         assert!(matches!(
@@ -316,9 +312,9 @@ mod tests {
         let responder = identity::PeerId::from("b");
         let events = router.serve_replica_sync_command(
             &responder,
-            p2p::Libp2pCommand::RespondSnapshot {
+            p2p::NetCommand::RespondReplicaRequest {
                 id: request_id,
-                frame: p2p::ReplicaResponse::Replica {
+                response: p2p::ReplicaResponse::Replica {
                     zone: zone.clone(),
                     page: 0,
                     total: 1,
@@ -349,10 +345,10 @@ mod tests {
         let zone = identity::ZoneName::from("zone-a");
         let events = router.serve_replica_sync_command(
             &requester,
-            p2p::Libp2pCommand::FetchSnapshot {
+            p2p::NetCommand::FetchReplica {
                 peer_id: identity::PeerId::from("b"),
                 zone: zone.clone(),
-                part: 2,
+                page: 2,
             },
         );
         assert_eq!(
@@ -374,7 +370,7 @@ mod tests {
         let zone = identity::ZoneName::from("zone-a");
         let events = router.serve_replica_sync_command(
             &requester,
-            p2p::Libp2pCommand::FetchReplicaSlice {
+            p2p::NetCommand::FetchReplicaSlice {
                 peer_id: identity::PeerId::from("ghost"),
                 zone: zone.clone(),
                 index: replica_sync::ReplicaSliceIndex(1),
@@ -404,7 +400,7 @@ mod tests {
         let index = replica_sync::ReplicaSliceIndex(3);
         let events = router.serve_replica_sync_command(
             &requester,
-            p2p::Libp2pCommand::FetchReplicaSlice {
+            p2p::NetCommand::FetchReplicaSlice {
                 peer_id: identity::PeerId::from("b"),
                 zone: zone.clone(),
                 index,
@@ -424,9 +420,9 @@ mod tests {
         let responder = identity::PeerId::from("b");
         let events = router.serve_replica_sync_command(
             &responder,
-            p2p::Libp2pCommand::RespondSnapshot {
+            p2p::NetCommand::RespondReplicaRequest {
                 id: request_id,
-                frame: p2p::ReplicaResponse::Slice {
+                response: p2p::ReplicaResponse::Slice {
                     zone: zone.clone(),
                     index,
                     data: vec![5],
@@ -455,10 +451,10 @@ mod tests {
         let zone = identity::ZoneName::from("zone-a");
         let events = router.serve_replica_sync_command(
             &requester,
-            p2p::Libp2pCommand::FetchSnapshot {
+            p2p::NetCommand::FetchReplica {
                 peer_id: identity::PeerId::from("b"),
                 zone: zone.clone(),
-                part: 0,
+                page: 0,
             },
         );
         let request_id = match &events[0].event {
@@ -468,9 +464,9 @@ mod tests {
         let responder = identity::PeerId::from("b");
         let events = router.serve_replica_sync_command(
             &responder,
-            p2p::Libp2pCommand::RespondSnapshot {
+            p2p::NetCommand::RespondReplicaRequest {
                 id: request_id,
-                frame: p2p::ReplicaResponse::Missing { zone: zone.clone() },
+                response: p2p::ReplicaResponse::Missing { zone: zone.clone() },
             },
         );
         assert_eq!(
@@ -491,9 +487,9 @@ mod tests {
         let responder = testing::registered_peer(&mut router, "b");
         let events = router.serve_replica_sync_command(
             &responder,
-            p2p::Libp2pCommand::RespondSnapshot {
+            p2p::NetCommand::RespondReplicaRequest {
                 id: p2p::ReplyId(99),
-                frame: p2p::ReplicaResponse::Missing {
+                response: p2p::ReplicaResponse::Missing {
                     zone: identity::ZoneName::from("zone-a"),
                 },
             },
@@ -513,7 +509,7 @@ mod tests {
         let topic = identity::Topic::from("news");
         let events = router.fan_out_peer_message(
             &publisher,
-            p2p::Libp2pCommand::Publish {
+            p2p::NetCommand::Publish {
                 topic: topic.clone(),
                 data: vec![1, 2],
             },
@@ -539,7 +535,7 @@ mod tests {
         let _ = testing::dial(&mut router, &publisher, &listener);
         let events = router.fan_out_peer_message(
             &publisher,
-            p2p::Libp2pCommand::Publish {
+            p2p::NetCommand::Publish {
                 topic: identity::Topic::from("news"),
                 data: vec![1],
             },
@@ -555,7 +551,7 @@ mod tests {
         let _ = testing::subscribe(&mut router, &subscriber, "news");
         let events = router.fan_out_peer_message(
             &publisher,
-            p2p::Libp2pCommand::Publish {
+            p2p::NetCommand::Publish {
                 topic: identity::Topic::from("news"),
                 data: vec![1],
             },
@@ -572,7 +568,7 @@ mod tests {
         let _ = testing::dial(&mut router, &sender, &friend);
         let events = router.fan_out_peer_message(
             &sender,
-            p2p::Libp2pCommand::PeerExchange {
+            p2p::NetCommand::PeerExchange {
                 peer_id: friend.clone(),
                 data: vec![3],
             },
@@ -589,7 +585,7 @@ mod tests {
         );
         let events = router.fan_out_peer_message(
             &sender,
-            p2p::Libp2pCommand::PeerExchange {
+            p2p::NetCommand::PeerExchange {
                 peer_id: stranger,
                 data: vec![3],
             },

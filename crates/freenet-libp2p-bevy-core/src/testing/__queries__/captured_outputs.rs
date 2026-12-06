@@ -8,7 +8,7 @@ use crate::testing;
 pub fn captured_outputs<Op: Clone + Send + Sync + 'static>(
     app: &App,
 ) -> (
-    Vec<p2p::Libp2pCommand>,
+    Vec<p2p::NetCommand>,
     Vec<replica_sync::state_machine::Input<Op>>,
 ) {
     let captured = app.world().resource::<testing::CapturedOutputs<Op>>();

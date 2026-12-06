@@ -40,14 +40,18 @@ pub fn sim_player_pair() -> Option<(
     {
         let app = net.app_mut(&a.id)?;
         let mut link = app.world_mut().resource_mut::<p2p::Link<u8>>();
-        link.send(p2p::Command::Net(p2p::Libp2pCommand::AddKadPeer(b.clone())));
-        link.send(p2p::Command::Net(p2p::Libp2pCommand::Dial(b.clone())));
+        link.send(p2p::Command::Net(p2p::NetCommand::AddReachablePeer(
+            b.clone(),
+        )));
+        link.send(p2p::Command::Net(p2p::NetCommand::Dial(b.clone())));
     }
     {
         net.app_mut(&b.id)?
             .world_mut()
             .resource_mut::<p2p::Link<u8>>()
-            .send(p2p::Command::Net(p2p::Libp2pCommand::AddKadPeer(a.clone())));
+            .send(p2p::Command::Net(p2p::NetCommand::AddReachablePeer(
+                a.clone(),
+            )));
     }
     let is_connected = net.run_until(10, |net| net.router.router.is_connected(&a.id, &b.id));
     if !is_connected {

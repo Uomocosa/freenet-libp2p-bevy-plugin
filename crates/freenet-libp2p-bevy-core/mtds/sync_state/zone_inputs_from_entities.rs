@@ -14,7 +14,7 @@ pub fn zone_inputs_from_entities<Op>(
     zone_details: &Query<replica_sync::ZoneDetails<'_>>,
     member_peers: &Query<(&peers::Peer, Has<peers::Connected>, Has<peers::Me>)>,
 ) -> (
-    Vec<p2p::Libp2pCommand>,
+    Vec<p2p::NetCommand>,
     Vec<replica_sync::state_machine::Input<Op>>,
 ) {
     let current_zone_entity = me_zones.iter().next().map(|in_zone| **in_zone);
@@ -42,18 +42,18 @@ pub fn zone_inputs_from_entities<Op>(
         member_ids.sort();
         Some((zone_name, prefix, member_ids, liveness))
     });
-    let mut commands: Vec<p2p::Libp2pCommand> = Vec::new();
+    let mut commands: Vec<p2p::NetCommand> = Vec::new();
     let mut inputs: Vec<replica_sync::state_machine::Input<Op>> = Vec::new();
     match (state.zone.clone(), current) {
         (None, None) => {}
         (Some(previous), None) => {
-            commands.push(p2p::Libp2pCommand::Unsubscribe {
+            commands.push(p2p::NetCommand::Unsubscribe {
                 topic: identity::Topic::from_replica_sync(game, &previous),
             });
             state.reset_after_leaving();
         }
         (None, Some((zone_name, prefix, members, liveness))) => {
-            commands.push(p2p::Libp2pCommand::Subscribe {
+            commands.push(p2p::NetCommand::Subscribe {
                 topic: identity::Topic::from_replica_sync(game, &zone_name),
             });
             inputs.push(replica_sync::state_machine::Input::Joined {
@@ -64,10 +64,10 @@ pub fn zone_inputs_from_entities<Op>(
             });
         }
         (Some(previous), Some((zone_name, prefix, members, liveness))) if previous != zone_name => {
-            commands.push(p2p::Libp2pCommand::Unsubscribe {
+            commands.push(p2p::NetCommand::Unsubscribe {
                 topic: identity::Topic::from_replica_sync(game, &previous),
             });
-            commands.push(p2p::Libp2pCommand::Subscribe {
+            commands.push(p2p::NetCommand::Subscribe {
                 topic: identity::Topic::from_replica_sync(game, &zone_name),
             });
             inputs.push(replica_sync::state_machine::Input::Joined {

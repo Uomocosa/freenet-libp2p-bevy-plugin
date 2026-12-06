@@ -27,7 +27,7 @@ impl bevy::prelude::Plugin for Plugin {
         app.insert_resource(config);
         app.add_message::<discovery::Command>();
         app.add_message::<discovery::Event>();
-        app.add_message::<p2p::Libp2pCommand>();
+        app.add_message::<p2p::NetCommand>();
         app.add_message::<p2p::Libp2pEvent>();
         app.init_resource::<p2p::LocalPeer>();
         app.init_resource::<p2p::ObservedAddr>();
@@ -37,7 +37,7 @@ impl bevy::prelude::Plugin for Plugin {
                 .also_update_in(Last)
                 .input_from::<discovery::Command>()
                 .output_into::<discovery::Event>()
-                .output_into::<p2p::Libp2pCommand>(),
+                .output_into::<p2p::NetCommand>(),
         );
         app.add_systems(
             Update,
@@ -205,7 +205,7 @@ mod build_plugin_tests {
         for command in link_handle.take_outbox() {
             if matches!(
                 &command,
-                p2p::Command::Net(p2p::Libp2pCommand::SubscribeZone { zone: joined })
+                p2p::Command::Net(p2p::NetCommand::SubscribeZone { zone: joined })
                     if *joined == *room
             ) {
                 saw_subscribe = true;
@@ -272,7 +272,7 @@ mod build_plugin_tests {
         for command in link_handle.take_outbox() {
             if matches!(
                 command,
-                p2p::Command::Net(p2p::Libp2pCommand::MeasureHistoryStore)
+                p2p::Command::Net(p2p::NetCommand::MeasureHistoryStore)
             ) {
                 measurements += 1;
             }
@@ -317,7 +317,7 @@ mod build_plugin_tests {
         for command in link_handle.take_outbox() {
             if matches!(
                 &command,
-                p2p::Command::Net(p2p::Libp2pCommand::PeerExchange { peer_id, .. })
+                p2p::Command::Net(p2p::NetCommand::PeerExchange { peer_id, .. })
                     if *peer_id == alice
             ) {
                 saw_handshake = true;

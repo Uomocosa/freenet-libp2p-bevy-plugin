@@ -14,7 +14,7 @@ pub fn stream_streamed_room(
     game: Option<Res<peek::RoomPeekGame>>,
     mut started_room: Local<Option<discovery::RoomName>>,
     mut spectate: MessageWriter<spectator::SpectateCommand>,
-    network: Option<MessageWriter<p2p::Libp2pCommand>>,
+    network: Option<MessageWriter<p2p::NetCommand>>,
 ) {
     let Some(streamed) = streamed else {
         return;
@@ -44,7 +44,7 @@ pub fn stream_streamed_room(
     if let Some(mut network) = network
         && let Some(member) = room_record.rendezvous_preview_dial(&state.me.id)
     {
-        network.write(p2p::Libp2pCommand::Dial(member.peer.clone()));
+        network.write(p2p::NetCommand::Dial(member.peer.clone()));
     }
     spectate.write(spectator::SpectateCommand::Start {
         slot: spectator::SpectateSlot::Stream,

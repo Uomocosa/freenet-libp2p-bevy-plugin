@@ -32,7 +32,7 @@ pub fn dial_candidates(state: &mut DiscoveryState, now: time::UnixTime) -> Vec<O
             peer.id.clone(),
             time::Deadline::from_now_plus(now, redial_interval),
         );
-        outputs.push(Output::Libp2pCommand(p2p::Libp2pCommand::Dial(peer)));
+        outputs.push(Output::NetCommand(p2p::NetCommand::Dial(peer)));
     }
     outputs
 }
@@ -74,7 +74,7 @@ mod tests {
         outputs.extend(dial_candidates(&mut state, time::UnixTime::from_secs(10)));
         assert!(matches!(
             outputs.as_slice(),
-            [Output::Libp2pCommand(p2p::Libp2pCommand::Dial(peer))] if peer.id.as_str() == "a"
+            [Output::NetCommand(p2p::NetCommand::Dial(peer))] if peer.id.as_str() == "a"
         ));
         assert_eq!(
             dial_candidates(&mut state, time::UnixTime::from_secs(12)).len(),

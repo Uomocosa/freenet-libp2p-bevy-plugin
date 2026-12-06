@@ -15,7 +15,7 @@ pub fn discovery_app_with_swarm() -> App {
     app.insert_resource(Now(frozen));
     app.add_systems(
         Last,
-        p2p::bevy_systems::send_libp2p_commands::<u8>.in_set(p2p::P2PSet::Send),
+        p2p::bevy_systems::send_net_commands::<u8>.in_set(p2p::P2PSet::Send),
     );
     let plugin = discovery::Plugin::new(discovery::Config::default());
     Plugin::build(&plugin, &mut app);

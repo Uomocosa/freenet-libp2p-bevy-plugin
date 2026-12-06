@@ -26,7 +26,6 @@ pub mod history_bootstrap;
 pub mod joint_seed;
 #[cfg(all(feature = "testing", feature = "e2e-harness"))]
 pub mod keys_builder;
-pub mod libp2p_command;
 #[cfg(feature = "testing")]
 pub mod link;
 #[cfg(all(feature = "testing", feature = "e2e-harness"))]

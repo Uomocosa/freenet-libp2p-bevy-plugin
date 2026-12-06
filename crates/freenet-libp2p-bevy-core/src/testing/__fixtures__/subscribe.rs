@@ -10,7 +10,7 @@ pub fn subscribe(
 ) -> Vec<testing::RoutedEvent> {
     router.route(
         peer,
-        p2p::Libp2pCommand::Subscribe {
+        p2p::NetCommand::Subscribe {
             topic: identity::Topic::from(topic),
         },
     )

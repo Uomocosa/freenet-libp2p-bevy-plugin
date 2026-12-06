@@ -151,7 +151,7 @@ impl<Op: Clone> Machine<Op> {
         slot: spectator::SpectateSlot,
         output: &spectator::state_machine::SpectateOutput<S::Op, Vec<u8>>,
         game: &spectator::SpectatorGame,
-        network: &mut MessageWriter<p2p::Libp2pCommand>,
+        network: &mut MessageWriter<p2p::NetCommand>,
     ) {
     }
     pub(crate) fn carry_out_state_output<S: replica_sync::traits::ReplicatedState<Op = Op>>(

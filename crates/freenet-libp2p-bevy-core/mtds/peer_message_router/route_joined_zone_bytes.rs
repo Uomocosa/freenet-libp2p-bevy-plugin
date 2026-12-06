@@ -27,14 +27,11 @@ mod tests {
         let subscriber = testing::registered_peer(&mut router, "b");
         let zone = identity::ZoneName::from("zone-a");
         for peer in [&publisher, &subscriber] {
-            router.route(
-                peer,
-                p2p::Libp2pCommand::SubscribeZone { zone: zone.clone() },
-            );
+            router.route(peer, p2p::NetCommand::SubscribeZone { zone: zone.clone() });
         }
         router.route(
             &publisher,
-            p2p::Libp2pCommand::Dial(identity::Peer {
+            p2p::NetCommand::Dial(identity::Peer {
                 id: subscriber.clone(),
                 addrs: Vec::new(),
             }),

@@ -28,7 +28,7 @@ mod tests {
             addrs: Vec::new(),
         };
         router.register_peer(&target);
-        let events = router.route(&peer.id, p2p::Libp2pCommand::AddKadPeer(target));
+        let events = router.route(&peer.id, p2p::NetCommand::AddReachablePeer(target));
         assert_eq!(events, Vec::new());
     }
 }

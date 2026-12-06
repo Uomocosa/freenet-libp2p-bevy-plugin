@@ -280,11 +280,11 @@ mod tests {
         testing::select_room(&mut app, Some("alpha"));
         app.update();
         let _ = testing::drained_messages::<spectator::SpectateCommand>(&mut app);
-        let dials: Vec<_> = testing::drained_messages::<p2p::Libp2pCommand>(&mut app)
+        let dials: Vec<_> = testing::drained_messages::<p2p::NetCommand>(&mut app)
             .into_iter()
-            .filter(|command| matches!(command, p2p::Libp2pCommand::Dial(_)))
+            .filter(|command| matches!(command, p2p::NetCommand::Dial(_)))
             .collect();
-        assert_eq!(dials, vec![p2p::Libp2pCommand::Dial(member.peer)]);
+        assert_eq!(dials, vec![p2p::NetCommand::Dial(member.peer)]);
     }
 
     #[cfg(feature = "ui")]
@@ -480,11 +480,11 @@ mod tests {
         testing::stream_room(&mut app, Some("alpha"));
         app.update();
         let _ = testing::drained_messages::<spectator::SpectateCommand>(&mut app);
-        let dials: Vec<_> = testing::drained_messages::<p2p::Libp2pCommand>(&mut app)
+        let dials: Vec<_> = testing::drained_messages::<p2p::NetCommand>(&mut app)
             .into_iter()
-            .filter(|command| matches!(command, p2p::Libp2pCommand::Dial(_)))
+            .filter(|command| matches!(command, p2p::NetCommand::Dial(_)))
             .collect();
-        assert_eq!(dials, vec![p2p::Libp2pCommand::Dial(member.peer)]);
+        assert_eq!(dials, vec![p2p::NetCommand::Dial(member.peer)]);
     }
 
     #[cfg(feature = "ui")]
@@ -583,9 +583,9 @@ mod tests {
         );
         testing::select_room(&mut solo, Some("alpha"));
         solo.update();
-        let dials: Vec<_> = testing::drained_messages::<p2p::Libp2pCommand>(&mut solo)
+        let dials: Vec<_> = testing::drained_messages::<p2p::NetCommand>(&mut solo)
             .into_iter()
-            .filter(|command| matches!(command, p2p::Libp2pCommand::Dial(_)))
+            .filter(|command| matches!(command, p2p::NetCommand::Dial(_)))
             .collect();
         assert_eq!(dials, Vec::new(), "there is nobody else to dial");
     }

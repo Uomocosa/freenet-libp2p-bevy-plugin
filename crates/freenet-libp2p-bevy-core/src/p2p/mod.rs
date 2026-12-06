@@ -19,9 +19,6 @@ pub use connection_kind::ConnectionKind;
 pub mod mdns_mode;
 pub use mdns_mode::MdnsMode;
 
-pub mod libp2p_command;
-pub use libp2p_command::Libp2pCommand;
-
 pub mod runner_config;
 pub use runner_config::RunnerConfig;
 
@@ -38,8 +35,8 @@ pub use basic::newtypes::HistoryByteCount;
 pub use basic::resources::{DriverOverride, Link, LocalPeer, ObservedAddr};
 pub use basic::structs::HistoryManifest;
 pub use vocabulary::{
-    ChunkIndex, ContentHash, HistoryChunkId, HistoryKeyPrefix, HistoryRecordKey, ReplicaResponse,
-    ReplyId, ZoneHistoryRecordKind,
+    ChunkIndex, ContentHash, HistoryChunkId, HistoryKeyPrefix, HistoryRecordKey, NetCommand,
+    ReplicaResponse, ReplyId, ZoneHistoryRecordKind,
 };
 
 pub mod gossipsub_config;

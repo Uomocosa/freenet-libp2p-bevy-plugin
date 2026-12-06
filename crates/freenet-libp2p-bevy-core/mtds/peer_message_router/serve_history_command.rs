@@ -7,10 +7,10 @@ use crate::testing;
 pub fn serve_history_command(
     router: &mut testing::PeerMessageRouter,
     from: &identity::PeerId,
-    command: p2p::Libp2pCommand,
+    command: p2p::NetCommand,
 ) -> Vec<testing::RoutedEvent> {
     match command {
-        p2p::Libp2pCommand::PutHistoryRecord { id, value, .. } => {
+        p2p::NetCommand::PutHistoryRecord { id, value, .. } => {
             let key: Vec<u8> = id.history_record_key().as_ref().to_vec();
             router.history_values.insert(key.clone(), value);
             router.history_kinds.insert(key, id.clone());
@@ -19,7 +19,7 @@ pub fn serve_history_command(
                 event: p2p::Libp2pEvent::HistoryRecordStored { id },
             }]
         }
-        p2p::Libp2pCommand::GetHistoryRecord { id } => {
+        p2p::NetCommand::GetHistoryRecord { id } => {
             let key: Vec<u8> = id.history_record_key().as_ref().to_vec();
             let event = router.history_values.get(&key).map_or_else(
                 || p2p::Libp2pEvent::HistoryRecordNotFound { id: id.clone() },
@@ -33,7 +33,7 @@ pub fn serve_history_command(
                 event,
             }]
         }
-        p2p::Libp2pCommand::MeasureHistoryStore => {
+        p2p::NetCommand::MeasureHistoryStore => {
             let mut bytes_by_prefix: BTreeMap<p2p::HistoryKeyPrefix, p2p::HistoryByteCount> =
                 BTreeMap::new();
             for (key, value) in &router.history_values {
@@ -51,7 +51,7 @@ pub fn serve_history_command(
                 event: p2p::Libp2pEvent::HistoryStoreMeasured { bytes_by_prefix },
             }]
         }
-        p2p::Libp2pCommand::RemoveHistoryRecords { prefix } => {
+        p2p::NetCommand::RemoveHistoryRecords { prefix } => {
             let stale: Vec<Vec<u8>> = router
                 .history_kinds
                 .iter()
@@ -80,7 +80,7 @@ mod tests {
         let mut router = testing::PeerMessageRouter::new(identity::GameId::from("game"));
         let peer = identity::PeerId::from("a");
         let events =
-            serve_history_command(&mut router, &peer, p2p::Libp2pCommand::MeasureHistoryStore);
+            serve_history_command(&mut router, &peer, p2p::NetCommand::MeasureHistoryStore);
         assert_eq!(events.len(), 1);
         assert_eq!(events[0].to, peer);
         assert!(matches!(

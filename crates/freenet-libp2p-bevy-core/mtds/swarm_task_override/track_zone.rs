@@ -1,23 +1,23 @@
 use crate::p2p;
 
 pub fn track_zone(
-    command: &p2p::Libp2pCommand,
+    command: &p2p::NetCommand,
     subscriptions: &mut p2p::swarm_loop::ZoneSubscriptions,
 ) {
     match command {
-        p2p::Libp2pCommand::SubscribeZone { zone } => {
+        p2p::NetCommand::SubscribeZone { zone } => {
             let topic = subscriptions.zone_topic(zone);
             subscriptions.register(&topic, zone.clone());
         }
-        p2p::Libp2pCommand::UnsubscribeZone { zone } => {
+        p2p::NetCommand::UnsubscribeZone { zone } => {
             let topic = subscriptions.zone_topic(zone);
             subscriptions.unregister(&topic);
         }
-        p2p::Libp2pCommand::WatchZone { zone } => {
+        p2p::NetCommand::WatchZone { zone } => {
             let topic = subscriptions.zone_topic(zone);
             subscriptions.watch(&topic, zone.clone());
         }
-        p2p::Libp2pCommand::UnwatchZone { zone } => {
+        p2p::NetCommand::UnwatchZone { zone } => {
             let topic = subscriptions.zone_topic(zone);
             subscriptions.unwatch(&topic, zone);
         }
@@ -37,7 +37,7 @@ mod tests {
         let mut subscriptions = testing::zone_subscriptions("game");
         let zone = identity::ZoneName::from("zone-a");
         track_zone(
-            &p2p::Libp2pCommand::SubscribeZone { zone: zone.clone() },
+            &p2p::NetCommand::SubscribeZone { zone: zone.clone() },
             &mut subscriptions,
         );
         assert_eq!(
@@ -51,14 +51,14 @@ mod tests {
     fn watching_registers_the_zone_topic_without_joining() {
         let mut subscriptions = testing::zone_subscriptions("game");
         let zone = identity::ZoneName::from("zone-a");
-        let command = p2p::Libp2pCommand::WatchZone { zone: zone.clone() };
+        let command = p2p::NetCommand::WatchZone { zone: zone.clone() };
         track_zone(&command, &mut subscriptions);
         assert_eq!(
             subscriptions.zone(&subscriptions.zone_topic(&zone).hash()),
             Some(&zone)
         );
         assert_eq!(subscriptions.joined, identity::Zone::Global);
-        let command = p2p::Libp2pCommand::UnwatchZone { zone: zone.clone() };
+        let command = p2p::NetCommand::UnwatchZone { zone: zone.clone() };
         track_zone(&command, &mut subscriptions);
         assert_eq!(
             subscriptions.zone(&subscriptions.zone_topic(&zone).hash()),
@@ -72,12 +72,12 @@ mod tests {
         let zone = identity::ZoneName::from("zone-a");
         for _ in 0..2 {
             track_zone(
-                &p2p::Libp2pCommand::WatchZone { zone: zone.clone() },
+                &p2p::NetCommand::WatchZone { zone: zone.clone() },
                 &mut subscriptions,
             );
         }
         track_zone(
-            &p2p::Libp2pCommand::UnwatchZone { zone: zone.clone() },
+            &p2p::NetCommand::UnwatchZone { zone: zone.clone() },
             &mut subscriptions,
         );
         assert_eq!(
@@ -85,7 +85,7 @@ mod tests {
             Some(&zone)
         );
         track_zone(
-            &p2p::Libp2pCommand::UnwatchZone { zone: zone.clone() },
+            &p2p::NetCommand::UnwatchZone { zone: zone.clone() },
             &mut subscriptions,
         );
         assert_eq!(
@@ -99,7 +99,7 @@ mod tests {
         let mut subscriptions = testing::zone_subscriptions("game");
         let zone = identity::ZoneName::from("zone-a");
         track_zone(
-            &p2p::Libp2pCommand::UnwatchZone { zone: zone.clone() },
+            &p2p::NetCommand::UnwatchZone { zone: zone.clone() },
             &mut subscriptions,
         );
         assert_eq!(
@@ -113,11 +113,11 @@ mod tests {
     fn unwatching_a_joined_zone_keeps_the_zone_topic() {
         let mut subscriptions = testing::zone_subscriptions("game");
         let zone = identity::ZoneName::from("zone-a");
-        let join = p2p::Libp2pCommand::SubscribeZone { zone: zone.clone() };
+        let join = p2p::NetCommand::SubscribeZone { zone: zone.clone() };
         track_zone(&join, &mut subscriptions);
-        let watch = p2p::Libp2pCommand::WatchZone { zone: zone.clone() };
+        let watch = p2p::NetCommand::WatchZone { zone: zone.clone() };
         track_zone(&watch, &mut subscriptions);
-        let unwatch = p2p::Libp2pCommand::UnwatchZone { zone: zone.clone() };
+        let unwatch = p2p::NetCommand::UnwatchZone { zone: zone.clone() };
         track_zone(&unwatch, &mut subscriptions);
         assert_eq!(
             subscriptions.zone(&subscriptions.zone_topic(&zone).hash()),
@@ -130,18 +130,18 @@ mod tests {
     fn leaving_a_watched_zone_keeps_the_zone_topic() {
         let mut subscriptions = testing::zone_subscriptions("game");
         let zone = identity::ZoneName::from("zone-a");
-        let watch = p2p::Libp2pCommand::WatchZone { zone: zone.clone() };
+        let watch = p2p::NetCommand::WatchZone { zone: zone.clone() };
         track_zone(&watch, &mut subscriptions);
-        let join = p2p::Libp2pCommand::SubscribeZone { zone: zone.clone() };
+        let join = p2p::NetCommand::SubscribeZone { zone: zone.clone() };
         track_zone(&join, &mut subscriptions);
-        let leave = p2p::Libp2pCommand::UnsubscribeZone { zone: zone.clone() };
+        let leave = p2p::NetCommand::UnsubscribeZone { zone: zone.clone() };
         track_zone(&leave, &mut subscriptions);
         assert_eq!(
             subscriptions.zone(&subscriptions.zone_topic(&zone).hash()),
             Some(&zone)
         );
         assert_eq!(subscriptions.joined, identity::Zone::Global);
-        let unwatch = p2p::Libp2pCommand::UnwatchZone { zone: zone.clone() };
+        let unwatch = p2p::NetCommand::UnwatchZone { zone: zone.clone() };
         track_zone(&unwatch, &mut subscriptions);
         assert_eq!(
             subscriptions.zone(&subscriptions.zone_topic(&zone).hash()),

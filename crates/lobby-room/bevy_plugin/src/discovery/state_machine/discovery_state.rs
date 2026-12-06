@@ -206,9 +206,7 @@ impl DiscoveryState {
                 self.handle_handshake(&from, &data, now)
             }
             p2p::Libp2pEvent::HistoryRecordStored { .. } => {
-                return vec![Output::Libp2pCommand(
-                    p2p::Libp2pCommand::MeasureHistoryStore,
-                )];
+                return vec![Output::NetCommand(p2p::NetCommand::MeasureHistoryStore)];
             }
             p2p::Libp2pEvent::HistoryStoreMeasured { bytes_by_prefix } => {
                 return self.evict_held_rooms_over_history_limit(&bytes_by_prefix);
@@ -327,9 +325,9 @@ mod tests {
         assert!(matches!(
             outputs.as_slice(),
             [
-                Output::Libp2pCommand(p2p::Libp2pCommand::PeerExchange { .. }),
+                Output::NetCommand(p2p::NetCommand::PeerExchange { .. }),
                 Output::Notify(discovery::Event::Joined(_)),
-                Output::Libp2pCommand(p2p::Libp2pCommand::PeerExchange { .. }),
+                Output::NetCommand(p2p::NetCommand::PeerExchange { .. }),
                 Output::Notify(discovery::Event::Left(_)),
             ]
         ));
@@ -385,7 +383,7 @@ mod tests {
         assert!(state.connected.contains(&identity::PeerId::from("a")));
         assert!(matches!(
             outputs.as_slice(),
-            [Output::Libp2pCommand(p2p::Libp2pCommand::PeerExchange { peer_id, .. })] if peer_id.as_str() == "a"
+            [Output::NetCommand(p2p::NetCommand::PeerExchange { peer_id, .. })] if peer_id.as_str() == "a"
         ));
         let _ = state.handle_libp2p_event(
             p2p::Libp2pEvent::PeerDisconnected(identity::PeerId::from("a")),

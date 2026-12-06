@@ -32,7 +32,7 @@ mod tests {
             sent: Vec::new(),
             inbox: vec![p2p::Event::Error("boom".to_string())],
         };
-        link.send(p2p::Command::Net(p2p::Libp2pCommand::MeasureHistoryStore));
+        link.send(p2p::Command::Net(p2p::NetCommand::MeasureHistoryStore));
         assert_eq!(link.sent.len(), 1);
         assert_eq!(link.drain().len(), 1);
     }

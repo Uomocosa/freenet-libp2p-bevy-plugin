@@ -67,14 +67,14 @@ impl bevy::prelude::Plugin for FriendsPlugin {
         app.insert_resource(direct_dial::state_machine::DialState::from_peer_book(
             &book, now,
         ));
-        app.add_message::<p2p::Libp2pCommand>();
+        app.add_message::<p2p::NetCommand>();
         app.add_message::<p2p::Libp2pEvent>();
         app.init_resource::<p2p::LocalPeer>();
         app.init_resource::<p2p::ObservedAddr>();
         app.add_plugins(
             StateMachinePlugin::<direct_dial::state_machine::DialState>::default()
                 .periodic()
-                .output_into::<p2p::Libp2pCommand>(),
+                .output_into::<p2p::NetCommand>(),
         );
         app.add_systems(
             Update,
@@ -249,7 +249,7 @@ mod tests {
         app.update();
         assert!(
             !app.world()
-                .resource::<Messages<p2p::Libp2pCommand>>()
+                .resource::<Messages<p2p::NetCommand>>()
                 .is_empty()
         );
     }

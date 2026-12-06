@@ -55,7 +55,7 @@ impl OrchestratorShared {
         frame: testing::FakeWireClientFrame,
     ) -> Vec<testing::RoutedEvent> {
         match frame {
-            testing::FakeWireClientFrame::Libp2pCommand(command) => router.route(peer, command),
+            testing::FakeWireClientFrame::NetCommand(command) => router.route(peer, command),
             testing::FakeWireClientFrame::Extension(_) => Vec::new(),
             testing::FakeWireClientFrame::JoinedZoneBytes(data) => {
                 router.route_joined_zone_bytes(peer, data)

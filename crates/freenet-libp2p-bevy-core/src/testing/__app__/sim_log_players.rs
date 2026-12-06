@@ -44,15 +44,15 @@ where
             {
                 let app = net.app_mut(&left.id)?;
                 let mut link = app.world_mut().resource_mut::<p2p::Link<u8>>();
-                link.send(p2p::Command::Net(p2p::Libp2pCommand::AddKadPeer(
+                link.send(p2p::Command::Net(p2p::NetCommand::AddReachablePeer(
                     right.clone(),
                 )));
-                link.send(p2p::Command::Net(p2p::Libp2pCommand::Dial(right.clone())));
+                link.send(p2p::Command::Net(p2p::NetCommand::Dial(right.clone())));
             }
             net.app_mut(&right.id)?
                 .world_mut()
                 .resource_mut::<p2p::Link<u8>>()
-                .send(p2p::Command::Net(p2p::Libp2pCommand::AddKadPeer(
+                .send(p2p::Command::Net(p2p::NetCommand::AddReachablePeer(
                     left.clone(),
                 )));
         }

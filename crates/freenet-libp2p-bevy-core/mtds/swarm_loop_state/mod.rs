@@ -1,7 +1,7 @@
 mod dial_mdns_peers;
 mod dial_peer;
 mod dispatch_command;
-mod dispatch_libp2p_command;
+mod dispatch_net_command;
 mod handle_gossipsub;
 mod handle_identify;
 mod handle_kademlia_query_result;
@@ -27,7 +27,7 @@ mod watch_zone;
 pub use dial_mdns_peers::dial_mdns_peers;
 pub use dial_peer::dial_peer;
 pub use dispatch_command::dispatch_command;
-pub use dispatch_libp2p_command::dispatch_libp2p_command;
+pub use dispatch_net_command::dispatch_net_command;
 pub use handle_gossipsub::handle_gossipsub;
 pub use handle_identify::handle_identify;
 pub use handle_kademlia_query_result::handle_kademlia_query_result;

@@ -31,7 +31,7 @@ impl<Op> SyncState<Op> {
         zone_details: &Query<replica_sync::ZoneDetails<'_>>,
         member_peers: &Query<(&peers::Peer, Has<peers::Connected>, Has<peers::Me>)>,
     ) -> (
-        Vec<p2p::Libp2pCommand>,
+        Vec<p2p::NetCommand>,
         Vec<replica_sync::state_machine::Input<Op>>,
     ) {
     }
@@ -41,7 +41,7 @@ impl<Op> SyncState<Op> {
         clock: replica_sync::LamportClock,
         per_zone_bytes: p2p::HistoryByteCount,
         record_ttl: Duration,
-        pending: &mut Vec<p2p::Libp2pCommand>,
+        pending: &mut Vec<p2p::NetCommand>,
         failures: &mut Option<MessageWriter<replica_sync::JoinFailure>>,
         game: &identity::GameId,
     ) {

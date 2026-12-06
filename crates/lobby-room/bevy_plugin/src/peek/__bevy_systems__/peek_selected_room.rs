@@ -17,7 +17,7 @@ pub fn peek_selected_room(
     mut started_room: Local<Option<discovery::RoomName>>,
     mut cleared_for_secs: Local<Option<f32>>,
     mut spectate: MessageWriter<spectator::SpectateCommand>,
-    network: Option<MessageWriter<p2p::Libp2pCommand>>,
+    network: Option<MessageWriter<p2p::NetCommand>>,
 ) {
     let Some(selection) = selection else {
         return;
@@ -60,7 +60,7 @@ pub fn peek_selected_room(
     if let Some(mut network) = network
         && let Some(member) = room_record.rendezvous_preview_dial(&state.me.id)
     {
-        network.write(p2p::Libp2pCommand::Dial(member.peer.clone()));
+        network.write(p2p::NetCommand::Dial(member.peer.clone()));
     }
     spectate.write(spectator::SpectateCommand::Start {
         slot: spectator::SpectateSlot::Preview,

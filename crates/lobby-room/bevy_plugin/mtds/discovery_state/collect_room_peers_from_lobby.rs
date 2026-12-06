@@ -23,7 +23,7 @@ pub fn collect_room_peers_from_lobby(state: &mut DiscoveryState) -> Vec<Output> 
         .collect();
     let mut outputs = Vec::new();
     for (peer, room_member) in seeds {
-        outputs.push(Output::Libp2pCommand(p2p::Libp2pCommand::AddKadPeer(
+        outputs.push(Output::NetCommand(p2p::NetCommand::AddReachablePeer(
             identity::Peer {
                 id: peer.clone(),
                 addrs: room_member.peer.addrs.clone(),
@@ -110,11 +110,11 @@ mod tests {
         assert_eq!(
             outputs,
             vec![
-                Output::Libp2pCommand(p2p::Libp2pCommand::AddKadPeer(identity::Peer {
+                Output::NetCommand(p2p::NetCommand::AddReachablePeer(identity::Peer {
                     id: identity::PeerId::from("a"),
                     addrs: vec![identity::PeerAddr::from("/ip4/1")],
                 })),
-                Output::Libp2pCommand(p2p::Libp2pCommand::AddKadPeer(identity::Peer {
+                Output::NetCommand(p2p::NetCommand::AddReachablePeer(identity::Peer {
                     id: identity::PeerId::from("holder"),
                     addrs: vec![identity::PeerAddr::from("/ip4/2")],
                 })),

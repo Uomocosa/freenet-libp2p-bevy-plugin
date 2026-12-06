@@ -5,39 +5,34 @@ use crate::testing;
 pub fn route(
     router: &mut testing::PeerMessageRouter,
     from: &identity::PeerId,
-    command: p2p::Libp2pCommand,
+    command: p2p::NetCommand,
 ) -> Vec<testing::RoutedEvent> {
     if !router.registered_peers.contains(from) {
         return Vec::new();
     }
     match command {
-        p2p::Libp2pCommand::Dial(peer) => router.connect_dial_target(from, peer),
-        command @ (p2p::Libp2pCommand::Subscribe { .. }
-        | p2p::Libp2pCommand::Unsubscribe { .. }
-        | p2p::Libp2pCommand::SubscribeZone { .. }
-        | p2p::Libp2pCommand::UnsubscribeZone { .. }
-        | p2p::Libp2pCommand::WatchZone { .. }
-        | p2p::Libp2pCommand::UnwatchZone { .. }) => {
-            router.update_peer_subscriptions(from, command)
-        }
-        command @ (p2p::Libp2pCommand::PutHistoryRecord { .. }
-        | p2p::Libp2pCommand::GetHistoryRecord { .. }
-        | p2p::Libp2pCommand::MeasureHistoryStore
-        | p2p::Libp2pCommand::RemoveHistoryRecords { .. }) => {
+        p2p::NetCommand::Dial(peer) => router.connect_dial_target(from, peer),
+        command @ (p2p::NetCommand::Subscribe { .. }
+        | p2p::NetCommand::Unsubscribe { .. }
+        | p2p::NetCommand::SubscribeZone { .. }
+        | p2p::NetCommand::UnsubscribeZone { .. }
+        | p2p::NetCommand::WatchZone { .. }
+        | p2p::NetCommand::UnwatchZone { .. }) => router.update_peer_subscriptions(from, command),
+        command @ (p2p::NetCommand::PutHistoryRecord { .. }
+        | p2p::NetCommand::GetHistoryRecord { .. }
+        | p2p::NetCommand::MeasureHistoryStore
+        | p2p::NetCommand::RemoveHistoryRecords { .. }) => {
             router.serve_history_command(from, command)
         }
-        command @ (p2p::Libp2pCommand::FetchSnapshot { .. }
-        | p2p::Libp2pCommand::FetchReplicaSlice { .. }
-        | p2p::Libp2pCommand::RespondSnapshot { .. }) => {
+        command @ (p2p::NetCommand::FetchReplica { .. }
+        | p2p::NetCommand::FetchReplicaSlice { .. }
+        | p2p::NetCommand::RespondReplicaRequest { .. }) => {
             router.serve_replica_sync_command(from, command)
         }
-        command
-        @ (p2p::Libp2pCommand::Publish { .. } | p2p::Libp2pCommand::PeerExchange { .. }) => {
+        command @ (p2p::NetCommand::Publish { .. } | p2p::NetCommand::PeerExchange { .. }) => {
             router.fan_out_peer_message(from, command)
         }
-        p2p::Libp2pCommand::ReserveRelay { .. }
-        | p2p::Libp2pCommand::SetMdns { .. }
-        | p2p::Libp2pCommand::AddKadPeer(_) => Vec::new(),
+        p2p::NetCommand::AddReachablePeer(_) => Vec::new(),
     }
 }
 
@@ -56,7 +51,7 @@ mod tests {
         let events = route(
             &mut router,
             &dialer,
-            p2p::Libp2pCommand::Dial(identity::Peer {
+            p2p::NetCommand::Dial(identity::Peer {
                 id: identity::PeerId::from("b"),
                 addrs: Vec::new(),
             }),
@@ -71,7 +66,7 @@ mod tests {
         let events = route(
             &mut router,
             &identity::PeerId::from("ghost"),
-            p2p::Libp2pCommand::Dial(identity::Peer {
+            p2p::NetCommand::Dial(identity::Peer {
                 id: identity::PeerId::from("b"),
                 addrs: Vec::new(),
             }),
@@ -80,30 +75,26 @@ mod tests {
         let events = route(
             &mut router,
             &identity::PeerId::from("ghost"),
-            p2p::Libp2pCommand::MeasureHistoryStore,
+            p2p::NetCommand::MeasureHistoryStore,
         );
         assert_eq!(events, Vec::new());
     }
 
     #[test]
-    fn relay_mdns_and_kad_commands_have_no_effect() {
+    fn add_reachable_peer_has_no_effect() {
         let mut router = testing::PeerMessageRouter::new(identity::GameId::from("game"));
         let dialer = testing::registered_peer(&mut router, "a");
-        let relay = identity::Peer {
+        let peer = identity::Peer {
             id: identity::PeerId::from("relay"),
             addrs: vec![identity::PeerAddr::from("/ip4/1/tcp/4001")],
         };
-        let commands = [
-            p2p::Libp2pCommand::ReserveRelay {
-                relay_addr: identity::PeerAddr::from("/ip4/1/tcp/4001"),
-            },
-            p2p::Libp2pCommand::SetMdns {
-                mode: p2p::MdnsMode::Disabled,
-            },
-            p2p::Libp2pCommand::AddKadPeer(relay),
-        ];
-        for command in commands {
-            assert_eq!(route(&mut router, &dialer, command), Vec::new());
-        }
+        assert_eq!(
+            route(
+                &mut router,
+                &dialer,
+                p2p::NetCommand::AddReachablePeer(peer)
+            ),
+            Vec::new()
+        );
     }
 }

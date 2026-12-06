@@ -31,7 +31,7 @@ mod tests {
             commands,
             events: std::sync::Mutex::new(Some(events)),
         };
-        link.send(p2p::Command::Net(p2p::Libp2pCommand::MeasureHistoryStore));
+        link.send(p2p::Command::Net(p2p::NetCommand::MeasureHistoryStore));
         assert!(received.try_recv().is_ok());
         sent.send(p2p::Event::Error("boom".to_string())).ok();
         assert_eq!(link.drain().len(), 1);

@@ -24,6 +24,6 @@ pub fn e2e_dial(In(params): In<Option<Value>>, link: Option<ResMut<p2p::Link<u8>
     let Some(mut link) = link else {
         return Err(BrpError::internal("no p2p link"));
     };
-    link.send(p2p::Command::Net(p2p::Libp2pCommand::Dial(peer)));
+    link.send(p2p::Command::Net(p2p::NetCommand::Dial(peer)));
     Ok(Value::Null)
 }
