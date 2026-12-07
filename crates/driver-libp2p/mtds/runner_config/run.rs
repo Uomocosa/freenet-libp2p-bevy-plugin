@@ -30,15 +30,31 @@ pub async fn run<Payload: p2p::traits::Message>(
         }
     };
 
-    if mode != plugin::TransportMode::Tcp
-        && let Ok(quic_addr) = "/ip4/0.0.0.0/udp/0/quic-v1".parse()
-    {
-        let _ = state.swarm.listen_on(quic_addr);
-    }
-    if mode != plugin::TransportMode::Quic
-        && let Ok(tcp_addr) = "/ip4/0.0.0.0/tcp/0".parse()
-    {
-        let _ = state.swarm.listen_on(tcp_addr);
+    match mode {
+        plugin::TransportMode::Tcp => {
+            if let Ok(tcp_addr) = "/ip4/0.0.0.0/tcp/0".parse() {
+                let _ = state.swarm.listen_on(tcp_addr);
+            }
+        }
+        plugin::TransportMode::Quic => {
+            if let Ok(quic_addr) = "/ip4/0.0.0.0/udp/0/quic-v1".parse() {
+                let _ = state.swarm.listen_on(quic_addr);
+            }
+        }
+        plugin::TransportMode::Both => {
+            if let Ok(quic_addr) = "/ip4/0.0.0.0/udp/0/quic-v1".parse() {
+                let _ = state.swarm.listen_on(quic_addr);
+            }
+            if let Ok(tcp_addr) = "/ip4/0.0.0.0/tcp/0".parse() {
+                let _ = state.swarm.listen_on(tcp_addr);
+            }
+        }
+        #[cfg(feature = "testing")]
+        plugin::TransportMode::Memory => {
+            if let Ok(memory_addr) = "/memory/0".parse() {
+                let _ = state.swarm.listen_on(memory_addr);
+            }
+        }
     }
 
     let own_peer_id = identity::PeerId(state.swarm.local_peer_id().to_string());

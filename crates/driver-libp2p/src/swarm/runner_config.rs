@@ -15,6 +15,12 @@ pub struct RunnerConfig {
 
 #[atomic_delegates]
 impl RunnerConfig {
+    pub fn behaviour<Payload: p2p::traits::Message>(
+        &self,
+        kp: &libp2p::identity::Keypair,
+        relay_client: libp2p::relay::client::Behaviour,
+    ) -> Result<swarm::Behaviour<Payload>, Box<dyn std::error::Error + Send + Sync>> {
+    }
     pub fn build_swarm<Payload: p2p::traits::Message>(
         &self,
         keypair: libp2p::identity::Keypair,

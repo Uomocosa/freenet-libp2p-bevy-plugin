@@ -8,6 +8,8 @@ pub enum TransportMode {
     Tcp,
     Quic,
     Both,
+    #[cfg(feature = "testing")]
+    Memory,
 }
 
 #[atomic_delegates]

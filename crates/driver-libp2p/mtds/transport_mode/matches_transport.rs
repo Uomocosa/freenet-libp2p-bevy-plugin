@@ -8,10 +8,18 @@ pub fn matches_transport(mode: plugin::TransportMode, addr: &Multiaddr) -> bool 
     let is_udp = addr
         .iter()
         .any(|protocol| matches!(protocol, Protocol::Udp(_)));
+    let is_tcp = addr
+        .iter()
+        .any(|protocol| matches!(protocol, Protocol::Tcp(_)));
+    let is_memory = addr
+        .iter()
+        .any(|protocol| matches!(protocol, Protocol::Memory(_)));
     match mode {
-        plugin::TransportMode::Tcp => !is_udp,
+        plugin::TransportMode::Tcp => is_tcp,
         plugin::TransportMode::Quic => is_udp,
-        plugin::TransportMode::Both => true,
+        plugin::TransportMode::Both => is_tcp || is_udp,
+        #[cfg(feature = "testing")]
+        plugin::TransportMode::Memory => is_memory,
     }
 }
 
@@ -32,5 +40,16 @@ mod tests {
         assert!(!matches_transport(TransportMode::Quic, &tcp));
         assert!(matches_transport(TransportMode::Both, &tcp));
         assert!(matches_transport(TransportMode::Both, &quic));
+
+        #[cfg(feature = "testing")]
+        {
+            let memory: Multiaddr = "/memory/7".parse().unwrap();
+            assert!(matches_transport(TransportMode::Memory, &memory));
+            assert!(!matches_transport(TransportMode::Memory, &tcp));
+            assert!(!matches_transport(TransportMode::Memory, &quic));
+            assert!(!matches_transport(TransportMode::Tcp, &memory));
+            assert!(!matches_transport(TransportMode::Quic, &memory));
+            assert!(!matches_transport(TransportMode::Both, &memory));
+        }
     }
 }
