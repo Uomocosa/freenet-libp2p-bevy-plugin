@@ -1,7 +1,7 @@
 use crate::sealing;
 
 pub fn x25519_static_secret_from_keypair(
-    me: &libp2p::identity::Keypair,
+    me: &libp2p_identity::Keypair,
 ) -> Result<x25519_dalek::StaticSecret, sealing::SealError> {
     let ed25519_keypair = me
         .clone()
@@ -34,7 +34,7 @@ mod tests {
 
     #[test]
     fn test_usage() {
-        let keypair = libp2p::identity::Keypair::generate_ed25519();
+        let keypair = libp2p_identity::Keypair::generate_ed25519();
         let secret = Sealed::x25519_static_secret_from_keypair(&keypair).expect("secret");
         let public = x25519_dalek::PublicKey::from(&secret);
         assert_eq!(public.as_bytes().len(), 32);

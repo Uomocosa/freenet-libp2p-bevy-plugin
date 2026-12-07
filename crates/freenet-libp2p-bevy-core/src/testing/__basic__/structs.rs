@@ -61,7 +61,7 @@ pub struct KeyEvent {
 pub struct SimLogPlayers {
     pub net: testing::sim::Net<u8>,
     pub peers: Vec<identity::Peer>,
-    pub keypairs: Vec<libp2p::identity::Keypair>,
+    pub keypairs: Vec<libp2p_identity::Keypair>,
     pub zone: identity::ZoneName,
 }
 

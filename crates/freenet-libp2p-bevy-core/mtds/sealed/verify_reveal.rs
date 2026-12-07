@@ -55,7 +55,7 @@ mod tests {
         }
         impl rand_core::CryptoRng for TestRng {}
 
-        let keypair = libp2p::identity::Keypair::generate_ed25519();
+        let keypair = libp2p_identity::Keypair::generate_ed25519();
         let recipient_id = identity::PeerId::from(keypair.public().to_peer_id().to_string());
         let sealed = Sealed::try_from_recipient_value(&recipient_id, &8_u32, &mut TestRng(13))
             .expect("seal");

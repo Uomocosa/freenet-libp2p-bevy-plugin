@@ -1,3 +1,4 @@
+pub mod connection_kind;
 pub mod peer;
 pub mod peer_addr;
 pub mod peer_id;

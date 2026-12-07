@@ -36,9 +36,9 @@ impl<T> Sealed<T>
 where
     T: Serialize + for<'de> Deserialize<'de>,
 {
-    pub fn open(&self, me: &libp2p::identity::Keypair) -> Result<T, SealError> {}
+    pub fn open(&self, me: &libp2p_identity::Keypair) -> Result<T, SealError> {}
 
-    pub fn open_revealed(&self, me: &libp2p::identity::Keypair) -> Result<Revealed<T>, SealError> {}
+    pub fn open_revealed(&self, me: &libp2p_identity::Keypair) -> Result<Revealed<T>, SealError> {}
 
     pub fn verify_reveal(&self, revealed: &Revealed<T>) -> bool {}
 }
@@ -53,7 +53,7 @@ impl Sealed<()> {
     pub(crate) fn identity_multihash_digest(bytes: &[u8]) -> Option<&[u8]> {}
 
     pub(crate) fn x25519_static_secret_from_keypair(
-        me: &libp2p::identity::Keypair,
+        me: &libp2p_identity::Keypair,
     ) -> Result<x25519_dalek::StaticSecret, SealError> {
     }
 }
@@ -98,10 +98,10 @@ mod tests {
         }
         impl rand_core::CryptoRng for TestRng {}
 
-        fn keypair() -> libp2p::identity::Keypair {
-            libp2p::identity::Keypair::generate_ed25519()
+        fn keypair() -> libp2p_identity::Keypair {
+            libp2p_identity::Keypair::generate_ed25519()
         }
-        fn peer_id_of(keypair: &libp2p::identity::Keypair) -> identity::PeerId {
+        fn peer_id_of(keypair: &libp2p_identity::Keypair) -> identity::PeerId {
             identity::PeerId::from(keypair.public().to_peer_id().to_string())
         }
 

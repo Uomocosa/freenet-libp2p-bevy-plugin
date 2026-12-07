@@ -1,4 +1,5 @@
 use crate::swarm;
+use crate::swarm::traits::ConnectionKindOf;
 use freenet_libp2p_bevy_core::identity;
 use freenet_libp2p_bevy_core::p2p;
 use libp2p::swarm::SwarmEvent;
@@ -16,7 +17,7 @@ pub fn note_connection<Payload: p2p::traits::Message>(
             ..
         } => {
             swarm::LoopState::<Payload>::log_established(&peer_id, connection_id, &endpoint);
-            let kind = p2p::ConnectionKind::from(endpoint.get_remote_address());
+            let kind = endpoint.get_remote_address().connection_kind_of();
             state
                 .event_tx
                 .send(p2p::Event::Libp2p(

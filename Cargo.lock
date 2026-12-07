@@ -4272,7 +4272,7 @@ dependencies = [
  "freenet",
  "lele-bevy-preview 0.0.20 (git+https://github.com/Uomocosa/telegram-bot-helper?tag=v0.0.20)",
  "lele-bevy-state-machine",
- "libp2p",
+ "libp2p-identity 0.2.14",
  "rand_core 0.6.4",
  "reqwest",
  "rstest",

@@ -1,7 +1,6 @@
 #[cfg(all(feature = "testing", feature = "e2e-harness"))]
 pub mod brp_client;
 pub mod chunked_snapshot;
-pub mod connection_kind;
 #[cfg(all(feature = "testing", feature = "e2e-harness"))]
 pub mod day_millis;
 #[cfg(all(feature = "testing", feature = "e2e-harness"))]

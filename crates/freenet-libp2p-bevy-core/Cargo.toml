@@ -40,7 +40,7 @@ bevy_ecs = { version = "=0.20.1", default-features = false }
 vocabulary = { workspace = true, features = ["bevy"] }
 lele-bevy-state-machine.workspace = true
 derive_more = { workspace = true, features = ["deref", "deref_mut", "display", "from"] }
-libp2p = { version = "=0.56.0", default-features = false }
+libp2p-identity = { version = "=0.2.14", features = ["ed25519", "peerid", "rand"] }
 tokio = { version = "=1.54.1", features = ["rt", "sync", "macros", "rt-multi-thread", "time", "io-util"] }
 thiserror.workspace = true
 tracing = "=0.1.44"

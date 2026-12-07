@@ -13,7 +13,7 @@ where
     let mut keypairs = Vec::new();
     let mut peers = Vec::new();
     for _ in 0..n {
-        let keypair = libp2p::identity::Keypair::generate_ed25519();
+        let keypair = libp2p_identity::Keypair::generate_ed25519();
         let peer = identity::Peer {
             id: identity::PeerId::from(keypair.public().to_peer_id().to_string()),
             addrs: Vec::new(),

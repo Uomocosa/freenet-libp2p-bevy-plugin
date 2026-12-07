@@ -4,9 +4,6 @@ pub mod traits;
 pub mod chunked_snapshot;
 pub use chunked_snapshot::ChunkedSnapshot;
 
-pub mod connection_kind;
-pub use connection_kind::ConnectionKind;
-
 pub mod zone_subscriptions;
 pub use zone_subscriptions::ZoneSubscriptions;
 
@@ -23,8 +20,8 @@ pub use basic::newtypes::HistoryByteCount;
 pub use basic::resources::{DriverOverride, Link, LocalPeer, ObservedAddr};
 pub use basic::structs::HistoryManifest;
 pub use vocabulary::{
-    ChunkIndex, ContentHash, HistoryChunkId, HistoryKeyPrefix, HistoryRecordKey, NetCommand,
-    ReplicaResponse, ReplyId, ZoneHistoryRecordKind,
+    ChunkIndex, ConnectionKind, ContentHash, HistoryChunkId, HistoryKeyPrefix, HistoryRecordKey,
+    NetCommand, ReplicaResponse, ReplyId, ZoneHistoryRecordKind,
 };
 
 pub mod pending_commands;

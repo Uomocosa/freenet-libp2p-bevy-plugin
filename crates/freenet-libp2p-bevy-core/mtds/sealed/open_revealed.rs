@@ -6,7 +6,7 @@ use crate::sealing::{Revealed, SealError, Sealed};
 
 pub fn open_revealed<T>(
     sealed: &Sealed<T>,
-    me: &libp2p::identity::Keypair,
+    me: &libp2p_identity::Keypair,
 ) -> Result<Revealed<T>, SealError>
 where
     T: Serialize + DeserializeOwned,
@@ -68,7 +68,7 @@ mod tests {
         }
         impl rand_core::CryptoRng for TestRng {}
 
-        let keypair = libp2p::identity::Keypair::generate_ed25519();
+        let keypair = libp2p_identity::Keypair::generate_ed25519();
         let recipient_id = identity::PeerId::from(keypair.public().to_peer_id().to_string());
         let sealed = Sealed::try_from_recipient_value(&recipient_id, &5_u32, &mut TestRng(12))
             .expect("seal");

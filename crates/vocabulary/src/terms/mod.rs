@@ -1,4 +1,5 @@
 mod chunk_index;
+mod connection_kind;
 mod content_hash;
 mod deadline;
 mod game_id;
@@ -25,6 +26,7 @@ mod zone_history_record_kind;
 mod zone_name;
 
 pub use chunk_index::ChunkIndex;
+pub use connection_kind::ConnectionKind;
 pub use content_hash::ContentHash;
 pub use deadline::Deadline;
 pub use game_id::GameId;
