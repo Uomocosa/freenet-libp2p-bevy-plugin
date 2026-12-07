@@ -27,7 +27,7 @@ test tiers: `just test` skips `*_preview`, `just previews` renders 2 at a time, 
       `ReplicaRequest`), ef15df8 the switch: `AddKadPeer` -> `AddReachablePeer`, `FetchSnapshot` -> `FetchReplica { page }`,
       `RespondSnapshot` -> `RespondReplicaRequest { id, response }`; `ReserveRelay`/`SetMdns` deleted (no libp2p-only enum needed);
       sim router has no wildcard arm; `merge_and_write_history_records` -> `replica_sync::traits::HistoryRecordWrites`.
-- [ ] 1f. Driver owns replica paging: libp2p driver splits/reassembles the serialized replica, sim sends it whole, the
+- [x] 1f. Driver owns replica paging: libp2p driver splits/reassembles the serialized replica, sim sends it whole, the
       replica_sync reducer drops page tracking; `FetchReplica { peer_id, zone }` and `ReplicaResponse::Replica` lose `page`/`total`.
       - [x] 1f-A. Engine + vocabulary handle a whole `Vec<u8>` replica; the libp2p driver sends it as one response (still wire-compatible with itself).
       - [x] 1f-B. Driver-side paging: the libp2p driver splits/reassembles the serialized replica on the wire (48 KiB pages; driver-private wire words).
@@ -39,20 +39,39 @@ test tiers: `just test` skips `*_preview`, `just previews` renders 2 at a time, 
 - Done when: `grep -rn "libp2p::\|tokio::" <engine modules>` only hits `tokio::sync` channel types (allowed) or nothing.
 
 ## 2. Crate split (verdigris-style workspace)
-- [ ] 2a. `crates/net-engine`: plugins, systems, reducers (dial, replica_sync, OpLog, spectator, presence), game_session,
-      commit_reveal, sealing. Depends on bevy_ecs/bevy_app + vocabulary only.
-- [ ] 2b. `crates/driver-libp2p`: swarm loop, behaviour, codec, transports, keypair.
-- [ ] 2c. `crates/driver-freenet`: embedded node + websocket client (from core `freenet_node/` and lobby `freenet/`).
-- [ ] 2d. `crates/sim`: `testing::sim::*` + its fixtures (no libp2p, no TCP).
-- [ ] 2e. `crates/lobby` (ECS only) stays; facade `freenet-libp2p-bevy-plugin` re-exports by feature.
-- [ ] 2f. Delete `freenet-libp2p-bevy-core` once empty. Update README crate list.
-- Each new crate gets a `lele.toml` from the boundary templates (copy the vocabulary crate's layout, step 0).
+Target (decided 2026-12-07; map + blockers: `.local-run/orchestrator/2026-12-05-p2p-refactor/plan-2-result.md`):
+```
+crates/
+  vocabulary/        words (+ lobby-room/shared_types folded in, ConnectionKind, bin new_game_id)
+  net-engine/        ECS engine, bevy_ecs/bevy_app only, no tokio (not even in tests)
+  driver-libp2p/     swarm loop, behaviour, codec + replica wire paging, TokioLink, keys, P2PPlugin/Config;
+                     `testing` feature: SwarmTaskOverride + driver fixtures
+  driver-freenet/    embedded node + websocket client
+  sim/               in-memory sim, TestApp, fixtures (no tokio/sockets/processes)
+  e2e-harness/       peer launcher, BRP, screen capture, recording, boards, TCP fake (may depend on sim)
+  bevy-ui/           step 3
+  lobby-room/{bevy_plugin (ECS only), freenet_contract, ui}
+  freenet-libp2p-bevy-plugin/  facade: features libp2p, freenet, ui, lobby-ui
+```
+Names: `Libp2pEvent` -> `NetEvent`, `Event::Libp2p` -> `Event::Net` (the engine never says libp2p). Core `identity/` deleted
+(callers use `vocabulary::`). Harness `Peer` -> `LaunchedPeer`.
+- [ ] J1. Move the driver out of core into `driver-libp2p` (core then IS the engine).
+- [ ] J2. Split the rest of `p2p/` and `testing/`; NetEvent rename; ConnectionKind -> vocabulary; 2 `#[tokio::test]` -> `#[test]` or driver.
+- [ ] J3. Extract `sim` and `e2e-harness`.
+- [ ] J4. Extract `driver-freenet`.
+- [ ] J5. Rename core -> `net-engine`; README crate list.
+- [ ] J6. `shared_types` -> vocabulary; delete `identity/`.
+- Each new crate gets its own `lele.toml` (rules opt-in per crate).
 - Done when: `cargo tree -p net-engine` has no libp2p/tokio runtime/freenet/bevy_render; `cargo nextest -p sim` builds without libp2p.
 
-## 3. UI into its own crate
-- [ ] 3a. `crates/bevy-ui` (core `ui/floating` + lobby `ui/**` + UI test helpers), replacing the `ui` cargo feature.
-- [ ] 3b. Peek: ECS-only API to choose/stream a room (today selection is UI-only, `SelectedRoom`/`StreamedRoom`), UI calls it.
-- [ ] 3c. Examples depend on `bevy-ui`; remove the `ui` features once nothing uses them.
+## 3. UI: `bevy-ui` + `lobby-room/ui`
+Map + adapters + peek API previews: `.local-run/orchestrator/2026-12-05-p2p-refactor/plan-3-result.md`.
+- `bevy-ui`: widgets reading engine/vocabulary words only, never lobby words. `lobby-room/ui`: composition, re-exports,
+  lobby -> widget adapters. `lobby-room/bevy_plugin` never depends on `bevy-ui`. UI tests/previews move with the UI.
+- [ ] 3b. Peek: ECS-only API to choose/stream a room (today `SelectedRoom`/`StreamedRoom` are UI-only). FIRST.
+- [ ] 3a. Move to `bevy-ui`: theme (generic constants), floating, roll, direct_dial (friends), roster widget, esc_menu, leave_prompt.
+      `discovery/` stays in `lobby-room/ui` until a second default (mmo/, lobby-group/) shows what is shared.
+- [ ] 3c. Examples depend on `bevy-ui`/`lobby-room/ui`; remove the `ui` cargo features.
 
 ## 4. Test tiers
 - [ ] 4a. Vocabulary phrases for sim scenarios (`ALICE.joins(zone)`, `partition([A],[B])`, `net.run_until(..)`), applied by
