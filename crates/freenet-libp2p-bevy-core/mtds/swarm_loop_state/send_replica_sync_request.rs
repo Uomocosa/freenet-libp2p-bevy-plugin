@@ -4,7 +4,7 @@ use crate::p2p;
 pub fn send_replica_sync_request<Payload: p2p::traits::Message>(
     state: &mut p2p::SwarmLoopState<Payload>,
     peer_id: &identity::PeerId,
-    request: p2p::ReplicaRequest,
+    request: p2p::ReplicaWireRequest,
 ) {
     tracing::debug!(target: "p2p", peer = %peer_id, request = ?request, "zone sync request sent");
     let Ok(libp2p_id) = peer_id.parse::<libp2p::PeerId>() else {
@@ -13,7 +13,7 @@ pub fn send_replica_sync_request<Payload: p2p::traits::Message>(
             .send(p2p::Event::Libp2p(
                 p2p::Libp2pEvent::ReplicaSyncRequestFailed {
                     from: peer_id.clone(),
-                    request,
+                    request: request.engine_request(),
                 },
             ))
             .ok();
@@ -40,10 +40,11 @@ mod tests {
     fn test_usage() {
         let (mut state, mut rx) = testing::swarm_loop_state::<u32>().expect("swarm loop state");
         let peer = identity::PeerId::from("not-a-peer-id");
-        let request = p2p::ReplicaRequest::Replica {
+        let request = p2p::ReplicaWireRequest::Replica {
             zone: identity::ZoneName::from("r"),
+            page: 0,
         };
-        send_replica_sync_request(&mut state, &peer, request.clone());
+        send_replica_sync_request(&mut state, &peer, request);
         let Ok(p2p::Event::Libp2p(p2p::Libp2pEvent::ReplicaSyncRequestFailed {
             from,
             request: got,
@@ -51,7 +52,13 @@ mod tests {
         else {
             panic!("expected a zone sync failure");
         };
-        assert_eq!((from, got), (peer, request));
+        assert_eq!(from, peer);
+        assert_eq!(
+            got,
+            p2p::ReplicaRequest::Replica {
+                zone: identity::ZoneName::from("r")
+            }
+        );
         assert!(state.replica_sync_requests_in_flight.is_empty());
     }
 }

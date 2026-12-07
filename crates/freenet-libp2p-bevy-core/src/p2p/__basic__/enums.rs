@@ -29,6 +29,24 @@ pub enum ReplicaRequest {
     },
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub enum ReplicaWireResponse {
+    Page {
+        zone: identity::ZoneName,
+        page: u32,
+        total: u32,
+        data: Vec<u8>,
+    },
+    Missing {
+        zone: identity::ZoneName,
+    },
+    Slice {
+        zone: identity::ZoneName,
+        index: replica_sync::ReplicaSliceIndex,
+        data: Vec<u8>,
+    },
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum Command<Payload> {
     Net(p2p::NetCommand),

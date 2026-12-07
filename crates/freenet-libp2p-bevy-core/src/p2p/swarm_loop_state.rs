@@ -17,8 +17,13 @@ pub struct SwarmLoopState<Payload: p2p::traits::Message> {
     pub(crate) event_tx: tokio::sync::mpsc::UnboundedSender<p2p::Event<Payload>>,
     pub(crate) subscriptions: p2p::swarm_loop::ZoneSubscriptions,
     pub(crate) snapshot_replies: p2p::swarm_loop::PendingSnapshotReplies,
+    pub(crate) outbound_replica_pages: p2p::swarm_loop::OutboundReplicaPages,
+    pub(crate) inbound_replica_pages: std::collections::HashMap<
+        (identity::PeerId, identity::ZoneName),
+        p2p::swarm_loop::ReplicaPages,
+    >,
     pub(crate) replica_sync_requests_in_flight:
-        BTreeMap<request_response::OutboundRequestId, p2p::ReplicaRequest>,
+        BTreeMap<request_response::OutboundRequestId, p2p::ReplicaWireRequest>,
     pub(crate) listen_addrs: Vec<identity::PeerAddr>,
     pub(crate) ready_deadline: Option<tokio::time::Instant>,
     pub(crate) mode: p2p::TransportMode,
@@ -26,7 +31,7 @@ pub struct SwarmLoopState<Payload: p2p::traits::Message> {
 
 impl<Payload: p2p::traits::Message> SwarmLoopState<Payload> {
     #[must_use]
-    pub const fn new(
+    pub fn new(
         swarm: libp2p::Swarm<p2p::Behaviour<Payload>>,
         event_tx: tokio::sync::mpsc::UnboundedSender<p2p::Event<Payload>>,
         subscriptions: p2p::swarm_loop::ZoneSubscriptions,
@@ -38,6 +43,8 @@ impl<Payload: p2p::traits::Message> SwarmLoopState<Payload> {
             event_tx,
             subscriptions,
             snapshot_replies,
+            outbound_replica_pages: p2p::swarm_loop::OutboundReplicaPages::default(),
+            inbound_replica_pages: std::collections::HashMap::new(),
             replica_sync_requests_in_flight: BTreeMap::new(),
             listen_addrs: Vec::new(),
             ready_deadline: None,
@@ -86,7 +93,7 @@ impl<Payload: p2p::traits::Message> SwarmLoopState<Payload> {
     pub fn send_replica_sync_request(
         &mut self,
         peer_id: &identity::PeerId,
-        request: p2p::ReplicaRequest,
+        request: p2p::ReplicaWireRequest,
     ) {
     }
     pub fn subscribe_zone(&mut self, zone: identity::ZoneName) {}
@@ -111,7 +118,17 @@ impl<Payload: p2p::traits::Message> SwarmLoopState<Payload> {
     pub fn handle_replica_sync(
         &mut self,
         peer: &libp2p::PeerId,
-        message: request_response::Message<p2p::ReplicaRequest, p2p::ReplicaResponse>,
+        message: request_response::Message<p2p::ReplicaWireRequest, p2p::ReplicaWireResponse>,
+    ) {
+    }
+    pub fn handle_replica_page(
+        &mut self,
+        from: &identity::PeerId,
+        request: &p2p::ReplicaWireRequest,
+        zone: identity::ZoneName,
+        page: u32,
+        total: u32,
+        data: Vec<u8>,
     ) {
     }
     pub fn handle_swarm_event(

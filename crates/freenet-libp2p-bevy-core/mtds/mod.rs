@@ -44,6 +44,7 @@ pub mod network_args;
 pub mod op_log;
 #[cfg(feature = "testing")]
 pub mod orchestrator_shared;
+pub mod outbound_replica_pages;
 #[cfg(all(feature = "testing", feature = "e2e-harness"))]
 pub mod peer;
 pub mod peer_book;
@@ -55,6 +56,7 @@ pub mod peer_message_router;
 pub mod polling;
 #[cfg(feature = "ui")]
 pub mod popup_placement;
+pub mod replica_pages;
 pub mod replica_state;
 #[cfg(feature = "testing")]
 pub mod router;

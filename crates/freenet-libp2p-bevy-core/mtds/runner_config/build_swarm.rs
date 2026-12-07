@@ -62,7 +62,7 @@ pub fn build_swarm<Payload: p2p::traits::Message>(
                     request_response::Config::default(),
                 );
                 let replica_sync = request_response::Behaviour::with_codec(
-                    p2p::MessageCodec::<p2p::ReplicaRequest, p2p::ReplicaResponse>::default(),
+                    p2p::MessageCodec::<p2p::ReplicaWireRequest, p2p::ReplicaWireResponse>::default(),
                     [(
                         config.game.sync_protocol().map_err(|error| format!("zone sync: {error}"))?,
                         request_response::ProtocolSupport::Full,

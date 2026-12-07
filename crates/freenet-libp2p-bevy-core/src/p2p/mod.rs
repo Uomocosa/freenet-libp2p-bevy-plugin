@@ -4,6 +4,9 @@ pub mod traits;
 pub mod message_codec;
 pub use message_codec::MessageCodec;
 
+pub mod replica_wire_request;
+pub use replica_wire_request::ReplicaWireRequest;
+
 pub mod behaviour;
 pub use behaviour::Behaviour;
 
@@ -29,7 +32,9 @@ pub use libp2p_driver::Libp2pDriver;
 mod basic;
 
 pub use basic::constants::*;
-pub use basic::enums::{ChunkError, Command, Event, P2PSet, PeerConnectionStatus, ReplicaRequest};
+pub use basic::enums::{
+    ChunkError, Command, Event, P2PSet, PeerConnectionStatus, ReplicaRequest, ReplicaWireResponse,
+};
 pub use basic::messages::Libp2pEvent;
 pub use basic::newtypes::HistoryByteCount;
 pub use basic::resources::{DriverOverride, Link, LocalPeer, ObservedAddr};

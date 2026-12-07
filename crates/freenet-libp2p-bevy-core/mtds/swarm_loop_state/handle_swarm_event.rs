@@ -46,12 +46,18 @@ pub fn handle_swarm_event<Payload: p2p::traits::Message>(
                 tracing::debug!(target: "p2p", peer = %peer, "zone sync failure without a tracked request");
                 return;
             };
+            let from = identity::PeerId(peer.to_string());
+            if let p2p::ReplicaWireRequest::Replica { ref zone, .. } = request {
+                state
+                    .inbound_replica_pages
+                    .remove(&(from.clone(), zone.clone()));
+            }
             state
                 .event_tx
                 .send(p2p::Event::Libp2p(
                     p2p::Libp2pEvent::ReplicaSyncRequestFailed {
-                        from: identity::PeerId(peer.to_string()),
-                        request,
+                        from,
+                        request: request.engine_request(),
                     },
                 ))
                 .ok();
