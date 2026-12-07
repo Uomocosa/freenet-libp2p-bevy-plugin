@@ -90,9 +90,9 @@ check-crate CRATE:
     lele-lint "$dir"
 
 [group('dev')]
-[doc('Check formatting (cargo fmt --all -- --check).')]
+[doc('Check formatting (cargo fmt -- --check).')]
 fmt:
-    cargo fmt --all -- --check
+    cargo fmt -- --check
 
 [group('dev')]
 [doc('Lint the whole workspace; warnings deny the gate.')]
@@ -436,3 +436,12 @@ contract:
 [doc('Print a fresh game id (lobby/token namespace).')]
 new-game-id:
     cargo run -p freenet-libp2p-bevy-core --bin new-game-id
+
+# Reject AI attribution trailers in commit messages (commit-msg hook).
+no-coauthor MSG_FILE:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if grep -qiE '^(Co-Authored-By:|.*Generated with \[?Claude)' "{{ MSG_FILE }}"; then
+        echo "Commit message has an AI attribution trailer (Co-Authored-By / Generated with). Remove it." >&2
+        exit 1
+    fi

@@ -89,3 +89,12 @@ entry = "just lele-config-guard"
 pass_filenames = true
 always_run = true
 stages = ["commit-msg"]
+
+[[repos.hooks]]
+id = "no-coauthor"
+name = "no Co-Authored-By trailers"
+language = "system"
+entry = "just no-coauthor"
+pass_filenames = true
+always_run = true
+stages = ["commit-msg"]
