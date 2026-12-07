@@ -7,7 +7,6 @@ use libp2p::mdns;
 use libp2p::relay;
 use libp2p::request_response;
 use libp2p::swarm::SwarmEvent;
-use std::time::Duration;
 
 pub fn handle_swarm_event<Payload: p2p::traits::Message>(
     state: &mut swarm::LoopState<Payload>,
@@ -20,7 +19,7 @@ pub fn handle_swarm_event<Payload: p2p::traits::Message>(
                 .push(identity::PeerAddr(address.to_string()));
             if state.ready_deadline.is_none() {
                 let now = tokio::time::Instant::now();
-                state.ready_deadline = now.checked_add(Duration::from_millis(250));
+                state.ready_deadline = now.checked_add(state.ready_debounce);
             }
         }
         SwarmEvent::Behaviour(swarm::behaviour::BehaviourEvent::RequestResponse(

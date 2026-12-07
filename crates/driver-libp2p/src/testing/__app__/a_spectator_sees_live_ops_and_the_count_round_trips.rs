@@ -10,7 +10,7 @@ use freenet_libp2p_bevy_core::replica_sync;
 use freenet_libp2p_bevy_core::spectator;
 use freenet_libp2p_bevy_core::testing as core_testing;
 
-const SETTLE: Duration = Duration::from_millis(25);
+const SETTLE: Duration = Duration::from_millis(5);
 const MAX_ROUNDS: usize = 800;
 const PUSH_EVERY: usize = 25;
 

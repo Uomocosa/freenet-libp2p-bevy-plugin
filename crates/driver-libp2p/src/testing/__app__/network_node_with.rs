@@ -15,7 +15,11 @@ pub fn network_node_with<Payload: p2p::traits::Message>(
         mode,
         mdns: plugin::MdnsMode::Disabled,
         game: game.clone(),
-        gossipsub: plugin::GossipsubConfig::default(),
+        gossipsub: plugin::GossipsubConfig {
+            heartbeat: std::time::Duration::from_millis(10),
+            ..plugin::GossipsubConfig::default()
+        },
+        ready_debounce: std::time::Duration::from_millis(10),
     };
     let handle = config.spawn_runner::<Payload>(
         command_rx,

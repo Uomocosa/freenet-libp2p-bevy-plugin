@@ -98,6 +98,7 @@ mod tests {
             mdns: plugin::MdnsMode::Disabled,
             game: identity::GameId::from("test"),
             gossipsub: plugin::GossipsubConfig::default(),
+            ready_debounce: std::time::Duration::from_millis(250),
         };
         let (_transport, relay) = libp2p::relay::client::new(keypair.public().to_peer_id());
         let behaviour = behaviour::<core_testing::DummyMessage>(&config, &keypair, relay);

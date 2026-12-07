@@ -1,4 +1,5 @@
 use std::marker::PhantomData;
+use std::time::Duration;
 
 use crate::plugin;
 use freenet_libp2p_bevy_core::identity;
@@ -9,6 +10,7 @@ pub struct Config<Payload: p2p::traits::Message> {
     pub mdns: plugin::MdnsMode,
     pub game: identity::GameId,
     pub gossipsub: plugin::GossipsubConfig,
+    pub ready_debounce: Duration,
     pub keypair: Option<plugin::SavedKeypair>,
     pub marker: PhantomData<Payload>,
 }
@@ -21,6 +23,7 @@ impl<Payload: p2p::traits::Message> Config<Payload> {
             mdns,
             game: identity::GameId::from("test"),
             gossipsub: plugin::GossipsubConfig::default(),
+            ready_debounce: Duration::from_millis(250),
             keypair: None,
             marker: PhantomData,
         }
@@ -35,6 +38,12 @@ impl<Payload: p2p::traits::Message> Config<Payload> {
     #[must_use]
     pub const fn with_gossipsub(mut self, gossipsub: plugin::GossipsubConfig) -> Self {
         self.gossipsub = gossipsub;
+        self
+    }
+
+    #[must_use]
+    pub const fn with_ready_debounce(mut self, ready_debounce: Duration) -> Self {
+        self.ready_debounce = ready_debounce;
         self
     }
 

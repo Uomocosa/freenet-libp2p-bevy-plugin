@@ -19,6 +19,7 @@ impl<Payload: p2p::traits::Message> bevy::prelude::Plugin for P2PPlugin<Payload>
                     mdns: self.mdns,
                     game: self.game.clone(),
                     gossipsub: self.gossipsub,
+                    ready_debounce: self.ready_debounce,
                 },
                 keypair: self.runner_keypair(),
             })));

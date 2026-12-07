@@ -8,7 +8,7 @@ use freenet_libp2p_bevy_core::p2p;
 use freenet_libp2p_bevy_core::testing as core_testing;
 
 const CONNECT_ROUNDS: usize = 800;
-const SETTLE: Duration = Duration::from_millis(25);
+const SETTLE: Duration = Duration::from_millis(5);
 
 #[rustfmt::skip]
 pub fn connect_full_mesh(

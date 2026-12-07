@@ -48,6 +48,7 @@ mod tests {
             mdns: plugin::MdnsMode::Disabled,
             game: identity::GameId::from("test"),
             gossipsub: plugin::GossipsubConfig::default(),
+            ready_debounce: std::time::Duration::from_millis(250),
         };
         #[cfg(feature = "testing")]
         let handle = spawn_runner::<()>(&config, cmd_rx, event_tx, keypair, None);

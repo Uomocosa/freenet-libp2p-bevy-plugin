@@ -13,7 +13,7 @@ const PEER_COUNT: usize = 8;
 const READY_ROUNDS: usize = 600;
 const SYNC_ROUNDS: usize = 800;
 const CONVERGE_ROUNDS: usize = 1600;
-const SETTLE: Duration = Duration::from_millis(25);
+const SETTLE: Duration = Duration::from_millis(5);
 
 #[rustfmt::skip]
 #[must_use = "returns the scenario result"]
@@ -24,8 +24,23 @@ pub fn eight_peers_author_two_actions_each_and_converge(
     let zone = identity::ZoneName::from("zone-log");
     let mut apps: Vec<core_testing::TestApp> = (0..PEER_COUNT).map(|_| {
         let mut app = core_testing::TestApp::new();
-        app.add_plugins(plugin::P2PPlugin(plugin::Config::<core_testing::DummyMessage>::new(mode, plugin::MdnsMode::Disabled).with_game(game.clone())));
-        app.add_plugins(replica_sync::SyncPlugin::<replica_sync::OpLog<u32>>::new(game.clone()).with_anti_entropy_config(Some(replica_sync::AntiEntropyConfig::default())).with_history_config(None));
+        app.add_plugins(plugin::P2PPlugin(
+            plugin::Config::<core_testing::DummyMessage>::new(mode, plugin::MdnsMode::Disabled)
+                .with_game(game.clone())
+                .with_gossipsub(plugin::GossipsubConfig {
+                    heartbeat: Duration::from_millis(10),
+                    ..plugin::GossipsubConfig::default()
+                })
+                .with_ready_debounce(Duration::from_millis(10)),
+        ));
+        app.add_plugins(
+            replica_sync::SyncPlugin::<replica_sync::OpLog<u32>>::new(game.clone())
+                .with_anti_entropy_config(Some(replica_sync::AntiEntropyConfig {
+                    interval: Duration::from_millis(100),
+                    ..replica_sync::AntiEntropyConfig::default()
+                }))
+                .with_history_config(None),
+        );
         app.update();
         app
     }).collect();

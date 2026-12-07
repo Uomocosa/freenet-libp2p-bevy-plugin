@@ -30,6 +30,7 @@ pub struct LoopState<Payload: p2p::traits::Message> {
         BTreeMap<request_response::OutboundRequestId, swarm::ReplicaWireRequest>,
     pub(crate) listen_addrs: Vec<identity::PeerAddr>,
     pub(crate) ready_deadline: Option<tokio::time::Instant>,
+    pub(crate) ready_debounce: Duration,
     pub(crate) mode: plugin::TransportMode,
 }
 
@@ -40,6 +41,7 @@ impl<Payload: p2p::traits::Message> LoopState<Payload> {
         event_tx: tokio::sync::mpsc::UnboundedSender<p2p::Event<Payload>>,
         subscriptions: p2p::ZoneSubscriptions,
         snapshot_replies: swarm::swarm_loop::PendingSnapshotReplies,
+        ready_debounce: Duration,
         mode: plugin::TransportMode,
     ) -> Self {
         Self {
@@ -52,6 +54,7 @@ impl<Payload: p2p::traits::Message> LoopState<Payload> {
             replica_sync_requests_in_flight: BTreeMap::new(),
             listen_addrs: Vec::new(),
             ready_deadline: None,
+            ready_debounce,
             mode,
         }
     }
@@ -305,12 +308,14 @@ impl<Payload: p2p::traits::Message> LoopState<Payload> {
         }
     }
     pub(crate) fn unblock_peer_for_test(&mut self, peer_id: &identity::PeerId) {
-        if let Ok(libp2p_peer_id) = peer_id.parse::<libp2p::PeerId>() {
-            self.swarm
-                .behaviour_mut()
-                .block_list
-                .unblock_peer(libp2p_peer_id);
-        }
+        let Ok(libp2p_peer_id) = peer_id.parse::<libp2p::PeerId>() else {
+            return;
+        };
+        self.swarm
+            .behaviour_mut()
+            .block_list
+            .unblock_peer(libp2p_peer_id);
+        let _ = self.swarm.dial(libp2p_peer_id);
     }
 }
 

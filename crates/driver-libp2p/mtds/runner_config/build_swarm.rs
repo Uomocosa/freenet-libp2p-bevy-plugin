@@ -75,6 +75,7 @@ mod tests {
             mdns: plugin::MdnsMode::Disabled,
             game: identity::GameId::from("test"),
             gossipsub: plugin::GossipsubConfig::default(),
+            ready_debounce: std::time::Duration::from_millis(250),
         };
         let swarm = build_swarm::<core_testing::DummyMessage>(&config, kp);
         assert!(swarm.is_ok());

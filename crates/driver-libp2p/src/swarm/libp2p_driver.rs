@@ -65,6 +65,7 @@ mod tests {
                 mdns: plugin::MdnsMode::Disabled,
                 game: identity::GameId::from("test"),
                 gossipsub: plugin::GossipsubConfig::default(),
+                ready_debounce: std::time::Duration::from_millis(250),
             },
             keypair: libp2p::identity::Keypair::generate_ed25519(),
         };

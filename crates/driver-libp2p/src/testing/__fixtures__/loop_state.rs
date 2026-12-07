@@ -18,6 +18,7 @@ pub fn loop_state<Payload: p2p::traits::Message>() -> Result<
         mdns: plugin::MdnsMode::Disabled,
         game: identity::GameId::from("test"),
         gossipsub: plugin::GossipsubConfig::default(),
+        ready_debounce: std::time::Duration::from_millis(250),
     };
     let swarm = swarm::RunnerConfig::build_swarm::<Payload>(&config, Keypair::generate_ed25519())?;
     let state = swarm::LoopState::new(
@@ -25,6 +26,7 @@ pub fn loop_state<Payload: p2p::traits::Message>() -> Result<
         tx,
         p2p::ZoneSubscriptions::new(config.game.clone()),
         swarm::swarm_loop::PendingSnapshotReplies::default(),
+        config.ready_debounce,
         config.mode,
     );
     Ok((state, rx))

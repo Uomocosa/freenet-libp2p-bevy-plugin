@@ -16,7 +16,7 @@ const CONNECT_ROUNDS: usize = 400;
 const SYNC_ROUNDS: usize = 400;
 const PARTITION_ROUNDS: usize = 100;
 const RECOVER_ROUNDS: usize = 2000;
-const SETTLE: Duration = Duration::from_millis(25);
+const SETTLE: Duration = Duration::from_millis(5);
 
 #[rustfmt::skip]
 #[must_use = "returns the scenario result"]
@@ -86,13 +86,10 @@ pub fn a_partitioned_player_catches_up_after_heal(
     }
     if leaked { return Err("B received key 2 while partitioned".to_owned()); }
     control_a.unblock_peer(&b_peer.id); control_b.unblock_peer(&a_peer.id);
-    for _ in 0..20 { app_a.update(); app_b.update(); std::thread::sleep(SETTLE); }
+    app_a.world_mut().resource_mut::<p2p::Link<core_testing::DummyMessage>>().send(p2p::Command::Net(p2p::NetCommand::Dial(b_peer)));
+    app_b.world_mut().resource_mut::<p2p::Link<core_testing::DummyMessage>>().send(p2p::Command::Net(p2p::NetCommand::Dial(a_peer)));
     let mut recovered = false;
-    for round in 0..RECOVER_ROUNDS {
-        if round.rem_euclid(40) == 0 {
-            app_a.world_mut().resource_mut::<p2p::Link<core_testing::DummyMessage>>().send(p2p::Command::Net(p2p::NetCommand::Dial(b_peer.clone())));
-            app_b.world_mut().resource_mut::<p2p::Link<core_testing::DummyMessage>>().send(p2p::Command::Net(p2p::NetCommand::Dial(a_peer.clone())));
-        }
+    for _ in 0..RECOVER_ROUNDS {
         app_a.update(); app_b.update();
         if app_b.world().get_resource::<core_testing::KeyValueMap>().is_some_and(|map| map.entries.get(&2) == Some(&20)) { recovered = true; break; }
         std::thread::sleep(SETTLE);

@@ -13,7 +13,7 @@ use freenet_libp2p_bevy_core::time;
 
 const READY_ROUNDS: usize = 400;
 const CONNECT_ROUNDS: usize = 400;
-const SETTLE: Duration = Duration::from_millis(25);
+const SETTLE: Duration = Duration::from_millis(5);
 
 #[must_use]
 pub fn spectator_pair(

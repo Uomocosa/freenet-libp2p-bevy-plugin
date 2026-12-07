@@ -6,7 +6,7 @@ use freenet_libp2p_bevy_core::identity;
 use freenet_libp2p_bevy_core::p2p;
 use freenet_libp2p_bevy_core::testing as core_testing;
 
-const SUBSCRIPTION_SETTLE: Duration = Duration::from_millis(500);
+const SUBSCRIPTION_SETTLE: Duration = Duration::from_millis(100);
 const READY_TIMEOUT: Duration = Duration::from_secs(10);
 const ROOM_MESSAGE_TIMEOUT: Duration = Duration::from_secs(5);
 

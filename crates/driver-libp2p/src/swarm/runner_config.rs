@@ -1,3 +1,5 @@
+use std::time::Duration;
+
 use atomic_delegate_macros::atomic_delegates;
 
 use crate::plugin;
@@ -13,6 +15,7 @@ pub struct RunnerConfig {
     pub mdns: plugin::MdnsMode,
     pub game: identity::GameId,
     pub gossipsub: plugin::GossipsubConfig,
+    pub ready_debounce: Duration,
 }
 
 #[atomic_delegates]
@@ -64,7 +67,9 @@ mod tests {
             mdns: plugin::MdnsMode::Disabled,
             game: identity::GameId::from("test"),
             gossipsub: plugin::GossipsubConfig::default(),
+            ready_debounce: std::time::Duration::from_millis(250),
         };
         assert_eq!(config.game.as_str(), "test");
+        assert_eq!(config.ready_debounce, std::time::Duration::from_millis(250));
     }
 }

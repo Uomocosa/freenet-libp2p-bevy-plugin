@@ -1,3 +1,5 @@
+use std::time::Duration;
+
 use crate::plugin;
 use freenet_libp2p_bevy_core::identity;
 use freenet_libp2p_bevy_core::replica_sync;
@@ -13,7 +15,12 @@ pub fn spectator_node(
     let mut app = core_testing::TestApp::new();
     app.add_plugins(plugin::P2PPlugin(
         plugin::Config::<core_testing::DummyMessage>::new(mode, plugin::MdnsMode::Disabled)
-            .with_game(game.clone()),
+            .with_game(game.clone())
+            .with_gossipsub(plugin::GossipsubConfig {
+                heartbeat: Duration::from_millis(10),
+                ..plugin::GossipsubConfig::default()
+            })
+            .with_ready_debounce(Duration::from_millis(10)),
     ));
     app.add_plugins(
         replica_sync::SyncPlugin::<core_testing::KeyValueMap>::new(game.clone())

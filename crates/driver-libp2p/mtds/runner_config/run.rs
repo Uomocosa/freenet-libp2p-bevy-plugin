@@ -22,12 +22,14 @@ pub async fn run<Payload: p2p::traits::Message>(
     >,
 ) {
     let mode = config.mode;
+    let ready_debounce = config.ready_debounce;
     let mut state = match mtds::runner_config::build_swarm::<Payload>(config, keypair) {
         Ok(swarm) => swarm::LoopState::new(
             swarm,
             event_tx,
             p2p::ZoneSubscriptions::new(config.game.clone()),
             swarm::swarm_loop::PendingSnapshotReplies::default(),
+            ready_debounce,
             mode,
         ),
         Err(e) => {
