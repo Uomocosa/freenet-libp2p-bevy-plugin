@@ -3,6 +3,8 @@ use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender};
 use tokio::task::JoinHandle;
 
 use crate::swarm;
+#[cfg(feature = "testing")]
+use crate::testing;
 use freenet_libp2p_bevy_core::p2p;
 
 #[must_use]
@@ -11,9 +13,20 @@ pub fn spawn_runner<Payload: p2p::traits::Message>(
     cmd_rx: UnboundedReceiver<p2p::Command<Payload>>,
     event_tx: UnboundedSender<p2p::Event<Payload>>,
     keypair: Keypair,
+    #[cfg(feature = "testing")] test_cmd_rx: Option<UnboundedReceiver<testing::TestCommand>>,
 ) -> JoinHandle<()> {
     let config = config.clone();
-    let task = async move { config.run(cmd_rx, event_tx, keypair).await };
+    let task = async move {
+        config
+            .run(
+                cmd_rx,
+                event_tx,
+                keypair,
+                #[cfg(feature = "testing")]
+                test_cmd_rx,
+            )
+            .await;
+    };
     tokio::spawn(task)
 }
 
@@ -36,6 +49,9 @@ mod tests {
             game: identity::GameId::from("test"),
             gossipsub: plugin::GossipsubConfig::default(),
         };
+        #[cfg(feature = "testing")]
+        let handle = spawn_runner::<()>(&config, cmd_rx, event_tx, keypair, None);
+        #[cfg(not(feature = "testing"))]
         let handle = spawn_runner::<()>(&config, cmd_rx, event_tx, keypair);
         let found = tokio::time::timeout(std::time::Duration::from_secs(10), async {
             while let Some(event) = event_rx.recv().await {

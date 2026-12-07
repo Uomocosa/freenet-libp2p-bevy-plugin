@@ -1,3 +1,6 @@
+#[path = "__basic__/mod.rs"]
+mod basic;
+
 #[path = "__app__/mod.rs"]
 pub mod app;
 
@@ -7,10 +10,14 @@ pub mod fixtures;
 #[path = "__queries__/mod.rs"]
 pub mod queries;
 
+pub use app::a_partitioned_player_catches_up_after_heal::a_partitioned_player_catches_up_after_heal;
 pub use app::a_spectator_sees_live_ops_and_the_count_round_trips::a_spectator_sees_live_ops_and_the_count_round_trips;
+pub use app::connect_full_mesh::connect_full_mesh;
+pub use app::eight_peers_author_two_actions_each_and_converge::eight_peers_author_two_actions_each_and_converge;
 pub use app::fake_network_plugin::FakeNetworkPlugin;
 pub use app::network_node::network_node;
 pub use app::network_node_with::network_node_with;
+pub use app::player_node::player_node;
 pub use app::spectator_node::spectator_node;
 pub use app::spectator_pair::spectator_pair;
 pub use app::three_swarms_receive_a_room_payload_exactly_once::three_swarms_receive_a_room_payload_exactly_once;
@@ -22,4 +29,6 @@ pub use fixtures::kademlia_record_found::kademlia_record_found;
 pub use fixtures::loop_state::loop_state;
 pub use fixtures::task_override::task_override;
 
+pub use app::test_control::TestControl;
+pub use basic::test_command::TestCommand;
 pub use queries::net_event_from_kademlia_result::net_event_from_kademlia_result;

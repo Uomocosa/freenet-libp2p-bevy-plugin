@@ -11,6 +11,8 @@ use atomic_delegate_macros::atomic_delegates;
 
 use crate::plugin;
 use crate::swarm;
+#[cfg(feature = "testing")]
+use crate::testing;
 use freenet_libp2p_bevy_core::identity;
 use freenet_libp2p_bevy_core::p2p;
 
@@ -280,6 +282,35 @@ impl<Payload: p2p::traits::Message> LoopState<Payload> {
         connection_id: libp2p::swarm::ConnectionId,
         endpoint: &libp2p::core::ConnectedPoint,
     ) {
+    }
+}
+
+#[cfg(feature = "testing")]
+impl<Payload: p2p::traits::Message> LoopState<Payload> {
+    pub(crate) fn dispatch_test_command(&mut self, command: testing::TestCommand) {
+        match command {
+            testing::TestCommand::Block(peer_id) => self.block_peer_for_test(&peer_id),
+            testing::TestCommand::Unblock(peer_id) => self.unblock_peer_for_test(&peer_id),
+        }
+    }
+    pub(crate) fn block_peer_for_test(&mut self, peer_id: &identity::PeerId) {
+        if let Ok(libp2p_peer_id) = peer_id.parse::<libp2p::PeerId>() {
+            let _ = (
+                self.swarm
+                    .behaviour_mut()
+                    .block_list
+                    .block_peer(libp2p_peer_id),
+                self.swarm.disconnect_peer_id(libp2p_peer_id),
+            );
+        }
+    }
+    pub(crate) fn unblock_peer_for_test(&mut self, peer_id: &identity::PeerId) {
+        if let Ok(libp2p_peer_id) = peer_id.parse::<libp2p::PeerId>() {
+            self.swarm
+                .behaviour_mut()
+                .block_list
+                .unblock_peer(libp2p_peer_id);
+        }
     }
 }
 

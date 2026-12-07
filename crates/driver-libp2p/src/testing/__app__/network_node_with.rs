@@ -21,6 +21,7 @@ pub fn network_node_with<Payload: p2p::traits::Message>(
         command_rx,
         event_tx,
         libp2p::identity::Keypair::generate_ed25519(),
+        None,
     );
     core_testing::Node {
         commands,

@@ -3,6 +3,8 @@ use std::sync::Mutex;
 use bevy::prelude::App;
 
 use crate::swarm;
+#[cfg(feature = "testing")]
+use crate::testing;
 use freenet_libp2p_bevy_core::identity;
 use freenet_libp2p_bevy_core::p2p;
 
@@ -18,13 +20,25 @@ impl<Payload: p2p::traits::Message> p2p::traits::SwarmDriver<Payload> for Libp2p
             tokio::sync::mpsc::unbounded_channel::<p2p::Command<Payload>>(),
             tokio::sync::mpsc::unbounded_channel::<p2p::Event<Payload>>(),
         );
-        let _ = (
+        {
+            #[cfg(feature = "testing")]
+            let (test_commands_tx, test_commands_rx) = tokio::sync::mpsc::unbounded_channel();
+            #[cfg(feature = "testing")]
+            app.insert_resource(testing::TestControl::new(test_commands_tx));
             app.insert_resource(p2p::Link::<Payload>(Box::new(swarm::TokioLink {
                 commands,
                 events: Mutex::new(Some(event_rx)),
-            }))),
-            config.spawn_runner::<Payload>(command_rx, event_tx, keypair),
-        );
+            })));
+            #[cfg(not(feature = "testing"))]
+            drop(config.spawn_runner::<Payload>(command_rx, event_tx, keypair));
+            #[cfg(feature = "testing")]
+            drop(config.spawn_runner::<Payload>(
+                command_rx,
+                event_tx,
+                keypair,
+                Some(test_commands_rx),
+            ));
+        }
     }
 }
 

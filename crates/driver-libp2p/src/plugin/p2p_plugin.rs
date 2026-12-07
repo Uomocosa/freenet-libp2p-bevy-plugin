@@ -114,6 +114,20 @@ mod tests {
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn a_partitioned_player_catches_up_after_heal_over_memory() {
+        driver_testing::a_partitioned_player_catches_up_after_heal(plugin::TransportMode::Memory)
+            .unwrap();
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn eight_peers_author_two_actions_each_and_converge_over_memory() {
+        driver_testing::eight_peers_author_two_actions_each_and_converge(
+            plugin::TransportMode::Memory,
+        )
+        .unwrap();
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn kademlia_history_record_survives_its_writer_leaving() {
         let game = identity::GameId::from("game");
         let mut writer = driver_testing::network_node::<testing::DummyMessage>(&game);

@@ -23,4 +23,5 @@ pub struct Behaviour<Payload: p2p::traits::Message> {
     pub relay_client: relay::client::Behaviour,
     pub dcutr: dcutr::Behaviour,
     pub mdns: Toggle<mdns::tokio::Behaviour>,
+    pub block_list: libp2p::allow_block_list::Behaviour<libp2p::allow_block_list::BlockedPeers>,
 }

@@ -2,6 +2,8 @@ use atomic_delegate_macros::atomic_delegates;
 
 use crate::plugin;
 use crate::swarm;
+#[cfg(feature = "testing")]
+use crate::testing;
 use freenet_libp2p_bevy_core::identity;
 use freenet_libp2p_bevy_core::p2p;
 
@@ -31,6 +33,9 @@ impl RunnerConfig {
         cmd_rx: tokio::sync::mpsc::UnboundedReceiver<p2p::Command<Payload>>,
         event_tx: tokio::sync::mpsc::UnboundedSender<p2p::Event<Payload>>,
         keypair: libp2p::identity::Keypair,
+        #[cfg(feature = "testing")] test_cmd_rx: Option<
+            tokio::sync::mpsc::UnboundedReceiver<testing::TestCommand>,
+        >,
     ) {
     }
     pub fn spawn_runner<Payload: p2p::traits::Message>(
@@ -38,6 +43,9 @@ impl RunnerConfig {
         cmd_rx: tokio::sync::mpsc::UnboundedReceiver<p2p::Command<Payload>>,
         event_tx: tokio::sync::mpsc::UnboundedSender<p2p::Event<Payload>>,
         keypair: libp2p::identity::Keypair,
+        #[cfg(feature = "testing")] test_cmd_rx: Option<
+            tokio::sync::mpsc::UnboundedReceiver<testing::TestCommand>,
+        >,
     ) -> tokio::task::JoinHandle<()> {
     }
 }

@@ -76,6 +76,7 @@ pub fn behaviour<Payload: p2p::traits::Message>(
         relay_client,
         dcutr: dcutr::Behaviour::new(peer_id),
         mdns: config.mdns.mdns_behaviour(peer_id),
+        block_list: libp2p::allow_block_list::Behaviour::default(),
     })
 }
 

@@ -1,9 +1,14 @@
+pub mod a_partitioned_player_catches_up_after_heal;
 pub mod a_spectator_sees_live_ops_and_the_count_round_trips;
+pub mod connect_full_mesh;
+pub mod eight_peers_author_two_actions_each_and_converge;
 pub mod fake_network_plugin;
 pub mod network_node;
 pub mod network_node_with;
+pub mod player_node;
 pub mod spectator_node;
 pub mod spectator_pair;
+pub mod test_control;
 pub mod three_swarms_receive_a_room_payload_exactly_once;
 pub mod update_until;
 pub mod wait_ready_node;
