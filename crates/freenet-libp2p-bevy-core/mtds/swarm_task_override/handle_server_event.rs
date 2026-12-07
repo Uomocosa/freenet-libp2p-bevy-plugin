@@ -3,7 +3,7 @@ use crate::testing;
 
 pub fn handle_server_event<Payload: p2p::traits::Message>(
     task: &p2p::SwarmTaskOverride<Payload>,
-    subscriptions: &p2p::swarm_loop::ZoneSubscriptions,
+    subscriptions: &p2p::ZoneSubscriptions,
     event: p2p::Libp2pEvent,
     events: &tokio::sync::mpsc::UnboundedSender<p2p::Event<Payload>>,
 ) {
@@ -33,7 +33,7 @@ mod tests {
         let forwarded = {
             handle_server_event(
                 &task,
-                &p2p::swarm_loop::ZoneSubscriptions::new(identity::GameId::from("game")),
+                &p2p::ZoneSubscriptions::new(identity::GameId::from("game")),
                 p2p::Libp2pEvent::PeerConnected(identity::PeerId::from("peer")),
                 &event_tx,
             );

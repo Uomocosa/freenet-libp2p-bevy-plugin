@@ -3,7 +3,7 @@ use crate::testing;
 
 pub fn command_frame<Payload: p2p::traits::Message>(
     task: &p2p::SwarmTaskOverride<Payload>,
-    subscriptions: &mut p2p::swarm_loop::ZoneSubscriptions,
+    subscriptions: &mut p2p::ZoneSubscriptions,
     events: &mut Vec<p2p::Event<Payload>>,
     cmd: p2p::Command<Payload>,
 ) -> Option<testing::FakeWireClientFrame> {
@@ -30,7 +30,7 @@ mod tests {
         let mut events = Vec::new();
         let frame = command_frame(
             &task,
-            &mut p2p::swarm_loop::ZoneSubscriptions::new(identity::GameId::from("game")),
+            &mut p2p::ZoneSubscriptions::new(identity::GameId::from("game")),
             &mut events,
             p2p::Command::PublishInJoinedZone { payload: 7u8 },
         );

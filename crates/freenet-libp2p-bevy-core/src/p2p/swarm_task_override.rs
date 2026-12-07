@@ -51,14 +51,14 @@ impl<Payload: p2p::traits::Message> SwarmTaskOverride<Payload> {
     }
     pub(crate) fn handle_server_event(
         &self,
-        subscriptions: &p2p::swarm_loop::ZoneSubscriptions,
+        subscriptions: &p2p::ZoneSubscriptions,
         event: p2p::Libp2pEvent,
         events: &tokio::sync::mpsc::UnboundedSender<p2p::Event<Payload>>,
     ) {
     }
     pub(crate) fn command_frame(
         &self,
-        subscriptions: &mut p2p::swarm_loop::ZoneSubscriptions,
+        subscriptions: &mut p2p::ZoneSubscriptions,
         events: &mut Vec<p2p::Event<Payload>>,
         cmd: p2p::Command<Payload>,
     ) -> Option<testing::FakeWireClientFrame> {

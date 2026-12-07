@@ -6,10 +6,13 @@ pub fn watch_zone<Payload: p2p::traits::Message>(
     state: &mut p2p::SwarmLoopState<Payload>,
     zone: identity::ZoneName,
 ) {
-    let topic = gossipsub::IdentTopic::new(
-        identity::Topic::from_zone(&state.subscriptions.game, &zone).as_str(),
-    );
-    match state.swarm.behaviour_mut().gossipsub.subscribe(&topic) {
+    let topic = state.subscriptions.zone_topic(&zone);
+    match state
+        .swarm
+        .behaviour_mut()
+        .gossipsub
+        .subscribe(&gossipsub::IdentTopic::new(topic.as_str()))
+    {
         Ok(_) => {
             tracing::info!(target: "p2p", zone = %zone.as_str(), "p2p zone watched");
             state.subscriptions.watch(&topic, zone);
@@ -38,10 +41,8 @@ mod tests {
         let (mut state, _rx) = testing::swarm_loop_state::<u32>().expect("swarm loop state");
         let zone = identity::ZoneName::from("zone-a");
         watch_zone(&mut state, zone.clone());
-        let topic = libp2p::gossipsub::IdentTopic::new(
-            identity::Topic::from_zone(&state.subscriptions.game, &zone).as_str(),
-        );
-        assert_eq!(state.subscriptions.zone(&topic.hash()), Some(&zone));
+        let topic = state.subscriptions.zone_topic(&zone);
+        assert_eq!(state.subscriptions.zone(&topic), Some(&zone));
         assert!(state.subscriptions.joined.restricted().is_none());
     }
 }

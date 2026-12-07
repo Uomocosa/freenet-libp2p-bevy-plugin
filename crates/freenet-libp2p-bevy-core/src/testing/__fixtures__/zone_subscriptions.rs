@@ -2,8 +2,8 @@ use crate::identity;
 use crate::p2p;
 
 #[must_use]
-pub fn zone_subscriptions(game: &str) -> p2p::swarm_loop::ZoneSubscriptions {
-    p2p::swarm_loop::ZoneSubscriptions::new(identity::GameId::from(game))
+pub fn zone_subscriptions(game: &str) -> p2p::ZoneSubscriptions {
+    p2p::ZoneSubscriptions::new(identity::GameId::from(game))
 }
 
 #[cfg(test)]

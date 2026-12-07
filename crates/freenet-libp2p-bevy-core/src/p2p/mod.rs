@@ -19,6 +19,9 @@ pub use transport_mode::TransportMode;
 pub mod connection_kind;
 pub use connection_kind::ConnectionKind;
 
+pub mod zone_subscriptions;
+pub use zone_subscriptions::ZoneSubscriptions;
+
 pub mod mdns_mode;
 pub use mdns_mode::MdnsMode;
 

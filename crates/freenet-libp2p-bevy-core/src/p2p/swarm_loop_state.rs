@@ -15,7 +15,7 @@ use crate::p2p;
 pub struct SwarmLoopState<Payload: p2p::traits::Message> {
     pub(crate) swarm: libp2p::Swarm<p2p::Behaviour<Payload>>,
     pub(crate) event_tx: tokio::sync::mpsc::UnboundedSender<p2p::Event<Payload>>,
-    pub(crate) subscriptions: p2p::swarm_loop::ZoneSubscriptions,
+    pub(crate) subscriptions: p2p::ZoneSubscriptions,
     pub(crate) snapshot_replies: p2p::swarm_loop::PendingSnapshotReplies,
     pub(crate) outbound_replica_pages: p2p::swarm_loop::OutboundReplicaPages,
     pub(crate) inbound_replica_pages: std::collections::HashMap<
@@ -34,7 +34,7 @@ impl<Payload: p2p::traits::Message> SwarmLoopState<Payload> {
     pub fn new(
         swarm: libp2p::Swarm<p2p::Behaviour<Payload>>,
         event_tx: tokio::sync::mpsc::UnboundedSender<p2p::Event<Payload>>,
-        subscriptions: p2p::swarm_loop::ZoneSubscriptions,
+        subscriptions: p2p::ZoneSubscriptions,
         snapshot_replies: p2p::swarm_loop::PendingSnapshotReplies,
         mode: p2p::TransportMode,
     ) -> Self {
@@ -197,7 +197,10 @@ impl<Payload: p2p::traits::Message> SwarmLoopState<Payload> {
         message: gossipsub::Message,
     ) {
         let from = identity::PeerId(message.source.unwrap_or(propagation_source).to_string());
-        let Some(zone) = self.subscriptions.zone(&message.topic) else {
+        let Some(zone) = self
+            .subscriptions
+            .zone(&identity::Topic::from(message.topic.as_str()))
+        else {
             self.event_tx
                 .send(p2p::Event::Libp2p(p2p::Libp2pEvent::Gossip {
                     topic: identity::Topic(message.topic.to_string()),
@@ -306,12 +309,10 @@ mod tests {
     async fn zone_subscribe_and_unsubscribe_track_the_map() {
         let (mut state, _rx) = testing::swarm_loop_state::<u32>().expect("swarm loop state");
         let zone = identity::ZoneName::from("zone-a");
-        let hash = gossipsub::IdentTopic::new(
-            identity::Topic::from_zone(&state.subscriptions.game, &zone).as_str(),
-        )
-        .hash();
+        let topic = state.subscriptions.zone_topic(&zone);
+        let hash = gossipsub::IdentTopic::new(topic.as_str()).hash();
         state.dispatch_net_command(p2p::NetCommand::SubscribeZone { zone: zone.clone() });
-        assert_eq!(state.subscriptions.zone(&hash), Some(&zone));
+        assert_eq!(state.subscriptions.zone(&topic), Some(&zone));
         assert!(
             state
                 .swarm
@@ -321,7 +322,7 @@ mod tests {
                 .any(|t| *t == hash)
         );
         state.dispatch_net_command(p2p::NetCommand::UnsubscribeZone { zone });
-        assert!(state.subscriptions.zone(&hash).is_none());
+        assert!(state.subscriptions.zone(&topic).is_none());
         assert!(
             !state
                 .swarm
@@ -382,16 +383,14 @@ mod tests {
     fn registered_zone_topic_becomes_a_zone_message() {
         let (mut state, mut rx) = testing::swarm_loop_state::<u32>().expect("swarm loop state");
         let zone = identity::ZoneName::from("zone-a");
-        let topic = gossipsub::IdentTopic::new(
-            identity::Topic::from_zone(&state.subscriptions.game, &zone).as_str(),
-        );
+        let topic = state.subscriptions.zone_topic(&zone);
         state.subscriptions.register(&topic, zone.clone());
         let data = bincode::serialize(&9u32).unwrap();
         state.handle_gossipsub(testing::gossipsub_message_event(
             libp2p::PeerId::random(),
             Some(libp2p::PeerId::random()),
             data,
-            topic.hash(),
+            gossipsub::TopicHash::from_raw(topic.as_str()),
         ));
         let Ok(p2p::Event::ZoneMessage {
             zone: got, payload, ..
@@ -406,15 +405,13 @@ mod tests {
     fn undecodable_zone_payload_is_an_error() {
         let (mut state, mut rx) = testing::swarm_loop_state::<u32>().expect("swarm loop state");
         let zone = identity::ZoneName::from("zone-a");
-        let topic = gossipsub::IdentTopic::new(
-            identity::Topic::from_zone(&state.subscriptions.game, &zone).as_str(),
-        );
+        let topic = state.subscriptions.zone_topic(&zone);
         state.subscriptions.register(&topic, zone);
         state.handle_gossipsub(testing::gossipsub_message_event(
             libp2p::PeerId::random(),
             None,
             Vec::new(),
-            topic.hash(),
+            gossipsub::TopicHash::from_raw(topic.as_str()),
         ));
         let Ok(p2p::Event::Error(message)) = rx.try_recv() else {
             panic!("expected an error event");

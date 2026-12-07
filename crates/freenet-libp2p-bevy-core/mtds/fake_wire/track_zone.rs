@@ -1,9 +1,6 @@
 use crate::p2p;
 
-pub fn track_zone(
-    command: &p2p::NetCommand,
-    subscriptions: &mut p2p::swarm_loop::ZoneSubscriptions,
-) {
+pub fn track_zone(command: &p2p::NetCommand, subscriptions: &mut p2p::ZoneSubscriptions) {
     match command {
         p2p::NetCommand::SubscribeZone { zone } => {
             let topic = subscriptions.zone_topic(zone);
@@ -41,7 +38,7 @@ mod tests {
             &mut subscriptions,
         );
         assert_eq!(
-            subscriptions.zone(&subscriptions.zone_topic(&zone).hash()),
+            subscriptions.zone(&subscriptions.zone_topic(&zone)),
             Some(&zone)
         );
         assert_eq!(subscriptions.joined, identity::Zone::Restricted(zone));
@@ -54,16 +51,13 @@ mod tests {
         let command = p2p::NetCommand::WatchZone { zone: zone.clone() };
         track_zone(&command, &mut subscriptions);
         assert_eq!(
-            subscriptions.zone(&subscriptions.zone_topic(&zone).hash()),
+            subscriptions.zone(&subscriptions.zone_topic(&zone)),
             Some(&zone)
         );
         assert_eq!(subscriptions.joined, identity::Zone::Global);
         let command = p2p::NetCommand::UnwatchZone { zone: zone.clone() };
         track_zone(&command, &mut subscriptions);
-        assert_eq!(
-            subscriptions.zone(&subscriptions.zone_topic(&zone).hash()),
-            None
-        );
+        assert_eq!(subscriptions.zone(&subscriptions.zone_topic(&zone)), None);
     }
 
     #[test]
@@ -81,17 +75,14 @@ mod tests {
             &mut subscriptions,
         );
         assert_eq!(
-            subscriptions.zone(&subscriptions.zone_topic(&zone).hash()),
+            subscriptions.zone(&subscriptions.zone_topic(&zone)),
             Some(&zone)
         );
         track_zone(
             &p2p::NetCommand::UnwatchZone { zone: zone.clone() },
             &mut subscriptions,
         );
-        assert_eq!(
-            subscriptions.zone(&subscriptions.zone_topic(&zone).hash()),
-            None
-        );
+        assert_eq!(subscriptions.zone(&subscriptions.zone_topic(&zone)), None);
     }
 
     #[test]
@@ -102,10 +93,7 @@ mod tests {
             &p2p::NetCommand::UnwatchZone { zone: zone.clone() },
             &mut subscriptions,
         );
-        assert_eq!(
-            subscriptions.zone(&subscriptions.zone_topic(&zone).hash()),
-            None
-        );
+        assert_eq!(subscriptions.zone(&subscriptions.zone_topic(&zone)), None);
         assert!(subscriptions.watched.is_empty());
     }
 
@@ -120,7 +108,7 @@ mod tests {
         let unwatch = p2p::NetCommand::UnwatchZone { zone: zone.clone() };
         track_zone(&unwatch, &mut subscriptions);
         assert_eq!(
-            subscriptions.zone(&subscriptions.zone_topic(&zone).hash()),
+            subscriptions.zone(&subscriptions.zone_topic(&zone)),
             Some(&zone)
         );
         assert_eq!(subscriptions.joined, identity::Zone::Restricted(zone));
@@ -137,15 +125,12 @@ mod tests {
         let leave = p2p::NetCommand::UnsubscribeZone { zone: zone.clone() };
         track_zone(&leave, &mut subscriptions);
         assert_eq!(
-            subscriptions.zone(&subscriptions.zone_topic(&zone).hash()),
+            subscriptions.zone(&subscriptions.zone_topic(&zone)),
             Some(&zone)
         );
         assert_eq!(subscriptions.joined, identity::Zone::Global);
         let unwatch = p2p::NetCommand::UnwatchZone { zone: zone.clone() };
         track_zone(&unwatch, &mut subscriptions);
-        assert_eq!(
-            subscriptions.zone(&subscriptions.zone_topic(&zone).hash()),
-            None
-        );
+        assert_eq!(subscriptions.zone(&subscriptions.zone_topic(&zone)), None);
     }
 }

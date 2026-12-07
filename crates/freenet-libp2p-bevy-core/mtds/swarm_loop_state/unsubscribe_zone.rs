@@ -6,12 +6,14 @@ pub fn unsubscribe_zone<Payload: p2p::traits::Message>(
     state: &mut p2p::SwarmLoopState<Payload>,
     zone: &identity::ZoneName,
 ) {
-    let topic = gossipsub::IdentTopic::new(
-        identity::Topic::from_zone(&state.subscriptions.game, zone).as_str(),
-    );
+    let topic = state.subscriptions.zone_topic(zone);
     state.subscriptions.unregister(&topic);
-    if state.subscriptions.zone(&topic.hash()).is_none() {
-        let _ = state.swarm.behaviour_mut().gossipsub.unsubscribe(&topic);
+    if state.subscriptions.zone(&topic).is_none() {
+        let _ = state
+            .swarm
+            .behaviour_mut()
+            .gossipsub
+            .unsubscribe(&gossipsub::IdentTopic::new(topic.as_str()));
     }
     tracing::info!(target: "p2p", zone = %zone.as_str(), "p2p zone unsubscribed");
 }

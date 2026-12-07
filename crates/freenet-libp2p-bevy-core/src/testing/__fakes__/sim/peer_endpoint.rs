@@ -9,7 +9,7 @@ use crate::testing;
 pub struct PeerEndpoint<Payload: p2p::traits::Message> {
     pub peer: identity::Peer,
     pub link: testing::sim::Link<Payload>,
-    pub zones: p2p::swarm_loop::ZoneSubscriptions,
+    pub zones: p2p::ZoneSubscriptions,
     pub due: VecDeque<(u64, p2p::Event<Payload>)>,
 }
 
@@ -23,7 +23,7 @@ impl<Payload: p2p::traits::Message> PeerEndpoint<Payload> {
         Some(Self {
             peer,
             link: endpoint.link,
-            zones: p2p::swarm_loop::ZoneSubscriptions::new(endpoint.game),
+            zones: p2p::ZoneSubscriptions::new(endpoint.game),
             due: VecDeque::new(),
         })
     }

@@ -10,7 +10,7 @@ pub fn spawn_fake_swarm_task<Payload: p2p::traits::Message>(
     game: identity::GameId,
 ) -> tokio::task::JoinHandle<()> {
     let framing = testing::FakeWireFraming;
-    let mut subscriptions = p2p::swarm_loop::ZoneSubscriptions::new(game.clone());
+    let mut subscriptions = p2p::ZoneSubscriptions::new(game.clone());
     tokio::spawn(async move {
         let Ok(stream) = tokio::net::TcpStream::connect(format!(
             "127.0.0.1:{}",

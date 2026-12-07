@@ -1,14 +1,11 @@
-use libp2p::gossipsub;
-
 use crate::p2p;
 
 pub fn server_event<Payload: p2p::traits::Message>(
-    subscriptions: &p2p::swarm_loop::ZoneSubscriptions,
+    subscriptions: &p2p::ZoneSubscriptions,
     event: p2p::Libp2pEvent,
 ) -> p2p::Event<Payload> {
     if let p2p::Libp2pEvent::Gossip { topic, from, data } = event {
-        let hash = gossipsub::IdentTopic::new(topic.as_str()).hash();
-        if let Some(zone) = subscriptions.zone(&hash) {
+        if let Some(zone) = subscriptions.zone(&topic) {
             match bincode::deserialize::<Payload>(&data) {
                 Ok(payload) => p2p::Event::ZoneMessage {
                     zone: zone.clone(),

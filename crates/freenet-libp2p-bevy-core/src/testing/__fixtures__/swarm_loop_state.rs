@@ -21,7 +21,7 @@ pub fn swarm_loop_state<Payload: p2p::traits::Message>() -> Result<
     let state = p2p::SwarmLoopState::new(
         swarm,
         tx,
-        p2p::swarm_loop::ZoneSubscriptions::new(config.game.clone()),
+        p2p::ZoneSubscriptions::new(config.game.clone()),
         p2p::swarm_loop::PendingSnapshotReplies::default(),
         config.mode,
     );

@@ -66,10 +66,8 @@ mod tests {
             &p2p::GossipsubConfig::default(),
             Some(command)
         ));
-        let topic = libp2p::gossipsub::IdentTopic::new(
-            identity::Topic::from_zone(&state.subscriptions.game, &zone).as_str(),
-        );
-        assert_eq!(state.subscriptions.zone(&topic.hash()), Some(&zone));
+        let topic = state.subscriptions.zone_topic(&zone);
+        assert_eq!(state.subscriptions.zone(&topic), Some(&zone));
         assert_eq!(state.subscriptions.joined, identity::Zone::Restricted(zone));
     }
 

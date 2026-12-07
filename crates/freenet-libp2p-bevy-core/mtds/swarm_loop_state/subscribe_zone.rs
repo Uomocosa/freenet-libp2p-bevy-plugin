@@ -6,10 +6,13 @@ pub fn subscribe_zone<Payload: p2p::traits::Message>(
     state: &mut p2p::SwarmLoopState<Payload>,
     zone: identity::ZoneName,
 ) {
-    let topic = gossipsub::IdentTopic::new(
-        identity::Topic::from_zone(&state.subscriptions.game, &zone).as_str(),
-    );
-    match state.swarm.behaviour_mut().gossipsub.subscribe(&topic) {
+    let topic = state.subscriptions.zone_topic(&zone);
+    match state
+        .swarm
+        .behaviour_mut()
+        .gossipsub
+        .subscribe(&gossipsub::IdentTopic::new(topic.as_str()))
+    {
         Ok(_) => {
             tracing::info!(target: "p2p", zone = %zone.as_str(), "p2p zone subscribed");
             state.subscriptions.register(&topic, zone);
