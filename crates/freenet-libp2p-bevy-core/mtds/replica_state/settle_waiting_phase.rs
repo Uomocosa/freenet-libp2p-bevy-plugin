@@ -7,11 +7,11 @@ pub fn settle_waiting_phase<Op>(
     match state.phase {
         replica_sync::state_machine::Phase::FetchingSnapshotFromZoneMember => {
             if state.zone.is_none()
-                || state.member_snapshot.part_requested_at.is_some()
+                || state.member_snapshot.requested_at.is_some()
                 || outputs_so_far.iter().any(|output| {
                     matches!(
                         output,
-                        replica_sync::state_machine::Output::FetchSnapshotPartFromZoneMember { .. }
+                        replica_sync::state_machine::Output::FetchReplicaFromZoneMember { .. }
                     )
                 })
             {

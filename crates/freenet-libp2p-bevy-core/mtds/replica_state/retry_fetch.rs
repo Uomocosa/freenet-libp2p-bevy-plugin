@@ -10,19 +10,7 @@ pub fn retry_fetch<Op>(
     if !next.is_empty() {
         return next;
     }
-    let (Some(peer), Some(zone)) = (
-        state.member_snapshot.current_source.clone(),
-        state.zone.clone(),
-    ) else {
-        return state.finish_member_fetch();
-    };
-    if state.member_snapshot.total_parts == 0 {
-        return state.finish_member_fetch();
-    }
-    let part = (0..state.member_snapshot.total_parts)
-        .find(|index| !state.member_snapshot.received_parts.contains_key(index))
-        .unwrap_or(state.member_snapshot.total_parts);
-    vec![replica_sync::state_machine::Output::FetchSnapshotPartFromZoneMember { peer, zone, part }]
+    state.finish_member_fetch()
 }
 
 #[cfg(test)]

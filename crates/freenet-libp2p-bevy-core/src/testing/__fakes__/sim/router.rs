@@ -35,7 +35,7 @@ impl Router {
             p2p::Libp2pEvent::Gossip { from, .. }
             | p2p::Libp2pEvent::PeerExchange { from, .. }
             | p2p::Libp2pEvent::ReplicaRequest { from, .. }
-            | p2p::Libp2pEvent::SnapshotPart { from, .. }
+            | p2p::Libp2pEvent::Replica { from, .. }
             | p2p::Libp2pEvent::SnapshotMissing { from, .. }
             | p2p::Libp2pEvent::ReplicaSyncRequestFailed { from, .. }
             | p2p::Libp2pEvent::ReplicaSliceRequest { from, .. }

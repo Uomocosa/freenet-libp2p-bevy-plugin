@@ -58,13 +58,10 @@ pub enum Libp2pEvent {
         id: p2p::ReplyId,
         from: identity::PeerId,
         zone: identity::ZoneName,
-        part: u32,
     },
-    SnapshotPart {
+    Replica {
         from: identity::PeerId,
         zone: identity::ZoneName,
-        part: u32,
-        total: u32,
         data: Vec<u8>,
     },
     SnapshotMissing {

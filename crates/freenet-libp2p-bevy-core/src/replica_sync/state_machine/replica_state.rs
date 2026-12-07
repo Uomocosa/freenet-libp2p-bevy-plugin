@@ -49,7 +49,6 @@ impl<Op> ReplicaState<Op> {
         &self,
         id: p2p::ReplyId,
         zone: identity::ZoneName,
-        part: u32,
     ) -> Vec<replica_sync::state_machine::Output<Op>> {
     }
     pub fn handle_history_record_not_found(
@@ -107,11 +106,9 @@ impl<Op> ReplicaState<Op> {
         index: replica_sync::ReplicaSliceIndex,
     ) -> Vec<replica_sync::state_machine::Output<Op>> {
     }
-    pub fn handle_snapshot(
+    pub fn handle_replica_received(
         &mut self,
-        zone: identity::ZoneName,
-        part: u32,
-        total: u32,
+        zone: &identity::ZoneName,
         data: Vec<u8>,
     ) -> Vec<replica_sync::state_machine::Output<Op>> {
     }
@@ -159,17 +156,12 @@ impl<Op> ReplicaState<Op> {
             replica_sync::state_machine::Input::Remote { zone, meta, op } => {
                 self.handle_remote(&zone, meta, op)
             }
-            replica_sync::state_machine::Input::SnapshotPartReceivedFromZoneMember {
-                zone,
-                part,
-                total,
-                data,
-            } => self.handle_snapshot(zone, part, total, data),
-            replica_sync::state_machine::Input::SnapshotPartRequestedByZoneMember {
-                id,
-                zone,
-                part,
-            } => self.handle_fetch(id, zone, part),
+            replica_sync::state_machine::Input::ReplicaReceivedFromZoneMember { zone, data } => {
+                self.handle_replica_received(&zone, data)
+            }
+            replica_sync::state_machine::Input::ReplicaRequestedByZoneMember { id, zone } => {
+                self.handle_fetch(id, zone)
+            }
             replica_sync::state_machine::Input::SnapshotMissingFromZoneMember => {
                 self.handle_snapshot_missing()
             }
@@ -231,7 +223,7 @@ impl<Op> ReplicaState<Op> {
 
 #[atomic_delegates]
 impl<Op> ReplicaState<Op> {
-    pub(crate) fn expire_overdue_snapshot_part_request(
+    pub(crate) fn expire_overdue_replica_request(
         &mut self,
         now: replica_sync::ElapsedSinceAppStart,
     ) -> Vec<replica_sync::state_machine::Output<Op>> {
@@ -335,17 +327,14 @@ mod tests {
         assert_eq!(state.phase, Phase::FetchingSnapshotFromZoneMember);
         assert_eq!(
             outputs,
-            vec![Output::FetchSnapshotPartFromZoneMember {
+            vec![Output::FetchReplicaFromZoneMember {
                 peer: identity::PeerId::from("a"),
                 zone: zone.clone(),
-                part: 0,
             }]
         );
         state.update(
-            Input::SnapshotPartReceivedFromZoneMember {
+            Input::ReplicaReceivedFromZoneMember {
                 zone: zone.clone(),
-                part: 0,
-                total: 1,
                 data: vec![1, 2],
             },
             testing::at_secs(0),
@@ -369,41 +358,27 @@ mod tests {
     }
 
     #[test]
-    fn retries_the_same_source_for_the_missing_part() {
+    fn a_failed_fetch_moves_to_the_next_member() {
         let mut state = ReplicaState::<u8>::default();
         let zone = identity::ZoneName::from("r");
-        let peer = identity::PeerId::from("a");
+        let first = identity::PeerId::from("a");
+        let second = identity::PeerId::from("b");
         state.update(
             Input::Joined {
                 zone: zone.clone(),
                 prefix: p2p::HistoryKeyPrefix::from("prefix"),
-                members: vec![peer.clone()],
+                members: vec![first.clone(), second.clone()],
                 liveness: testing::alive_zone_liveness(),
             },
             testing::at_secs(0),
         );
-        state.update(
-            Input::SnapshotPartReceivedFromZoneMember {
-                zone: zone.clone(),
-                part: 0,
-                total: 2,
-                data: vec![1],
-            },
-            testing::at_secs(0),
-        );
         let outputs = state.update(
-            Input::RequestToZoneMemberFailed {
-                from: identity::PeerId::from("a"),
-            },
+            Input::RequestToZoneMemberFailed { from: first },
             testing::at_secs(0),
         );
         assert_eq!(
             outputs,
-            vec![Output::FetchSnapshotPartFromZoneMember {
-                peer,
-                zone,
-                part: 1,
-            }]
+            vec![Output::FetchReplicaFromZoneMember { peer: second, zone }]
         );
     }
 
@@ -423,10 +398,9 @@ mod tests {
         );
         assert_eq!(
             outputs,
-            vec![Output::FetchSnapshotPartFromZoneMember {
+            vec![Output::FetchReplicaFromZoneMember {
                 peer,
                 zone: zone.clone(),
-                part: 0,
             }]
         );
         joiner.update(
@@ -440,10 +414,8 @@ mod tests {
         assert_eq!(joiner.buffered_ops.len(), 1);
         let snapshot = vec![1u8, 2, 3];
         let outputs = joiner.update(
-            Input::SnapshotPartReceivedFromZoneMember {
+            Input::ReplicaReceivedFromZoneMember {
                 zone,
-                part: 0,
-                total: 1,
                 data: snapshot.clone(),
             },
             testing::at_secs(0),
@@ -462,7 +434,7 @@ mod tests {
     }
 
     #[test]
-    fn buffers_ops_until_the_snapshot_arrives() {
+    fn buffers_ops_until_the_replica_arrives() {
         let mut state = ReplicaState::<u8>::default();
         let zone = identity::ZoneName::from("r");
         state.update(
@@ -485,10 +457,8 @@ mod tests {
         assert_eq!(outputs, Vec::new());
         assert_eq!(state.buffered_ops.len(), 1);
         let outputs = state.update(
-            Input::SnapshotPartReceivedFromZoneMember {
+            Input::ReplicaReceivedFromZoneMember {
                 zone,
-                part: 0,
-                total: 1,
                 data: vec![0],
             },
             testing::at_secs(0),
@@ -743,10 +713,9 @@ mod tests {
         });
         let send_now = replica_sync::ElapsedSinceAppStart::from(std::time::Duration::from_secs(7));
         let outputs = vec![
-            Output::FetchSnapshotPartFromZoneMember {
+            Output::FetchReplicaFromZoneMember {
                 peer: peer.clone(),
                 zone: zone.clone(),
-                part: 0,
             },
             Output::GetHistoryRecord {
                 id: p2p::ZoneHistoryRecordKind::Manifest(prefix),
@@ -758,7 +727,7 @@ mod tests {
             },
         ];
         state.record_request_send_times(&outputs, send_now);
-        assert_eq!(state.member_snapshot.part_requested_at, Some(send_now));
+        assert_eq!(state.member_snapshot.requested_at, Some(send_now));
         assert_eq!(
             state
                 .kademlia_history
@@ -796,7 +765,7 @@ mod tests {
                 false,
                 vec![
                     testing::joined_input(vec![peer.clone()]),
-                    testing::snapshot_part_input(0, 2),
+                    testing::replica_received_input(vec![7]),
                     failed,
                 ],
             ),
@@ -808,8 +777,8 @@ mod tests {
                 false,
                 vec![
                     testing::joined_input(vec![peer.clone()]),
-                    testing::snapshot_part_input(0, 1),
-                    testing::snapshot_part_input(0, 1),
+                    testing::replica_received_input(vec![7]),
+                    testing::replica_received_input(vec![7]),
                 ],
             ),
             (true, vec![testing::joined_input(Vec::new())]),
@@ -839,8 +808,8 @@ mod tests {
                 state.update(input, replica_sync::ElapsedSinceAppStart::default());
                 if state.phase == Phase::FetchingSnapshotFromZoneMember {
                     assert!(
-                        state.member_snapshot.part_requested_at.is_some(),
-                        "snapshot wait without a request time"
+                        state.member_snapshot.requested_at.is_some(),
+                        "replica wait without a request time"
                     );
                 }
                 if state.phase == Phase::FetchingHistoryFromKademlia {

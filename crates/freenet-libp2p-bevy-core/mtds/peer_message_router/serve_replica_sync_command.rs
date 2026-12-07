@@ -8,11 +8,7 @@ pub fn serve_replica_sync_command(
     command: p2p::NetCommand,
 ) -> Vec<testing::RoutedEvent> {
     match command {
-        p2p::NetCommand::FetchReplica {
-            peer_id,
-            zone,
-            page,
-        } => {
+        p2p::NetCommand::FetchReplica { peer_id, zone } => {
             let id = router.claim_reply_id(from);
             if router.is_connected(from, &peer_id) {
                 vec![testing::RoutedEvent {
@@ -21,7 +17,6 @@ pub fn serve_replica_sync_command(
                         id,
                         from: from.clone(),
                         zone,
-                        part: page,
                     },
                 }]
             } else {
@@ -29,7 +24,7 @@ pub fn serve_replica_sync_command(
                     to: from.clone(),
                     event: p2p::Libp2pEvent::ReplicaSyncRequestFailed {
                         from: peer_id,
-                        request: p2p::ReplicaRequest::Replica { zone, page },
+                        request: p2p::ReplicaRequest::Replica { zone },
                     },
                 }]
             }
@@ -65,16 +60,9 @@ pub fn serve_replica_sync_command(
                 return Vec::new();
             };
             let event = match response {
-                p2p::ReplicaResponse::Replica {
-                    zone,
-                    page,
-                    total,
-                    data,
-                } => p2p::Libp2pEvent::SnapshotPart {
+                p2p::ReplicaResponse::Replica { zone, data } => p2p::Libp2pEvent::Replica {
                     from: from.clone(),
                     zone,
-                    part: page,
-                    total,
                     data,
                 },
                 p2p::ReplicaResponse::Missing { zone } => p2p::Libp2pEvent::SnapshotMissing {

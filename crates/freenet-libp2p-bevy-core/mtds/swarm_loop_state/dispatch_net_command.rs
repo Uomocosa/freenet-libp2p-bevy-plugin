@@ -52,12 +52,8 @@ pub fn dispatch_net_command<Payload: p2p::traits::Message>(
         p2p::NetCommand::UnwatchZone { zone } => {
             state.unwatch_zone(&zone);
         }
-        p2p::NetCommand::FetchReplica {
-            peer_id,
-            zone,
-            page,
-        } => {
-            state.send_replica_sync_request(&peer_id, p2p::ReplicaRequest::Replica { zone, page });
+        p2p::NetCommand::FetchReplica { peer_id, zone } => {
+            state.send_replica_sync_request(&peer_id, p2p::ReplicaRequest::Replica { zone });
         }
         p2p::NetCommand::FetchReplicaSlice {
             peer_id,

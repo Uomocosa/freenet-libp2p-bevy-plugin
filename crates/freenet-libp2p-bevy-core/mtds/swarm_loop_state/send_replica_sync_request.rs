@@ -42,7 +42,6 @@ mod tests {
         let peer = identity::PeerId::from("not-a-peer-id");
         let request = p2p::ReplicaRequest::Replica {
             zone: identity::ZoneName::from("r"),
-            page: 0,
         };
         send_replica_sync_request(&mut state, &peer, request.clone());
         let Ok(p2p::Event::Libp2p(p2p::Libp2pEvent::ReplicaSyncRequestFailed {

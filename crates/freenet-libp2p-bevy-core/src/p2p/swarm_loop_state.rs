@@ -433,7 +433,6 @@ mod tests {
         state.dispatch_net_command(p2p::NetCommand::FetchReplica {
             peer_id: peer.clone(),
             zone: zone.clone(),
-            page: 0,
         });
         let Ok(p2p::Event::Libp2p(p2p::Libp2pEvent::ReplicaSyncRequestFailed { from, request })) =
             rx.try_recv()
@@ -441,7 +440,7 @@ mod tests {
             panic!("expected a zone sync failure");
         };
         assert_eq!(from, peer);
-        assert_eq!(request, p2p::ReplicaRequest::Replica { zone, page: 0 });
+        assert_eq!(request, p2p::ReplicaRequest::Replica { zone });
     }
 
     #[test]

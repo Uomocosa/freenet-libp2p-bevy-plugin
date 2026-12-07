@@ -3,7 +3,7 @@ use crate::replica_sync;
 pub const fn handle_snapshot_missing<Op>(
     state: &mut replica_sync::state_machine::ReplicaState<Op>,
 ) -> Vec<replica_sync::state_machine::Output<Op>> {
-    state.member_snapshot.part_requested_at = None;
+    state.member_snapshot.requested_at = None;
     Vec::new()
 }
 
@@ -22,7 +22,7 @@ mod tests {
     }
 
     #[test]
-    fn missing_part_moves_the_fetch_to_the_next_member() {
+    fn missing_replica_moves_the_fetch_to_the_next_member() {
         let mut state = ReplicaState::<u8>::default();
         let zone = identity::ZoneName::from("r");
         let first = identity::PeerId::from("a");
@@ -40,11 +40,7 @@ mod tests {
         let outputs = state.update(Input::SnapshotMissingFromZoneMember, now);
         assert_eq!(
             outputs,
-            vec![Output::FetchSnapshotPartFromZoneMember {
-                peer: second,
-                zone,
-                part: 0,
-            }]
+            vec![Output::FetchReplicaFromZoneMember { peer: second, zone }]
         );
         assert_eq!(state.phase, Phase::FetchingSnapshotFromZoneMember);
     }

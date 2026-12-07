@@ -15,12 +15,10 @@ pub fn handle_joined<Op>(
     let mut members = members;
     members.sort();
     state.member_snapshot = replica_sync::state_machine::MemberSnapshotFetchState {
-        total_parts: 0,
-        received_parts: std::collections::BTreeMap::new(),
         members,
         asked_members: Vec::new(),
         current_source: None,
-        part_requested_at: None,
+        requested_at: None,
     };
     state.slice_anti_entropy.fetches_awaiting_reply.clear();
     state.kademlia_history.prefix = Some(prefix);

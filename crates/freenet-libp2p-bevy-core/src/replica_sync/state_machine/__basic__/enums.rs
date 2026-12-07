@@ -30,16 +30,13 @@ pub enum Input<Op> {
         meta: replica_sync::OpMeta,
         op: Op,
     },
-    SnapshotPartReceivedFromZoneMember {
+    ReplicaReceivedFromZoneMember {
         zone: identity::ZoneName,
-        part: u32,
-        total: u32,
         data: Vec<u8>,
     },
-    SnapshotPartRequestedByZoneMember {
+    ReplicaRequestedByZoneMember {
         id: p2p::ReplyId,
         zone: identity::ZoneName,
-        part: u32,
     },
     SnapshotMissingFromZoneMember,
     RequestToZoneMemberFailed {
@@ -80,15 +77,13 @@ pub enum Input<Op> {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Output<Op> {
-    FetchSnapshotPartFromZoneMember {
+    FetchReplicaFromZoneMember {
         peer: identity::PeerId,
         zone: identity::ZoneName,
-        part: u32,
     },
-    SendSnapshotPartToZoneMember {
+    SendReplicaToZoneMember {
         id: p2p::ReplyId,
         zone: identity::ZoneName,
-        part: u32,
     },
     Merge {
         bytes: Vec<u8>,

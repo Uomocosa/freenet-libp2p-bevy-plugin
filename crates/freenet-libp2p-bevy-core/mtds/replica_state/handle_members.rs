@@ -108,10 +108,9 @@ mod tests {
         );
         assert_eq!(
             outputs,
-            vec![Output::FetchSnapshotPartFromZoneMember {
+            vec![Output::FetchReplicaFromZoneMember {
                 peer: painter,
                 zone,
-                part: 0,
             }]
         );
         assert_eq!(state.phase, Phase::FetchingSnapshotFromZoneMember);

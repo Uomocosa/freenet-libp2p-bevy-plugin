@@ -214,25 +214,18 @@ mod build_plugin_tests {
             state.phase = replica_sync::state_machine::Phase::FetchingSnapshotFromZoneMember;
             state.kademlia_history.prefix = Some(prefix);
             state.kademlia_history.liveness = liveness;
-            state.member_snapshot.total_parts = 2;
             state.member_snapshot.current_source = Some(identity::PeerId::from("peer"));
         }
-        app.world_mut()
-            .write_message(p2p::Libp2pEvent::SnapshotPart {
-                from: identity::PeerId::from("peer"),
-                zone,
-                part: 0,
-                total: 2,
-                data: vec![1, 2, 3],
-            });
+        app.world_mut().write_message(p2p::Libp2pEvent::Replica {
+            from: identity::PeerId::from("peer"),
+            zone,
+            data: vec![1, 2, 3],
+        });
         app.update();
         let state = app
             .world()
             .resource::<replica_sync::bevy_systems::SyncState<testing::KeyValueOp>>();
-        assert_eq!(
-            state.member_snapshot.received_parts.get(&0).cloned(),
-            Some(vec![1, 2, 3])
-        );
+        assert_eq!(state.phase, replica_sync::state_machine::Phase::Ready);
     }
 
     #[test]

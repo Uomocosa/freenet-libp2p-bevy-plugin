@@ -285,7 +285,7 @@ mod tests {
     }
 
     #[test]
-    fn snapshot_fetch_then_respond_round_trip() {
+    fn replica_fetch_then_respond_round_trip() {
         let mut router = testing::PeerMessageRouter::new(identity::GameId::from("game"));
         let requester = testing::registered_peer(&mut router, "a");
         let _ = testing::dialed(&mut router, &requester, "b");
@@ -295,13 +295,12 @@ mod tests {
             p2p::NetCommand::FetchReplica {
                 peer_id: identity::PeerId::from("b"),
                 zone: zone.clone(),
-                page: 0,
             },
         );
         assert!(matches!(
             events.as_slice(),
             [testing::RoutedEvent {
-                event: p2p::Libp2pEvent::ReplicaRequest { part: 0, .. },
+                event: p2p::Libp2pEvent::ReplicaRequest { .. },
                 ..
             }] if events[0].to == identity::PeerId::from("b")
         ));
@@ -316,8 +315,6 @@ mod tests {
                 id: request_id,
                 response: p2p::ReplicaResponse::Replica {
                     zone: zone.clone(),
-                    page: 0,
-                    total: 1,
                     data: vec![9],
                 },
             },
@@ -326,11 +323,9 @@ mod tests {
             events,
             vec![testing::RoutedEvent {
                 to: requester,
-                event: p2p::Libp2pEvent::SnapshotPart {
+                event: p2p::Libp2pEvent::Replica {
                     from: responder,
                     zone,
-                    part: 0,
-                    total: 1,
                     data: vec![9],
                 },
             }]
@@ -348,7 +343,6 @@ mod tests {
             p2p::NetCommand::FetchReplica {
                 peer_id: identity::PeerId::from("b"),
                 zone: zone.clone(),
-                page: 2,
             },
         );
         assert_eq!(
@@ -357,7 +351,7 @@ mod tests {
                 to: requester,
                 event: p2p::Libp2pEvent::ReplicaSyncRequestFailed {
                     from: identity::PeerId::from("b"),
-                    request: p2p::ReplicaRequest::Replica { zone, page: 2 },
+                    request: p2p::ReplicaRequest::Replica { zone },
                 },
             }]
         );
@@ -444,7 +438,7 @@ mod tests {
     }
 
     #[test]
-    fn missing_snapshots_report_the_responder() {
+    fn missing_replicas_report_the_responder() {
         let mut router = testing::PeerMessageRouter::new(identity::GameId::from("game"));
         let requester = testing::registered_peer(&mut router, "a");
         let _ = testing::dialed(&mut router, &requester, "b");
@@ -454,7 +448,6 @@ mod tests {
             p2p::NetCommand::FetchReplica {
                 peer_id: identity::PeerId::from("b"),
                 zone: zone.clone(),
-                page: 0,
             },
         );
         let request_id = match &events[0].event {

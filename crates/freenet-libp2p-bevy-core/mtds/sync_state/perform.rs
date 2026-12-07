@@ -20,21 +20,15 @@ pub fn perform<Replica: replica_sync::traits::ReplicatedState>(
     use p2p::NetCommand;
     use replica_sync::state_machine::Output;
     match output {
-        Output::FetchSnapshotPartFromZoneMember { peer, zone, part } => {
+        Output::FetchReplicaFromZoneMember { peer, zone } => {
             pending.push(NetCommand::FetchReplica {
                 peer_id: peer,
                 zone,
-                page: part,
             });
         }
-        Output::SendSnapshotPartToZoneMember {
-            id,
-            zone: name,
-            part,
-        } => {
-            let frame = replica_sync::bevy_systems::SyncState::<Replica::Op>::snapshot_frame(
-                zone, name, part,
-            );
+        Output::SendReplicaToZoneMember { id, zone: name } => {
+            let frame =
+                replica_sync::bevy_systems::SyncState::<Replica::Op>::replica_frame(zone, name);
             pending.push(NetCommand::RespondReplicaRequest {
                 id,
                 response: frame,
@@ -119,6 +113,7 @@ mod tests {
     use crate::identity;
     use crate::p2p;
     use crate::replica_sync;
+    use crate::replica_sync::traits::ReplicatedState;
     use crate::testing;
 
     #[test]
@@ -139,5 +134,23 @@ mod tests {
             &game,
         );
         assert_eq!(pending.len(), 1);
+    }
+
+    #[test]
+    fn replica_frame_serializes_the_whole_replica() {
+        let zone = testing::FakeReplica::<u8, Vec<u8>> {
+            stored_snapshot: vec![1, 2, 3],
+            ..Default::default()
+        };
+        let name = identity::ZoneName::from("zone");
+        let expected = bincode::serialize(&zone.snapshot()).expect("snapshot");
+        let frame = replica_sync::bevy_systems::SyncState::<u8>::replica_frame(&zone, name);
+        assert_eq!(
+            frame,
+            p2p::ReplicaResponse::Replica {
+                zone: identity::ZoneName::from("zone"),
+                data: expected,
+            }
+        );
     }
 }

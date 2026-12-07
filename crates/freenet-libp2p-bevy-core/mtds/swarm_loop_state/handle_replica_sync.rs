@@ -14,14 +14,13 @@ pub fn handle_replica_sync<Payload: p2p::traits::Message>(
             let id = state.snapshot_replies.insert(channel);
             let from = identity::PeerId(peer.to_string());
             match request {
-                p2p::ReplicaRequest::Replica { zone, page } => {
+                p2p::ReplicaRequest::Replica { zone } => {
                     state
                         .event_tx
                         .send(p2p::Event::Libp2p(p2p::Libp2pEvent::ReplicaRequest {
                             id,
                             from,
                             zone,
-                            part: page,
                         }))
                         .ok();
                 }
@@ -47,18 +46,9 @@ pub fn handle_replica_sync<Payload: p2p::traits::Message>(
             tracing::debug!(target: "p2p", peer = %peer, "snapshot response received");
             let from = identity::PeerId(peer.to_string());
             let event = match response {
-                p2p::ReplicaResponse::Replica {
-                    zone,
-                    page,
-                    total,
-                    data,
-                } => p2p::Libp2pEvent::SnapshotPart {
-                    from,
-                    zone,
-                    part: page,
-                    total,
-                    data,
-                },
+                p2p::ReplicaResponse::Replica { zone, data } => {
+                    p2p::Libp2pEvent::Replica { from, zone, data }
+                }
                 p2p::ReplicaResponse::Missing { zone } => {
                     p2p::Libp2pEvent::SnapshotMissing { from, zone }
                 }
@@ -90,13 +80,11 @@ mod tests {
         let (mut state, mut rx) = testing::swarm_loop_state::<u32>().expect("swarm loop state");
         let peer = libp2p::PeerId::random();
         let zone = identity::ZoneName::from("zone-1");
-        let request_id = state.swarm.behaviour_mut().replica_sync.send_request(
-            &peer,
-            p2p::ReplicaRequest::Replica {
-                zone: zone.clone(),
-                page: 0,
-            },
-        );
+        let request_id = state
+            .swarm
+            .behaviour_mut()
+            .replica_sync
+            .send_request(&peer, p2p::ReplicaRequest::Replica { zone: zone.clone() });
         handle_replica_sync(
             &mut state,
             &peer,

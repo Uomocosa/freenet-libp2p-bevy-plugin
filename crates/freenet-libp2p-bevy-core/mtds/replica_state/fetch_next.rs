@@ -10,20 +10,14 @@ pub fn fetch_next<Op>(
         .member_snapshot
         .members
         .iter()
-        .find(|member| !state.member_snapshot.asked_members.contains(member))
+        .find(|member| !state.member_snapshot.has_asked(member))
         .cloned();
     let Some(peer) = peer else {
         return Vec::new();
     };
     state.member_snapshot.asked_members.push(peer.clone());
     state.member_snapshot.current_source = Some(peer.clone());
-    vec![
-        replica_sync::state_machine::Output::FetchSnapshotPartFromZoneMember {
-            peer,
-            zone,
-            part: 0,
-        },
-    ]
+    vec![replica_sync::state_machine::Output::FetchReplicaFromZoneMember { peer, zone }]
 }
 
 #[cfg(test)]

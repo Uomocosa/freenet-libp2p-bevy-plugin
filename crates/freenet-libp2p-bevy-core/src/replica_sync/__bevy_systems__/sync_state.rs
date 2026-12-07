@@ -47,12 +47,6 @@ impl<Op> SyncState<Op> {
     ) {
     }
     pub(crate) fn reset_after_leaving(&mut self) {}
-    pub(crate) fn snapshot_frame<Replica: replica_sync::traits::ReplicatedState>(
-        zone: &Replica,
-        zone_name: identity::ZoneName,
-        part: u32,
-    ) -> p2p::ReplicaResponse {
-    }
     pub(crate) fn libp2p_event_to_input<Replica: replica_sync::traits::ReplicatedState>(
         event: &p2p::Libp2pEvent,
         state: &SyncState<Replica::Op>,
@@ -67,5 +61,20 @@ impl<Op> SyncState<Op> {
         clock: &mut replica_sync::LamportClock,
         replica: &Replica,
     ) -> Option<replica_sync::state_machine::Input<Replica::Op>> {
+    }
+}
+
+impl<Op> SyncState<Op> {
+    pub(crate) fn replica_frame<Replica: replica_sync::traits::ReplicatedState>(
+        zone: &Replica,
+        zone_name: identity::ZoneName,
+    ) -> p2p::ReplicaResponse {
+        match bincode::serialize(&zone.snapshot()) {
+            Ok(data) => p2p::ReplicaResponse::Replica {
+                zone: zone_name,
+                data,
+            },
+            Err(_) => p2p::ReplicaResponse::Missing { zone: zone_name },
+        }
     }
 }

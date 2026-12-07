@@ -22,7 +22,6 @@ pub enum ChunkError {
 pub enum ReplicaRequest {
     Replica {
         zone: identity::ZoneName,
-        page: u32,
     },
     Slice {
         zone: identity::ZoneName,

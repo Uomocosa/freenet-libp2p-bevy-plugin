@@ -1,23 +1,23 @@
 use crate::replica_sync;
 
-pub fn expire_overdue_snapshot_part_request<Op>(
+pub fn expire_overdue_replica_request<Op>(
     state: &mut replica_sync::state_machine::ReplicaState<Op>,
     now: replica_sync::ElapsedSinceAppStart,
 ) -> Vec<replica_sync::state_machine::Output<Op>> {
-    let Some(at) = state.member_snapshot.part_requested_at else {
+    let Some(at) = state.member_snapshot.requested_at else {
         return Vec::new();
     };
-    if (*now).saturating_sub(*at) < replica_sync::SNAPSHOT_PART_REPLY_TIMEOUT {
+    if (*now).saturating_sub(*at) < replica_sync::REPLICA_REPLY_TIMEOUT {
         return Vec::new();
     }
-    state.member_snapshot.part_requested_at = None;
-    tracing::debug!(target: "replica_sync", "snapshot part request expired");
+    state.member_snapshot.requested_at = None;
+    tracing::debug!(target: "replica_sync", "replica request expired");
     state.retry_fetch()
 }
 
 #[cfg(test)]
 mod tests {
-    use super::expire_overdue_snapshot_part_request;
+    use super::expire_overdue_replica_request;
     use crate::identity;
     use crate::p2p;
     use crate::replica_sync;
@@ -28,14 +28,11 @@ mod tests {
     fn test_usage() {
         let mut state = ReplicaState::<u8>::default();
         let now = replica_sync::ElapsedSinceAppStart::default();
-        assert_eq!(
-            expire_overdue_snapshot_part_request(&mut state, now),
-            Vec::new()
-        );
+        assert_eq!(expire_overdue_replica_request(&mut state, now), Vec::new());
     }
 
     #[test]
-    fn an_overdue_snapshot_part_request_is_retried() {
+    fn an_overdue_replica_request_is_retried() {
         let mut state = ReplicaState::<u8>::default();
         let zone = identity::ZoneName::from("r");
         let first = identity::PeerId::from("a");
@@ -51,29 +48,24 @@ mod tests {
         );
         assert_eq!(
             joined,
-            vec![Output::FetchSnapshotPartFromZoneMember {
+            vec![Output::FetchReplicaFromZoneMember {
                 peer: first,
                 zone: zone.clone(),
-                part: 0,
             }]
         );
-        let outputs = state.update(testing::other_zone_remote_input(1u8), testing::at_secs(13));
+        let outputs = state.update(testing::other_zone_remote_input(1u8), testing::at_secs(31));
         assert_eq!(
             outputs,
-            vec![Output::FetchSnapshotPartFromZoneMember {
-                peer: second,
-                zone,
-                part: 0,
-            }]
+            vec![Output::FetchReplicaFromZoneMember { peer: second, zone }]
         );
         assert_eq!(
-            state.member_snapshot.part_requested_at,
-            Some(testing::at_secs(13))
+            state.member_snapshot.requested_at,
+            Some(testing::at_secs(31))
         );
     }
 
     #[test]
-    fn a_fresh_snapshot_part_request_is_left_alone() {
+    fn a_fresh_replica_request_is_left_alone() {
         let mut state = ReplicaState::<u8>::default();
         let zone = identity::ZoneName::from("r");
         state.update(
@@ -88,7 +80,7 @@ mod tests {
         let outputs = state.update(testing::other_zone_remote_input(1u8), testing::at_secs(5));
         assert_eq!(outputs, Vec::new());
         assert_eq!(
-            state.member_snapshot.part_requested_at,
+            state.member_snapshot.requested_at,
             Some(testing::at_secs(0))
         );
     }

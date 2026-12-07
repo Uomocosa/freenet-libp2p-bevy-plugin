@@ -29,6 +29,8 @@ test tiers: `just test` skips `*_preview`, `just previews` renders 2 at a time, 
       sim router has no wildcard arm; `merge_and_write_history_records` -> `replica_sync::traits::HistoryRecordWrites`.
 - [ ] 1f. Driver owns replica paging: libp2p driver splits/reassembles the serialized replica, sim sends it whole, the
       replica_sync reducer drops page tracking; `FetchReplica { peer_id, zone }` and `ReplicaResponse::Replica` lose `page`/`total`.
+      - [x] 1f-A. Engine + vocabulary handle a whole `Vec<u8>` replica; the libp2p driver sends it as one response (still wire-compatible with itself).
+      - [ ] 1f-B. Driver-side paging: the libp2p driver splits/reassembles the serialized replica on the wire (`PART_BYTES` moves there).
 - [ ] (parked) A full replica = all its slices (`Replica = [ReplicaSlice]`): joining fetches every slice listed by
       `slice_content_hashes()`; needs real slicing in every replica incl. test fakes.
       Data words move to vocabulary. Optional: drop `App` from `SwarmDriver::start` so the traits can live in vocabulary.

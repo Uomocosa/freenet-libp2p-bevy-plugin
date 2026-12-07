@@ -46,7 +46,6 @@ pub enum NetCommand {
     FetchReplica {
         peer_id: PeerId,
         zone: ZoneName,
-        page: u32,
     },
     FetchReplicaSlice {
         peer_id: PeerId,

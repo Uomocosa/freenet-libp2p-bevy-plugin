@@ -25,17 +25,9 @@ pub fn libp2p_event_to_input<Replica: replica_sync::traits::ReplicatedState>(
                 message, from, clock, replica,
             )
         }
-        p2p::Libp2pEvent::SnapshotPart {
-            zone,
-            part,
-            total,
-            data,
-            ..
-        } => Some(
-            replica_sync::state_machine::Input::SnapshotPartReceivedFromZoneMember {
+        p2p::Libp2pEvent::Replica { zone, data, .. } => Some(
+            replica_sync::state_machine::Input::ReplicaReceivedFromZoneMember {
                 zone: zone.clone(),
-                part: *part,
-                total: *total,
                 data: data.clone(),
             },
         ),
@@ -85,11 +77,10 @@ pub fn libp2p_event_to_input<Replica: replica_sync::traits::ReplicatedState>(
                 data: data.clone(),
             })
         }
-        p2p::Libp2pEvent::ReplicaRequest { id, zone, part, .. } => Some(
-            replica_sync::state_machine::Input::SnapshotPartRequestedByZoneMember {
+        p2p::Libp2pEvent::ReplicaRequest { id, zone, .. } => Some(
+            replica_sync::state_machine::Input::ReplicaRequestedByZoneMember {
                 id: *id,
                 zone: zone.clone(),
-                part: *part,
             },
         ),
         _ => None,

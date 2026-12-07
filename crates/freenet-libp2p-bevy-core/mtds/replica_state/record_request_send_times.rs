@@ -7,8 +7,8 @@ pub fn record_request_send_times<Op>(
 ) {
     for output in outputs {
         match output {
-            replica_sync::state_machine::Output::FetchSnapshotPartFromZoneMember { .. } => {
-                state.member_snapshot.part_requested_at = Some(now);
+            replica_sync::state_machine::Output::FetchReplicaFromZoneMember { .. } => {
+                state.member_snapshot.requested_at = Some(now);
             }
             replica_sync::state_machine::Output::GetHistoryRecord { .. } => {
                 if let Some(pending) = state.kademlia_history.pending_fetch.as_mut() {

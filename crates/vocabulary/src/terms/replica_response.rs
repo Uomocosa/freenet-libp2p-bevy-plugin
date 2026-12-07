@@ -5,11 +5,9 @@ use crate::{ReplicaSliceIndex, ZoneName};
 /// Response to a replica request.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ReplicaResponse {
-    /// page = message paging of the serialized whole replica (transitional; a later job moves paging into the driver).
+    /// The whole serialized replica; the driver pages it on the wire if it must.
     Replica {
         zone: ZoneName,
-        page: u32,
-        total: u32,
         data: Vec<u8>,
     },
     Missing {
@@ -31,8 +29,6 @@ mod tests {
     fn test_usage() {
         let response = ReplicaResponse::Replica {
             zone: ZoneName::from("zone"),
-            page: 0,
-            total: 1,
             data: vec![1, 2, 3],
         };
         assert!(matches!(response, ReplicaResponse::Replica { .. }));

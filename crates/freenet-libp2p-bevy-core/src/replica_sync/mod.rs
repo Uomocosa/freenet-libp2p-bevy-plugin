@@ -3,9 +3,8 @@ mod basic;
 
 pub use basic::aliases::ZoneDetails;
 pub use basic::constants::HISTORY_RECORD_REPLY_TIMEOUT;
-pub use basic::constants::PART_BYTES;
+pub use basic::constants::REPLICA_REPLY_TIMEOUT;
 pub use basic::constants::REPLICA_SLICE_REPLY_TIMEOUT;
-pub use basic::constants::SNAPSHOT_PART_REPLY_TIMEOUT;
 pub use basic::enums::{ReplicaSyncSet, ReplicaSyncTopicMessage};
 pub use basic::messages::{JoinFailure, ReplicaInputFromTimer};
 pub use basic::newtypes::ElapsedSinceAppStart;

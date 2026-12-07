@@ -38,6 +38,6 @@ mod tests {
         );
         assert_eq!(outputs.len(), 1);
         assert_eq!(state.phase, Phase::FetchingSnapshotFromZoneMember);
-        assert_eq!(state.member_snapshot.part_requested_at, Some(now));
+        assert_eq!(state.member_snapshot.requested_at, Some(now));
     }
 }
