@@ -43,9 +43,7 @@ mod tests {
     use freenet_libp2p_bevy_core::p2p;
     use freenet_libp2p_bevy_core::testing;
 
-    const SUBSCRIPTION_SETTLE: Duration = Duration::from_millis(500);
     const READY_TIMEOUT: Duration = Duration::from_secs(10);
-    const ROOM_MESSAGE_TIMEOUT: Duration = Duration::from_secs(5);
     const HISTORY_EVENT_TIMEOUT: Duration = Duration::from_secs(15);
 
     #[tokio::test]
@@ -83,220 +81,36 @@ mod tests {
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn transport_only_three_swarms_receive_a_room_payload_exactly_once_over_tcp() {
-        let game = identity::GameId::from("game");
-        let room = identity::ZoneName::from("room-a");
-        let mut hub = driver_testing::network_node_with::<testing::DummyMessage>(
-            &game,
+        driver_testing::three_swarms_receive_a_room_payload_exactly_once(
             plugin::TransportMode::Tcp,
-        );
-        let mut left = driver_testing::network_node_with::<testing::DummyMessage>(
-            &game,
-            plugin::TransportMode::Tcp,
-        );
-        let mut right = driver_testing::network_node_with::<testing::DummyMessage>(
-            &game,
-            plugin::TransportMode::Tcp,
-        );
-        let is_room_message = |event: &p2p::Event<testing::DummyMessage>| matches!(event, p2p::Event::ZoneMessage { zone: seen, .. } if seen == &room);
-
-        for node in [&mut hub, &mut left, &mut right] {
-            node.commands
-                .send(p2p::Command::Net(p2p::NetCommand::SubscribeZone {
-                    zone: room.clone(),
-                }))
-                .unwrap();
-        }
-
-        let Some(p2p::Event::Net(p2p::NetEvent::Ready(hub_peer))) =
-            testing::wait_for_message(&mut hub.events, READY_TIMEOUT, &testing::is_ready_event)
-                .await
-        else {
-            panic!("hub did not become ready");
-        };
-        let Some(p2p::Event::Net(p2p::NetEvent::Ready(left_peer))) =
-            testing::wait_for_message(&mut left.events, READY_TIMEOUT, &testing::is_ready_event)
-                .await
-        else {
-            panic!("left did not become ready");
-        };
-        let Some(p2p::Event::Net(p2p::NetEvent::Ready(right_peer))) =
-            testing::wait_for_message(&mut right.events, READY_TIMEOUT, &testing::is_ready_event)
-                .await
-        else {
-            panic!("right did not become ready");
-        };
-
-        left.commands
-            .send(p2p::Command::Net(p2p::NetCommand::Dial(testing::dialable(
-                &hub_peer,
-            ))))
-            .unwrap();
-        right
-            .commands
-            .send(p2p::Command::Net(p2p::NetCommand::Dial(testing::dialable(
-                &hub_peer,
-            ))))
-            .unwrap();
-
-        assert!(
-            testing::wait_connected_to_all(
-                &mut hub,
-                &[left_peer.id.clone(), right_peer.id.clone()]
-            )
-            .await
-        );
-        assert!(
-            testing::wait_connected_to_all(&mut left, std::slice::from_ref(&hub_peer.id)).await
-        );
-        assert!(
-            testing::wait_connected_to_all(&mut right, std::slice::from_ref(&hub_peer.id)).await
-        );
-
-        tokio::time::sleep(SUBSCRIPTION_SETTLE).await;
-
-        hub.commands
-            .send(p2p::Command::PublishInJoinedZone {
-                payload: testing::DummyMessage(42),
-            })
-            .unwrap();
-
-        for node in [&mut left, &mut right] {
-            let Some(event) =
-                testing::wait_for_message(&mut node.events, ROOM_MESSAGE_TIMEOUT, &is_room_message)
-                    .await
-            else {
-                panic!("room message did not arrive");
-            };
-            let p2p::Event::ZoneMessage {
-                zone: seen,
-                from,
-                payload,
-            } = event
-            else {
-                panic!("expected a room message");
-            };
-            assert_eq!(seen, room);
-            assert_eq!(from, hub_peer.id);
-            assert_eq!(payload, testing::DummyMessage(42));
-            assert!(
-                testing::wait_for_message(&mut node.events, SUBSCRIPTION_SETTLE, &is_room_message)
-                    .await
-                    .is_none()
-            );
-        }
-
-        hub.handle.abort();
-        left.handle.abort();
-        right.handle.abort();
+        )
+        .await
+        .unwrap();
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn transport_only_three_swarms_receive_a_room_payload_exactly_once_over_memory() {
-        let game = identity::GameId::from("game");
-        let room = identity::ZoneName::from("room-a");
-        let mut hub = driver_testing::network_node_with::<testing::DummyMessage>(
-            &game,
+        driver_testing::three_swarms_receive_a_room_payload_exactly_once(
             plugin::TransportMode::Memory,
-        );
-        let mut left = driver_testing::network_node_with::<testing::DummyMessage>(
-            &game,
+        )
+        .await
+        .unwrap();
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn a_spectator_sees_live_ops_and_the_count_round_trips_over_tcp() {
+        driver_testing::a_spectator_sees_live_ops_and_the_count_round_trips(
+            plugin::TransportMode::Tcp,
+        )
+        .unwrap();
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn a_spectator_sees_live_ops_and_the_count_round_trips_over_memory() {
+        driver_testing::a_spectator_sees_live_ops_and_the_count_round_trips(
             plugin::TransportMode::Memory,
-        );
-        let mut right = driver_testing::network_node_with::<testing::DummyMessage>(
-            &game,
-            plugin::TransportMode::Memory,
-        );
-        let is_room_message = |event: &p2p::Event<testing::DummyMessage>| matches!(event, p2p::Event::ZoneMessage { zone: seen, .. } if seen == &room);
-
-        for node in [&mut hub, &mut left, &mut right] {
-            node.commands
-                .send(p2p::Command::Net(p2p::NetCommand::SubscribeZone {
-                    zone: room.clone(),
-                }))
-                .unwrap();
-        }
-
-        let Some(p2p::Event::Net(p2p::NetEvent::Ready(hub_peer))) =
-            testing::wait_for_message(&mut hub.events, READY_TIMEOUT, &testing::is_ready_event)
-                .await
-        else {
-            panic!("hub did not become ready");
-        };
-        let Some(p2p::Event::Net(p2p::NetEvent::Ready(left_peer))) =
-            testing::wait_for_message(&mut left.events, READY_TIMEOUT, &testing::is_ready_event)
-                .await
-        else {
-            panic!("left did not become ready");
-        };
-        let Some(p2p::Event::Net(p2p::NetEvent::Ready(right_peer))) =
-            testing::wait_for_message(&mut right.events, READY_TIMEOUT, &testing::is_ready_event)
-                .await
-        else {
-            panic!("right did not become ready");
-        };
-
-        left.commands
-            .send(p2p::Command::Net(p2p::NetCommand::Dial(testing::dialable(
-                &hub_peer,
-            ))))
-            .unwrap();
-        right
-            .commands
-            .send(p2p::Command::Net(p2p::NetCommand::Dial(testing::dialable(
-                &hub_peer,
-            ))))
-            .unwrap();
-
-        assert!(
-            testing::wait_connected_to_all(
-                &mut hub,
-                &[left_peer.id.clone(), right_peer.id.clone()]
-            )
-            .await
-        );
-        assert!(
-            testing::wait_connected_to_all(&mut left, std::slice::from_ref(&hub_peer.id)).await
-        );
-        assert!(
-            testing::wait_connected_to_all(&mut right, std::slice::from_ref(&hub_peer.id)).await
-        );
-
-        tokio::time::sleep(SUBSCRIPTION_SETTLE).await;
-
-        hub.commands
-            .send(p2p::Command::PublishInJoinedZone {
-                payload: testing::DummyMessage(42),
-            })
-            .unwrap();
-
-        for node in [&mut left, &mut right] {
-            let Some(event) =
-                testing::wait_for_message(&mut node.events, ROOM_MESSAGE_TIMEOUT, &is_room_message)
-                    .await
-            else {
-                panic!("room message did not arrive");
-            };
-            let p2p::Event::ZoneMessage {
-                zone: seen,
-                from,
-                payload,
-            } = event
-            else {
-                panic!("expected a room message");
-            };
-            assert_eq!(seen, room);
-            assert_eq!(from, hub_peer.id);
-            assert_eq!(payload, testing::DummyMessage(42));
-            assert!(
-                testing::wait_for_message(&mut node.events, SUBSCRIPTION_SETTLE, &is_room_message)
-                    .await
-                    .is_none()
-            );
-        }
-
-        hub.handle.abort();
-        left.handle.abort();
-        right.handle.abort();
+        )
+        .unwrap();
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]

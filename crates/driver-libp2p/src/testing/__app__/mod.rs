@@ -1,3 +1,9 @@
+pub mod a_spectator_sees_live_ops_and_the_count_round_trips;
 pub mod fake_network_plugin;
 pub mod network_node;
 pub mod network_node_with;
+pub mod spectator_node;
+pub mod spectator_pair;
+pub mod three_swarms_receive_a_room_payload_exactly_once;
+pub mod update_until;
+pub mod wait_ready_node;

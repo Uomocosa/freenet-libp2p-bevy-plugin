@@ -11,6 +11,7 @@ pub fn matches_transport(mode: plugin::TransportMode, addr: &Multiaddr) -> bool 
     let is_tcp = addr
         .iter()
         .any(|protocol| matches!(protocol, Protocol::Tcp(_)));
+    #[cfg(feature = "testing")]
     let is_memory = addr
         .iter()
         .any(|protocol| matches!(protocol, Protocol::Memory(_)));

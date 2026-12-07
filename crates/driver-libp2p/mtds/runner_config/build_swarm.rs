@@ -1,7 +1,9 @@
+#[cfg(feature = "testing")]
 use libp2p::core::transport::Transport as _;
 use libp2p::identity::Keypair;
 use libp2p::{noise, tcp, yamux};
 
+#[cfg(feature = "testing")]
 use crate::plugin;
 use crate::swarm;
 use freenet_libp2p_bevy_core::p2p;
