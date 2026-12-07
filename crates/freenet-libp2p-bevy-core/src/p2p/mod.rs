@@ -22,6 +22,9 @@ pub use connection_kind::ConnectionKind;
 pub mod zone_subscriptions;
 pub use zone_subscriptions::ZoneSubscriptions;
 
+pub mod net_plugin;
+pub use net_plugin::NetPlugin;
+
 pub mod mdns_mode;
 pub use mdns_mode::MdnsMode;
 

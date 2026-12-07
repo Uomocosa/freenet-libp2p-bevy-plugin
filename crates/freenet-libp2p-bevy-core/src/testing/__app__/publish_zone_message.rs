@@ -23,17 +23,13 @@ mod tests {
     #[test]
     fn test_usage() {
         let mut app = testing::TestApp::new();
-        let (commands, mut command_receiver) = tokio::sync::mpsc::unbounded_channel();
-        let (_events, event_receiver) = tokio::sync::mpsc::unbounded_channel();
-        app.insert_resource(p2p::Link::<u8>(Box::new(p2p::TokioLink {
-            commands,
-            events: std::sync::Mutex::new(Some(event_receiver)),
-        })));
+        let mut link = testing::sim::Link::<u8>::default();
+        app.insert_resource(p2p::Link::<u8>(Box::new(link.clone())));
         let topic = identity::Topic::from("topic");
         publish_zone_message(&mut app, &topic, &[7]);
         assert!(matches!(
-            command_receiver.try_recv(),
-            Ok(p2p::Command::Net(p2p::NetCommand::Publish { topic: got, data })) if got == topic && data == vec![7]
+            link.take_outbox().as_slice(),
+            [p2p::Command::Net(p2p::NetCommand::Publish { topic: got, data })] if got == &topic && data.as_slice() == [7]
         ));
     }
 }

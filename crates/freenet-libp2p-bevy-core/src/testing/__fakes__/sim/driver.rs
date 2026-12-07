@@ -21,8 +21,8 @@ impl<Payload: p2p::traits::Message> p2p::traits::SwarmDriver<Payload> for Driver
 #[cfg(test)]
 mod tests {
     use super::Driver;
+    use crate::identity;
     use crate::p2p;
-    use crate::plugin;
     use crate::testing;
 
     #[test]
@@ -32,11 +32,8 @@ mod tests {
         app.insert_resource(p2p::DriverOverride::<testing::DummyMessage>(Box::new(
             Driver(slot.clone()),
         )));
-        app.add_plugins(plugin::P2PPlugin(
-            plugin::Config::<testing::DummyMessage>::new(
-                p2p::TransportMode::Both,
-                p2p::MdnsMode::Disabled,
-            ),
+        app.add_plugins(p2p::NetPlugin::<testing::DummyMessage>::new(
+            identity::GameId::from("test"),
         ));
         app.update();
         assert!(slot.take_endpoint().is_some());

@@ -3,9 +3,7 @@ use bevy::prelude::App;
 use derive_more::Deref;
 
 use crate::p2p;
-use crate::peers;
 use crate::plugin;
-use bevy::prelude::*;
 
 #[derive(Deref)]
 pub struct P2PPlugin<Payload: p2p::traits::Message>(pub plugin::Config<Payload>);
@@ -13,35 +11,18 @@ pub struct P2PPlugin<Payload: p2p::traits::Message>(pub plugin::Config<Payload>)
 #[rustfmt::skip]
 impl<Payload: p2p::traits::Message> bevy::prelude::Plugin for P2PPlugin<Payload> {
     fn build(&self, app: &mut App) {
-        let driver: Box<dyn p2p::traits::SwarmDriver<Payload>> =
-            match app.world_mut().remove_resource::<p2p::DriverOverride<Payload>>() {
-                Some(p2p::DriverOverride(driver)) => driver,
-                None => Box::new(p2p::Libp2pDriver {
-                    config: p2p::RunnerConfig {
-                        mode: self.mode,
-                        mdns: self.mdns,
-                        game: self.game.clone(),
-                        gossipsub: self.gossipsub,
-                    },
-                    keypair: self.runner_keypair(),
-                }),
-            };
-        driver.start(self.game.clone(), app);
-        app.insert_resource(p2p::PendingEvents::<Payload>::default());
-        app.insert_resource(p2p::PendingCommands::<Payload>::default());
-        app.add_message::<p2p::NetCommand>();
-        app.add_message::<p2p::Libp2pEvent>();
-        app.insert_resource(p2p::LocalPeer::default());
-        app.insert_resource(p2p::ObservedAddr::default());
-        app.add_systems(
-            PreUpdate,
-            p2p::bevy_systems::poll_p2p_events::<Payload>.in_set(p2p::P2PSet::Poll),
-        );
-        app.add_systems(
-            Last,
-            p2p::bevy_systems::send_net_commands::<Payload>.in_set(p2p::P2PSet::Send),
-        );
-        app.add_plugins(peers::TrackingPlugin);
+        if !app.world().contains_resource::<p2p::DriverOverride<Payload>>() {
+            app.insert_resource(p2p::DriverOverride::<Payload>(Box::new(p2p::Libp2pDriver {
+                config: p2p::RunnerConfig {
+                    mode: self.mode,
+                    mdns: self.mdns,
+                    game: self.game.clone(),
+                    gossipsub: self.gossipsub,
+                },
+                keypair: self.runner_keypair(),
+            })));
+        }
+        app.add_plugins(p2p::NetPlugin::<Payload>::new(self.game.clone()));
     }
 }
 

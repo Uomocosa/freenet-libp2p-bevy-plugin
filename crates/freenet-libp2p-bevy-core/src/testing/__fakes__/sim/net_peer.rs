@@ -25,7 +25,6 @@ mod tests {
     use super::NetPeer;
     use crate::identity;
     use crate::p2p;
-    use crate::plugin;
     use crate::testing;
 
     #[test]
@@ -35,11 +34,8 @@ mod tests {
         app.insert_resource(p2p::DriverOverride::<testing::DummyMessage>(Box::new(
             testing::Driver(slot.clone()),
         )));
-        app.add_plugins(plugin::P2PPlugin(
-            plugin::Config::<testing::DummyMessage>::new(
-                p2p::TransportMode::Both,
-                p2p::MdnsMode::Disabled,
-            ),
+        app.add_plugins(p2p::NetPlugin::<testing::DummyMessage>::new(
+            identity::GameId::from("test"),
         ));
         let endpoint =
             testing::PeerEndpoint::try_from_slot(&slot, testing::peer("a", &[])).expect("endpoint");

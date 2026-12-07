@@ -5,11 +5,15 @@ use crate::p2p;
 pub fn poll_p2p_events<Payload: p2p::traits::Message>(
     mut events: ResMut<p2p::PendingEvents<Payload>>,
     mut commands: ResMut<p2p::PendingCommands<Payload>>,
-    mut link: ResMut<p2p::Link<Payload>>,
+    link: Option<ResMut<p2p::Link<Payload>>>,
     mut local_peer: ResMut<p2p::LocalPeer>,
     mut observed_addr: ResMut<p2p::ObservedAddr>,
     mut libp2p_event_messages: MessageWriter<p2p::Libp2pEvent>,
 ) {
+    let Some(mut link) = link else {
+        commands.take_all();
+        return;
+    };
     for command in commands.take_all() {
         link.send(command);
     }

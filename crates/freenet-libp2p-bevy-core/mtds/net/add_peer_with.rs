@@ -7,7 +7,6 @@ use lele_bevy_state_machine::testing::FrozenClock;
 
 use crate::identity;
 use crate::p2p;
-use crate::plugin;
 use crate::testing;
 
 pub fn add_peer_with<Payload: p2p::traits::Message>(
@@ -26,9 +25,8 @@ pub fn add_peer_with<Payload: p2p::traits::Message>(
     app.insert_resource(p2p::DriverOverride::<Payload>(Box::new(testing::Driver(
         slot.clone(),
     ))));
-    app.add_plugins(plugin::P2PPlugin(
-        plugin::Config::<Payload>::new(p2p::TransportMode::Both, p2p::MdnsMode::Disabled)
-            .with_game(net.router.router.game.clone()),
+    app.add_plugins(p2p::NetPlugin::<Payload>::new(
+        net.router.router.game.clone(),
     ));
     extra_plugins(&mut app);
     let Some(mut endpoint) = testing::PeerEndpoint::try_from_slot(&slot, peer) else {

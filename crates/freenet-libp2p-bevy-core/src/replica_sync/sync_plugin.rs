@@ -120,18 +120,14 @@ mod build_plugin_tests {
     use crate::identity;
     use crate::p2p;
     use crate::peers;
-    use crate::plugin;
     use crate::replica_sync;
     use crate::testing;
 
-    #[tokio::test]
-    async fn test_usage() {
+    #[test]
+    fn test_usage() {
         let mut app = App::new();
         app.add_plugins(MinimalPlugins);
-        app.add_plugins(plugin::P2PPlugin(plugin::Config::<u8>::new(
-            p2p::TransportMode::Both,
-            p2p::MdnsMode::Disabled,
-        )));
+        app.add_plugins(p2p::NetPlugin::<u8>::new(identity::GameId::from("test")));
         app.add_plugins(
             replica_sync::SyncPlugin::<testing::KeyValueReplica>::new(identity::GameId::from(
                 "test",

@@ -77,7 +77,6 @@ mod tests {
     use super::SpectatorPlugin;
     use crate::identity;
     use crate::p2p;
-    use crate::plugin;
     use crate::replica_sync;
     use crate::spectator;
     use crate::testing;
@@ -86,11 +85,10 @@ mod tests {
     const SIM_MAX_STEPS: u64 = 200;
     const SIM_SETTLE_STEPS: u64 = 100;
 
-    #[tokio::test]
-    async fn test_usage() {
-        let mut app = testing::TestApp::new().with_plugin(plugin::P2PPlugin(
-            plugin::Config::<u8>::new(p2p::TransportMode::Both, p2p::MdnsMode::Disabled),
-        ));
+    #[test]
+    fn test_usage() {
+        let mut app = testing::TestApp::new()
+            .with_plugin(p2p::NetPlugin::<u8>::new(identity::GameId::from("test")));
         app.add_plugins(SpectatorPlugin::<testing::FakeReplica<u8, u8>>::new(
             identity::GameId::from("test"),
         ));
