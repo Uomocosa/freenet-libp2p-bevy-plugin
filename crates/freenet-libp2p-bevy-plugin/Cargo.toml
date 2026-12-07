@@ -29,8 +29,8 @@ missing_errors_doc = "allow"
 
 [dependencies]
 driver-libp2p.workspace = true
-freenet-libp2p-bevy-core = { path = "../freenet-libp2p-bevy-core", default-features = false }
-freenet-libp2p-bevy-lobby-room = { path = "../lobby-room/bevy_plugin", optional = true }
+freenet-libp2p-bevy-core.workspace = true
+freenet-libp2p-bevy-lobby-room = { workspace = true, optional = true }
 
 [features]
 default = ["lobby-room", "embedded-node", "ui"]

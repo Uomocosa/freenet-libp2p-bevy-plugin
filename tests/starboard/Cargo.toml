@@ -39,13 +39,13 @@ module_inception = "allow"
 missing_errors_doc = "allow"
 
 [dependencies]
-bevy = { version = "=0.20.1", default-features = false, features = ["2d", "ui"] }
-clap = { version = "=4.6.7", features = ["derive"] }
-freenet-libp2p-bevy-plugin = { path = "../../crates/freenet-libp2p-bevy-plugin", features = ["e2e"] }
-lobby_room_e2e = { path = "../lobby-room" }
+bevy = { workspace = true, features = ["2d", "ui"] }
+clap = { workspace = true, features = ["derive"] }
+freenet-libp2p-bevy-plugin = { workspace = true, features = ["e2e"] }
+lobby_room_e2e.workspace = true
 serde.workspace = true
-serde_json = "=1.0.154"
-starboard = { path = "../../examples/starboard" }
-tokio = { version = "=1.54.1", features = ["rt", "sync", "macros", "rt-multi-thread", "time", "io-util"] }
-tracing = "=0.1.44"
-tracing-subscriber = { version = "=0.3.23", features = ["env-filter"] }
+serde_json.workspace = true
+starboard.workspace = true
+tokio = { workspace = true, features = ["rt", "sync", "macros", "rt-multi-thread", "time", "io-util"] }
+tracing.workspace = true
+tracing-subscriber = { workspace = true, features = ["env-filter"] }

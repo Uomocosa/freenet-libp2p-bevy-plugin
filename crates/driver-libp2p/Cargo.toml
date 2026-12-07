@@ -28,27 +28,27 @@ module_inception = "allow"
 missing_errors_doc = "allow"
 
 [dependencies]
-freenet-libp2p-bevy-core = { path = "../freenet-libp2p-bevy-core", default-features = false }
+freenet-libp2p-bevy-core.workspace = true
 vocabulary = { workspace = true, features = ["bevy"] }
 atomic-delegate-macros.workspace = true
-async-trait = "=0.1.92"
-bevy = { version = "=0.20.1", default-features = false }
+async-trait.workspace = true
+bevy.workspace = true
 bincode.workspace = true
-clap = { version = "=4.6.7", features = ["derive"] }
+clap = { workspace = true, features = ["derive"] }
 derive_more = { workspace = true, features = ["deref", "display", "from"] }
-futures = "=0.3.34"
-libp2p = { version = "=0.56.0", features = ["tokio", "quic", "tcp", "noise", "yamux", "dns", "identify", "ping", "relay", "dcutr", "request-response", "kad", "gossipsub", "mdns", "macros"] }
+futures.workspace = true
+libp2p = { workspace = true, features = ["tokio", "quic", "tcp", "noise", "yamux", "dns", "identify", "ping", "relay", "dcutr", "request-response", "kad", "gossipsub", "mdns", "macros"] }
 serde.workspace = true
 thiserror.workspace = true
-tokio = { version = "=1.54.1", features = ["rt", "sync", "macros", "rt-multi-thread", "time", "io-util"] }
-tracing = "=0.1.44"
+tokio = { workspace = true, features = ["rt", "sync", "macros", "rt-multi-thread", "time", "io-util"] }
+tracing.workspace = true
 
 [features]
 default = []
 testing = ["freenet-libp2p-bevy-core/testing", "tokio/net"]
 
 [dev-dependencies]
-freenet-libp2p-bevy-core = { path = "../freenet-libp2p-bevy-core", features = ["testing"] }
+freenet-libp2p-bevy-core = { workspace = true, features = ["testing"], default-features = true }
 rstest.workspace = true
-tempfile = "=3.27.0"
-tokio = { version = "=1.54.1", features = ["test-util"] }
+tempfile.workspace = true
+tokio = { workspace = true, features = ["test-util"] }

@@ -10,13 +10,13 @@ bevy = ["dep:bevy_reflect", "dep:bevy_ecs", "dep:lele-bevy-state-machine"]
 serde.workspace = true
 lele-bevy-state-machine = { workspace = true, optional = true }
 derive_more = { workspace = true, features = ["deref", "deref_mut", "display", "from"] }
-bevy_reflect = { version = "=0.20.1", optional = true }
-bevy_ecs = { version = "=0.20.1", optional = true }
+bevy_reflect = { workspace = true, optional = true }
+bevy_ecs = { workspace = true, optional = true, features = ["default"] }
 atomic-delegate-macros.workspace = true
 thiserror.workspace = true
 blake3.workspace = true
-multiaddr = "=0.19.1"
-libp2p-identity = { version = "=0.3.1", features = ["peerid"] }
+multiaddr.workspace = true
+libp2p-identity = { workspace = true, features = ["peerid"] }
 
 [dev-dependencies]
 rstest.workspace = true

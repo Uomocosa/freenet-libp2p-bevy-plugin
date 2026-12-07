@@ -16,7 +16,7 @@ vocabulary.workspace = true
 lobby_room_shared_types.workspace = true
 derive_more = { workspace = true, features = ["deref"] }
 freenet-stdlib = { workspace = true, features = ["contract"] }
-freenet-macros = "=0.3.1"
+freenet-macros.workspace = true
 serde.workspace = true
 bincode.workspace = true
 thiserror.workspace = true

@@ -27,20 +27,20 @@ module_inception = "allow"
 missing_errors_doc = "allow"
 
 [dependencies]
-bevy = { version = "=0.20.1", default-features = false, features = ["2d", "ui"] }
+bevy = { workspace = true, features = ["2d", "ui"] }
 bincode.workspace = true
 blake3.workspace = true
-clap = { version = "=4.6.7", features = ["derive"] }
+clap = { workspace = true, features = ["derive"] }
 derive_more = { workspace = true, features = ["deref", "deref_mut", "from"] }
-freenet-libp2p-bevy-plugin = { path = "../../crates/freenet-libp2p-bevy-plugin" }
-lele-bevy-preview = { git = "https://github.com/Uomocosa/telegram-bot-helper", tag = "v0.0.20" }
-libp2p = { version = "=0.56.0", features = ["tokio", "quic", "tcp", "noise", "yamux", "dns", "identify", "ping", "relay", "dcutr", "request-response", "kad", "gossipsub", "mdns", "macros"] }
+freenet-libp2p-bevy-plugin.workspace = true
+lele-bevy-preview.workspace = true
+libp2p = { workspace = true, features = ["tokio", "quic", "tcp", "noise", "yamux", "dns", "identify", "ping", "relay", "dcutr", "request-response", "kad", "gossipsub", "mdns", "macros"] }
 serde.workspace = true
-tokio = { version = "=1.54.1", features = ["rt", "sync", "macros", "rt-multi-thread", "time", "io-util"] }
-tracing = "=0.1.44"
-tracing-subscriber = { version = "=0.3.23", features = ["env-filter"] }
-zstd = "=0.14.3"
+tokio = { workspace = true, features = ["rt", "sync", "macros", "rt-multi-thread", "time", "io-util"] }
+tracing.workspace = true
+tracing-subscriber = { workspace = true, features = ["env-filter"] }
+zstd.workspace = true
 
 [dev-dependencies]
-freenet-libp2p-bevy-plugin = { path = "../../crates/freenet-libp2p-bevy-plugin", features = ["testing"] }
+freenet-libp2p-bevy-plugin = { workspace = true, features = ["testing"] }
 rstest.workspace = true

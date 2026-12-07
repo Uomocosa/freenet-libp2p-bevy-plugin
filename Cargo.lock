@@ -282,7 +282,7 @@ version = "1.1.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "40c48f72fd53cd289104fc64099abca73db4166ad86ea0b4341abe65af83dadc"
 dependencies = [
- "windows-sys 0.61.2",
+ "windows-sys 0.60.2",
 ]
 
 [[package]]
@@ -293,7 +293,7 @@ checksum = "291e6a250ff86cd4a820112fb8898808a366d8f9f58ce16d1f538353ad55747d"
 dependencies = [
  "anstyle",
  "once_cell_polyfill",
- "windows-sys 0.61.2",
+ "windows-sys 0.60.2",
 ]
 
 [[package]]
@@ -564,18 +564,7 @@ name = "atomic-delegate-macros"
 version = "0.0.16"
 source = "git+https://github.com/Uomocosa/lele-rust-linter?tag=v0.0.16#d283534636af3f4950233a3ecfeee257d4a49e96"
 dependencies = [
- "lele-snake-case 0.0.16",
- "proc-macro2",
- "quote",
- "syn 2.0.119",
-]
-
-[[package]]
-name = "atomic-delegate-macros"
-version = "0.0.16"
-source = "git+https://github.com/Uomocosa/lele-rust-linter?tag=v0.0.16#d283534636af3f4950233a3ecfeee257d4a49e96"
-dependencies = [
- "lele-snake-case 0.0.16 (git+https://github.com/Uomocosa/lele-rust-linter?tag=v0.0.16)",
+ "lele-snake-case",
  "proc-macro2",
  "quote",
  "syn 2.0.119",
@@ -1649,7 +1638,7 @@ dependencies = [
  "wasm-bindgen",
  "wasm-bindgen-futures",
  "web-time",
- "windows-sys 0.61.2",
+ "windows-sys 0.59.0",
 ]
 
 [[package]]
@@ -3389,7 +3378,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c54e03a951783e8b327515db3f2a2fd0e3bed362a96b066f341ce66ed49b4ead"
 dependencies = [
  "data-encoding",
- "syn 3.0.7",
+ "syn 1.0.109",
 ]
 
 [[package]]
@@ -3568,7 +3557,7 @@ dependencies = [
  "libc",
  "option-ext",
  "redox_users 0.5.3",
- "windows-sys 0.61.2",
+ "windows-sys 0.59.0",
 ]
 
 [[package]]
@@ -3702,7 +3691,7 @@ name = "driver-libp2p"
 version = "0.0.15"
 dependencies = [
  "async-trait",
- "atomic-delegate-macros 0.0.16",
+ "atomic-delegate-macros",
  "bevy",
  "bincode",
  "clap",
@@ -3904,7 +3893,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "39cab71617ae0d63f51a36d69f866391735b51691dbda63cf6f96d042b63efeb"
 dependencies = [
  "libc",
- "windows-sys 0.61.2",
+ "windows-sys 0.59.0",
 ]
 
 [[package]]
@@ -4248,7 +4237,7 @@ name = "freenet-contract-harness"
 version = "0.0.14"
 source = "git+https://github.com/Uomocosa/freenet-contract-harness?tag=v0.0.14#32340503a326648b3980978248bef4dc05b704cf"
 dependencies = [
- "atomic-delegate-macros 0.0.16",
+ "atomic-delegate-macros",
  "bincode",
  "freenet-stdlib",
  "serde",
@@ -4260,7 +4249,7 @@ version = "0.0.15"
 dependencies = [
  "anyhow",
  "async-trait",
- "atomic-delegate-macros 0.0.16",
+ "atomic-delegate-macros",
  "bevy",
  "bevy_ecs",
  "bincode",
@@ -4270,16 +4259,16 @@ dependencies = [
  "curve25519-dalek 4.1.3",
  "derive_more",
  "freenet",
- "lele-bevy-preview 0.0.20 (git+https://github.com/Uomocosa/telegram-bot-helper?tag=v0.0.20)",
+ "lele-bevy-preview",
  "lele-bevy-state-machine",
- "libp2p-identity 0.2.14",
+ "libp2p-identity",
  "rand_core 0.6.4",
  "reqwest",
  "rstest",
  "serde",
  "serde_json",
  "sha2 0.10.9",
- "telegram-bot-helper 0.0.20 (git+https://github.com/Uomocosa/telegram-bot-helper?tag=v0.0.20)",
+ "telegram-bot-helper",
  "tempfile",
  "thiserror 2.0.21",
  "tokio",
@@ -4294,7 +4283,7 @@ dependencies = [
 name = "freenet-libp2p-bevy-lobby-room"
 version = "0.0.15"
 dependencies = [
- "atomic-delegate-macros 0.0.16",
+ "atomic-delegate-macros",
  "bevy",
  "bincode",
  "derive_more",
@@ -4304,7 +4293,7 @@ dependencies = [
  "freenet-stdlib",
  "futures-util",
  "http",
- "lele-bevy-preview 0.0.20 (git+https://github.com/Uomocosa/telegram-bot-helper?tag=v0.0.20)",
+ "lele-bevy-preview",
  "lele-bevy-state-machine",
  "libp2p",
  "lobby_room_shared_types",
@@ -5437,7 +5426,7 @@ dependencies = [
  "js-sys",
  "log",
  "wasm-bindgen",
- "windows-core 0.62.2",
+ "windows-core 0.61.2",
 ]
 
 [[package]]
@@ -6085,28 +6074,12 @@ name = "lele-bevy-preview"
 version = "0.0.20"
 source = "git+https://github.com/Uomocosa/telegram-bot-helper?tag=v0.0.20#a0c476fc469aaa9ace4c3cf15824cb4d66446b4a"
 dependencies = [
- "atomic-delegate-macros 0.0.16",
+ "atomic-delegate-macros",
  "bevy",
  "blake3",
  "derive_more",
  "image",
- "lele-preview-core",
- "telegram-bot-helper 0.0.20",
- "thiserror 2.0.21",
- "tracing",
-]
-
-[[package]]
-name = "lele-bevy-preview"
-version = "0.0.20"
-source = "git+https://github.com/Uomocosa/telegram-bot-helper?tag=v0.0.20#a0c476fc469aaa9ace4c3cf15824cb4d66446b4a"
-dependencies = [
- "atomic-delegate-macros 0.0.16 (git+https://github.com/Uomocosa/lele-rust-linter?tag=v0.0.16)",
- "bevy",
- "blake3",
- "derive_more",
- "image",
- "telegram-bot-helper 0.0.20 (git+https://github.com/Uomocosa/telegram-bot-helper?tag=v0.0.20)",
+ "telegram-bot-helper",
  "thiserror 2.0.21",
  "tracing",
 ]
@@ -6116,29 +6089,10 @@ name = "lele-bevy-state-machine"
 version = "0.1.4"
 source = "git+https://github.com/Uomocosa/lele-bevy-state-machine?tag=v0.1.4#00e1f7bc7903a5ff27000a4c93cc91e097e4fed6"
 dependencies = [
- "atomic-delegate-macros 0.0.16",
+ "atomic-delegate-macros",
  "bevy",
  "derive_more",
 ]
-
-[[package]]
-name = "lele-preview-core"
-version = "0.0.20"
-source = "git+https://github.com/Uomocosa/telegram-bot-helper?tag=v0.0.20#a0c476fc469aaa9ace4c3cf15824cb4d66446b4a"
-dependencies = [
- "atomic-delegate-macros 0.0.16",
- "blake3",
- "image",
- "telegram-bot-helper 0.0.20",
- "tempfile",
- "thiserror 2.0.21",
- "tracing",
-]
-
-[[package]]
-name = "lele-snake-case"
-version = "0.0.16"
-source = "git+https://github.com/Uomocosa/lele-rust-linter?tag=v0.0.16#d283534636af3f4950233a3ecfeee257d4a49e96"
 
 [[package]]
 name = "lele-snake-case"
@@ -6285,7 +6239,7 @@ dependencies = [
  "libp2p-dns",
  "libp2p-gossipsub",
  "libp2p-identify",
- "libp2p-identity 0.2.14",
+ "libp2p-identity",
  "libp2p-kad",
  "libp2p-mdns",
  "libp2p-metrics",
@@ -6298,7 +6252,7 @@ dependencies = [
  "libp2p-tcp",
  "libp2p-upnp",
  "libp2p-yamux",
- "multiaddr 0.18.2",
+ "multiaddr",
  "pin-project",
  "rw-stream-sink",
  "thiserror 2.0.21",
@@ -6311,7 +6265,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d16ccf824ee859ca83df301e1c0205270206223fd4b1f2e512a693e1912a8f4a"
 dependencies = [
  "libp2p-core",
- "libp2p-identity 0.2.14",
+ "libp2p-identity",
  "libp2p-swarm",
 ]
 
@@ -6322,7 +6276,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a18b8b607cf3bfa2f8c57db9c7d8569a315d5cc0a282e6bfd5ebfc0a9840b2a0"
 dependencies = [
  "libp2p-core",
- "libp2p-identity 0.2.14",
+ "libp2p-identity",
  "libp2p-swarm",
 ]
 
@@ -6336,8 +6290,8 @@ dependencies = [
  "fnv",
  "futures",
  "futures-timer",
- "libp2p-identity 0.2.14",
- "multiaddr 0.18.2",
+ "libp2p-identity",
+ "multiaddr",
  "multihash",
  "multistream-select",
  "parking_lot",
@@ -6364,7 +6318,7 @@ dependencies = [
  "futures-timer",
  "hashlink 0.10.0",
  "libp2p-core",
- "libp2p-identity 0.2.14",
+ "libp2p-identity",
  "libp2p-swarm",
  "quick-protobuf",
  "quick-protobuf-codec",
@@ -6383,7 +6337,7 @@ dependencies = [
  "futures",
  "hickory-resolver 0.25.2",
  "libp2p-core",
- "libp2p-identity 0.2.14",
+ "libp2p-identity",
  "parking_lot",
  "smallvec",
  "tracing",
@@ -6408,7 +6362,7 @@ dependencies = [
  "hashlink 0.9.1",
  "hex_fmt",
  "libp2p-core",
- "libp2p-identity 0.2.14",
+ "libp2p-identity",
  "libp2p-swarm",
  "quick-protobuf",
  "quick-protobuf-codec",
@@ -6431,7 +6385,7 @@ dependencies = [
  "futures-bounded",
  "futures-timer",
  "libp2p-core",
- "libp2p-identity 0.2.14",
+ "libp2p-identity",
  "libp2p-swarm",
  "quick-protobuf",
  "quick-protobuf-codec",
@@ -6459,20 +6413,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "libp2p-identity"
-version = "0.3.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4af6ad75465f6bf26a1001ddbf6f2b6b84a4673bf6de289f68cdbb1430098627"
-dependencies = [
- "bs58",
- "hkdf 0.13.0",
- "multihash",
- "sha2 0.11.0",
- "thiserror 2.0.21",
- "tracing",
-]
-
-[[package]]
 name = "libp2p-kad"
 version = "0.48.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -6486,7 +6426,7 @@ dependencies = [
  "futures-bounded",
  "futures-timer",
  "libp2p-core",
- "libp2p-identity 0.2.14",
+ "libp2p-identity",
  "libp2p-swarm",
  "quick-protobuf",
  "quick-protobuf-codec",
@@ -6509,7 +6449,7 @@ dependencies = [
  "hickory-proto 0.25.2",
  "if-watch",
  "libp2p-core",
- "libp2p-identity 0.2.14",
+ "libp2p-identity",
  "libp2p-swarm",
  "rand 0.8.8",
  "smallvec",
@@ -6529,7 +6469,7 @@ dependencies = [
  "libp2p-dcutr",
  "libp2p-gossipsub",
  "libp2p-identify",
- "libp2p-identity 0.2.14",
+ "libp2p-identity",
  "libp2p-kad",
  "libp2p-ping",
  "libp2p-relay",
@@ -6549,8 +6489,8 @@ dependencies = [
  "bytes",
  "futures",
  "libp2p-core",
- "libp2p-identity 0.2.14",
- "multiaddr 0.18.2",
+ "libp2p-identity",
+ "multiaddr",
  "multihash",
  "quick-protobuf",
  "rand 0.8.8",
@@ -6571,7 +6511,7 @@ dependencies = [
  "futures",
  "futures-timer",
  "libp2p-core",
- "libp2p-identity 0.2.14",
+ "libp2p-identity",
  "libp2p-swarm",
  "rand 0.8.8",
  "tracing",
@@ -6588,7 +6528,7 @@ dependencies = [
  "futures-timer",
  "if-watch",
  "libp2p-core",
- "libp2p-identity 0.2.14",
+ "libp2p-identity",
  "libp2p-tls",
  "quinn",
  "quinn-proto",
@@ -6614,7 +6554,7 @@ dependencies = [
  "futures-bounded",
  "futures-timer",
  "libp2p-core",
- "libp2p-identity 0.2.14",
+ "libp2p-identity",
  "libp2p-swarm",
  "quick-protobuf",
  "quick-protobuf-codec",
@@ -6635,7 +6575,7 @@ dependencies = [
  "futures",
  "futures-bounded",
  "libp2p-core",
- "libp2p-identity 0.2.14",
+ "libp2p-identity",
  "libp2p-swarm",
  "rand 0.8.8",
  "smallvec",
@@ -6654,7 +6594,7 @@ dependencies = [
  "futures-timer",
  "hashlink 0.10.0",
  "libp2p-core",
- "libp2p-identity 0.2.14",
+ "libp2p-identity",
  "libp2p-swarm-derive",
  "multistream-select",
  "rand 0.8.8",
@@ -6700,7 +6640,7 @@ dependencies = [
  "futures",
  "futures-rustls",
  "libp2p-core",
- "libp2p-identity 0.2.14",
+ "libp2p-identity",
  "rcgen",
  "ring",
  "rustls",
@@ -6815,7 +6755,7 @@ checksum = "11d3d7f243d5c5a8b9bb5d6dd2b1602c0cb0b9db1621bafc7ed66e35ff9fe092"
 name = "lobby_contract"
 version = "0.0.15"
 dependencies = [
- "atomic-delegate-macros 0.0.16",
+ "atomic-delegate-macros",
  "bincode",
  "derive_more",
  "freenet-macros",
@@ -6835,7 +6775,7 @@ dependencies = [
  "derive_more",
  "freenet",
  "freenet-libp2p-bevy-plugin",
- "lele-bevy-preview 0.0.20",
+ "lele-bevy-preview",
  "serde",
  "tokio",
  "tracing",
@@ -6868,7 +6808,7 @@ dependencies = [
 name = "lobby_room_shared_types"
 version = "0.0.15"
 dependencies = [
- "atomic-delegate-macros 0.0.16",
+ "atomic-delegate-macros",
  "bevy_reflect",
  "bincode",
  "derive_more",
@@ -7135,7 +7075,7 @@ dependencies = [
  "once_cell",
  "png",
  "thiserror 2.0.21",
- "windows-sys 0.61.2",
+ "windows-sys 0.60.2",
 ]
 
 [[package]]
@@ -7147,26 +7087,7 @@ dependencies = [
  "arrayref",
  "byteorder",
  "data-encoding",
- "libp2p-identity 0.2.14",
- "multibase",
- "multihash",
- "percent-encoding",
- "serde",
- "static_assertions",
- "unsigned-varint 0.8.0",
- "url",
-]
-
-[[package]]
-name = "multiaddr"
-version = "0.19.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fd707c05eadfb37577f01cbec206726feeecf0b9edea259aee6fc9bc541ee253"
-dependencies = [
- "byteorder",
- "bytes",
- "data-encoding",
- "libp2p-identity 0.3.1",
+ "libp2p-identity",
  "multibase",
  "multihash",
  "percent-encoding",
@@ -7445,7 +7366,7 @@ version = "0.50.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7957b9740744892f114936ab4a57b3f487491bbeafaf8083688b16841a4240e5"
 dependencies = [
- "windows-sys 0.61.2",
+ "windows-sys 0.59.0",
 ]
 
 [[package]]
@@ -8165,7 +8086,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7d8fae84b431384b68627d0f9b3b1245fcf9f46f6c0e3dc902e9dce64edd1967"
 dependencies = [
  "libc",
- "windows-sys 0.61.2",
+ "windows-sys 0.45.0",
 ]
 
 [[package]]
@@ -8768,7 +8689,7 @@ dependencies = [
  "quinn-udp",
  "rustc-hash 2.1.3",
  "rustls",
- "socket2 0.6.5",
+ "socket2 0.5.10",
  "thiserror 2.0.21",
  "tokio",
  "tracing",
@@ -8807,9 +8728,9 @@ dependencies = [
  "cfg_aliases",
  "libc",
  "once_cell",
- "socket2 0.6.5",
+ "socket2 0.5.10",
  "tracing",
- "windows-sys 0.61.2",
+ "windows-sys 0.59.0",
 ]
 
 [[package]]
@@ -9374,7 +9295,7 @@ dependencies = [
  "errno",
  "libc",
  "linux-raw-sys 0.12.1",
- "windows-sys 0.61.2",
+ "windows-sys 0.59.0",
 ]
 
 [[package]]
@@ -9933,7 +9854,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c3d1e2c7f27f8d4cb10542a02c49005dbd6e93095799d6f3be745fae9f8fedd4"
 dependencies = [
  "libc",
- "windows-sys 0.61.2",
+ "windows-sys 0.60.2",
 ]
 
 [[package]]
@@ -10015,7 +9936,7 @@ dependencies = [
  "clap",
  "derive_more",
  "freenet-libp2p-bevy-plugin",
- "lele-bevy-preview 0.0.20",
+ "lele-bevy-preview",
  "libp2p",
  "rstest",
  "serde",
@@ -10113,6 +10034,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "72b64191b275b66ffe2469e8af2c1cfe3bafa67b529ead792a6d0160888b4237"
 dependencies = [
  "proc-macro2",
+ "quote",
  "unicode-ident",
 ]
 
@@ -10326,39 +10248,14 @@ name = "telegram-bot-helper"
 version = "0.0.20"
 source = "git+https://github.com/Uomocosa/telegram-bot-helper?tag=v0.0.20#a0c476fc469aaa9ace4c3cf15824cb4d66446b4a"
 dependencies = [
- "atomic-delegate-macros 0.0.16",
+ "atomic-delegate-macros",
  "chrono",
  "derive_more",
  "dotenvy",
  "reqwest",
  "serde_json",
- "telegram-bot-helper-macros 0.0.20",
+ "telegram-bot-helper-macros",
  "thiserror 2.0.21",
-]
-
-[[package]]
-name = "telegram-bot-helper"
-version = "0.0.20"
-source = "git+https://github.com/Uomocosa/telegram-bot-helper?tag=v0.0.20#a0c476fc469aaa9ace4c3cf15824cb4d66446b4a"
-dependencies = [
- "atomic-delegate-macros 0.0.16 (git+https://github.com/Uomocosa/lele-rust-linter?tag=v0.0.16)",
- "chrono",
- "derive_more",
- "dotenvy",
- "reqwest",
- "serde_json",
- "telegram-bot-helper-macros 0.0.20 (git+https://github.com/Uomocosa/telegram-bot-helper?tag=v0.0.20)",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "telegram-bot-helper-macros"
-version = "0.0.20"
-source = "git+https://github.com/Uomocosa/telegram-bot-helper?tag=v0.0.20#a0c476fc469aaa9ace4c3cf15824cb4d66446b4a"
-dependencies = [
- "proc-macro2",
- "quote",
- "syn 2.0.119",
 ]
 
 [[package]]
@@ -10378,10 +10275,10 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "32497e9a4c7b38532efcdebeef879707aa9f794296a4f0244f6f69e9bc8574bd"
 dependencies = [
  "fastrand",
- "getrandom 0.4.3",
+ "getrandom 0.3.4",
  "once_cell",
  "rustix 1.1.5",
- "windows-sys 0.61.2",
+ "windows-sys 0.59.0",
 ]
 
 [[package]]
@@ -10964,7 +10861,7 @@ dependencies = [
  "once_cell",
  "png",
  "thiserror 2.0.21",
- "windows-sys 0.61.2",
+ "windows-sys 0.60.2",
 ]
 
 [[package]]
@@ -11234,15 +11131,15 @@ checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
 name = "vocabulary"
 version = "0.0.15"
 dependencies = [
- "atomic-delegate-macros 0.0.16",
+ "atomic-delegate-macros",
  "bevy_ecs",
  "bevy_reflect",
  "bincode",
  "blake3",
  "derive_more",
  "lele-bevy-state-machine",
- "libp2p-identity 0.3.1",
- "multiaddr 0.19.1",
+ "libp2p-identity",
+ "multiaddr",
  "rstest",
  "serde",
  "thiserror 2.0.21",
@@ -12218,7 +12115,7 @@ version = "0.1.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c2a7b1c03c876122aa43f3020e6c3c3ee5c05081c9a00739faf7503aeba10d22"
 dependencies = [
- "windows-sys 0.61.2",
+ "windows-sys 0.59.0",
 ]
 
 [[package]]
@@ -12760,7 +12657,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7d6f32a0ff4a9f6f01231eb2059cc85479330739333e0e58cadf03b6af2cca10"
 dependencies = [
  "cfg-if",
- "windows-sys 0.61.2",
+ "windows-sys 0.59.0",
 ]
 
 [[package]]
