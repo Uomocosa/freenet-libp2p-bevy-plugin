@@ -4,7 +4,7 @@ use bevy::app::PluginGroupBuilder;
 use bevy::prelude::*;
 use bevy::window::Window;
 use freenet_libp2p_bevy_plugin::lobby_room::{LobbyRoomPlugins, discovery, peek, ui};
-use freenet_libp2p_bevy_plugin::p2p::{self, MdnsMode, TransportMode};
+use freenet_libp2p_bevy_plugin::plugin::{MdnsMode, TransportMode};
 use freenet_libp2p_bevy_plugin::{direct_dial, identity, plugin, replica_sync};
 
 use crate::starboard::app::StarboardPlugin;
@@ -15,7 +15,7 @@ pub struct StarboardApp {
     pub username: identity::Username,
     pub game: identity::GameId,
     pub transport: TransportMode,
-    pub keypair: Option<p2p::SavedKeypair>,
+    pub keypair: Option<plugin::SavedKeypair>,
     pub peer_book_file: Option<PathBuf>,
     pub freenet_port: u16,
     pub lease: discovery::HolderHeartbeatIntervals,

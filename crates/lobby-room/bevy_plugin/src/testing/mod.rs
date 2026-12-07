@@ -1,3 +1,4 @@
+pub use driver_libp2p::testing::*;
 pub use freenet_libp2p_bevy_core::testing::*;
 
 #[path = "__app__/mod.rs"]

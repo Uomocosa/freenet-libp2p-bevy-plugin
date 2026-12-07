@@ -2,12 +2,10 @@
 pub mod e2e_driver_app;
 #[cfg(feature = "ui")]
 pub mod e2e_driver_plugin;
-pub mod fake_network_plugin;
 pub mod friends_app_with_book;
 #[cfg(feature = "e2e-harness")]
 pub mod harness;
 pub mod join_player;
-pub mod network_node;
 pub mod publish_zone_message;
 pub mod sim_log_players;
 pub mod sim_player_pair;

@@ -28,6 +28,7 @@ module_inception = "allow"
 missing_errors_doc = "allow"
 
 [dependencies]
+driver-libp2p.workspace = true
 freenet-libp2p-bevy-core = { path = "../freenet-libp2p-bevy-core", default-features = false }
 freenet-libp2p-bevy-lobby-room = { path = "../lobby-room/bevy_plugin", optional = true }
 
@@ -36,5 +37,5 @@ default = ["lobby-room", "embedded-node", "ui"]
 ui = ["freenet-libp2p-bevy-core/ui", "freenet-libp2p-bevy-lobby-room?/ui"]
 embedded-node = ["freenet-libp2p-bevy-core/embedded-node"]
 lobby-room = ["dep:freenet-libp2p-bevy-lobby-room"]
-testing = ["lobby-room", "freenet-libp2p-bevy-core/testing", "freenet-libp2p-bevy-lobby-room/testing"]
+testing = ["lobby-room", "freenet-libp2p-bevy-core/testing", "driver-libp2p/testing", "freenet-libp2p-bevy-lobby-room/testing"]
 e2e = ["testing", "ui", "freenet-libp2p-bevy-core/e2e-harness", "freenet-libp2p-bevy-lobby-room/e2e-harness"]

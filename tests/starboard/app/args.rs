@@ -6,7 +6,7 @@ use bevy::window::{PresentMode, WindowPosition};
 use bevy::winit::{UpdateMode, WinitSettings};
 use clap::Parser;
 use freenet_libp2p_bevy_plugin::lobby_room::discovery;
-use freenet_libp2p_bevy_plugin::p2p::{self, TransportMode};
+use freenet_libp2p_bevy_plugin::plugin::{self, TransportMode};
 use freenet_libp2p_bevy_plugin::replica_sync;
 use freenet_libp2p_bevy_plugin::testing::{self, NetworkArgs};
 use freenet_libp2p_bevy_plugin::{identity, lobby_room};
@@ -53,7 +53,7 @@ impl Args {
         let keypair = match self
             .identity_file
             .as_deref()
-            .map(p2p::SavedKeypair::try_from)
+            .map(plugin::SavedKeypair::try_from)
         {
             Some(Ok(keypair)) => Some(keypair),
             Some(Err(error)) => {

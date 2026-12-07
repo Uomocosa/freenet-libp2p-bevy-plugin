@@ -40,7 +40,7 @@ bevy_ecs = { version = "=0.20.1", default-features = false }
 vocabulary = { workspace = true, features = ["bevy"] }
 lele-bevy-state-machine.workspace = true
 derive_more = { workspace = true, features = ["deref", "deref_mut", "display", "from"] }
-libp2p = { version = "=0.56.0", features = ["tokio", "quic", "tcp", "noise", "yamux", "dns", "identify", "ping", "relay", "dcutr", "request-response", "kad", "gossipsub", "mdns", "macros"] }
+libp2p = { version = "=0.56.0", default-features = false }
 tokio = { version = "=1.54.1", features = ["rt", "sync", "macros", "rt-multi-thread", "time", "io-util"] }
 thiserror.workspace = true
 tracing = "=0.1.44"
@@ -49,8 +49,6 @@ serde.workspace = true
 bincode.workspace = true
 zstd = "=0.14.3"
 freenet = { version = "=0.2.155", optional = true }
-futures = "=0.3.34"
-futures-util = "=0.3.34"
 blake3.workspace = true
 chacha20poly1305 = "=0.10.1"
 curve25519-dalek = "=4.1.3"

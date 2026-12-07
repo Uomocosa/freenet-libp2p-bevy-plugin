@@ -1,7 +1,7 @@
 use std::path::PathBuf;
 
 use clap::Parser;
-use freenet_libp2p_bevy_plugin::p2p::TransportMode;
+use freenet_libp2p_bevy_plugin::plugin::TransportMode;
 use lobby_room::app::UiChoice;
 
 #[derive(Debug, Parser)]
@@ -29,7 +29,7 @@ pub struct Args {
 #[cfg(test)]
 mod tests {
     use clap::Parser;
-    use freenet_libp2p_bevy_plugin::p2p::TransportMode;
+    use freenet_libp2p_bevy_plugin::plugin::TransportMode;
     use lobby_room::app::UiChoice;
 
     #[test]

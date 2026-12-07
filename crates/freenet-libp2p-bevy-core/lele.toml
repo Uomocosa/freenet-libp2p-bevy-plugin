@@ -13,6 +13,12 @@ why = "A state machine receives `now` and inputs as arguments and returns output
 folders = ["src/direct_dial/state_machine", "src/replica_sync/state_machine"]
 cannot_use = ["tokio", "libp2p", "std::net", "std::fs", "std::time::Instant", "std::time::SystemTime"]
 require = "honest"
+
+[[boundary]]
+name = "the engine never runs a swarm"
+why = "Swarm, transports and gossipsub/kad live in driver-libp2p; the engine only sees Link, Command and Event."
+folders = ["src"]
+cannot_use = ["libp2p::swarm", "libp2p::gossipsub", "libp2p::kad", "libp2p::request_response", "libp2p::mdns"]
 [[inline_trait_methods]]
 trait = "bevy::app::Plugin"
 methods = ["build", "ready", "finish", "cleanup"]
@@ -22,10 +28,6 @@ reason = "plugin lifecycle methods are the plugin's wiring; read them next to th
 # LELECORE011 · No `#[allow(...)]`/`#[expect(...)]` unless whitelisted in `lele.toml` with the exact lint, file and…
 [rules.lint.no_allow_attributes]
 workspace = true
-[[rules.lint.no_allow_attributes.exempt]]
-allow = "unreachable_code"
-file = "src/p2p/behaviour.rs"
-reason = "rustc `unreachable_code` is emitted inside the libp2p `#[derive(NetworkBehaviour)]` macro expansion (libp2p-swarm-derive 0.35.1); the generated code cannot be edited and the lint cannot be removed by rewriting behaviour.rs"
 
 
 # LELECORE001 · One public (`pub` or `pub(crate)`) item per file, and the file is named after it (`guest.rs` holds…

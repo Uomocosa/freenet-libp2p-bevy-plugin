@@ -4,7 +4,7 @@ use std::time::Duration;
 use bevy::prelude::*;
 use clap::Parser;
 use freenet_libp2p_bevy_plugin::lobby_room::discovery;
-use freenet_libp2p_bevy_plugin::p2p::{self, TransportMode};
+use freenet_libp2p_bevy_plugin::plugin::{self, TransportMode};
 use freenet_libp2p_bevy_plugin::{identity, replica_sync};
 use starboard::starboard;
 
@@ -63,8 +63,8 @@ impl Args {
         app.run()
     }
 
-    pub(crate) fn load_keypair(path: &Path) -> Result<p2p::SavedKeypair, String> {
-        p2p::SavedKeypair::try_from(path).map_err(|error| format!("identity file: {error}"))
+    pub(crate) fn load_keypair(path: &Path) -> Result<plugin::SavedKeypair, String> {
+        plugin::SavedKeypair::try_from(path).map_err(|error| format!("identity file: {error}"))
     }
 
     pub(crate) fn init_tracing() {
@@ -80,7 +80,7 @@ impl Args {
 #[cfg(test)]
 mod tests {
     use clap::Parser;
-    use freenet_libp2p_bevy_plugin::p2p::TransportMode;
+    use freenet_libp2p_bevy_plugin::plugin::TransportMode;
 
     #[test]
     fn transport_parses_to_transport_mode() {

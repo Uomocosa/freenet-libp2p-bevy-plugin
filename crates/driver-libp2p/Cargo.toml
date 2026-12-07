@@ -1,0 +1,54 @@
+[package]
+name = "driver-libp2p"
+version.workspace = true
+edition.workspace = true
+description = "libp2p driver for the p2p engine: swarm loop, behaviour, codec + replica wire paging, TokioLink, keys, P2PPlugin"
+license.workspace = true
+
+[lints.rust]
+non_snake_case = "allow"
+
+[lints.clippy]
+pedantic = { level = "deny", priority = -1 }
+nursery = { level = "deny", priority = -1 }
+unwrap_used = "deny"
+expect_used = "deny"
+indexing_slicing = "deny"
+arithmetic_side_effects = "deny"
+unreachable = "deny"
+unimplemented = "deny"
+unchecked_time_subtraction = "deny"
+todo = "deny"
+string_slice = "deny"
+panic_in_result_fn = "deny"
+panic = "deny"
+exit = "deny"
+as_conversions = "deny"
+module_inception = "allow"
+missing_errors_doc = "allow"
+
+[dependencies]
+freenet-libp2p-bevy-core = { path = "../freenet-libp2p-bevy-core", default-features = false }
+vocabulary = { workspace = true, features = ["bevy"] }
+atomic-delegate-macros.workspace = true
+async-trait = "=0.1.92"
+bevy = { version = "=0.20.1", default-features = false }
+bincode.workspace = true
+clap = { version = "=4.6.7", features = ["derive"] }
+derive_more = { workspace = true, features = ["deref", "display", "from"] }
+futures = "=0.3.34"
+libp2p = { version = "=0.56.0", features = ["tokio", "quic", "tcp", "noise", "yamux", "dns", "identify", "ping", "relay", "dcutr", "request-response", "kad", "gossipsub", "mdns", "macros"] }
+serde.workspace = true
+thiserror.workspace = true
+tokio = { version = "=1.54.1", features = ["rt", "sync", "macros", "rt-multi-thread", "time", "io-util"] }
+tracing = "=0.1.44"
+
+[features]
+default = []
+testing = ["freenet-libp2p-bevy-core/testing", "tokio/net"]
+
+[dev-dependencies]
+freenet-libp2p-bevy-core = { path = "../freenet-libp2p-bevy-core", features = ["testing"] }
+rstest.workspace = true
+tempfile = "=3.27.0"
+tokio = { version = "=1.54.1", features = ["test-util"] }

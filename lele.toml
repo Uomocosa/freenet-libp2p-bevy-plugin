@@ -4,7 +4,7 @@
 
 [workspace]
 
-members = ["crates/freenet-libp2p-bevy-core", "crates/lobby-room/bevy_plugin", "crates/freenet-libp2p-bevy-plugin", "crates/lobby-room/freenet_contract", "crates/lobby-room/shared_types", "crates/vocabulary"]
+members = ["crates/freenet-libp2p-bevy-core", "crates/driver-libp2p", "crates/lobby-room/bevy_plugin", "crates/freenet-libp2p-bevy-plugin", "crates/lobby-room/freenet_contract", "crates/lobby-room/shared_types", "crates/vocabulary"]
 
 
 # LELECORE011 · No `#[allow(...)]`/`#[expect(...)]` unless whitelisted in `lele.toml` with the exact lint, file and…

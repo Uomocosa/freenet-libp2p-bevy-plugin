@@ -4,7 +4,7 @@ use crate::local_user;
 use bevy::prelude::*;
 use bevy::window::Window;
 use freenet_libp2p_bevy_plugin::lobby_room::{LobbyRoomPlugins, discovery, ui as plugin_ui};
-use freenet_libp2p_bevy_plugin::p2p::{MdnsMode, TransportMode};
+use freenet_libp2p_bevy_plugin::plugin::{MdnsMode, TransportMode};
 use freenet_libp2p_bevy_plugin::{direct_dial, identity, plugin};
 
 use crate::app::UiChoice;

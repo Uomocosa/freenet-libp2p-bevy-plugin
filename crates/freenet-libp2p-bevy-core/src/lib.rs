@@ -9,7 +9,6 @@ pub mod identity;
 mod mtds;
 pub mod p2p;
 pub mod peers;
-pub mod plugin;
 pub mod presence;
 pub mod replica_sync;
 pub mod sealing;

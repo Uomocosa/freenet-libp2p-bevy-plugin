@@ -8,7 +8,6 @@ use bevy::time::TimeUpdateStrategy;
 use crate::direct_dial as core_direct_dial;
 use crate::discovery;
 use crate::identity;
-use crate::p2p;
 use crate::plugin;
 use crate::testing;
 use crate::ui;
@@ -25,7 +24,7 @@ pub fn default_ui_app(network: &testing::NetworkArgs) -> App {
     app.insert_resource(discovery::FreenetPort(0));
     app.add_plugins(testing::FakeNetworkPlugin::<u32>::from(network));
     app.add_plugins(plugin::P2PPlugin(
-        plugin::Config::<u32>::new(p2p::TransportMode::Both, p2p::MdnsMode::Disabled)
+        plugin::Config::<u32>::new(plugin::TransportMode::Both, plugin::MdnsMode::Disabled)
             .with_game(game.clone()),
     ));
     app.add_plugins(core_direct_dial::FriendsPlugin::new(

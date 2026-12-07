@@ -3698,6 +3698,28 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d8b14ccef22fc6f5a8f4d7d768562a182c04ce9a3b3157b91390b52ddfdf1a76"
 
 [[package]]
+name = "driver-libp2p"
+version = "0.0.15"
+dependencies = [
+ "async-trait",
+ "atomic-delegate-macros 0.0.16",
+ "bevy",
+ "bincode",
+ "clap",
+ "derive_more",
+ "freenet-libp2p-bevy-core",
+ "futures",
+ "libp2p",
+ "rstest",
+ "serde",
+ "tempfile",
+ "thiserror 2.0.21",
+ "tokio",
+ "tracing",
+ "vocabulary",
+]
+
+[[package]]
 name = "dtoa"
 version = "1.0.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4248,8 +4270,6 @@ dependencies = [
  "curve25519-dalek 4.1.3",
  "derive_more",
  "freenet",
- "futures",
- "futures-util",
  "lele-bevy-preview 0.0.20 (git+https://github.com/Uomocosa/telegram-bot-helper?tag=v0.0.20)",
  "lele-bevy-state-machine",
  "libp2p",
@@ -4278,6 +4298,7 @@ dependencies = [
  "bevy",
  "bincode",
  "derive_more",
+ "driver-libp2p",
  "freenet-libp2p-bevy-core",
  "freenet-libp2p-bevy-lobby-room",
  "freenet-stdlib",
@@ -4300,6 +4321,7 @@ dependencies = [
 name = "freenet-libp2p-bevy-plugin"
 version = "0.0.15"
 dependencies = [
+ "driver-libp2p",
  "freenet-libp2p-bevy-core",
  "freenet-libp2p-bevy-lobby-room",
 ]

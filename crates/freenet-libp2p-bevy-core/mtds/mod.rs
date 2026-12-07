@@ -14,8 +14,6 @@ pub mod e2e_display;
 #[cfg(feature = "embedded-node")]
 pub mod embedded_node;
 #[cfg(feature = "testing")]
-pub mod fake_network_plugin;
-#[cfg(feature = "testing")]
 pub mod fake_network_server;
 #[cfg(feature = "testing")]
 pub mod fake_wire;
@@ -23,7 +21,6 @@ pub mod fake_wire;
 pub mod fake_wire_framing;
 #[cfg(all(feature = "testing", feature = "e2e-harness"))]
 pub mod git_hub_checkpoint_board;
-pub mod gossipsub_config;
 pub mod history_bootstrap;
 pub mod joint_seed;
 #[cfg(all(feature = "testing", feature = "e2e-harness"))]
@@ -44,7 +41,6 @@ pub mod network_args;
 pub mod op_log;
 #[cfg(feature = "testing")]
 pub mod orchestrator_shared;
-pub mod outbound_replica_pages;
 #[cfg(all(feature = "testing", feature = "e2e-harness"))]
 pub mod peer;
 pub mod peer_book;
@@ -56,27 +52,19 @@ pub mod peer_message_router;
 pub mod polling;
 #[cfg(feature = "ui")]
 pub mod popup_placement;
-pub mod replica_pages;
 pub mod replica_state;
 #[cfg(feature = "testing")]
 pub mod router;
 #[cfg(all(feature = "testing", feature = "e2e-harness"))]
 pub mod run_recording;
-pub mod runner_config;
-pub mod saved_keypair;
 #[cfg(all(feature = "testing", feature = "e2e-harness"))]
 pub mod screen_capture;
 pub mod sealed;
 pub mod session_gate;
 pub mod spectator_state;
-pub mod swarm_loop_state;
-#[cfg(feature = "testing")]
-pub mod swarm_task_override;
 pub mod sync_state;
 #[cfg(feature = "testing")]
 pub mod synthetic_input_queue;
-pub mod tokio_link;
-pub mod transport_mode;
 #[cfg(all(feature = "testing", feature = "e2e-harness"))]
 pub mod unix_nanos;
 #[cfg(all(feature = "testing", feature = "e2e-harness"))]

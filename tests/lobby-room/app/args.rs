@@ -6,7 +6,7 @@ use bevy::winit::{UpdateMode, WinitSettings};
 use clap::Parser;
 use freenet_libp2p_bevy_plugin::identity;
 use freenet_libp2p_bevy_plugin::lobby_room::testing::{LobbyE2EMethods, LobbyFakeNetworkPlugin};
-use freenet_libp2p_bevy_plugin::p2p::TransportMode;
+use freenet_libp2p_bevy_plugin::plugin::TransportMode;
 use freenet_libp2p_bevy_plugin::testing::DirectDialE2EMethods;
 use freenet_libp2p_bevy_plugin::testing::harness::WindowOrigin;
 use freenet_libp2p_bevy_plugin::testing::{self, NetworkArgs};

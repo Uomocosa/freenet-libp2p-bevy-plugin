@@ -2,7 +2,7 @@ use bevy::prelude::Resource;
 
 #[derive(Resource, Default)]
 pub struct FakeTaskHandles {
-    pub(crate) swarm: Option<tokio::task::JoinHandle<()>>,
+    pub swarm: Option<tokio::task::JoinHandle<()>>,
     pub(crate) extra: Vec<tokio::task::JoinHandle<()>>,
 }
 
