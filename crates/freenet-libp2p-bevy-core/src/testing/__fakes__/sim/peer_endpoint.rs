@@ -58,8 +58,7 @@ mod tests {
         ));
         let mut endpoint =
             PeerEndpoint::try_from_slot(&slot, testing::peer("a", &[])).expect("endpoint");
-        let event =
-            p2p::Event::Libp2p(p2p::Libp2pEvent::PeerConnected(identity::PeerId::from("b")));
+        let event = p2p::Event::Net(p2p::NetEvent::PeerConnected(identity::PeerId::from("b")));
         endpoint.enqueue(0, event);
         endpoint.flush_due(0);
         app.update();
@@ -68,7 +67,7 @@ mod tests {
             .resource::<p2p::PendingEvents<testing::DummyMessage>>();
         assert!(matches!(
             pending.as_slice(),
-            [p2p::Event::Libp2p(p2p::Libp2pEvent::PeerConnected(peer))]
+            [p2p::Event::Net(p2p::NetEvent::PeerConnected(peer))]
                 if peer == &identity::PeerId::from("b")
         ));
     }

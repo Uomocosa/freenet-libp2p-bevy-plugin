@@ -15,4 +15,4 @@ pub use fixtures::kademlia_record_found::kademlia_record_found;
 pub use fixtures::loop_state::loop_state;
 pub use fixtures::task_override::task_override;
 
-pub use queries::libp2p_event_from_kademlia_result::libp2p_event_from_kademlia_result;
+pub use queries::net_event_from_kademlia_result::net_event_from_kademlia_result;

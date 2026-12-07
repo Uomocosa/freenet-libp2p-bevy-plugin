@@ -28,7 +28,7 @@ impl bevy::prelude::Plugin for Plugin {
         app.add_message::<discovery::Command>();
         app.add_message::<discovery::Event>();
         app.add_message::<p2p::NetCommand>();
-        app.add_message::<p2p::Libp2pEvent>();
+        app.add_message::<p2p::NetEvent>();
         app.init_resource::<p2p::LocalPeer>();
         app.init_resource::<p2p::ObservedAddr>();
         app.add_plugins(
@@ -47,7 +47,7 @@ impl bevy::prelude::Plugin for Plugin {
                 )),
                 discovery::bevy_systems::send_local_peer_to_lobby_task
                     .run_if(resource_exists::<discovery::LocalPeerSender>),
-                discovery::bevy_systems::translate_libp2p_events_to_discovery_inputs,
+                discovery::bevy_systems::translate_net_events_to_discovery_inputs,
                 discovery::bevy_systems::lobby_updates_to_discovery_inputs,
                 discovery::bevy_systems::own_addrs_to_discovery_inputs,
             )
@@ -260,8 +260,8 @@ mod build_plugin_tests {
         app.insert_resource(p2p::Link::<u8>(Box::new(link)));
         app.world_mut()
             .resource_mut::<Messages<discovery::state_machine::Input>>()
-            .write(discovery::state_machine::Input::Libp2pEvent(
-                p2p::Libp2pEvent::HistoryRecordStored {
+            .write(discovery::state_machine::Input::NetEvent(
+                p2p::NetEvent::HistoryRecordStored {
                     id: p2p::ZoneHistoryRecordKind::Manifest(p2p::HistoryKeyPrefix::from("abc")),
                 },
             ));

@@ -30,16 +30,16 @@ impl Router {
 }
 
 impl Router {
-    pub(crate) const fn sender(event: &p2p::Libp2pEvent) -> Option<&identity::PeerId> {
+    pub(crate) const fn sender(event: &p2p::NetEvent) -> Option<&identity::PeerId> {
         match event {
-            p2p::Libp2pEvent::Gossip { from, .. }
-            | p2p::Libp2pEvent::PeerExchange { from, .. }
-            | p2p::Libp2pEvent::ReplicaRequest { from, .. }
-            | p2p::Libp2pEvent::Replica { from, .. }
-            | p2p::Libp2pEvent::SnapshotMissing { from, .. }
-            | p2p::Libp2pEvent::ReplicaSyncRequestFailed { from, .. }
-            | p2p::Libp2pEvent::ReplicaSliceRequest { from, .. }
-            | p2p::Libp2pEvent::ReplicaSlice { from, .. } => Some(from),
+            p2p::NetEvent::Gossip { from, .. }
+            | p2p::NetEvent::PeerExchange { from, .. }
+            | p2p::NetEvent::ReplicaRequest { from, .. }
+            | p2p::NetEvent::Replica { from, .. }
+            | p2p::NetEvent::SnapshotMissing { from, .. }
+            | p2p::NetEvent::ReplicaSyncRequestFailed { from, .. }
+            | p2p::NetEvent::ReplicaSliceRequest { from, .. }
+            | p2p::NetEvent::ReplicaSlice { from, .. } => Some(from),
             _ => None,
         }
     }

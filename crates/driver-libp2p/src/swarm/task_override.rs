@@ -51,7 +51,7 @@ impl<Payload: p2p::traits::Message> TaskOverride<Payload> {
     pub(crate) fn handle_server_event(
         &self,
         subscriptions: &p2p::ZoneSubscriptions,
-        event: p2p::Libp2pEvent,
+        event: p2p::NetEvent,
         events: &tokio::sync::mpsc::UnboundedSender<p2p::Event<Payload>>,
     ) {
     }

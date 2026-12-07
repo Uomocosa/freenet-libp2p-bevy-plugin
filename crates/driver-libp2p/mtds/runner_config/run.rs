@@ -55,7 +55,7 @@ pub async fn run<Payload: p2p::traits::Message>(
             () = &mut ready_sleep, if state.ready_deadline.is_some() => {
                 let addrs = std::mem::take(&mut state.listen_addrs);
                 let me = identity::Peer { id: own_peer_id.clone(), addrs };
-                state.event_tx.send(p2p::Event::Libp2p(p2p::Libp2pEvent::Ready(me))).ok();
+                state.event_tx.send(p2p::Event::Net(p2p::NetEvent::Ready(me))).ok();
                 state.ready_deadline = None;
             }
             () = &mut mesh_sleep => {

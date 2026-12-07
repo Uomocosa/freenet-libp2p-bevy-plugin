@@ -13,7 +13,7 @@ pub fn serve_replica_sync_command(
             if router.is_connected(from, &peer_id) {
                 vec![testing::RoutedEvent {
                     to: peer_id,
-                    event: p2p::Libp2pEvent::ReplicaRequest {
+                    event: p2p::NetEvent::ReplicaRequest {
                         id,
                         from: from.clone(),
                         zone,
@@ -22,7 +22,7 @@ pub fn serve_replica_sync_command(
             } else {
                 vec![testing::RoutedEvent {
                     to: from.clone(),
-                    event: p2p::Libp2pEvent::ReplicaSyncRequestFailed {
+                    event: p2p::NetEvent::ReplicaSyncRequestFailed {
                         from: peer_id,
                         request: p2p::ReplicaRequest::Replica { zone },
                     },
@@ -38,7 +38,7 @@ pub fn serve_replica_sync_command(
             if router.is_connected(from, &peer_id) {
                 vec![testing::RoutedEvent {
                     to: peer_id,
-                    event: p2p::Libp2pEvent::ReplicaSliceRequest {
+                    event: p2p::NetEvent::ReplicaSliceRequest {
                         id,
                         from: from.clone(),
                         zone,
@@ -48,7 +48,7 @@ pub fn serve_replica_sync_command(
             } else {
                 vec![testing::RoutedEvent {
                     to: from.clone(),
-                    event: p2p::Libp2pEvent::ReplicaSyncRequestFailed {
+                    event: p2p::NetEvent::ReplicaSyncRequestFailed {
                         from: peer_id,
                         request: p2p::ReplicaRequest::Slice { zone, index },
                     },
@@ -60,23 +60,21 @@ pub fn serve_replica_sync_command(
                 return Vec::new();
             };
             let event = match response {
-                p2p::ReplicaResponse::Replica { zone, data } => p2p::Libp2pEvent::Replica {
+                p2p::ReplicaResponse::Replica { zone, data } => p2p::NetEvent::Replica {
                     from: from.clone(),
                     zone,
                     data,
                 },
-                p2p::ReplicaResponse::Missing { zone } => p2p::Libp2pEvent::SnapshotMissing {
+                p2p::ReplicaResponse::Missing { zone } => p2p::NetEvent::SnapshotMissing {
                     from: from.clone(),
                     zone,
                 },
-                p2p::ReplicaResponse::Slice { zone, index, data } => {
-                    p2p::Libp2pEvent::ReplicaSlice {
-                        from: from.clone(),
-                        zone,
-                        index,
-                        data,
-                    }
-                }
+                p2p::ReplicaResponse::Slice { zone, index, data } => p2p::NetEvent::ReplicaSlice {
+                    from: from.clone(),
+                    zone,
+                    index,
+                    data,
+                },
             };
             vec![testing::RoutedEvent {
                 to: requester,
@@ -109,7 +107,7 @@ mod tests {
         assert_eq!(events[0].to, from);
         assert_eq!(
             events[0].event,
-            p2p::Libp2pEvent::ReplicaSyncRequestFailed {
+            p2p::NetEvent::ReplicaSyncRequestFailed {
                 from: identity::PeerId::from("ghost"),
                 request: p2p::ReplicaRequest::Slice {
                     zone: identity::ZoneName::from("zone-1"),

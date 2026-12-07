@@ -16,14 +16,14 @@ pub fn serve_history_command(
             router.history_kinds.insert(key, id.clone());
             vec![testing::RoutedEvent {
                 to: from.clone(),
-                event: p2p::Libp2pEvent::HistoryRecordStored { id },
+                event: p2p::NetEvent::HistoryRecordStored { id },
             }]
         }
         p2p::NetCommand::GetHistoryRecord { id } => {
             let key: Vec<u8> = id.history_record_key().as_ref().to_vec();
             let event = router.history_values.get(&key).map_or_else(
-                || p2p::Libp2pEvent::HistoryRecordNotFound { id: id.clone() },
-                |value| p2p::Libp2pEvent::HistoryRecordFound {
+                || p2p::NetEvent::HistoryRecordNotFound { id: id.clone() },
+                |value| p2p::NetEvent::HistoryRecordFound {
                     id: id.clone(),
                     value: value.clone(),
                 },
@@ -48,7 +48,7 @@ pub fn serve_history_command(
             }
             vec![testing::RoutedEvent {
                 to: from.clone(),
-                event: p2p::Libp2pEvent::HistoryStoreMeasured { bytes_by_prefix },
+                event: p2p::NetEvent::HistoryStoreMeasured { bytes_by_prefix },
             }]
         }
         p2p::NetCommand::RemoveHistoryRecords { prefix } => {
@@ -85,7 +85,7 @@ mod tests {
         assert_eq!(events[0].to, peer);
         assert!(matches!(
             events[0].event,
-            p2p::Libp2pEvent::HistoryStoreMeasured { .. }
+            p2p::NetEvent::HistoryStoreMeasured { .. }
         ));
     }
 }

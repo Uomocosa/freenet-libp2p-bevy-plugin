@@ -32,7 +32,7 @@ impl<Payload: p2p::traits::Message> bevy::prelude::Plugin for NetPlugin<Payload>
         app.insert_resource(p2p::PendingEvents::<Payload>::default());
         app.insert_resource(p2p::PendingCommands::<Payload>::default());
         app.add_message::<p2p::NetCommand>();
-        app.add_message::<p2p::Libp2pEvent>();
+        app.add_message::<p2p::NetEvent>();
         app.insert_resource(p2p::LocalPeer::default());
         app.insert_resource(p2p::ObservedAddr::default());
         app.add_systems(
@@ -79,7 +79,7 @@ mod tests {
         );
         assert!(
             app.world()
-                .get_resource::<Messages<p2p::Libp2pEvent>>()
+                .get_resource::<Messages<p2p::NetEvent>>()
                 .is_some()
         );
         assert!(app.world().get_resource::<p2p::LocalPeer>().is_some());

@@ -23,7 +23,7 @@ pub fn fan_out_peer_message(
                 })
                 .map(|to| testing::RoutedEvent {
                     to: to.clone(),
-                    event: p2p::Libp2pEvent::Gossip {
+                    event: p2p::NetEvent::Gossip {
                         topic: topic.clone(),
                         from: from.clone(),
                         data: data.clone(),
@@ -37,7 +37,7 @@ pub fn fan_out_peer_message(
             }
             vec![testing::RoutedEvent {
                 to: peer_id,
-                event: p2p::Libp2pEvent::PeerExchange {
+                event: p2p::NetEvent::PeerExchange {
                     from: from.clone(),
                     data,
                 },
@@ -84,7 +84,7 @@ mod tests {
             fan_out_peer_message(&router, &from, publish),
             vec![testing::RoutedEvent {
                 to: subscriber,
-                event: p2p::Libp2pEvent::Gossip {
+                event: p2p::NetEvent::Gossip {
                     topic,
                     from: from.clone(),
                     data: vec![1],

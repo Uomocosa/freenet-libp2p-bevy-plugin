@@ -15,7 +15,7 @@ mod basic;
 
 pub use basic::constants::*;
 pub use basic::enums::{ChunkError, Command, Event, P2PSet, PeerConnectionStatus, ReplicaRequest};
-pub use basic::messages::Libp2pEvent;
+pub use basic::messages::NetEvent;
 pub use basic::newtypes::HistoryByteCount;
 pub use basic::resources::{DriverOverride, Link, LocalPeer, ObservedAddr};
 pub use basic::structs::HistoryManifest;

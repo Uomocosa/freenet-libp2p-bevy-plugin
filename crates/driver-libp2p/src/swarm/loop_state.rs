@@ -154,7 +154,7 @@ impl<Payload: p2p::traits::Message> LoopState<Payload> {
         match peer_id {
             Some(peer_id) => {
                 self.event_tx
-                    .send(p2p::Event::Libp2p(p2p::Libp2pEvent::DialFailed {
+                    .send(p2p::Event::Net(p2p::NetEvent::DialFailed {
                         peer_id: identity::PeerId(peer_id.to_string()),
                         reason: error.to_string(),
                     }))
@@ -208,7 +208,7 @@ impl<Payload: p2p::traits::Message> LoopState<Payload> {
             .zone(&identity::Topic::from(message.topic.as_str()))
         else {
             self.event_tx
-                .send(p2p::Event::Libp2p(p2p::Libp2pEvent::Gossip {
+                .send(p2p::Event::Net(p2p::NetEvent::Gossip {
                     topic: identity::Topic(message.topic.to_string()),
                     from,
                     data: message.data,
@@ -272,7 +272,7 @@ impl<Payload: p2p::traits::Message> LoopState<Payload> {
 
 #[atomic_delegates]
 impl<Payload: p2p::traits::Message> LoopState<Payload> {
-    pub(crate) fn history_event(result: kad::QueryResult) -> Option<p2p::Libp2pEvent> {}
+    pub(crate) fn history_event(result: kad::QueryResult) -> Option<p2p::NetEvent> {}
     pub(crate) fn handle_identify(&self, peer_id: &libp2p::PeerId, info: &libp2p::identify::Info) {}
     pub(crate) fn publish_gossip(&mut self, topic: &identity::Topic, data: Vec<u8>) {}
     pub(crate) fn log_established(
@@ -378,8 +378,7 @@ mod tests {
             gossipsub::TopicHash::from_raw("global/topic"),
         );
         state.handle_gossipsub(event);
-        let Ok(p2p::Event::Libp2p(p2p::Libp2pEvent::Gossip { topic, from, data })) = rx.try_recv()
-        else {
+        let Ok(p2p::Event::Net(p2p::NetEvent::Gossip { topic, from, data })) = rx.try_recv() else {
             panic!("expected a gossip event");
         };
         assert_eq!((topic.as_str(), data), ("global/topic", vec![7]));
@@ -431,8 +430,7 @@ mod tests {
         let (mut state, mut rx) = testing::loop_state::<u32>().expect("swarm loop state");
         let peer = libp2p::PeerId::random();
         state.note_dial_failure(Some(peer), &DialError::NoAddresses);
-        let Ok(p2p::Event::Libp2p(p2p::Libp2pEvent::DialFailed { peer_id, .. })) = rx.try_recv()
-        else {
+        let Ok(p2p::Event::Net(p2p::NetEvent::DialFailed { peer_id, .. })) = rx.try_recv() else {
             panic!("expected a dial failure");
         };
         assert_eq!(peer_id.as_str(), peer.to_string());
@@ -455,7 +453,7 @@ mod tests {
             peer_id: peer.clone(),
             zone: zone.clone(),
         });
-        let Ok(p2p::Event::Libp2p(p2p::Libp2pEvent::ReplicaSyncRequestFailed { from, request })) =
+        let Ok(p2p::Event::Net(p2p::NetEvent::ReplicaSyncRequestFailed { from, request })) =
             rx.try_recv()
         else {
             panic!("expected a zone sync failure");
@@ -475,7 +473,7 @@ mod tests {
             zone: zone.clone(),
             index,
         });
-        let Ok(p2p::Event::Libp2p(p2p::Libp2pEvent::ReplicaSyncRequestFailed { from, request })) =
+        let Ok(p2p::Event::Net(p2p::NetEvent::ReplicaSyncRequestFailed { from, request })) =
             rx.try_recv()
         else {
             panic!("expected a zone sync failure");

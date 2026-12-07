@@ -5,14 +5,14 @@ use crate::peers;
 use crate::replica_sync;
 
 type ReplicaInputSources<'a, 's, Op> = (
-    MessageReader<'a, 's, p2p::Libp2pEvent>,
+    MessageReader<'a, 's, p2p::NetEvent>,
     MessageReader<'a, 's, replica_sync::ReplicaInputFromTimer<Op>>,
     Res<'a, Time<Real>>,
 );
 
 pub fn drive<Replica: replica_sync::traits::ReplicatedState>(
     mut failures: Option<MessageWriter<replica_sync::JoinFailure>>,
-    (mut libp2p_events, mut timer_inputs, real_time): ReplicaInputSources<'_, '_, Replica::Op>,
+    (mut net_events, mut timer_inputs, real_time): ReplicaInputSources<'_, '_, Replica::Op>,
     game: Res<replica_sync::SyncGame>,
     mut clock: ResMut<replica_sync::LamportClock>,
     mut state: ResMut<replica_sync::bevy_systems::SyncState<Replica::Op>>,
@@ -32,8 +32,8 @@ pub fn drive<Replica: replica_sync::traits::ReplicatedState>(
             &member_peers,
         );
     let mut pending = zone_commands;
-    for event in libp2p_events.read() {
-        let input = replica_sync::bevy_systems::SyncState::<Replica::Op>::libp2p_event_to_input(
+    for event in net_events.read() {
+        let input = replica_sync::bevy_systems::SyncState::<Replica::Op>::net_event_to_input(
             event, &state, &mut clock, game, &*zone,
         );
         inputs.extend(input);

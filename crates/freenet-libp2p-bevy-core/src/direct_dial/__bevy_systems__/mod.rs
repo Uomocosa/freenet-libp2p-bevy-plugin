@@ -1,5 +1,5 @@
-pub mod translate_libp2p_events_to_dial_inputs;
-pub use translate_libp2p_events_to_dial_inputs::translate_libp2p_events_to_dial_inputs;
+pub mod translate_net_events_to_dial_inputs;
+pub use translate_net_events_to_dial_inputs::translate_net_events_to_dial_inputs;
 
 pub mod project_friends_to_entities;
 pub use project_friends_to_entities::project_friends_to_entities;

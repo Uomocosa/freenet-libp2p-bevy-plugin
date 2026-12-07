@@ -41,7 +41,7 @@ mod tests {
             events,
             vec![testing::RoutedEvent {
                 to: subscriber,
-                event: p2p::Libp2pEvent::Gossip {
+                event: p2p::NetEvent::Gossip {
                     topic: identity::Topic::from_zone(&game, &zone),
                     from: publisher,
                     data: vec![4, 5],

@@ -140,7 +140,7 @@ mod tests {
             events,
             vec![testing::RoutedEvent {
                 to: peer.clone(),
-                event: p2p::Libp2pEvent::HistoryRecordStored { id: id.clone() },
+                event: p2p::NetEvent::HistoryRecordStored { id: id.clone() },
             }]
         );
         let events = router
@@ -149,7 +149,7 @@ mod tests {
             events,
             vec![testing::RoutedEvent {
                 to: peer,
-                event: p2p::Libp2pEvent::HistoryRecordFound {
+                event: p2p::NetEvent::HistoryRecordFound {
                     id,
                     value: vec![1, 2, 3],
                 },
@@ -168,7 +168,7 @@ mod tests {
             events,
             vec![testing::RoutedEvent {
                 to: peer,
-                event: p2p::Libp2pEvent::HistoryRecordNotFound { id },
+                event: p2p::NetEvent::HistoryRecordNotFound { id },
             }]
         );
     }
@@ -192,7 +192,7 @@ mod tests {
         assert!(matches!(
             events.as_slice(),
             [testing::RoutedEvent {
-                event: p2p::Libp2pEvent::HistoryRecordFound { value, .. },
+                event: p2p::NetEvent::HistoryRecordFound { value, .. },
                 ..
             }] if value == &vec![7]
         ));
@@ -228,7 +228,7 @@ mod tests {
             events,
             vec![testing::RoutedEvent {
                 to: peer,
-                event: p2p::Libp2pEvent::HistoryStoreMeasured {
+                event: p2p::NetEvent::HistoryStoreMeasured {
                     bytes_by_prefix: BTreeMap::from([(prefix, p2p::HistoryByteCount(13))]),
                 },
             }]
@@ -265,7 +265,7 @@ mod tests {
         assert!(matches!(
             events.as_slice(),
             [testing::RoutedEvent {
-                event: p2p::Libp2pEvent::HistoryRecordNotFound { .. },
+                event: p2p::NetEvent::HistoryRecordNotFound { .. },
                 ..
             }]
         ));
@@ -278,7 +278,7 @@ mod tests {
         assert!(matches!(
             events.as_slice(),
             [testing::RoutedEvent {
-                event: p2p::Libp2pEvent::HistoryRecordFound { .. },
+                event: p2p::NetEvent::HistoryRecordFound { .. },
                 ..
             }]
         ));
@@ -300,12 +300,12 @@ mod tests {
         assert!(matches!(
             events.as_slice(),
             [testing::RoutedEvent {
-                event: p2p::Libp2pEvent::ReplicaRequest { .. },
+                event: p2p::NetEvent::ReplicaRequest { .. },
                 ..
             }] if events[0].to == identity::PeerId::from("b")
         ));
         let request_id = match &events[0].event {
-            p2p::Libp2pEvent::ReplicaRequest { id, .. } => *id,
+            p2p::NetEvent::ReplicaRequest { id, .. } => *id,
             _ => p2p::ReplyId(0),
         };
         let responder = identity::PeerId::from("b");
@@ -323,7 +323,7 @@ mod tests {
             events,
             vec![testing::RoutedEvent {
                 to: requester,
-                event: p2p::Libp2pEvent::Replica {
+                event: p2p::NetEvent::Replica {
                     from: responder,
                     zone,
                     data: vec![9],
@@ -349,7 +349,7 @@ mod tests {
             events,
             vec![testing::RoutedEvent {
                 to: requester,
-                event: p2p::Libp2pEvent::ReplicaSyncRequestFailed {
+                event: p2p::NetEvent::ReplicaSyncRequestFailed {
                     from: identity::PeerId::from("b"),
                     request: p2p::ReplicaRequest::Replica { zone },
                 },
@@ -374,7 +374,7 @@ mod tests {
             events,
             vec![testing::RoutedEvent {
                 to: requester,
-                event: p2p::Libp2pEvent::ReplicaSyncRequestFailed {
+                event: p2p::NetEvent::ReplicaSyncRequestFailed {
                     from: identity::PeerId::from("ghost"),
                     request: p2p::ReplicaRequest::Slice {
                         zone,
@@ -403,12 +403,12 @@ mod tests {
         assert!(matches!(
             events.as_slice(),
             [testing::RoutedEvent {
-                event: p2p::Libp2pEvent::ReplicaSliceRequest { .. },
+                event: p2p::NetEvent::ReplicaSliceRequest { .. },
                 ..
             }]
         ));
         let request_id = match &events[0].event {
-            p2p::Libp2pEvent::ReplicaSliceRequest { id, .. } => *id,
+            p2p::NetEvent::ReplicaSliceRequest { id, .. } => *id,
             _ => p2p::ReplyId(0),
         };
         let responder = identity::PeerId::from("b");
@@ -427,7 +427,7 @@ mod tests {
             events,
             vec![testing::RoutedEvent {
                 to: requester,
-                event: p2p::Libp2pEvent::ReplicaSlice {
+                event: p2p::NetEvent::ReplicaSlice {
                     from: responder,
                     zone,
                     index,
@@ -451,7 +451,7 @@ mod tests {
             },
         );
         let request_id = match &events[0].event {
-            p2p::Libp2pEvent::ReplicaRequest { id, .. } => *id,
+            p2p::NetEvent::ReplicaRequest { id, .. } => *id,
             _ => p2p::ReplyId(0),
         };
         let responder = identity::PeerId::from("b");
@@ -466,7 +466,7 @@ mod tests {
             events,
             vec![testing::RoutedEvent {
                 to: requester,
-                event: p2p::Libp2pEvent::SnapshotMissing {
+                event: p2p::NetEvent::SnapshotMissing {
                     from: responder,
                     zone,
                 },
@@ -511,7 +511,7 @@ mod tests {
             events,
             vec![testing::RoutedEvent {
                 to: subscriber,
-                event: p2p::Libp2pEvent::Gossip {
+                event: p2p::NetEvent::Gossip {
                     topic,
                     from: publisher,
                     data: vec![1, 2],
@@ -570,7 +570,7 @@ mod tests {
             events,
             vec![testing::RoutedEvent {
                 to: friend,
-                event: p2p::Libp2pEvent::PeerExchange {
+                event: p2p::NetEvent::PeerExchange {
                     from: sender.clone(),
                     data: vec![3],
                 },

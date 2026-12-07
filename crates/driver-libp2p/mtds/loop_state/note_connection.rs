@@ -20,17 +20,15 @@ pub fn note_connection<Payload: p2p::traits::Message>(
             let kind = endpoint.get_remote_address().connection_kind_of();
             state
                 .event_tx
-                .send(p2p::Event::Libp2p(
-                    p2p::Libp2pEvent::Libp2pConnectionEstablished {
-                        peer_id: identity::PeerId(peer_id.to_string()),
-                        kind,
-                    },
-                ))
+                .send(p2p::Event::Net(p2p::NetEvent::ConnectionEstablished {
+                    peer_id: identity::PeerId(peer_id.to_string()),
+                    kind,
+                }))
                 .ok();
             if num_established.get() == 1 {
                 state
                     .event_tx
-                    .send(p2p::Event::Libp2p(p2p::Libp2pEvent::PeerConnected(
+                    .send(p2p::Event::Net(p2p::NetEvent::PeerConnected(
                         identity::PeerId(peer_id.to_string()),
                     )))
                     .ok();
@@ -54,7 +52,7 @@ pub fn note_connection<Payload: p2p::traits::Message>(
             if num_established == 0 {
                 state
                     .event_tx
-                    .send(p2p::Event::Libp2p(p2p::Libp2pEvent::PeerDisconnected(
+                    .send(p2p::Event::Net(p2p::NetEvent::PeerDisconnected(
                         identity::PeerId(peer_id.to_string()),
                     )))
                     .ok();

@@ -188,27 +188,21 @@ impl DiscoveryState {
             self.join(room, how_entered, now)
         }
     }
-    pub fn handle_libp2p_event(
-        &mut self,
-        event: p2p::Libp2pEvent,
-        now: time::UnixTime,
-    ) -> Vec<Output> {
+    pub fn handle_net_event(&mut self, event: p2p::NetEvent, now: time::UnixTime) -> Vec<Output> {
         let mut outputs = match event {
-            p2p::Libp2pEvent::PeerConnected(peer) => {
+            p2p::NetEvent::PeerConnected(peer) => {
                 self.connected.insert(peer.clone());
                 self.send_handshake(&peer)
             }
-            p2p::Libp2pEvent::PeerDisconnected(peer) => {
+            p2p::NetEvent::PeerDisconnected(peer) => {
                 self.connected.remove(&peer);
                 self.refresh_grace(&peer, now)
             }
-            p2p::Libp2pEvent::PeerExchange { from, data } => {
-                self.handle_handshake(&from, &data, now)
-            }
-            p2p::Libp2pEvent::HistoryRecordStored { .. } => {
+            p2p::NetEvent::PeerExchange { from, data } => self.handle_handshake(&from, &data, now),
+            p2p::NetEvent::HistoryRecordStored { .. } => {
                 return vec![Output::NetCommand(p2p::NetCommand::MeasureHistoryStore)];
             }
-            p2p::Libp2pEvent::HistoryStoreMeasured { bytes_by_prefix } => {
+            p2p::NetEvent::HistoryStoreMeasured { bytes_by_prefix } => {
                 return self.evict_held_rooms_over_history_limit(&bytes_by_prefix);
             }
             _ => return Vec::new(),
@@ -376,8 +370,8 @@ mod tests {
             id: identity::PeerId::from("me"),
             addrs: Vec::new(),
         });
-        let outputs = state.handle_libp2p_event(
-            p2p::Libp2pEvent::PeerConnected(identity::PeerId::from("a")),
+        let outputs = state.handle_net_event(
+            p2p::NetEvent::PeerConnected(identity::PeerId::from("a")),
             time::UnixTime::from_secs(1),
         );
         assert!(state.connected.contains(&identity::PeerId::from("a")));
@@ -385,8 +379,8 @@ mod tests {
             outputs.as_slice(),
             [Output::NetCommand(p2p::NetCommand::PeerExchange { peer_id, .. })] if peer_id.as_str() == "a"
         ));
-        let _ = state.handle_libp2p_event(
-            p2p::Libp2pEvent::PeerDisconnected(identity::PeerId::from("a")),
+        let _ = state.handle_net_event(
+            p2p::NetEvent::PeerDisconnected(identity::PeerId::from("a")),
             time::UnixTime::from_secs(2),
         );
         assert!(state.connected.is_empty());

@@ -8,7 +8,7 @@ use crate::p2p;
 use crate::replica_sync;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Message)]
-pub enum Libp2pEvent {
+pub enum NetEvent {
     Ready(identity::Peer),
     ObservedAddr(identity::PeerAddr),
     PeerConnected(identity::PeerId),
@@ -17,7 +17,7 @@ pub enum Libp2pEvent {
         peer_id: identity::PeerId,
         addrs: Vec<identity::PeerAddr>,
     },
-    Libp2pConnectionEstablished {
+    ConnectionEstablished {
         peer_id: identity::PeerId,
         kind: p2p::ConnectionKind,
     },

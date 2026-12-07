@@ -47,8 +47,8 @@ impl<Op> SyncState<Op> {
     ) {
     }
     pub(crate) fn reset_after_leaving(&mut self) {}
-    pub(crate) fn libp2p_event_to_input<Replica: replica_sync::traits::ReplicatedState>(
-        event: &p2p::Libp2pEvent,
+    pub(crate) fn net_event_to_input<Replica: replica_sync::traits::ReplicatedState>(
+        event: &p2p::NetEvent,
         state: &SyncState<Replica::Op>,
         clock: &mut replica_sync::LamportClock,
         game: &identity::GameId,

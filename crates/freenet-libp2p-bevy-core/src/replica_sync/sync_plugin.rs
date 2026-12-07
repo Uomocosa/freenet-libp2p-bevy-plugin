@@ -35,7 +35,7 @@ impl<Replica: replica_sync::traits::ReplicatedState> bevy::prelude::Plugin for S
         app.init_resource::<replica_sync::bevy_systems::SyncState<Replica::Op>>();
         app.add_message::<replica_sync::ReplicaInputFromTimer<Replica::Op>>();
         app.add_message::<replica_sync::JoinFailure>();
-        app.add_message::<p2p::Libp2pEvent>();
+        app.add_message::<p2p::NetEvent>();
         app.init_resource::<p2p::LocalPeer>();
         if let Some(anti_entropy) = self.anti_entropy {
             app.insert_resource(replica_sync::AntiEntropyTimer(Timer::new(
@@ -152,7 +152,7 @@ mod build_plugin_tests {
         );
         assert!(
             app.world()
-                .get_resource::<Messages<p2p::Libp2pEvent>>()
+                .get_resource::<Messages<p2p::NetEvent>>()
                 .is_some()
         );
         assert!(app.world().get_resource::<p2p::LocalPeer>().is_some());
@@ -167,7 +167,7 @@ mod build_plugin_tests {
         ));
         assert!(
             app.world()
-                .get_resource::<Messages<p2p::Libp2pEvent>>()
+                .get_resource::<Messages<p2p::NetEvent>>()
                 .is_some()
         );
         assert!(app.world().get_resource::<p2p::LocalPeer>().is_some());
@@ -179,7 +179,7 @@ mod build_plugin_tests {
     }
 
     #[test]
-    fn drive_reads_libp2p_event_messages() {
+    fn drive_reads_net_event_messages() {
         let game = identity::GameId::from("game");
         let mut app = App::new();
         app.add_plugins(MinimalPlugins);
@@ -212,7 +212,7 @@ mod build_plugin_tests {
             state.kademlia_history.liveness = liveness;
             state.member_snapshot.current_source = Some(identity::PeerId::from("peer"));
         }
-        app.world_mut().write_message(p2p::Libp2pEvent::Replica {
+        app.world_mut().write_message(p2p::NetEvent::Replica {
             from: identity::PeerId::from("peer"),
             zone,
             data: vec![1, 2, 3],

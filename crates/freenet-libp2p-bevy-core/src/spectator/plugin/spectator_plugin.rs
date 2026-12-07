@@ -28,7 +28,7 @@ impl<S: replica_sync::traits::ReplicatedState> SpectatorPlugin<S> {
 #[rustfmt::skip]
 impl<S: replica_sync::traits::ReplicatedState> bevy::prelude::Plugin for SpectatorPlugin<S> {
     fn build(&self, app: &mut App) {
-        app.add_message::<p2p::Libp2pEvent>();
+        app.add_message::<p2p::NetEvent>();
         app.add_message::<p2p::NetCommand>();
         app.add_message::<spectator::SpectateCommand>();
         if !app.world().contains_resource::<Now<time::UnixTime>>() {

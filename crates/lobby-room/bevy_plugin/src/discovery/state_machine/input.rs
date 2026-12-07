@@ -8,7 +8,7 @@ use crate::p2p;
 #[derive(Message, Debug, Clone, PartialEq, Eq)]
 pub enum Input {
     Command(discovery::Command),
-    Libp2pEvent(p2p::Libp2pEvent),
+    NetEvent(p2p::NetEvent),
     LobbyUpdated(discovery::Lobby),
     FreenetPeers(Vec<freenet::FreenetPeer>),
     OwnAddrsChanged(Vec<identity::PeerAddr>),

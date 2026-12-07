@@ -13,7 +13,7 @@ use crate::testing;
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RoutedEvent {
     pub to: identity::PeerId,
-    pub event: p2p::Libp2pEvent,
+    pub event: p2p::NetEvent,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

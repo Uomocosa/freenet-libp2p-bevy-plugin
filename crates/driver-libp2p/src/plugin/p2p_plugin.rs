@@ -74,7 +74,7 @@ mod tests {
         );
         assert!(
             app.world()
-                .get_resource::<Messages<p2p::Libp2pEvent>>()
+                .get_resource::<Messages<p2p::NetEvent>>()
                 .is_some()
         );
         assert!(app.world().get_resource::<p2p::LocalPeer>().is_some());
@@ -98,19 +98,19 @@ mod tests {
                 .unwrap();
         }
 
-        let Some(p2p::Event::Libp2p(p2p::Libp2pEvent::Ready(hub_peer))) =
+        let Some(p2p::Event::Net(p2p::NetEvent::Ready(hub_peer))) =
             testing::wait_for_message(&mut hub.events, READY_TIMEOUT, &testing::is_ready_event)
                 .await
         else {
             panic!("hub did not become ready");
         };
-        let Some(p2p::Event::Libp2p(p2p::Libp2pEvent::Ready(left_peer))) =
+        let Some(p2p::Event::Net(p2p::NetEvent::Ready(left_peer))) =
             testing::wait_for_message(&mut left.events, READY_TIMEOUT, &testing::is_ready_event)
                 .await
         else {
             panic!("left did not become ready");
         };
-        let Some(p2p::Event::Libp2p(p2p::Libp2pEvent::Ready(right_peer))) =
+        let Some(p2p::Event::Net(p2p::NetEvent::Ready(right_peer))) =
             testing::wait_for_message(&mut right.events, READY_TIMEOUT, &testing::is_ready_event)
                 .await
         else {
@@ -187,20 +187,20 @@ mod tests {
         let mut writer = driver_testing::network_node::<testing::DummyMessage>(&game);
         let mut middle = driver_testing::network_node::<testing::DummyMessage>(&game);
         let mut reader = driver_testing::network_node::<testing::DummyMessage>(&game);
-        let Some(p2p::Event::Libp2p(p2p::Libp2pEvent::Ready(writer_peer))) =
+        let Some(p2p::Event::Net(p2p::NetEvent::Ready(writer_peer))) =
             testing::wait_for_message(&mut writer.events, READY_TIMEOUT, &testing::is_ready_event)
                 .await
         else {
             panic!("writer did not become ready");
         };
-        let Some(p2p::Event::Libp2p(p2p::Libp2pEvent::Ready(middle_peer))) =
+        let Some(p2p::Event::Net(p2p::NetEvent::Ready(middle_peer))) =
             testing::wait_for_message(&mut middle.events, READY_TIMEOUT, &testing::is_ready_event)
                 .await
         else {
             panic!("middle did not become ready");
         };
         let middle_peer = testing::dialable(&middle_peer);
-        let Some(p2p::Event::Libp2p(p2p::Libp2pEvent::Ready(reader_peer))) =
+        let Some(p2p::Event::Net(p2p::NetEvent::Ready(reader_peer))) =
             testing::wait_for_message(&mut reader.events, READY_TIMEOUT, &testing::is_ready_event)
                 .await
         else {
@@ -236,12 +236,9 @@ mod tests {
                 &testing::is_history_event,
             )
             .await
-            .and_then(testing::libp2p_event)
+            .and_then(testing::net_event)
             .expect("no history record event arrived");
-            assert_eq!(
-                event,
-                p2p::Libp2pEvent::HistoryRecordStored { id: id.clone() }
-            );
+            assert_eq!(event, p2p::NetEvent::HistoryRecordStored { id: id.clone() });
         }
         writer.handle.abort();
         for (id, value) in [(&manifest, vec![7, 7, 7]), (&chunk, chunk_value)] {
@@ -253,11 +250,11 @@ mod tests {
                 &testing::is_history_event,
             )
             .await
-            .and_then(testing::libp2p_event)
+            .and_then(testing::net_event)
             .expect("no history record event arrived");
             assert_eq!(
                 event,
-                p2p::Libp2pEvent::HistoryRecordFound {
+                p2p::NetEvent::HistoryRecordFound {
                     id: id.clone(),
                     value
                 }
@@ -274,9 +271,9 @@ mod tests {
             &testing::is_history_event,
         )
         .await
-        .and_then(testing::libp2p_event)
+        .and_then(testing::net_event)
         .expect("no history record event arrived");
-        let not_found = p2p::Libp2pEvent::HistoryRecordNotFound { id: unknown };
+        let not_found = p2p::NetEvent::HistoryRecordNotFound { id: unknown };
         assert_eq!(event, not_found);
         middle.handle.abort();
         reader.handle.abort();

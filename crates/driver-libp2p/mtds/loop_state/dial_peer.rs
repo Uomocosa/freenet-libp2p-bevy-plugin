@@ -22,7 +22,7 @@ pub fn dial_peer<Payload: p2p::traits::Message>(
         if let Err(e) = state.swarm.dial(opts) {
             state
                 .event_tx
-                .send(p2p::Event::Libp2p(p2p::Libp2pEvent::DialFailed {
+                .send(p2p::Event::Net(p2p::NetEvent::DialFailed {
                     peer_id: peer_id.clone(),
                     reason: e.to_string(),
                 }))
@@ -60,7 +60,7 @@ mod tests {
         };
         assert!(matches!(
             failure,
-            Ok(p2p::Event::Libp2p(p2p::Libp2pEvent::DialFailed { .. }))
+            Ok(p2p::Event::Net(p2p::NetEvent::DialFailed { .. }))
         ));
     }
 }

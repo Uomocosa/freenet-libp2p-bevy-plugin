@@ -4,12 +4,12 @@ use crate::p2p;
 pub const fn is_history_event<Payload>(event: &p2p::Event<Payload>) -> bool {
     matches!(
         event,
-        p2p::Event::Libp2p(
-            p2p::Libp2pEvent::HistoryRecordStored { .. }
-                | p2p::Libp2pEvent::HistoryRecordPutFailed { .. }
-                | p2p::Libp2pEvent::HistoryRecordFound { .. }
-                | p2p::Libp2pEvent::HistoryRecordNotFound { .. }
-                | p2p::Libp2pEvent::HistoryStoreMeasured { .. }
+        p2p::Event::Net(
+            p2p::NetEvent::HistoryRecordStored { .. }
+                | p2p::NetEvent::HistoryRecordPutFailed { .. }
+                | p2p::NetEvent::HistoryRecordFound { .. }
+                | p2p::NetEvent::HistoryRecordNotFound { .. }
+                | p2p::NetEvent::HistoryStoreMeasured { .. }
         )
     )
 }
@@ -23,8 +23,8 @@ mod tests {
 
     #[test]
     fn test_usage() {
-        assert!(is_history_event::<u8>(&p2p::Event::Libp2p(
-            p2p::Libp2pEvent::HistoryRecordStored {
+        assert!(is_history_event::<u8>(&p2p::Event::Net(
+            p2p::NetEvent::HistoryRecordStored {
                 id: testing::manifest("abc")
             }
         )));

@@ -29,7 +29,7 @@ pub fn handle_replica_sync<Payload: p2p::traits::Message>(
                         .remember(id, from.clone(), zone.clone());
                     state
                         .event_tx
-                        .send(p2p::Event::Libp2p(p2p::Libp2pEvent::ReplicaRequest {
+                        .send(p2p::Event::Net(p2p::NetEvent::ReplicaRequest {
                             id,
                             from,
                             zone,
@@ -40,7 +40,7 @@ pub fn handle_replica_sync<Payload: p2p::traits::Message>(
                     let id = state.snapshot_replies.insert(channel);
                     state
                         .event_tx
-                        .send(p2p::Event::Libp2p(p2p::Libp2pEvent::ReplicaSliceRequest {
+                        .send(p2p::Event::Net(p2p::NetEvent::ReplicaSliceRequest {
                             id,
                             from,
                             zone,
@@ -75,7 +75,7 @@ pub fn handle_replica_sync<Payload: p2p::traits::Message>(
                         .remove(&(from.clone(), zone.clone()));
                     state
                         .event_tx
-                        .send(p2p::Event::Libp2p(p2p::Libp2pEvent::SnapshotMissing {
+                        .send(p2p::Event::Net(p2p::NetEvent::SnapshotMissing {
                             from,
                             zone,
                         }))
@@ -84,7 +84,7 @@ pub fn handle_replica_sync<Payload: p2p::traits::Message>(
                 swarm::ReplicaWireResponse::Slice { zone, index, data } => {
                     state
                         .event_tx
-                        .send(p2p::Event::Libp2p(p2p::Libp2pEvent::ReplicaSlice {
+                        .send(p2p::Event::Net(p2p::NetEvent::ReplicaSlice {
                             from,
                             zone,
                             index,
@@ -136,7 +136,7 @@ mod tests {
         );
         assert!(matches!(
             rx.try_recv(),
-            Ok(p2p::Event::Libp2p(p2p::Libp2pEvent::SnapshotMissing { zone: missing, .. }))
+            Ok(p2p::Event::Net(p2p::NetEvent::SnapshotMissing { zone: missing, .. }))
                 if missing == zone
         ));
     }
@@ -208,7 +208,7 @@ mod tests {
                 assert!(rx.try_recv().is_err());
             }
         }
-        let Ok(p2p::Event::Libp2p(p2p::Libp2pEvent::Replica {
+        let Ok(p2p::Event::Net(p2p::NetEvent::Replica {
             from: got_from,
             zone: got_zone,
             data: got_data,

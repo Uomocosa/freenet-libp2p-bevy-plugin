@@ -26,7 +26,6 @@ pub mod is_ready_event;
 pub mod joined_input;
 pub mod key;
 pub mod key_value_map;
-pub mod libp2p_event;
 #[cfg(feature = "e2e-harness")]
 pub mod local_board;
 pub mod long_peer_id;
@@ -34,6 +33,7 @@ pub mod long_two_addr_peer;
 pub mod machine;
 pub mod manifest;
 pub mod meta;
+pub mod net_event;
 pub mod network;
 pub mod network_args;
 pub mod network_args_probe;

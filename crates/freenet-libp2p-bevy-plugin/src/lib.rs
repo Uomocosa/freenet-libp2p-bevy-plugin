@@ -7,8 +7,8 @@ pub use freenet_libp2p_bevy_lobby_room as lobby_room;
 #[cfg(feature = "testing")]
 pub mod testing {
     pub use driver_libp2p::testing::{
-        FakeNetworkPlugin, gossipsub_message_event, kademlia_record_found,
-        libp2p_event_from_kademlia_result, loop_state, network_node, task_override,
+        FakeNetworkPlugin, gossipsub_message_event, kademlia_record_found, loop_state,
+        net_event_from_kademlia_result, network_node, task_override,
     };
     pub use freenet_libp2p_bevy_core::testing::*;
 }

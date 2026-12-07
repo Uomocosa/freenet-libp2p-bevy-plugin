@@ -11,7 +11,7 @@ pub fn handle_identify<Payload: p2p::traits::Message>(
 ) {
     state
         .event_tx
-        .send(p2p::Event::Libp2p(p2p::Libp2pEvent::ObservedAddr(
+        .send(p2p::Event::Net(p2p::NetEvent::ObservedAddr(
             identity::PeerAddr(info.observed_addr.to_string()),
         )))
         .ok();
@@ -24,7 +24,7 @@ pub fn handle_identify<Payload: p2p::traits::Message>(
     if !dialable.is_empty() {
         state
             .event_tx
-            .send(p2p::Event::Libp2p(p2p::Libp2pEvent::PeerListenAddrs {
+            .send(p2p::Event::Net(p2p::NetEvent::PeerListenAddrs {
                 peer_id: identity::PeerId::from(peer_id.to_string()),
                 addrs: dialable,
             }))
@@ -60,7 +60,7 @@ mod tests {
         };
         assert!(matches!(
             observed,
-            Ok(p2p::Event::Libp2p(p2p::Libp2pEvent::ObservedAddr(addr)))
+            Ok(p2p::Event::Net(p2p::NetEvent::ObservedAddr(addr)))
                 if addr == identity::PeerAddr::from("/ip4/1.2.3.4/tcp/4001")
         ));
     }

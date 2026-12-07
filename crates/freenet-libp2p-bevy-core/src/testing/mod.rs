@@ -96,7 +96,6 @@ pub use fixtures::is_ready_event::is_ready_event;
 pub use fixtures::joined_input::joined_input;
 pub use fixtures::key::Key;
 pub use fixtures::key_value_map::KeyValueMap;
-pub use fixtures::libp2p_event::libp2p_event;
 #[cfg(feature = "e2e-harness")]
 pub use fixtures::local_board::local_board;
 pub use fixtures::long_peer_id::long_peer_id;
@@ -104,6 +103,7 @@ pub use fixtures::long_two_addr_peer::long_two_addr_peer;
 pub use fixtures::machine::machine;
 pub use fixtures::manifest::manifest;
 pub use fixtures::meta::meta;
+pub use fixtures::net_event::net_event;
 pub use fixtures::network::Network;
 pub use fixtures::network_args::NetworkArgs;
 pub use fixtures::network_args_probe::NetworkArgsProbe;
@@ -140,7 +140,7 @@ pub use queries::has_spectated::has_spectated;
 pub use queries::is_live_with::is_live_with;
 pub use queries::is_subscribed::is_subscribed;
 pub use queries::lease_outputs::lease_outputs;
-pub use queries::libp2p_event_cursor::libp2p_event_cursor;
+pub use queries::net_event_cursor::net_event_cursor;
 #[cfg(feature = "ui")]
 pub use queries::node_centre::NodeCentre;
 pub use queries::ready_peer::ready_peer;

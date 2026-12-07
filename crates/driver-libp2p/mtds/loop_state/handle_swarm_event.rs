@@ -55,12 +55,10 @@ pub fn handle_swarm_event<Payload: p2p::traits::Message>(
             }
             state
                 .event_tx
-                .send(p2p::Event::Libp2p(
-                    p2p::Libp2pEvent::ReplicaSyncRequestFailed {
-                        from,
-                        request: request.engine_request(),
-                    },
-                ))
+                .send(p2p::Event::Net(p2p::NetEvent::ReplicaSyncRequestFailed {
+                    from,
+                    request: request.engine_request(),
+                }))
                 .ok();
         }
         SwarmEvent::Behaviour(swarm::behaviour::BehaviourEvent::Kademlia(
@@ -76,7 +74,7 @@ pub fn handle_swarm_event<Payload: p2p::traits::Message>(
         )) => {
             state
                 .event_tx
-                .send(p2p::Event::Libp2p(p2p::Libp2pEvent::RelayReserved {
+                .send(p2p::Event::Net(p2p::NetEvent::RelayReserved {
                     relay_peer_id: identity::PeerId(relay_peer_id.to_string()),
                 }))
                 .ok();

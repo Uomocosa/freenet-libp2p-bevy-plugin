@@ -9,7 +9,7 @@ pub mod has_spectated;
 pub mod is_live_with;
 pub mod is_subscribed;
 pub mod lease_outputs;
-pub mod libp2p_event_cursor;
+pub mod net_event_cursor;
 #[cfg(feature = "ui")]
 pub mod node_centre;
 pub mod ready_peer;

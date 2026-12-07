@@ -68,7 +68,7 @@ impl bevy::prelude::Plugin for FriendsPlugin {
             &book, now,
         ));
         app.add_message::<p2p::NetCommand>();
-        app.add_message::<p2p::Libp2pEvent>();
+        app.add_message::<p2p::NetEvent>();
         app.init_resource::<p2p::LocalPeer>();
         app.init_resource::<p2p::ObservedAddr>();
         app.add_plugins(
@@ -78,7 +78,7 @@ impl bevy::prelude::Plugin for FriendsPlugin {
         );
         app.add_systems(
             Update,
-            direct_dial::bevy_systems::translate_libp2p_events_to_dial_inputs.in_set(
+            direct_dial::bevy_systems::translate_net_events_to_dial_inputs.in_set(
                 StateMachineSystems::collect_inputs::<direct_dial::state_machine::DialState>(),
             ),
         );
@@ -141,7 +141,7 @@ mod tests {
                 "/ip4/1.2.3.4/tcp/4001",
             ))));
         app.world_mut()
-            .write_message(p2p::Libp2pEvent::ObservedAddr(identity::PeerAddr::from(
+            .write_message(p2p::NetEvent::ObservedAddr(identity::PeerAddr::from(
                 "/ip4/1.2.3.4/tcp/4001",
             )));
         app.update();
@@ -261,7 +261,7 @@ mod tests {
         assert!(book.add_friend(testing::peer("bob", &["/ip4/127.0.0.1/tcp/4002"])));
         let mut app = testing::friends_app_with_book(&book);
         app.update();
-        app.world_mut().write_message(p2p::Libp2pEvent::DialFailed {
+        app.world_mut().write_message(p2p::NetEvent::DialFailed {
             peer_id: identity::PeerId::from("alice"),
             reason: String::from("refused"),
         });
@@ -290,12 +290,12 @@ mod tests {
         let mut app = testing::friends_app_with_book(&direct_dial::PeerBook::default());
         let mallory = identity::PeerId::from("mallory");
         app.world_mut()
-            .write_message(p2p::Libp2pEvent::Libp2pConnectionEstablished {
+            .write_message(p2p::NetEvent::ConnectionEstablished {
                 peer_id: mallory.clone(),
                 kind: p2p::ConnectionKind::Tcp,
             });
         app.world_mut()
-            .write_message(p2p::Libp2pEvent::PeerConnected(mallory.clone()));
+            .write_message(p2p::NetEvent::PeerConnected(mallory.clone()));
         app.update();
         let state = app
             .world()
@@ -303,7 +303,7 @@ mod tests {
         assert_eq!(state.entries, Vec::new());
         let listen = vec![identity::PeerAddr::from("/ip4/10.0.0.5/tcp/4001")];
         app.world_mut()
-            .write_message(p2p::Libp2pEvent::PeerListenAddrs {
+            .write_message(p2p::NetEvent::PeerListenAddrs {
                 peer_id: mallory.clone(),
                 addrs: listen.clone(),
             });

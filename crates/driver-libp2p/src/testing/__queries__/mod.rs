@@ -1,1 +1,1 @@
-pub mod libp2p_event_from_kademlia_result;
+pub mod net_event_from_kademlia_result;

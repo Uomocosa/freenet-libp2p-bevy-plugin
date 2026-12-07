@@ -17,11 +17,11 @@ pub async fn wait_connected_to_all<Payload: p2p::traits::Message>(
         let event = testing::wait_for_message(&mut node.events, remaining, |event| {
             matches!(
                 event,
-                p2p::Event::Libp2p(p2p::Libp2pEvent::PeerConnected(id)) if peers.contains(id)
+                p2p::Event::Net(p2p::NetEvent::PeerConnected(id)) if peers.contains(id)
             )
         })
         .await;
-        let Some(p2p::Event::Libp2p(p2p::Libp2pEvent::PeerConnected(id))) = event else {
+        let Some(p2p::Event::Net(p2p::NetEvent::PeerConnected(id))) = event else {
             return false;
         };
         if !seen.contains(&id) {
@@ -50,7 +50,7 @@ mod tests {
             handle,
         };
         event_tx
-            .send(p2p::Event::Libp2p(p2p::Libp2pEvent::PeerConnected(
+            .send(p2p::Event::Net(p2p::NetEvent::PeerConnected(
                 identity::PeerId::from("a"),
             )))
             .expect("send");

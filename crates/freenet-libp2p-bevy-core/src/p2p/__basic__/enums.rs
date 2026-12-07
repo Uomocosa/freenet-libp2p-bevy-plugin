@@ -47,7 +47,7 @@ pub enum Command<Payload> {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum Event<Payload> {
-    Libp2p(p2p::Libp2pEvent),
+    Net(p2p::NetEvent),
     Message {
         from: identity::PeerId,
         payload: Payload,

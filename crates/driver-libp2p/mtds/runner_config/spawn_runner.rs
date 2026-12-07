@@ -39,7 +39,7 @@ mod tests {
         let handle = spawn_runner::<()>(&config, cmd_rx, event_tx, keypair);
         let found = tokio::time::timeout(std::time::Duration::from_secs(10), async {
             while let Some(event) = event_rx.recv().await {
-                if matches!(event, p2p::Event::Libp2p(p2p::Libp2pEvent::Ready(_))) {
+                if matches!(event, p2p::Event::Net(p2p::NetEvent::Ready(_))) {
                     break;
                 }
             }

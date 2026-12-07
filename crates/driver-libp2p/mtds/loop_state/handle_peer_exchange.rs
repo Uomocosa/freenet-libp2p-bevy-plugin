@@ -14,7 +14,7 @@ pub fn handle_peer_exchange<Payload: p2p::traits::Message>(
     {
         state
             .event_tx
-            .send(p2p::Event::Libp2p(p2p::Libp2pEvent::PeerExchange {
+            .send(p2p::Event::Net(p2p::NetEvent::PeerExchange {
                 from: identity::PeerId(peer.to_string()),
                 data: request,
             }))

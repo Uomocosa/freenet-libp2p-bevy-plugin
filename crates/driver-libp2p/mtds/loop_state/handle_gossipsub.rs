@@ -57,7 +57,7 @@ mod tests {
         };
         assert!(matches!(
             forwarded,
-            Ok(p2p::Event::Libp2p(p2p::Libp2pEvent::Gossip { .. }))
+            Ok(p2p::Event::Net(p2p::NetEvent::Gossip { .. }))
         ));
     }
 }

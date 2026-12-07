@@ -16,12 +16,10 @@ pub fn handle_replica_page<Payload: p2p::traits::Message>(
         state.inbound_replica_pages.remove(&key);
         state
             .event_tx
-            .send(p2p::Event::Libp2p(
-                p2p::Libp2pEvent::ReplicaSyncRequestFailed {
-                    from: from.clone(),
-                    request: request.engine_request(),
-                },
-            ))
+            .send(p2p::Event::Net(p2p::NetEvent::ReplicaSyncRequestFailed {
+                from: from.clone(),
+                request: request.engine_request(),
+            }))
             .ok();
         return;
     }
@@ -31,7 +29,7 @@ pub fn handle_replica_page<Payload: p2p::traits::Message>(
         state.inbound_replica_pages.remove(&key);
         state
             .event_tx
-            .send(p2p::Event::Libp2p(p2p::Libp2pEvent::Replica {
+            .send(p2p::Event::Net(p2p::NetEvent::Replica {
                 from: from.clone(),
                 zone,
                 data,
@@ -66,7 +64,7 @@ mod tests {
             page: 0,
         };
         handle_replica_page(&mut state, &from, &request, zone.clone(), 0, 0, vec![]);
-        let Ok(p2p::Event::Libp2p(p2p::Libp2pEvent::ReplicaSyncRequestFailed { request, .. })) =
+        let Ok(p2p::Event::Net(p2p::NetEvent::ReplicaSyncRequestFailed { request, .. })) =
             rx.try_recv()
         else {
             panic!("expected failure");

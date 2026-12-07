@@ -10,8 +10,8 @@ pub fn state_machine_update(
         discovery::state_machine::Input::Command(command) => {
             discovery_state.handle_command(command, now)
         }
-        discovery::state_machine::Input::Libp2pEvent(event) => {
-            discovery_state.handle_libp2p_event(event, now)
+        discovery::state_machine::Input::NetEvent(event) => {
+            discovery_state.handle_net_event(event, now)
         }
         discovery::state_machine::Input::LobbyUpdated(lobby) => {
             discovery_state.is_lobby_fetched = true;

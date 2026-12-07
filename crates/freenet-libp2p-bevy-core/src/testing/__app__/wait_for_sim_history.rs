@@ -12,18 +12,18 @@ pub fn wait_for_sim_history<Payload: p2p::traits::Message>(
     let Some(player_app) = net.app(&player.id) else {
         return false;
     };
-    let mut events = testing::libp2p_event_cursor(player_app);
+    let mut events = testing::net_event_cursor(player_app);
     net.run_until(max_steps, |net| {
         let Some(player_app) = net.app(&player.id) else {
             return false;
         };
         let messages = player_app
             .world()
-            .resource::<bevy::prelude::Messages<p2p::Libp2pEvent>>();
+            .resource::<bevy::prelude::Messages<p2p::NetEvent>>();
         events.read(messages).any(|event| {
             matches!(
                 event,
-                p2p::Libp2pEvent::HistoryRecordStored {
+                p2p::NetEvent::HistoryRecordStored {
                     id: p2p::ZoneHistoryRecordKind::Manifest(stored),
                 } if stored == prefix
             )

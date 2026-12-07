@@ -27,7 +27,7 @@ pub fn dispatch_net_command<Payload: p2p::traits::Message>(
             let bytes_by_prefix = state.measure_history_store();
             state
                 .event_tx
-                .send(p2p::Event::Libp2p(p2p::Libp2pEvent::HistoryStoreMeasured {
+                .send(p2p::Event::Net(p2p::NetEvent::HistoryStoreMeasured {
                     bytes_by_prefix,
                 }))
                 .ok();

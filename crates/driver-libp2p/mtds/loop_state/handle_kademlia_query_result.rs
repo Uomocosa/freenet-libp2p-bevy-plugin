@@ -9,7 +9,7 @@ pub fn handle_kademlia_query_result<Payload: p2p::traits::Message>(
     let Some(event) = swarm::LoopState::<Payload>::history_event(result) else {
         return;
     };
-    state.event_tx.send(p2p::Event::Libp2p(event)).ok();
+    state.event_tx.send(p2p::Event::Net(event)).ok();
 }
 
 #[cfg(test)]
@@ -34,7 +34,7 @@ mod tests {
         };
         assert!(matches!(
             forwarded,
-            Ok(p2p::Event::Libp2p(p2p::Libp2pEvent::HistoryRecordFound {
+            Ok(p2p::Event::Net(p2p::NetEvent::HistoryRecordFound {
                 id,
                 value,
             })) if id == chunk && value == vec![1, 2, 3]
@@ -50,12 +50,12 @@ mod tests {
             kad::QueryResult::GetRecord(Err(kad::GetRecordError::Timeout { key: key.clone() }));
         let stored = kad::QueryResult::PutRecord(Ok(kad::PutRecordOk { key }));
         assert_eq!(
-            testing::libp2p_event_from_kademlia_result(&state, &mut rx, missing),
-            Some(p2p::Libp2pEvent::HistoryRecordNotFound { id: chunk.clone() })
+            testing::net_event_from_kademlia_result(&state, &mut rx, missing),
+            Some(p2p::NetEvent::HistoryRecordNotFound { id: chunk.clone() })
         );
         assert_eq!(
-            testing::libp2p_event_from_kademlia_result(&state, &mut rx, stored),
-            Some(p2p::Libp2pEvent::HistoryRecordStored { id: chunk })
+            testing::net_event_from_kademlia_result(&state, &mut rx, stored),
+            Some(p2p::NetEvent::HistoryRecordStored { id: chunk })
         );
     }
 
@@ -63,7 +63,7 @@ mod tests {
     fn test_usage_skips_non_history_keys() {
         let (state, mut rx) = testing::loop_state::<u32>().expect("swarm loop state");
         assert_eq!(
-            testing::libp2p_event_from_kademlia_result(
+            testing::net_event_from_kademlia_result(
                 &state,
                 &mut rx,
                 testing::kademlia_record_found(kad::RecordKey::new(&"zone/zone/zone-a"))

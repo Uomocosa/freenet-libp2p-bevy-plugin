@@ -1,9 +1,9 @@
-mod libp2p_event_to_input;
+mod net_event_to_input;
 mod perform;
 mod reset_after_leaving;
 mod topic_message_to_input;
 mod zone_inputs_from_entities;
-pub use libp2p_event_to_input::libp2p_event_to_input;
+pub use net_event_to_input::net_event_to_input;
 pub use perform::perform;
 pub use reset_after_leaving::reset_after_leaving;
 pub use topic_message_to_input::topic_message_to_input;

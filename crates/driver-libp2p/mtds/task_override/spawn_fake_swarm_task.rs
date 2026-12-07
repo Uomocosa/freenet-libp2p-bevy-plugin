@@ -37,7 +37,7 @@ pub fn spawn_fake_swarm_task<Payload: p2p::traits::Message>(
             return;
         }
         events
-            .send(p2p::Event::Libp2p(p2p::Libp2pEvent::Ready(
+            .send(p2p::Event::Net(p2p::NetEvent::Ready(
                 task_override.peer.clone(),
             )))
             .ok();
@@ -63,7 +63,7 @@ pub fn spawn_fake_swarm_task<Payload: p2p::traits::Message>(
                         break;
                     };
                     match frame {
-                        core_testing::FakeWireServerFrame::Libp2pEvent(event) => {
+                        core_testing::FakeWireServerFrame::NetEvent(event) => {
                             task_override.handle_server_event(&subscriptions, event, &events);
                         }
                         core_testing::FakeWireServerFrame::Extension(_) => {}

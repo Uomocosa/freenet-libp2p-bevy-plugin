@@ -34,7 +34,7 @@ pub fn add_peer_with<Payload: p2p::traits::Message>(
     };
     endpoint.enqueue(
         net.step,
-        p2p::Event::Libp2p(p2p::Libp2pEvent::Ready(endpoint.peer.clone())),
+        p2p::Event::Net(p2p::NetEvent::Ready(endpoint.peer.clone())),
     );
     net.router.router.register_peer(&endpoint.peer);
     let id = endpoint.peer.id.clone();

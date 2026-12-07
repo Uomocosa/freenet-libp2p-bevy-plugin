@@ -36,16 +36,15 @@ mod tests {
         });
         let mut endpoint =
             testing::PeerEndpoint::try_from_slot(&slot, testing::peer("a", &[])).expect("endpoint");
-        let due = p2p::Event::Libp2p(p2p::Libp2pEvent::PeerConnected(identity::PeerId::from("b")));
-        let later =
-            p2p::Event::Libp2p(p2p::Libp2pEvent::PeerConnected(identity::PeerId::from("c")));
+        let due = p2p::Event::Net(p2p::NetEvent::PeerConnected(identity::PeerId::from("b")));
+        let later = p2p::Event::Net(p2p::NetEvent::PeerConnected(identity::PeerId::from("c")));
         endpoint.enqueue(2, due);
         endpoint.enqueue(5, later);
         flush_due(&mut endpoint, 2);
         let received = p2p::traits::Link::drain(&mut endpoint.link);
         assert!(matches!(
             received.as_slice(),
-            [p2p::Event::Libp2p(p2p::Libp2pEvent::PeerConnected(peer))]
+            [p2p::Event::Net(p2p::NetEvent::PeerConnected(peer))]
                 if peer == &identity::PeerId::from("b")
         ));
         assert_eq!(endpoint.due.len(), 1);

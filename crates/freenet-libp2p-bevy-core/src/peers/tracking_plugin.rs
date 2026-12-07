@@ -8,7 +8,7 @@ pub struct TrackingPlugin;
 
 impl bevy::prelude::Plugin for TrackingPlugin {
     fn build(&self, app: &mut App) {
-        app.add_message::<p2p::Libp2pEvent>();
+        app.add_message::<p2p::NetEvent>();
         app.init_resource::<p2p::LocalPeer>();
         app.add_systems(
             Update,
@@ -40,7 +40,7 @@ mod tests {
         app.update();
         assert!(
             app.world()
-                .get_resource::<Messages<p2p::Libp2pEvent>>()
+                .get_resource::<Messages<p2p::NetEvent>>()
                 .is_some()
         );
         assert!(app.world().get_resource::<p2p::LocalPeer>().is_some());
@@ -82,11 +82,11 @@ mod tests {
                 .collect::<Vec<_>>()
         };
         app.world_mut()
-            .write_message(p2p::Libp2pEvent::PeerConnected(peer.clone()));
+            .write_message(p2p::NetEvent::PeerConnected(peer.clone()));
         app.update();
         assert_eq!(connected_ids(&mut app), vec![peer.clone()]);
         app.world_mut()
-            .write_message(p2p::Libp2pEvent::PeerDisconnected(peer));
+            .write_message(p2p::NetEvent::PeerDisconnected(peer));
         app.update();
         assert_eq!(connected_ids(&mut app), Vec::<identity::PeerId>::new());
     }
@@ -107,7 +107,7 @@ mod build_peers_plugin_tests {
         Plugin::build(&peers::TrackingPlugin, &mut app);
         assert!(
             app.world()
-                .get_resource::<Messages<p2p::Libp2pEvent>>()
+                .get_resource::<Messages<p2p::NetEvent>>()
                 .is_some()
         );
         assert!(app.world().get_resource::<p2p::LocalPeer>().is_some());

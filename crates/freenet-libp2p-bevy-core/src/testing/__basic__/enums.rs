@@ -21,7 +21,7 @@ pub enum FakeWireClientFrame {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum FakeWireServerFrame {
-    Libp2pEvent(p2p::Libp2pEvent),
+    NetEvent(p2p::NetEvent),
     Extension(Vec<u8>),
 }
 

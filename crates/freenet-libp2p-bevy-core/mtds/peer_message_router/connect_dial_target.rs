@@ -10,7 +10,7 @@ pub fn connect_dial_target(
     if peer.id == *from {
         return vec![testing::RoutedEvent {
             to: from.clone(),
-            event: p2p::Libp2pEvent::DialFailed {
+            event: p2p::NetEvent::DialFailed {
                 peer_id: peer.id,
                 reason: String::from("fake network: cannot dial self"),
             },
@@ -19,7 +19,7 @@ pub fn connect_dial_target(
     if !router.registered_peers.contains(&peer.id) {
         return vec![testing::RoutedEvent {
             to: from.clone(),
-            event: p2p::Libp2pEvent::DialFailed {
+            event: p2p::NetEvent::DialFailed {
                 peer_id: peer.id,
                 reason: String::from("fake network: unknown peer"),
             },
@@ -46,25 +46,25 @@ pub fn connect_dial_target(
     vec![
         testing::RoutedEvent {
             to: from.clone(),
-            event: p2p::Libp2pEvent::Libp2pConnectionEstablished {
+            event: p2p::NetEvent::ConnectionEstablished {
                 peer_id: target.clone(),
                 kind: p2p::ConnectionKind::Tcp,
             },
         },
         testing::RoutedEvent {
             to: from.clone(),
-            event: p2p::Libp2pEvent::PeerConnected(target.clone()),
+            event: p2p::NetEvent::PeerConnected(target.clone()),
         },
         testing::RoutedEvent {
             to: target.clone(),
-            event: p2p::Libp2pEvent::Libp2pConnectionEstablished {
+            event: p2p::NetEvent::ConnectionEstablished {
                 peer_id: from.clone(),
                 kind: p2p::ConnectionKind::Tcp,
             },
         },
         testing::RoutedEvent {
             to: target,
-            event: p2p::Libp2pEvent::PeerConnected(from.clone()),
+            event: p2p::NetEvent::PeerConnected(from.clone()),
         },
     ]
 }
@@ -88,25 +88,25 @@ mod tests {
             vec![
                 testing::RoutedEvent {
                     to: dialer.clone(),
-                    event: p2p::Libp2pEvent::Libp2pConnectionEstablished {
+                    event: p2p::NetEvent::ConnectionEstablished {
                         peer_id: target.id.clone(),
                         kind: p2p::ConnectionKind::Tcp,
                     },
                 },
                 testing::RoutedEvent {
                     to: dialer.clone(),
-                    event: p2p::Libp2pEvent::PeerConnected(target.id.clone()),
+                    event: p2p::NetEvent::PeerConnected(target.id.clone()),
                 },
                 testing::RoutedEvent {
                     to: target.id.clone(),
-                    event: p2p::Libp2pEvent::Libp2pConnectionEstablished {
+                    event: p2p::NetEvent::ConnectionEstablished {
                         peer_id: dialer.clone(),
                         kind: p2p::ConnectionKind::Tcp,
                     },
                 },
                 testing::RoutedEvent {
                     to: target.id,
-                    event: p2p::Libp2pEvent::PeerConnected(dialer.clone()),
+                    event: p2p::NetEvent::PeerConnected(dialer.clone()),
                 },
             ]
         );
@@ -122,7 +122,7 @@ mod tests {
         assert!(matches!(
             events.as_slice(),
             [testing::RoutedEvent {
-                event: p2p::Libp2pEvent::DialFailed { peer_id, .. },
+                event: p2p::NetEvent::DialFailed { peer_id, .. },
                 ..
             }] if peer_id == &ghost_id
         ));
@@ -136,7 +136,7 @@ mod tests {
         assert!(matches!(
             events.as_slice(),
             [testing::RoutedEvent {
-                event: p2p::Libp2pEvent::DialFailed { .. },
+                event: p2p::NetEvent::DialFailed { .. },
                 ..
             }]
         ));

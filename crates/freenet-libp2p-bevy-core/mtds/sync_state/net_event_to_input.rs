@@ -2,15 +2,15 @@ use crate::identity;
 use crate::p2p;
 use crate::replica_sync;
 
-pub fn libp2p_event_to_input<Replica: replica_sync::traits::ReplicatedState>(
-    event: &p2p::Libp2pEvent,
+pub fn net_event_to_input<Replica: replica_sync::traits::ReplicatedState>(
+    event: &p2p::NetEvent,
     state: &replica_sync::bevy_systems::SyncState<Replica::Op>,
     clock: &mut replica_sync::LamportClock,
     game: &identity::GameId,
     replica: &Replica,
 ) -> Option<replica_sync::state_machine::Input<Replica::Op>> {
     match event {
-        p2p::Libp2pEvent::Gossip { topic, from, data } => {
+        p2p::NetEvent::Gossip { topic, from, data } => {
             let expected = state
                 .zone
                 .as_ref()
@@ -25,16 +25,16 @@ pub fn libp2p_event_to_input<Replica: replica_sync::traits::ReplicatedState>(
                 message, from, clock, replica,
             )
         }
-        p2p::Libp2pEvent::Replica { zone, data, .. } => Some(
+        p2p::NetEvent::Replica { zone, data, .. } => Some(
             replica_sync::state_machine::Input::ReplicaReceivedFromZoneMember {
                 zone: zone.clone(),
                 data: data.clone(),
             },
         ),
-        p2p::Libp2pEvent::SnapshotMissing { .. } => {
+        p2p::NetEvent::SnapshotMissing { .. } => {
             Some(replica_sync::state_machine::Input::SnapshotMissingFromZoneMember)
         }
-        p2p::Libp2pEvent::ReplicaSyncRequestFailed { from, request } => match request {
+        p2p::NetEvent::ReplicaSyncRequestFailed { from, request } => match request {
             p2p::ReplicaRequest::Replica { .. } => Some(
                 replica_sync::state_machine::Input::RequestToZoneMemberFailed {
                     from: from.clone(),
@@ -47,23 +47,23 @@ pub fn libp2p_event_to_input<Replica: replica_sync::traits::ReplicatedState>(
                 },
             ),
         },
-        p2p::Libp2pEvent::HistoryRecordFound { id, value } => {
+        p2p::NetEvent::HistoryRecordFound { id, value } => {
             Some(replica_sync::state_machine::Input::HistoryRecordFound {
                 id: id.clone(),
                 value: value.clone(),
             })
         }
-        p2p::Libp2pEvent::HistoryRecordNotFound { id } => {
+        p2p::NetEvent::HistoryRecordNotFound { id } => {
             Some(replica_sync::state_machine::Input::HistoryRecordNotFound { id: id.clone() })
         }
-        p2p::Libp2pEvent::ReplicaSliceRequest {
+        p2p::NetEvent::ReplicaSliceRequest {
             id, zone, index, ..
         } => Some(replica_sync::state_machine::Input::ReplicaSliceRequested {
             id: *id,
             zone: zone.clone(),
             index: *index,
         }),
-        p2p::Libp2pEvent::ReplicaSlice {
+        p2p::NetEvent::ReplicaSlice {
             from,
             zone,
             index,
@@ -77,7 +77,7 @@ pub fn libp2p_event_to_input<Replica: replica_sync::traits::ReplicatedState>(
                 data: data.clone(),
             })
         }
-        p2p::Libp2pEvent::ReplicaRequest { id, zone, .. } => Some(
+        p2p::NetEvent::ReplicaRequest { id, zone, .. } => Some(
             replica_sync::state_machine::Input::ReplicaRequestedByZoneMember {
                 id: *id,
                 zone: zone.clone(),
@@ -89,7 +89,7 @@ pub fn libp2p_event_to_input<Replica: replica_sync::traits::ReplicatedState>(
 
 #[cfg(test)]
 mod tests {
-    use super::libp2p_event_to_input;
+    use super::net_event_to_input;
     use crate::identity;
     use crate::p2p;
     use crate::replica_sync;
@@ -107,17 +107,17 @@ mod tests {
         let mut clock = replica_sync::LamportClock::default();
         let game = identity::GameId::from("game");
         let replica = testing::FakeReplica::<u32, u32>::default();
-        let missing = p2p::Libp2pEvent::SnapshotMissing {
+        let missing = p2p::NetEvent::SnapshotMissing {
             from: identity::PeerId::from("peer"),
             zone,
         };
         assert!(matches!(
-            libp2p_event_to_input(&missing, &state, &mut clock, &game, &replica),
+            net_event_to_input(&missing, &state, &mut clock, &game, &replica),
             Some(replica_sync::state_machine::Input::SnapshotMissingFromZoneMember)
         ));
-        let unrelated = p2p::Libp2pEvent::HistoryRecordNotFound {
+        let unrelated = p2p::NetEvent::HistoryRecordNotFound {
             id: p2p::ZoneHistoryRecordKind::Manifest(p2p::HistoryKeyPrefix::from("prefix")),
         };
-        assert!(libp2p_event_to_input(&unrelated, &state, &mut clock, &game, &replica).is_some());
+        assert!(net_event_to_input(&unrelated, &state, &mut clock, &game, &replica).is_some());
     }
 }

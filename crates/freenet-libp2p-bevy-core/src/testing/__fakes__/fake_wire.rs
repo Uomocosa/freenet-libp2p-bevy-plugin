@@ -16,7 +16,7 @@ impl FakeWire {
     }
     pub fn server_event<Payload: p2p::traits::Message>(
         subscriptions: &p2p::ZoneSubscriptions,
-        event: p2p::Libp2pEvent,
+        event: p2p::NetEvent,
     ) -> p2p::Event<Payload> {
     }
 }

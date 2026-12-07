@@ -11,12 +11,10 @@ pub fn send_replica_sync_request<Payload: p2p::traits::Message>(
     let Ok(libp2p_id) = peer_id.parse::<libp2p::PeerId>() else {
         state
             .event_tx
-            .send(p2p::Event::Libp2p(
-                p2p::Libp2pEvent::ReplicaSyncRequestFailed {
-                    from: peer_id.clone(),
-                    request: request.engine_request(),
-                },
-            ))
+            .send(p2p::Event::Net(p2p::NetEvent::ReplicaSyncRequestFailed {
+                from: peer_id.clone(),
+                request: request.engine_request(),
+            }))
             .ok();
         return;
     };
@@ -47,10 +45,8 @@ mod tests {
             page: 0,
         };
         send_replica_sync_request(&mut state, &peer, request);
-        let Ok(p2p::Event::Libp2p(p2p::Libp2pEvent::ReplicaSyncRequestFailed {
-            from,
-            request: got,
-        })) = rx.try_recv()
+        let Ok(p2p::Event::Net(p2p::NetEvent::ReplicaSyncRequestFailed { from, request: got })) =
+            rx.try_recv()
         else {
             panic!("expected a zone sync failure");
         };

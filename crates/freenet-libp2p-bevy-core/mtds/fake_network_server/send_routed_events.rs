@@ -15,9 +15,7 @@ pub async fn send_routed_events(
         };
         for sender in senders {
             sender
-                .send(testing::FakeWireServerFrame::Libp2pEvent(
-                    event.event.clone(),
-                ))
+                .send(testing::FakeWireServerFrame::NetEvent(event.event.clone()))
                 .ok();
         }
     }
@@ -46,7 +44,7 @@ mod tests {
                 &shared,
                 vec![testing::RoutedEvent {
                     to: peer.clone(),
-                    event: p2p::Libp2pEvent::PeerConnected(peer.clone()),
+                    event: p2p::NetEvent::PeerConnected(peer.clone()),
                 }],
             )
             .await;
@@ -54,8 +52,8 @@ mod tests {
         };
         assert_eq!(
             routed,
-            Ok(testing::FakeWireServerFrame::Libp2pEvent(
-                p2p::Libp2pEvent::PeerConnected(peer)
+            Ok(testing::FakeWireServerFrame::NetEvent(
+                p2p::NetEvent::PeerConnected(peer)
             ))
         );
     }

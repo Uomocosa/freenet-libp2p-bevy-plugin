@@ -2,9 +2,9 @@ use crate::p2p;
 
 pub fn server_event<Payload: p2p::traits::Message>(
     subscriptions: &p2p::ZoneSubscriptions,
-    event: p2p::Libp2pEvent,
+    event: p2p::NetEvent,
 ) -> p2p::Event<Payload> {
-    if let p2p::Libp2pEvent::Gossip { topic, from, data } = event {
+    if let p2p::NetEvent::Gossip { topic, from, data } = event {
         if let Some(zone) = subscriptions.zone(&topic) {
             match bincode::deserialize::<Payload>(&data) {
                 Ok(payload) => p2p::Event::ZoneMessage {
@@ -15,10 +15,10 @@ pub fn server_event<Payload: p2p::traits::Message>(
                 Err(error) => p2p::Event::Error(format!("zone payload decode failed: {error}")),
             }
         } else {
-            p2p::Event::Libp2p(p2p::Libp2pEvent::Gossip { topic, from, data })
+            p2p::Event::Net(p2p::NetEvent::Gossip { topic, from, data })
         }
     } else {
-        p2p::Event::Libp2p(event)
+        p2p::Event::Net(event)
     }
 }
 
@@ -38,7 +38,7 @@ mod tests {
         let topic = identity::Topic::from_zone(&game, &zone);
         let event = server_event::<testing::DummyMessage>(
             &subscriptions,
-            p2p::Libp2pEvent::Gossip {
+            p2p::NetEvent::Gossip {
                 topic,
                 from: identity::PeerId::from("a"),
                 data: bincode::serialize(&testing::DummyMessage(7)).expect("encode"),

@@ -5,7 +5,7 @@ use freenet_libp2p_bevy_core::testing as core_testing;
 pub fn handle_server_event<Payload: p2p::traits::Message>(
     task: &swarm::TaskOverride<Payload>,
     subscriptions: &p2p::ZoneSubscriptions,
-    event: p2p::Libp2pEvent,
+    event: p2p::NetEvent,
     events: &tokio::sync::mpsc::UnboundedSender<p2p::Event<Payload>>,
 ) {
     let _ = task.orchestrator_port;
@@ -36,14 +36,14 @@ mod tests {
             handle_server_event(
                 &task,
                 &p2p::ZoneSubscriptions::new(identity::GameId::from("game")),
-                p2p::Libp2pEvent::PeerConnected(identity::PeerId::from("peer")),
+                p2p::NetEvent::PeerConnected(identity::PeerId::from("peer")),
                 &event_tx,
             );
             event_rx.try_recv()
         };
         assert!(matches!(
             forwarded,
-            Ok(p2p::Event::Libp2p(p2p::Libp2pEvent::PeerConnected(_)))
+            Ok(p2p::Event::Net(p2p::NetEvent::PeerConnected(_)))
         ));
     }
 }

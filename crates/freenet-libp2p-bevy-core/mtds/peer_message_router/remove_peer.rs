@@ -17,7 +17,7 @@ pub fn remove_peer(
         }
         events.push(testing::RoutedEvent {
             to: other,
-            event: p2p::Libp2pEvent::PeerDisconnected(peer.clone()),
+            event: p2p::NetEvent::PeerDisconnected(peer.clone()),
         });
     }
     router.subscribed_topics.remove(peer);
@@ -53,7 +53,7 @@ mod tests {
             events,
             vec![testing::RoutedEvent {
                 to: dialer.clone(),
-                event: p2p::Libp2pEvent::PeerDisconnected(target.clone()),
+                event: p2p::NetEvent::PeerDisconnected(target.clone()),
             }]
         );
         let events = router.route(
@@ -66,7 +66,7 @@ mod tests {
         assert!(matches!(
             events.as_slice(),
             [testing::RoutedEvent {
-                event: p2p::Libp2pEvent::DialFailed { .. },
+                event: p2p::NetEvent::DialFailed { .. },
                 ..
             }]
         ));

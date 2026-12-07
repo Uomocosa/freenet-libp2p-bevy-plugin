@@ -4,9 +4,9 @@ use bevy::prelude::{App, Messages};
 use crate::p2p;
 
 #[must_use]
-pub fn libp2p_event_cursor(app: &App) -> MessageCursor<p2p::Libp2pEvent> {
+pub fn net_event_cursor(app: &App) -> MessageCursor<p2p::NetEvent> {
     app.world()
-        .resource::<Messages<p2p::Libp2pEvent>>()
+        .resource::<Messages<p2p::NetEvent>>()
         .get_cursor()
 }
 
@@ -17,14 +17,14 @@ mod tests {
     use crate::p2p;
     use crate::testing;
 
-    use super::libp2p_event_cursor;
+    use super::net_event_cursor;
 
     #[test]
     fn test_usage() {
         let mut app = testing::TestApp::new();
-        app.add_message::<p2p::Libp2pEvent>();
-        let mut cursor = libp2p_event_cursor(&app);
-        let messages = app.world().resource::<Messages<p2p::Libp2pEvent>>();
+        app.add_message::<p2p::NetEvent>();
+        let mut cursor = net_event_cursor(&app);
+        let messages = app.world().resource::<Messages<p2p::NetEvent>>();
         assert!(cursor.read(messages).next().is_none());
     }
 }

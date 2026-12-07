@@ -9,7 +9,7 @@ pub struct NetPeer<Payload: p2p::traits::Message> {
 }
 
 impl<Payload: p2p::traits::Message> NetPeer<Payload> {
-    pub fn receive(&mut self, at_step: u64, event: p2p::Libp2pEvent) {
+    pub fn receive(&mut self, at_step: u64, event: p2p::NetEvent) {
         let event = testing::FakeWire::server_event::<Payload>(&self.endpoint.zones, event);
         self.endpoint.enqueue(at_step, event);
     }
@@ -43,10 +43,7 @@ mod tests {
             app: app.into(),
             endpoint,
         };
-        peer.receive(
-            0,
-            p2p::Libp2pEvent::PeerConnected(identity::PeerId::from("b")),
-        );
+        peer.receive(0, p2p::NetEvent::PeerConnected(identity::PeerId::from("b")));
         peer.flush_and_update(0);
         let pending = peer
             .app
@@ -54,7 +51,7 @@ mod tests {
             .resource::<p2p::PendingEvents<testing::DummyMessage>>();
         assert!(matches!(
             pending.as_slice(),
-            [p2p::Event::Libp2p(p2p::Libp2pEvent::PeerConnected(_))]
+            [p2p::Event::Net(p2p::NetEvent::PeerConnected(_))]
         ));
     }
 }
