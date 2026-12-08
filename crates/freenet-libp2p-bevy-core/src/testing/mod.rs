@@ -7,9 +7,6 @@ mod basic;
 #[path = "__fakes__/mod.rs"]
 pub mod fakes;
 
-#[path = "__fakes__/sim/mod.rs"]
-pub mod sim;
-
 #[path = "__fixtures__/mod.rs"]
 pub mod fixtures;
 
@@ -32,18 +29,12 @@ pub use app::e2e_driver_plugin::E2EDriverPlugin;
 pub use app::friends_app_with_book::friends_app_with_book;
 pub use app::join_player::join_player;
 pub use app::publish_zone_message::publish_zone_message;
-pub use app::sim_log_players::sim_log_players;
-pub use app::sim_player_pair::sim_player_pair;
-pub use app::sim_spectator_pair::sim_spectator_pair;
-pub use app::sim_spectator_trio::sim_spectator_trio;
-pub use app::sim_stream_and_preview::sim_stream_and_preview;
 pub use app::spawn_joined_zone::spawn_joined_zone;
 pub use app::spectate::spectate;
 pub use app::stop_spectating::stop_spectating;
 pub use app::sync_app_with_capture::sync_app_with_capture;
 pub use app::test_app::TestApp;
 pub use app::wait_connected_to_all::wait_connected_to_all;
-pub use app::wait_for_sim_history::wait_for_sim_history;
 
 pub use basic::enums::{
     FakeWireClientFrame, FakeWireServerFrame, KeyStep, KeyStepError, PointerStep, SyntheticInput,
@@ -52,8 +43,9 @@ pub use basic::messages::E2EExtensionEffect;
 pub use basic::newtypes::{EscapePresses, Millis, PointerSpeed, RepeatCount, TypedText};
 pub use basic::structs::{
     CursorTarget, DirectDialBookEntry, DirectDialStatus, FanOut, KeyEvent, Node, PointerPath,
-    RoutedEvent, Seen, SimLogPlayers,
+    RoutedEvent, Seen,
 };
+pub use fakes::capture_driver::CaptureDriver;
 pub use fakes::capture_link::CaptureLink;
 pub use fakes::captured_outputs::CapturedOutputs;
 pub use fakes::direct_dial_e2e_methods::DirectDialE2EMethods;
@@ -69,7 +61,6 @@ pub use fakes::peer_message_router::PeerMessageRouter;
 pub use fakes::probe::Probe;
 pub use fakes::stub_board::StubBoard;
 pub use fakes::synthetic_input_queue::SyntheticInputQueue;
-pub use sim::{Driver, EndpointSlot, LinkTable, NetworkLink, PeerEndpoint, Router};
 
 pub use fixtures::DummyMessage;
 pub use fixtures::FREENET_NODE_STARTED;

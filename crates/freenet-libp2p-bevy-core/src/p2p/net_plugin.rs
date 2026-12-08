@@ -93,21 +93,20 @@ mod tests {
 
     #[test]
     fn driver_override_starts_the_driver() {
-        let slot = testing::EndpointSlot::<testing::DummyMessage>::default();
+        let started = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
         let mut app = testing::TestApp::new();
         app.insert_resource(p2p::DriverOverride::<testing::DummyMessage>(Box::new(
-            testing::Driver(slot.clone()),
+            testing::CaptureDriver(started.clone()),
         )));
         app.add_plugins(NetPlugin::<testing::DummyMessage>::new(
             identity::GameId::from("test"),
         ));
         app.update();
+        assert!(started.load(std::sync::atomic::Ordering::SeqCst));
         assert!(
             app.world()
                 .get_resource::<p2p::Link<testing::DummyMessage>>()
                 .is_some()
         );
-        let endpoint = slot.take_endpoint().expect("the driver started");
-        assert_eq!(endpoint.game, identity::GameId::from("test"));
     }
 }

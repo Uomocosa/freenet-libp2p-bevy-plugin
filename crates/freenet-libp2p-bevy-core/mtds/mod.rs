@@ -26,15 +26,11 @@ pub mod history_bootstrap;
 pub mod joint_seed;
 #[cfg(all(feature = "testing", feature = "e2e-harness"))]
 pub mod keys_builder;
-#[cfg(feature = "testing")]
-pub mod link;
 #[cfg(all(feature = "testing", feature = "e2e-harness"))]
 pub mod local_checkpoint_board;
 #[cfg(all(feature = "testing", feature = "e2e-harness"))]
 pub mod log_file;
 pub mod machine;
-#[cfg(feature = "testing")]
-pub mod net;
 #[cfg(feature = "testing")]
 pub mod network;
 #[cfg(feature = "testing")]
@@ -46,16 +42,12 @@ pub mod orchestrator_shared;
 pub mod peer;
 pub mod peer_book;
 #[cfg(feature = "testing")]
-pub mod peer_endpoint;
-#[cfg(feature = "testing")]
 pub mod peer_message_router;
 #[cfg(all(feature = "testing", feature = "e2e-harness"))]
 pub mod polling;
 #[cfg(feature = "ui")]
 pub mod popup_placement;
 pub mod replica_state;
-#[cfg(feature = "testing")]
-pub mod router;
 #[cfg(all(feature = "testing", feature = "e2e-harness"))]
 pub mod run_recording;
 #[cfg(all(feature = "testing", feature = "e2e-harness"))]
