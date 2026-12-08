@@ -9,7 +9,7 @@ pub fn discovery_app_with_swarm() -> App {
     let mut app = App::new();
     app.add_plugins(MinimalPlugins);
     app.insert_resource(p2p::Link::<u8>(Box::new(
-        freenet_libp2p_bevy_core::testing::sim::Link::default(),
+        freenet_libp2p_bevy_core::testing::CaptureLink::default(),
     )));
     let frozen = time::UnixTime::from_secs(2_000_000_000);
     app.insert_resource(Now(frozen));

@@ -54,6 +54,7 @@ pub use basic::structs::{
     CursorTarget, DirectDialBookEntry, DirectDialStatus, FanOut, KeyEvent, Node, PointerPath,
     RoutedEvent, Seen, SimLogPlayers,
 };
+pub use fakes::capture_link::CaptureLink;
 pub use fakes::captured_outputs::CapturedOutputs;
 pub use fakes::direct_dial_e2e_methods::DirectDialE2EMethods;
 pub use fakes::fake_machine_state::FakeMachineState;

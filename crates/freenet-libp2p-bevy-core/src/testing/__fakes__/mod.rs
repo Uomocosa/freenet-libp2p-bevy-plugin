@@ -1,3 +1,4 @@
+pub mod capture_link;
 pub mod captured_outputs;
 pub mod direct_dial_e2e_methods;
 pub mod fake_machine_state;

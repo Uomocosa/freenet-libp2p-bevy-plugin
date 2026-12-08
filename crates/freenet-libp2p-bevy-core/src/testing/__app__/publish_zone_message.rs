@@ -23,7 +23,7 @@ mod tests {
     #[test]
     fn test_usage() {
         let mut app = testing::TestApp::new();
-        let mut link = testing::sim::Link::<u8>::default();
+        let mut link = testing::CaptureLink::<u8>::default();
         app.insert_resource(p2p::Link::<u8>(Box::new(link.clone())));
         let topic = identity::Topic::from("topic");
         publish_zone_message(&mut app, &topic, &[7]);
