@@ -15,6 +15,8 @@ pub mod drive_esc_closes_leave_prompt;
 pub mod drive_esc_menu_open_and_close;
 #[cfg(feature = "ui")]
 pub mod drive_friends_press_beat;
+pub mod freenet_outbox;
+pub mod freenet_seam;
 #[cfg(feature = "ui")]
 pub mod friends_ui_app;
 #[cfg(feature = "e2e-harness")]

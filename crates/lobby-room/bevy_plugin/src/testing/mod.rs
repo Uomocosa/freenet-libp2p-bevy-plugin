@@ -29,6 +29,8 @@ pub use app::clear_room_targets::clear_room_targets;
 pub use app::default_ui_app::default_ui_app;
 pub use app::despawn_spectated::despawn_spectated;
 pub use app::discovery_app_with_swarm::discovery_app_with_swarm;
+pub use app::freenet_outbox::FreenetOutbox;
+pub use app::freenet_seam::FreenetSeam;
 #[cfg(feature = "ui")]
 pub use app::friends_ui_app::friends_ui_app;
 #[cfg(feature = "ui")]

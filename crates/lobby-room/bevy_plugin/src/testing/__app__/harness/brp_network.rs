@@ -52,6 +52,7 @@ impl BrpNetwork {
             testing::Network::Mainnet => "mainnet",
             testing::Network::LocalGateways => "local-gateways",
             testing::Network::DirectDial => "direct-dial",
+            testing::Network::Local => "local",
         }
     }
 }
@@ -86,5 +87,7 @@ mod tests {
                 .clip_path()
                 .ends_with("e2e-probe.mp4")
         );
+        let local = testing::brp_network(testing::Network::Local, "brp-1", "/tmp/brp-test");
+        assert_eq!(local.network_arg(), "local");
     }
 }

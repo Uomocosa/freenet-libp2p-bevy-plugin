@@ -115,6 +115,7 @@ mod tests {
                     id: identity::PeerId::from("peer"),
                     addrs: Vec::new(),
                 },
+                is_freenet_seam: false,
             },
             discovery::LobbyTaskChannels {
                 heartbeat_targets: target_rx,
@@ -144,6 +145,7 @@ mod tests {
                     id: identity::PeerId::from("peer"),
                     addrs: Vec::new(),
                 },
+                is_freenet_seam: false,
             },
             discovery::LobbyTaskChannels {
                 heartbeat_targets: target_rx,

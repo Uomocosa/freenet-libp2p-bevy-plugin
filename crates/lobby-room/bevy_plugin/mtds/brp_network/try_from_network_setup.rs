@@ -57,15 +57,17 @@ pub async fn try_from_network_setup(
             "local-gateways is not implemented: NetworkArgs::validate rejects it, so no peer can start; use fake or mainnet"
                 .to_string(),
         ),
-        testing::Network::DirectDial => Ok(testing::harness::BrpNetwork {
-            network,
-            token: format!("brp-{}", core_harness::UnixNanos::now()),
-            deadlines,
-            run_dir,
-            display,
-            orchestrator: None,
-            _helper_nodes: Vec::new(),
-        }),
+        testing::Network::DirectDial | testing::Network::Local => {
+            Ok(testing::harness::BrpNetwork {
+                network,
+                token: format!("brp-{}", core_harness::UnixNanos::now()),
+                deadlines,
+                run_dir,
+                display,
+                orchestrator: None,
+                _helper_nodes: Vec::new(),
+            })
+        }
     }
 }
 

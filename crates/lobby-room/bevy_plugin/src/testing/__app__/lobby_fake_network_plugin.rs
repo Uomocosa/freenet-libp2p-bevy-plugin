@@ -37,6 +37,7 @@ impl Plugin for LobbyFakeNetworkPlugin {
                 app.insert_resource(discovery::LobbyTaskOverride {
                     orchestrator_port: None,
                     peer: self.peer.clone(),
+                    is_freenet_seam: false,
                 });
             }
             testing::Network::Fake => {
@@ -46,6 +47,14 @@ impl Plugin for LobbyFakeNetworkPlugin {
                 app.insert_resource(discovery::LobbyTaskOverride {
                     orchestrator_port: Some(port),
                     peer: self.peer.clone(),
+                    is_freenet_seam: false,
+                });
+            }
+            testing::Network::Local => {
+                app.insert_resource(discovery::LobbyTaskOverride {
+                    orchestrator_port: None,
+                    peer: self.peer.clone(),
+                    is_freenet_seam: true,
                 });
             }
         }
@@ -87,5 +96,19 @@ mod tests {
                 .get_resource::<discovery::LobbyTaskOverride>()
                 .is_none()
         );
+    }
+
+    #[test]
+    fn building_the_plugin_for_local_inserts_a_freenet_seam_override() {
+        let args = testing::NetworkArgs {
+            network: testing::Network::Local,
+            orchestrator_port: None,
+        };
+        let plugin = testing::FakeNetworkPlugin::<u8>::from(&args);
+        let mut app = bevy::prelude::App::new();
+        app.add_plugins(super::LobbyFakeNetworkPlugin::new(&plugin));
+        let task_override = app.world().resource::<discovery::LobbyTaskOverride>();
+        assert!(task_override.is_freenet_seam);
+        assert_eq!(task_override.orchestrator_port, None);
     }
 }

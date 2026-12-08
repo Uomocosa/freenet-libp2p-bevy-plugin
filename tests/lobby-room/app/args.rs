@@ -67,7 +67,10 @@ impl Args {
             unfocused_mode: UpdateMode::Continuous,
         });
         let ring = RingPeers::new();
-        if matches!(self.network.network, testing::Network::Fake) {
+        if matches!(
+            self.network.network,
+            testing::Network::Fake | testing::Network::Local
+        ) {
             ring.set(1);
         } else {
             spawn_ring_poller(ws_port, ring.clone());

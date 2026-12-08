@@ -24,7 +24,9 @@ impl<Payload: p2p::traits::Message> Plugin for FakeNetworkPlugin<Payload> {
     fn build(&self, app: &mut App) {
         app.add_message::<core_testing::E2EExtensionEffect>();
         match self.network {
-            core_testing::Network::Mainnet | core_testing::Network::DirectDial => {}
+            core_testing::Network::Mainnet
+            | core_testing::Network::DirectDial
+            | core_testing::Network::Local => {}
             core_testing::Network::LocalGateways => {
                 tracing::error!(target: "testing", "local-gateways network is not implemented yet");
             }

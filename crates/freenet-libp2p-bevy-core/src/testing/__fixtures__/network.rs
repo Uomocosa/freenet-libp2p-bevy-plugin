@@ -7,6 +7,7 @@ pub enum Network {
     LocalGateways,
     DirectDial,
     Fake,
+    Local,
 }
 
 #[atomic_delegates]
@@ -46,11 +47,16 @@ mod tests {
             Network::from_str("fake", false).expect("fake"),
             Network::Fake
         );
+        assert_eq!(
+            Network::from_str("local", false).expect("local"),
+            Network::Local
+        );
         if Network::from_env() == Network::Fake {
             assert!(Network::from_env().require_real("probe").is_err());
         } else {
             assert!(Network::from_env().require_real("probe").is_ok());
         }
         assert!(Network::Mainnet.require_real("probe").is_ok());
+        assert!(Network::Local.require_real("probe").is_ok());
     }
 }

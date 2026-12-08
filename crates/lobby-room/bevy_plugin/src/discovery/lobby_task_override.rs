@@ -8,6 +8,7 @@ use crate::identity;
 pub struct LobbyTaskOverride {
     pub orchestrator_port: Option<u16>,
     pub peer: identity::Peer,
+    pub is_freenet_seam: bool,
 }
 
 #[atomic_delegates]
@@ -33,7 +34,9 @@ mod tests {
                 id: identity::PeerId::from("peer"),
                 addrs: Vec::new(),
             },
+            is_freenet_seam: false,
         };
         assert_eq!(task_override.orchestrator_port, Some(4001));
+        assert!(!task_override.is_freenet_seam);
     }
 }

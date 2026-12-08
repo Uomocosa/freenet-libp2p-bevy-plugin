@@ -11,7 +11,7 @@ pub struct Deadlines(pub f64);
 impl From<testing::Network> for Deadlines {
     fn from(network: testing::Network) -> Self {
         let default = match network {
-            testing::Network::Fake => 1.0,
+            testing::Network::Fake | testing::Network::Local => 1.0,
             testing::Network::Mainnet
             | testing::Network::LocalGateways
             | testing::Network::DirectDial => testing::harness::REAL_NETWORK_MULTIPLIER,
@@ -51,5 +51,9 @@ mod tests {
         let scaled = real.lobby();
         assert!(scaled >= Duration::from_secs(400));
         assert!(Deadlines::from(testing::Network::Fake).action() <= Duration::from_secs(60) * 2);
+        assert_eq!(
+            Deadlines::from(testing::Network::Local).action(),
+            Deadlines::from(testing::Network::Fake).action()
+        );
     }
 }

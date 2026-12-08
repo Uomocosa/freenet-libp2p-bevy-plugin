@@ -9,6 +9,8 @@ pub fn e2e_methods_register(
     remote
         .with_method_main("lobby/status", testing::bevy_systems::lobby_status)
         .with_method_main("lobby/locate", testing::bevy_systems::lobby_locate)
+        .with_method_main("freenet/outbox", testing::bevy_systems::freenet_outbox)
+        .with_method_main("freenet/deliver", testing::bevy_systems::freenet_deliver)
 }
 
 #[cfg(test)]
@@ -29,5 +31,7 @@ mod tests {
         };
         assert!(registered.contains(&String::from("lobby/status")));
         assert!(registered.contains(&String::from("lobby/locate")));
+        assert!(registered.contains(&String::from("freenet/outbox")));
+        assert!(registered.contains(&String::from("freenet/deliver")));
     }
 }

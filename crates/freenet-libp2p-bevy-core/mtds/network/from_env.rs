@@ -6,7 +6,8 @@ pub fn from_env() -> testing::Network {
     let trimmed = raw.trim().to_ascii_lowercase();
     match trimmed.as_str() {
         "mainnet" => testing::Network::Mainnet,
-        "local-gateways" | "local_gateways" | "local" => testing::Network::LocalGateways,
+        "local-gateways" | "local_gateways" => testing::Network::LocalGateways,
+        "local" => testing::Network::Local,
         "direct-dial" | "direct_dial" | "direct" => testing::Network::DirectDial,
         _ => testing::Network::Fake,
     }
@@ -26,6 +27,7 @@ mod tests {
                 | testing::Network::Mainnet
                 | testing::Network::LocalGateways
                 | testing::Network::DirectDial
+                | testing::Network::Local
         ));
         assert_eq!(from_env(), testing::Network::from_env());
     }
