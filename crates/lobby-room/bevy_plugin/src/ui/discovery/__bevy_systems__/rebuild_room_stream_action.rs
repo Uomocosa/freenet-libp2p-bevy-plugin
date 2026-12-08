@@ -17,7 +17,7 @@ pub fn rebuild_room_stream_action(
     rows: Option<Res<core_discovery::LobbyRows>>,
     mut commands: Commands,
     action_slot: Option<Single<Entity, With<RoomStreamActionSlot>>>,
-    mut shown: Local<Option<(core_discovery::RoomName, bool)>>,
+    mut shown: Local<Option<(Entity, core_discovery::RoomName, bool)>>,
 ) {
     let Some(action_slot) = action_slot else {
         return;
@@ -48,13 +48,14 @@ pub fn rebuild_room_stream_action(
         stage = "spawning action",
         "room stream action"
     );
-    let wanted = (name.clone(), is_full);
+    let slot = action_slot.into_inner();
+    let wanted = (slot, name.clone(), is_full);
     if shown.as_ref() == Some(&wanted) {
         return;
     }
     *shown = Some(wanted);
     commands
-        .entity(action_slot.into_inner())
+        .entity(slot)
         .despawn_related::<Children>()
         .with_children(|slot| {
             if is_full {

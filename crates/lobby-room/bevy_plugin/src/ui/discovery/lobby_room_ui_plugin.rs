@@ -153,6 +153,59 @@ mod tests {
     use freenet_libp2p_bevy_core::time;
 
     #[test]
+    fn a_rebuilt_action_slot_is_refilled_with_the_join_button() {
+        let join_button_under = |app: &App, slot: Entity| {
+            let children: Vec<Entity> = app
+                .world()
+                .get::<Children>(slot)
+                .map(|children| children.iter().collect())
+                .unwrap_or_default();
+            children.iter().any(|child| {
+                app.world()
+                    .get::<ui::discovery::EnterRoomButton>(*child)
+                    .is_some()
+            })
+        };
+
+        let mut app = App::new();
+        app.insert_resource(ui::discovery::StreamedRoom(Some(
+            core_discovery::RoomName::from("alpha"),
+        )));
+        app.insert_resource(core_discovery::LobbyRows(vec![core_discovery::LobbyRow {
+            name: core_discovery::RoomName::from("alpha"),
+            occupants: 1,
+            room_size: core_discovery::RoomSize::try_from(4).expect("4"),
+            occupancy: core_discovery::RoomOccupancy::HasSpace,
+            friends: 0,
+        }]));
+        app.add_systems(
+            Update,
+            ui::discovery::bevy_systems::rebuild_room_stream_action,
+        );
+
+        let first = app
+            .world_mut()
+            .spawn(ui::discovery::RoomStreamActionSlot)
+            .id();
+        app.update();
+        assert!(
+            join_button_under(&app, first),
+            "first slot has a join button"
+        );
+
+        app.world_mut().entity_mut(first).despawn();
+        let second = app
+            .world_mut()
+            .spawn(ui::discovery::RoomStreamActionSlot)
+            .id();
+        app.update();
+        assert!(
+            join_button_under(&app, second),
+            "a rebuilt slot gets its own join button"
+        );
+    }
+
+    #[test]
     fn the_preview_shows_the_friend_names_on_pill_hover() {
         let mut app = App::new();
         app.add_plugins((MinimalPlugins, StatesPlugin));
