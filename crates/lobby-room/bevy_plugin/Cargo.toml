@@ -39,6 +39,7 @@ derive_more = { workspace = true, features = ["deref", "deref_mut", "display", "
 bincode.workspace = true
 serde.workspace = true
 serde_json = { workspace = true, optional = true }
+lobby_contract = { workspace = true, optional = true }
 thiserror.workspace = true
 tokio = { workspace = true, features = ["rt", "sync", "macros", "rt-multi-thread", "time", "io-util", "net"] }
 libp2p = { workspace = true, features = ["tokio", "quic", "tcp", "noise", "yamux", "dns", "identify", "ping", "relay", "dcutr", "request-response", "kad", "gossipsub", "mdns", "macros"] }
@@ -50,7 +51,7 @@ http.workspace = true
 
 [features]
 ui = ["bevy/2d", "bevy/ui", "bevy/keyboard", "bevy/system_clipboard", "freenet-libp2p-bevy-core/ui"]
-e2e-harness = ["testing", "ui", "freenet-libp2p-bevy-core/e2e-harness", "freenet-libp2p-bevy-core/embedded-node"]
+e2e-harness = ["testing", "ui", "freenet-libp2p-bevy-core/e2e-harness", "freenet-libp2p-bevy-core/embedded-node", "dep:lobby_contract"]
 testing = ["freenet-libp2p-bevy-core/testing", "driver-libp2p/testing", "dep:serde_json"]
 
 [dev-dependencies]

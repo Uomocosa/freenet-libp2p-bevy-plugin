@@ -14,6 +14,9 @@ pub struct BrpNetwork {
     pub(crate) display: Option<core_harness::E2EDisplay>,
     pub(crate) orchestrator: Option<testing::FakeNetworkServer>,
     pub(crate) _helper_nodes: Vec<freenet_node::NodeDir>,
+    pub freenet: Option<testing::harness::FakeFreenet>,
+    pub(crate) _freenet_pump: Option<testing::harness::FakeFreenetPumpGuard>,
+    pub(crate) _peer_port_sink_guard: Option<testing::harness::PeerPortSinkGuard>,
 }
 
 impl BrpNetwork {

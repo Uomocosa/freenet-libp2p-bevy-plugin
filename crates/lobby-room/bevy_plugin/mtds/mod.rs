@@ -7,6 +7,8 @@ pub mod discovery_state;
 pub mod esc_menu_panel;
 #[cfg(feature = "ui")]
 pub mod esc_menu_state;
+#[cfg(all(feature = "testing", feature = "e2e-harness"))]
+pub mod fake_freenet;
 #[cfg(feature = "ui")]
 pub mod friends_drawer_state;
 pub mod heartbeat_target;

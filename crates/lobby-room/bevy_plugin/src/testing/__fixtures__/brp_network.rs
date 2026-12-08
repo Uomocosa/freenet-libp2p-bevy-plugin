@@ -18,6 +18,9 @@ pub fn brp_network(
         display: None,
         orchestrator: None,
         _helper_nodes: Vec::new(),
+        freenet: None,
+        _freenet_pump: None,
+        _peer_port_sink_guard: None,
     }
 }
 

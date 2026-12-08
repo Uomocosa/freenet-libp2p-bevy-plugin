@@ -34,6 +34,9 @@ pub use log_file::LogFile;
 mod peer;
 pub use peer::Peer;
 
+mod peer_port_sink;
+pub use peer_port_sink::PeerPortSink;
+
 mod polling;
 pub use polling::Polling;
 

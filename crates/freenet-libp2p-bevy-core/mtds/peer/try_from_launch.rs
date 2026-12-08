@@ -43,6 +43,7 @@ pub async fn try_from_launch(
         _log_dir: log_dir,
     };
     peer.await_brp().await?;
+    testing::harness::PeerPortSink::publish(port);
     Ok(peer)
 }
 

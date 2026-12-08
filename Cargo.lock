@@ -4299,6 +4299,7 @@ dependencies = [
  "lele-bevy-preview",
  "lele-bevy-state-machine",
  "libp2p",
+ "lobby_contract",
  "lobby_room_shared_types",
  "serde",
  "serde_json",
