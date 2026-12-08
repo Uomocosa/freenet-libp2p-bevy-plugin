@@ -1,5 +1,21 @@
 # Tests
 
+## Test tiers
+
+Source of truth: [`.opencode/skills/p2p-testing/SKILL.md`](../.opencode/skills/p2p-testing/SKILL.md) (principle, tier rules, how to write each kind).
+
+| tier | what it tests | upstream way we copy | where / helper | run |
+|---|---|---|---|---|
+| 1 reducer | state machines, op_log, commit-reveal, merge functions | plain unit tests | colocated `#[cfg(test)]`, injected `Now` | `just tp <pkg> <name>` |
+| 2a driver wire | our `#[derive(NetworkBehaviour)]` Behaviour, codecs, page sizes, Kademlia config | `libp2p-swarm-test` (libp2p's own crate) | tests in `crates/driver-libp2p/src/swarm/*.rs` | `just tp driver-libp2p <name>` |
+| 2b engine scenario | N Bevy apps + real `P2PPlugin` talking: sync, partition/heal, spectators, convergence | none upstream (libp2p has no engine); built on libp2p `MemoryTransport` | `driver_libp2p::testing::Swarms`, `log_players`, `spectator_pair`… ; scenario = `pub fn x(mode) -> Result<(), String>` in `src/testing/__app__/`, 1-line tokio test in `src/plugin/p2p_plugin.rs` | `just tp driver-libp2p <name>` |
+| 3 contract | `LobbyContract` CRDT laws | River `common/tests/*merge_law*` (native, no wasm) | `freenet-contract-harness` | `just freenet-harness` |
+| 4 e2e `local` | real windows via BRP, real libp2p on loopback, freenet faked at OUR seam (`FakeFreenet` merges with the real `LobbyContract`) | River `no-sync` + `example-data` | `tests/{starboard,lobby-room}/*.rs`, `#[case::local(Network::Local)]` | `just e2e [pattern]` |
+| 5 e2e real | public freenet; later cross-OS and `freenet-test-network` | River `cli/tests` (real nodes) | `#[ignore] #[case::mainnet(Network::Mainnet)]` | `just e2e-mainnet [pattern]` |
+
+Accepted gap (same as River): in `local`, the lobby task's own freenet client code (`freenet::Client`, `fetch_or_deploy`,
+resubscribe, reconnect) never runs; only `mainnet` covers it.
+
 ## The e2e suite: BRP tests
 
 The e2e suite lives in two workspace packages: `tests/lobby-room/`
@@ -8,15 +24,10 @@ The e2e suite lives in two workspace packages: `tests/lobby-room/`
 through the Bevy Remote Protocol (BRP), so the test sees what a player sees.
 The lobby package also holds the `freenet_harness` and `contract_wire` targets.
 
-The old script-based scenarios (`starboard_*`, `lobby_room_*`, `friends_reconnect`,
-`direct_dial`, `known_peers`, `freenet_relaunch`, the `e2e-ring*` and
-`e2e-relaunch*` loops, and `ring-stats`) were deleted in F7a. `e2e-cross.yml` is
-disabled until it is rebuilt on the BRP harness.
-
 Networks are selected by the rstest case, not an env var:
 
 - **local** (`just e2e`, default): real libp2p peers plus the in-process
-  FakeFreenet seam (lobby/rooms). Fast, for reviewing the UI and exercising the
+  `FakeFreenet` seam (lobby/rooms). Fast, for reviewing the UI and exercising the
   real stack without a real freenet node.
 - **direct-dial** (`case::local(Network::DirectDial)`, also run by `just e2e`):
   real libp2p peers that dial known addresses on purpose and ignore the lobby

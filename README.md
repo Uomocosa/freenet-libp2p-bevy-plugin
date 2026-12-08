@@ -62,6 +62,10 @@ Defaults are tuned for small rooms (≤8 peers): 100 ms heartbeat, `mesh_n_low`
 
 Depend on just `vocabulary` for the shared domain words and wire types, or on the whole `freenet-libp2p-bevy-plugin` facade for the plugin.
 
+## Testing
+
+Test tiers (reducer -> real-swarm scenario -> contract harness -> e2e local/mainnet) are documented in [`tests/README.md`](tests/README.md) and the [`p2p-testing` skill](.opencode/skills/p2p-testing/SKILL.md). Use `just test` for the fast suite and `just e2e` / `just e2e-mainnet` for BRP stories.
+
 ## Dependencies and releases
 
 This crate depends on three sibling repositories at release tags
