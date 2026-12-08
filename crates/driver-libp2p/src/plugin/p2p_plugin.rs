@@ -314,7 +314,6 @@ mod build_plugin_tests {
     use crate::plugin;
     use freenet_libp2p_bevy_core::p2p;
 
-    use crate::swarm;
     use freenet_libp2p_bevy_core::testing;
 
     #[tokio::test]
@@ -336,33 +335,6 @@ mod build_plugin_tests {
         assert!(
             app.world()
                 .get_resource::<p2p::Link<testing::DummyMessage>>()
-                .is_some()
-        );
-    }
-
-    #[cfg(feature = "testing")]
-    #[tokio::test]
-    async fn driver_override_routes_to_the_fake_swarm() {
-        let mut app = testing::TestApp::new();
-        app.insert_resource(testing::FakeTaskHandles::default());
-        app.insert_resource(p2p::DriverOverride::<testing::DummyMessage>(Box::new(
-            swarm::TaskOverride::<testing::DummyMessage> {
-                orchestrator_port: 1,
-                peer: testing::peer("peer", &[]),
-                marker: std::marker::PhantomData,
-            },
-        )));
-        Plugin::build(
-            &plugin::P2PPlugin(plugin::Config::<testing::DummyMessage>::new(
-                plugin::TransportMode::Both,
-                plugin::MdnsMode::Disabled,
-            )),
-            &mut app,
-        );
-        assert!(
-            app.world()
-                .resource::<testing::FakeTaskHandles>()
-                .swarm
                 .is_some()
         );
     }

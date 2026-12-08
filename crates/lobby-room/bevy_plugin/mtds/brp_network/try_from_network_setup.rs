@@ -18,32 +18,13 @@ pub async fn try_from_network_setup(
     let display = core_harness::E2EDisplay::from_env(&run_dir)?;
     let deadlines = core_harness::Deadlines::from(network);
     match network {
-        testing::Network::Fake => {
-            let server =
-                testing::FakeNetworkServer::start_with(Box::new(testing::LobbyKit::default()))
-                    .await?;
-            Ok(testing::harness::BrpNetwork {
-                network,
-                token: format!("brp-{}", core_harness::UnixNanos::now()),
-                deadlines,
-                run_dir,
-                display,
-                orchestrator: Some(server),
-                _helper_nodes: Vec::new(),
-                freenet: None,
-                _freenet_pump: None,
-                _peer_port_sink_guard: None,
-            })
-        }
         testing::Network::Mainnet => {
             let token = setup.lobby_token(stamp).to_string();
             let helpers = match setup {
-                testing::harness::LobbySetup::Ensured => {
-                    testing::harness::LobbyContractDeployer
-                        .ensure_exists(&testing::harness::LobbyToken::from(token.as_str()))
-                        .await
-                        .map_err(|error| format!("lobby contract not ensured: {error:?}"))?
-                }
+                testing::harness::LobbySetup::Ensured => testing::harness::LobbyContractDeployer
+                    .ensure_exists(&testing::harness::LobbyToken::from(token.as_str()))
+                    .await
+                    .map_err(|error| format!("lobby contract not ensured: {error:?}"))?,
                 testing::harness::LobbySetup::Absent => Vec::new(),
             };
             Ok(testing::harness::BrpNetwork {
@@ -52,24 +33,18 @@ pub async fn try_from_network_setup(
                 deadlines,
                 run_dir,
                 display,
-                orchestrator: None,
                 _helper_nodes: helpers,
                 freenet: None,
                 _freenet_pump: None,
                 _peer_port_sink_guard: None,
             })
         }
-        testing::Network::LocalGateways => Err(
-            "local-gateways is not implemented: NetworkArgs::validate rejects it, so no peer can start; use fake or mainnet"
-                .to_string(),
-        ),
         testing::Network::DirectDial => Ok(testing::harness::BrpNetwork {
             network,
             token: format!("brp-{}", core_harness::UnixNanos::now()),
             deadlines,
             run_dir,
             display,
-            orchestrator: None,
             _helper_nodes: Vec::new(),
             freenet: None,
             _freenet_pump: None,
@@ -94,7 +69,6 @@ pub async fn try_from_network_setup(
                 deadlines,
                 run_dir,
                 display,
-                orchestrator: None,
                 _helper_nodes: Vec::new(),
                 freenet: Some(fake),
                 _freenet_pump: Some(testing::harness::FakeFreenetPumpGuard::new(pump)),

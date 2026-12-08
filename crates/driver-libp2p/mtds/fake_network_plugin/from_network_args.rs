@@ -16,7 +16,6 @@ pub fn from_network_args<Payload>(
     };
     testing::FakeNetworkPlugin {
         network: args.network,
-        orchestrator_port: args.orchestrator_port,
         peer,
         marker: std::marker::PhantomData,
     }
@@ -32,7 +31,6 @@ mod tests {
     fn test_usage() {
         let args = core_testing::NetworkArgs {
             network: core_testing::Network::Mainnet,
-            orchestrator_port: None,
         };
         let plugin = from_network_args::<u8>(&args);
         assert!(matches!(plugin.network, core_testing::Network::Mainnet));

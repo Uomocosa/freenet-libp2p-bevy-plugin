@@ -37,7 +37,6 @@ pub use fixtures::gossipsub_message_event::gossipsub_message_event;
 pub use fixtures::kademlia_record_found::kademlia_record_found;
 pub use fixtures::loop_state::loop_state;
 pub use fixtures::real_behaviour::real_behaviour;
-pub use fixtures::task_override::task_override;
 
 pub use app::test_control::TestControl;
 pub use basic::test_command::TestCommand;

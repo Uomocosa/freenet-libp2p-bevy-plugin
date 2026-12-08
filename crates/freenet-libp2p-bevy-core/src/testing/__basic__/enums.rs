@@ -4,26 +4,7 @@ use bevy::math::Vec2;
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
-use crate::identity;
-use crate::p2p;
 use crate::testing;
-
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub enum FakeWireClientFrame {
-    NetCommand(p2p::NetCommand),
-    JoinedZoneBytes(Vec<u8>),
-    SpecificZoneBytes {
-        zone: identity::ZoneName,
-        data: Vec<u8>,
-    },
-    Extension(Vec<u8>),
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub enum FakeWireServerFrame {
-    NetEvent(p2p::NetEvent),
-    Extension(Vec<u8>),
-}
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum SyntheticInput {

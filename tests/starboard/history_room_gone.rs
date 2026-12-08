@@ -65,8 +65,7 @@ async fn starboard_history_room_gone(#[case] network: Network) -> Result<(), Str
     let late_joiner = StarboardPeer::launch(&bin, "late_joiner", &net, PEER_WINDOWS[3]).await?;
     let reason = late_joiner.join_room_expecting_failure(&room).await?;
     let painted_tiles = late_joiner.canvas_status().await?.painted_tiles;
-    let is_fake = network == Network::Fake;
-    if painted_tiles != 0 && !is_fake {
+    if painted_tiles != 0 {
         return Err(format!(
             "late_joiner: painted {painted_tiles} tiles after the join failed ({reason:?})"
         ));

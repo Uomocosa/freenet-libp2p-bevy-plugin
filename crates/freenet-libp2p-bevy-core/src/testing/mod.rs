@@ -36,36 +36,24 @@ pub use app::sync_app_with_capture::sync_app_with_capture;
 pub use app::test_app::TestApp;
 pub use app::wait_connected_to_all::wait_connected_to_all;
 
-pub use basic::enums::{
-    FakeWireClientFrame, FakeWireServerFrame, KeyStep, KeyStepError, PointerStep, SyntheticInput,
-};
+pub use basic::enums::{KeyStep, KeyStepError, PointerStep, SyntheticInput};
 pub use basic::messages::E2EExtensionEffect;
 pub use basic::newtypes::{EscapePresses, Millis, PointerSpeed, RepeatCount, TypedText};
 pub use basic::structs::{
-    CursorTarget, DirectDialBookEntry, DirectDialStatus, FanOut, KeyEvent, Node, PointerPath,
-    RoutedEvent, Seen,
+    CursorTarget, DirectDialBookEntry, DirectDialStatus, KeyEvent, Node, PointerPath, Seen,
 };
 pub use fakes::capture_driver::CaptureDriver;
 pub use fakes::capture_link::CaptureLink;
 pub use fakes::captured_outputs::CapturedOutputs;
 pub use fakes::direct_dial_e2e_methods::DirectDialE2EMethods;
 pub use fakes::fake_machine_state::FakeMachineState;
-pub use fakes::fake_network_server::FakeNetworkServer;
 pub use fakes::fake_replica::FakeReplica;
-pub use fakes::fake_task_handles::FakeTaskHandles;
-pub use fakes::fake_wire::FakeWire;
-pub use fakes::fake_wire_framing::FakeWireFraming;
-pub use fakes::no_fake_network_kit::NoFakeNetworkKit;
-pub(crate) use fakes::orchestrator_shared;
-pub use fakes::peer_message_router::PeerMessageRouter;
 pub use fakes::probe::Probe;
 pub use fakes::stub_board::StubBoard;
 pub use fakes::synthetic_input_queue::SyntheticInputQueue;
 
 pub use fixtures::DummyMessage;
 pub use fixtures::FREENET_NODE_STARTED;
-pub use fixtures::FakeWireHello;
-pub use fixtures::FanOutTarget;
 pub use fixtures::KeyValueOp;
 pub use fixtures::KeyValueReplica;
 
@@ -75,10 +63,8 @@ pub use fixtures::area::area;
 pub use fixtures::at_secs::at_secs;
 #[cfg(feature = "e2e-harness")]
 pub use fixtures::board_status::board_status;
-pub use fixtures::dial::dial;
 pub use fixtures::dial_state_with_friend::dial_state_with_friend;
 pub use fixtures::dialable::dialable;
-pub use fixtures::dialed::dialed;
 pub use fixtures::hashes::hashes;
 pub use fixtures::history_chunk::history_chunk;
 pub use fixtures::history_config::history_config;
@@ -108,7 +94,6 @@ pub use fixtures::peer_presence::peer_presence;
 pub use fixtures::placement::placement;
 pub use fixtures::ready_replica_state::ready_replica_state;
 pub use fixtures::recorded_key_step::RecordedKeyStep;
-pub use fixtures::registered_peer::registered_peer;
 pub use fixtures::replica_received_input::replica_received_input;
 pub use fixtures::saved_peer_books::saved_peer_books;
 pub use fixtures::script_checkpoint::ScriptCheckpoint;
@@ -116,7 +101,6 @@ pub use fixtures::spectated_state::spectated_state;
 pub use fixtures::spectating_machine::spectating_machine;
 pub use fixtures::spectating_state::spectating_state;
 pub use fixtures::spectator_state::spectator_state;
-pub use fixtures::subscribe::subscribe;
 pub use fixtures::typed_key::TypedKey;
 pub use fixtures::wait_for_message::wait_for_message;
 pub use fixtures::zone_subscriptions::zone_subscriptions;
@@ -130,7 +114,6 @@ pub use queries::find_entity::find_entity;
 pub use queries::find_matching::find_matching;
 pub use queries::has_spectated::has_spectated;
 pub use queries::is_live_with::is_live_with;
-pub use queries::is_subscribed::is_subscribed;
 pub use queries::lease_outputs::lease_outputs;
 pub use queries::net_event_cursor::net_event_cursor;
 #[cfg(feature = "ui")]

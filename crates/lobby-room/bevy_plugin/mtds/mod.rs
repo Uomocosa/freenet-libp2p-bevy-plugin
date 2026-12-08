@@ -21,12 +21,8 @@ pub mod lobby_contract_deployer;
 pub mod lobby_contract_subscription;
 #[cfg(all(feature = "testing", feature = "ui"))]
 pub mod lobby_e2e_methods;
-#[cfg(feature = "testing")]
-pub mod lobby_kit;
 pub mod lobby_lease_limits;
 pub mod lobby_task_config;
-#[cfg(feature = "testing")]
-pub mod lobby_task_override;
 pub mod plugin;
 pub mod request_kind;
 pub mod resubscribe_gate;

@@ -13,8 +13,8 @@ pub use basic::messages::{Command, Event};
 
 mod command_bytes;
 pub use basic::resources::{
-    FreenetPeersReceiver, FreenetPort, HeartbeatTargetSender, LobbyRows, LobbyUpdateReceiver,
-    LocalPeerSender, RoomFriendNames, RoomRoster,
+    FreenetPeersReceiver, FreenetPort, HeartbeatTargetSender, LobbyRows, LobbyTaskOverride,
+    LobbyUpdateReceiver, LocalPeerSender, RoomFriendNames, RoomRoster,
 };
 pub use basic::structs::{JoinedRoom, LobbyRow, LobbyTaskChannels, RoomFriend, RoomRosterEntry};
 pub use basic::type_aliases::Members;
@@ -33,11 +33,6 @@ pub use lobby_task_config::LobbyTaskConfig;
 
 mod resubscribe_gate;
 pub use resubscribe_gate::ResubscribeGate;
-
-#[cfg(feature = "testing")]
-mod lobby_task_override;
-#[cfg(feature = "testing")]
-pub use lobby_task_override::LobbyTaskOverride;
 
 mod config;
 pub use config::Config;

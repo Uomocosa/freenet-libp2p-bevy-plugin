@@ -84,7 +84,6 @@ pub use fakes::disconnected_client::disconnected_client;
 pub use fakes::live_lobby_subscription::live_lobby_subscription;
 #[cfg(feature = "ui")]
 pub use fakes::lobby_e2e_methods::LobbyE2EMethods;
-pub use fakes::lobby_kit::LobbyKit;
 pub use fakes::reply_client::reply_client;
 pub use fakes::test_state::TestState;
 

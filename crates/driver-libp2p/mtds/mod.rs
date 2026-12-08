@@ -8,7 +8,5 @@ pub mod runner_config;
 pub mod saved_keypair;
 #[cfg(feature = "testing")]
 pub mod swarms;
-#[cfg(feature = "testing")]
-pub mod task_override;
 pub mod tokio_link;
 pub mod transport_mode;

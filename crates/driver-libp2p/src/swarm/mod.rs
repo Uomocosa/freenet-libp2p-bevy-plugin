@@ -26,10 +26,5 @@ pub(crate) mod swarm_loop;
 pub mod loop_state;
 pub use loop_state::LoopState;
 
-#[cfg(feature = "testing")]
-mod task_override;
-#[cfg(feature = "testing")]
-pub use task_override::TaskOverride;
-
 pub mod tokio_link;
 pub use tokio_link::TokioLink;

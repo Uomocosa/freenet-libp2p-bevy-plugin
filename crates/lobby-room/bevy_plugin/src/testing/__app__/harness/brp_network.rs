@@ -12,7 +12,6 @@ pub struct BrpNetwork {
     pub deadlines: core_harness::Deadlines,
     pub(crate) run_dir: PathBuf,
     pub(crate) display: Option<core_harness::E2EDisplay>,
-    pub(crate) orchestrator: Option<testing::FakeNetworkServer>,
     pub(crate) _helper_nodes: Vec<freenet_node::NodeDir>,
     pub freenet: Option<testing::harness::FakeFreenet>,
     pub(crate) _freenet_pump: Option<testing::harness::FakeFreenetPumpGuard>,
@@ -51,9 +50,7 @@ impl BrpNetwork {
     #[must_use]
     pub const fn network_arg(&self) -> &'static str {
         match self.network {
-            testing::Network::Fake => "fake",
             testing::Network::Mainnet => "mainnet",
-            testing::Network::LocalGateways => "local-gateways",
             testing::Network::DirectDial => "direct-dial",
             testing::Network::Local => "local",
         }
@@ -78,8 +75,8 @@ mod tests {
 
     #[test]
     fn test_usage() {
-        let net = testing::brp_network(testing::Network::Fake, "brp-1", "/tmp/brp-test");
-        assert_eq!(net.network_arg(), "fake");
+        let net = testing::brp_network(testing::Network::Local, "brp-1", "/tmp/brp-test");
+        assert_eq!(net.network_arg(), "local");
         let args = net.peer_args("ada", (10, 20));
         assert!(args.contains(&"--token".to_string()));
         assert!(args.contains(&"brp-1".to_string()));

@@ -7,7 +7,6 @@ pub mod find_entity;
 pub mod find_matching;
 pub mod has_spectated;
 pub mod is_live_with;
-pub mod is_subscribed;
 pub mod lease_outputs;
 pub mod net_event_cursor;
 #[cfg(feature = "ui")]

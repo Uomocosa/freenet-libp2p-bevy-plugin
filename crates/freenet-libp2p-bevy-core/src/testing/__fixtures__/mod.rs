@@ -3,9 +3,8 @@ mod basic;
 
 pub use basic::aliases::KeyValueReplica;
 pub use basic::constants::FREENET_NODE_STARTED;
-pub use basic::enums::FanOutTarget;
 pub use basic::newtypes::DummyMessage;
-pub use basic::structs::{FakeWireHello, KeyValueOp};
+pub use basic::structs::KeyValueOp;
 
 pub mod alive_zone_liveness;
 pub mod anchor;
@@ -13,10 +12,8 @@ pub mod area;
 pub mod at_secs;
 #[cfg(feature = "e2e-harness")]
 pub mod board_status;
-pub mod dial;
 pub mod dial_state_with_friend;
 pub mod dialable;
-pub mod dialed;
 pub mod hashes;
 pub mod history_chunk;
 pub mod history_config;
@@ -46,7 +43,6 @@ pub mod peer_presence;
 pub mod placement;
 pub mod ready_replica_state;
 pub mod recorded_key_step;
-pub mod registered_peer;
 pub mod replica_received_input;
 pub mod saved_peer_books;
 pub mod script_checkpoint;
@@ -54,7 +50,6 @@ pub mod spectated_state;
 pub mod spectating_machine;
 pub mod spectating_state;
 pub mod spectator_state;
-pub mod subscribe;
 pub mod typed_key;
 pub mod wait_for_message;
 pub mod zone_subscriptions;

@@ -6,21 +6,8 @@ use serde::{Deserialize, Serialize};
 use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender};
 
 use crate::direct_dial;
-use crate::identity;
 use crate::p2p;
 use crate::testing;
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct RoutedEvent {
-    pub to: identity::PeerId,
-    pub event: p2p::NetEvent,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct FanOut {
-    pub to: testing::FanOutTarget,
-    pub bytes: Vec<u8>,
-}
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct PointerPath {

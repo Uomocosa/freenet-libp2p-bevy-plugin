@@ -12,12 +12,6 @@ pub mod dial_state;
 pub mod e2e_display;
 #[cfg(feature = "embedded-node")]
 pub mod embedded_node;
-#[cfg(feature = "testing")]
-pub mod fake_network_server;
-#[cfg(feature = "testing")]
-pub mod fake_wire;
-#[cfg(feature = "testing")]
-pub mod fake_wire_framing;
 #[cfg(all(feature = "testing", feature = "e2e-harness"))]
 pub mod git_hub_checkpoint_board;
 pub mod history_bootstrap;
@@ -31,16 +25,10 @@ pub mod log_file;
 pub mod machine;
 #[cfg(feature = "testing")]
 pub mod network;
-#[cfg(feature = "testing")]
-pub mod network_args;
 pub mod op_log;
-#[cfg(feature = "testing")]
-pub mod orchestrator_shared;
 #[cfg(all(feature = "testing", feature = "e2e-harness"))]
 pub mod peer;
 pub mod peer_book;
-#[cfg(feature = "testing")]
-pub mod peer_message_router;
 #[cfg(all(feature = "testing", feature = "e2e-harness"))]
 pub mod polling;
 #[cfg(feature = "ui")]

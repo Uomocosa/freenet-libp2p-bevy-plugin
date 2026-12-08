@@ -16,7 +16,6 @@ pub fn brp_network(
         deadlines: core_harness::Deadlines(1.0),
         run_dir: PathBuf::from(run_dir),
         display: None,
-        orchestrator: None,
         _helper_nodes: Vec::new(),
         freenet: None,
         _freenet_pump: None,
@@ -32,8 +31,8 @@ mod tests {
 
     #[test]
     fn test_usage() {
-        let net = brp_network(testing::Network::Fake, "brp-1", "/tmp/brp-test");
-        assert_eq!(net.network_arg(), "fake");
+        let net = brp_network(testing::Network::Local, "brp-1", "/tmp/brp-test");
+        assert_eq!(net.network_arg(), "local");
         assert_eq!(net.token, "brp-1");
     }
 }

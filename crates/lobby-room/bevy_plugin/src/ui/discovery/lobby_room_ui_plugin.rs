@@ -1495,12 +1495,8 @@ mod tests {
 
     #[tokio::test(flavor = "current_thread")]
     async fn the_drawer_menu_and_copy_flow_run_over_the_fake_network() {
-        let orchestrator = testing::FakeNetworkServer::start()
-            .await
-            .expect("fake network server");
         let network = testing::NetworkArgs {
-            network: testing::Network::Fake,
-            orchestrator_port: Some(*orchestrator),
+            network: testing::Network::Local,
         };
         let mut app = testing::default_ui_app(&network);
         app.update();
@@ -1512,7 +1508,7 @@ mod tests {
         {
             assert!(
                 tokio::time::Instant::now() < deadline,
-                "the fake network never filled the address chip"
+                "the local network never filled the address chip"
             );
             tokio::time::sleep(Duration::from_millis(20)).await;
             app.update();

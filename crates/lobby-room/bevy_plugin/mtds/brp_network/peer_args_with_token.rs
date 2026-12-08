@@ -20,10 +20,6 @@ pub fn peer_args_with_token(
         "--freenet-node-dir".to_string(),
         node_dir.display().to_string(),
     ];
-    if let Some(server) = &net.orchestrator {
-        args.push("--orchestrator-port".to_string());
-        args.push((**server).to_string());
-    }
     if matches!(net.network, testing::Network::DirectDial) {
         args.push("--identity-file".to_string());
         args.push(

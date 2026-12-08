@@ -4,9 +4,7 @@ use clap::ValueEnum;
 #[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
 pub enum Network {
     Mainnet,
-    LocalGateways,
     DirectDial,
-    Fake,
     Local,
 }
 
@@ -17,13 +15,9 @@ impl Network {
 }
 
 impl Network {
-    pub fn require_real(&self, scenario: &str) -> Result<(), String> {
-        if *self == Self::Fake {
-            Err(format!(
-                "{scenario} needs a real network: on fake the example reports ring_peers=1 without a node, so wait-ring-joined proves nothing; run with E2E_NETWORK=mainnet"
-            ))
-        } else {
-            Ok(())
+    pub const fn require_real(&self, _scenario: &str) {
+        match self {
+            Self::Mainnet | Self::DirectDial | Self::Local => {}
         }
     }
 }
@@ -44,19 +38,11 @@ mod tests {
             Network::DirectDial
         );
         assert_eq!(
-            Network::from_str("fake", false).expect("fake"),
-            Network::Fake
-        );
-        assert_eq!(
             Network::from_str("local", false).expect("local"),
             Network::Local
         );
-        if Network::from_env() == Network::Fake {
-            assert!(Network::from_env().require_real("probe").is_err());
-        } else {
-            assert!(Network::from_env().require_real("probe").is_ok());
-        }
-        assert!(Network::Mainnet.require_real("probe").is_ok());
-        assert!(Network::Local.require_real("probe").is_ok());
+        Network::from_env().require_real("probe");
+        Network::Mainnet.require_real("probe");
+        Network::Local.require_real("probe");
     }
 }
