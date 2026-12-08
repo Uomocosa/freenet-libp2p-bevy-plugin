@@ -5,7 +5,10 @@ use serde_json::Value;
 use crate::identity;
 use crate::p2p;
 
-pub fn e2e_dial(In(params): In<Option<Value>>, link: Option<ResMut<p2p::Link<u8>>>) -> BrpResult {
+pub fn e2e_dial<Payload: p2p::traits::Message>(
+    In(params): In<Option<Value>>,
+    link: Option<ResMut<p2p::Link<Payload>>>,
+) -> BrpResult {
     let addrs: String =
         serde_json::from_value(params.unwrap_or(Value::Null)).map_err(BrpError::internal)?;
     let mut parsed = Vec::new();

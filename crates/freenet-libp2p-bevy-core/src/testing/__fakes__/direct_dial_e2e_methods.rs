@@ -1,13 +1,36 @@
-use atomic_delegate_macros::atomic_delegate;
-use bevy::remote::RemotePlugin;
+use std::marker::PhantomData;
 
+use bevy::remote::RemotePlugin;
+use derive_more::Deref;
+
+use crate::p2p;
 use crate::testing;
 
-pub struct DirectDialE2EMethods;
+#[derive(Deref)]
+pub struct DirectDialE2EMethods<Payload = u8>(PhantomData<fn() -> Payload>);
 
-impl testing::traits::E2EMethods for DirectDialE2EMethods {
-    #[atomic_delegate(DirectDialE2EMethods, E2EMethods)]
-    fn register(&self, remote: RemotePlugin) -> RemotePlugin {}
+impl<Payload> Default for DirectDialE2EMethods<Payload> {
+    fn default() -> Self {
+        Self(PhantomData)
+    }
+}
+
+impl<Payload> DirectDialE2EMethods<Payload> {
+    #[must_use]
+    pub fn new() -> Self {
+        Self::default()
+    }
+}
+
+impl<Payload: p2p::traits::Message> testing::traits::E2EMethods for DirectDialE2EMethods<Payload> {
+    fn register(&self, remote: RemotePlugin) -> RemotePlugin {
+        let remote =
+            remote.with_method_main("e2e/dial", testing::bevy_systems::e2e_dial::<Payload>);
+        remote.with_method_main(
+            "direct_dial/status",
+            testing::bevy_systems::direct_dial_status,
+        )
+    }
 }
 
 #[cfg(test)]
@@ -21,8 +44,9 @@ mod tests {
     #[test]
     fn test_usage() {
         let mut app = App::new();
-        app.add_plugins(MinimalPlugins)
-            .add_plugins(testing::DirectDialE2EMethods.register(RemotePlugin::default()));
+        app.add_plugins(MinimalPlugins).add_plugins(
+            testing::DirectDialE2EMethods::<u8>::default().register(RemotePlugin::default()),
+        );
         let methods = app.world().resource::<RemoteMethods>();
         assert!(methods.get("e2e/dial").is_some());
         assert!(methods.get("direct_dial/status").is_some());

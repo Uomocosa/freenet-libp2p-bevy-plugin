@@ -92,7 +92,7 @@ impl Args {
         app.add_plugins(
             testing::E2EDriverPlugin::new(self.e2e_port)
                 .with(LobbyE2EMethods)
-                .with(DirectDialE2EMethods)
+                .with(DirectDialE2EMethods::<PingPayload>::default())
                 .with(LobbyRoomE2EMethods),
         );
         app.run()

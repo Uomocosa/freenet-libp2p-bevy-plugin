@@ -13,38 +13,39 @@ The old script-based scenarios (`starboard_*`, `lobby_room_*`, `friends_reconnec
 `e2e-relaunch*` loops, and `ring-stats`) were deleted in F7a. `e2e-cross.yml` is
 disabled until it is rebuilt on the BRP harness.
 
-Networks, chosen with `E2E_NETWORK`:
+Networks are selected by the rstest case, not an env var:
 
-- **fake** (default for `e2e`): an in-process fake lobby. Fast, for
-  reviewing the UI. Some tests need the real network and refuse fake by design;
-  they count as skips.
-- **mainnet** (`e2e-mainnet`): the public Freenet network. This is the real proof.
-  Run the tests one at a time with a 90 s gap between them: back-to-back runs
-  leave the previous test's peers still exiting the ring, and the next test then
-  joins slowly or not at all.
-- **direct-dial**: tests that dial known addresses on purpose. They ignore
-  `E2E_NETWORK`.
+- **local** (`just e2e`, default): real libp2p peers plus the in-process
+  FakeFreenet seam (lobby/rooms). Fast, for reviewing the UI and exercising the
+  real stack without a real freenet node.
+- **direct-dial** (`case::local(Network::DirectDial)`, also run by `just e2e`):
+  real libp2p peers that dial known addresses on purpose and ignore the lobby
+  network.
+- **mainnet** (`just e2e-mainnet`): the public Freenet network. This is the real
+  proof. Run the tests one at a time with a 90 s gap between them: back-to-back
+  runs leave the previous test's peers still exiting the ring, and the next test
+  then joins slowly or not at all.
 
 ## Run commands
 
 ```bash
-just e2e                    # all e2e tests on fake, serially
-just e2e direct_dial        # tests whose name matches a pattern
-just e2e-mainnet            # all e2e tests on mainnet, 90 s apart
-just e2e-mainnet direct_dial  # one test on mainnet
+just e2e                    # all local e2e cases (including direct-dial), serially
+just e2e direct_dial        # local cases whose name matches a pattern
+just e2e-mainnet            # all mainnet cases, 90 s apart
+just e2e-mainnet ring       # one mainnet-matching pattern
 just e2e-mainnet direct_dial 90 5  # that mainnet run 5 times, 90 s between runs
 ```
 
 The raw command behind `e2e`:
 
 ```bash
-VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json E2E_NETWORK=fake \
-  cargo nextest run -p lobby_room_e2e -p starboard_e2e --test e2e -E 'test(//) and ((test(/^[^:]*::[^:]*$/) or test(/::case_[0-9]+_local$/)) and not test(/_mainnet$/))' --run-ignored all --all-features -j 1
+VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json \
+  cargo nextest run -p lobby_room_e2e -p starboard_e2e --test e2e --ignore-default-filter -E 'test(/.*/) & test(/::case_[0-9]+_local$/)' --all-features -j 1
 ```
 
 ## Network cases (rstest)
 
-Some e2e stories use rstest cases to select the network. Example pattern (see `tests/starboard/concurrent_strokes_converge.rs`):
+E2e stories use rstest cases to select the network. Example pattern (see `tests/starboard/concurrent_strokes_converge.rs`):
 
 ```rust
 #[rstest]
@@ -55,8 +56,8 @@ Some e2e stories use rstest cases to select the network. Example pattern (see `t
 async fn my_story(#[case] network: Network) -> Result<(), String> { /* ... */ }
 ```
 
-- `just e2e <pattern>` runs local cases (and legacy fns) on the fake/local harness setup used by that recipe; `*_mainnet` cases are excluded.
-- `just e2e-mainnet <pattern>` runs legacy fns and `*_mainnet` cases (one at a time with the recipe’s pacing).
+- `just e2e <pattern>` runs `*_local` cases (local and direct-dial). Mainnet cases are `#[ignore]`d.
+- `just e2e-mainnet <pattern>` runs `*_mainnet` cases with `--run-ignored only` (one at a time with the recipe’s pacing).
 
 ## The display
 
@@ -76,7 +77,7 @@ Tip for a machine with no X server and no root: download Xvfb without installing
 Every e2e test can record its screen and post the video to Telegram:
 
 ```bash
-just e2e-record              # fake network, records and sends every test
+just e2e-record              # local network, records and sends every test
 just e2e-record two_peers    # one test
 E2E_RECORD_DRY_RUN=1 just e2e-record   # encode, keep the file, do not send
 just e2e-mainnet                # records by default (E2E_RECORD=0 turns it off)

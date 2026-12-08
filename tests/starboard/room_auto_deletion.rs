@@ -9,8 +9,6 @@ const HEARTBEATS_BEFORE_CRASH: Duration = Duration::from_secs(90);
 const ROOM_AUTO_DELETION_EXPIRY_WINDOW: Duration = Duration::from_mins(12);
 
 #[rstest]
-#[ignore = "local: fake freenet seam does not expire rooms (12-min auto-deletion); needs real freenet (mainnet only)"]
-#[case::local(Network::Local)]
 #[ignore = "mainnet: just e2e-mainnet"]
 #[case::mainnet(Network::Mainnet)]
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]

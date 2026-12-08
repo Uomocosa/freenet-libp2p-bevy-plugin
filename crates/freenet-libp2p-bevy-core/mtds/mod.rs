@@ -8,8 +8,6 @@ pub mod day_millis;
 #[cfg(all(feature = "testing", feature = "e2e-harness"))]
 pub mod deadlines;
 pub mod dial_state;
-#[cfg(feature = "testing")]
-pub mod direct_dial_e2e_methods;
 #[cfg(all(feature = "testing", feature = "e2e-harness"))]
 pub mod e2e_display;
 #[cfg(feature = "embedded-node")]

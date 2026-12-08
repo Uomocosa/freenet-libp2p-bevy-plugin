@@ -1,12 +1,14 @@
 use freenet_libp2p_bevy_plugin::testing::{FREENET_NODE_STARTED, Network};
+use rstest::rstest;
 
 use crate::brp::{BrpNetwork, DirectDialPeer, PEER_WINDOWS};
 use crate::common::build_package_bin;
 
+#[rstest]
+#[case::local(Network::DirectDial)]
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-#[ignore = "needs an X display and the lavapipe ICD; run with --run-ignored all"]
-async fn direct_dial() -> Result<(), String> {
-    let net = BrpNetwork::prepare_for(Network::DirectDial).await?;
+async fn direct_dial(#[case] network: Network) -> Result<(), String> {
+    let net = BrpNetwork::prepare_for(network).await?;
     let mut recording = net.recording("direct_dial");
     let bin = build_package_bin("starboard_e2e", "starboard_e2e", "dev")?;
     let mut alice = DirectDialPeer::launch(&bin, "alice", &net, PEER_WINDOWS[0]).await?;
