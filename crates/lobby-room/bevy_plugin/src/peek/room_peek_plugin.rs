@@ -282,9 +282,20 @@ mod tests {
         let _ = testing::drained_messages::<spectator::SpectateCommand>(&mut app);
         let dials: Vec<_> = testing::drained_messages::<p2p::NetCommand>(&mut app)
             .into_iter()
-            .filter(|command| matches!(command, p2p::NetCommand::Dial(_)))
+            .filter(|command| {
+                matches!(
+                    command,
+                    p2p::NetCommand::AddReachablePeer(_) | p2p::NetCommand::Dial(_)
+                )
+            })
             .collect();
-        assert_eq!(dials, vec![p2p::NetCommand::Dial(member.peer)]);
+        assert_eq!(
+            dials,
+            vec![
+                p2p::NetCommand::AddReachablePeer(member.peer.clone()),
+                p2p::NetCommand::Dial(member.peer),
+            ]
+        );
     }
 
     #[cfg(feature = "ui")]
@@ -482,9 +493,20 @@ mod tests {
         let _ = testing::drained_messages::<spectator::SpectateCommand>(&mut app);
         let dials: Vec<_> = testing::drained_messages::<p2p::NetCommand>(&mut app)
             .into_iter()
-            .filter(|command| matches!(command, p2p::NetCommand::Dial(_)))
+            .filter(|command| {
+                matches!(
+                    command,
+                    p2p::NetCommand::AddReachablePeer(_) | p2p::NetCommand::Dial(_)
+                )
+            })
             .collect();
-        assert_eq!(dials, vec![p2p::NetCommand::Dial(member.peer)]);
+        assert_eq!(
+            dials,
+            vec![
+                p2p::NetCommand::AddReachablePeer(member.peer.clone()),
+                p2p::NetCommand::Dial(member.peer),
+            ]
+        );
     }
 
     #[cfg(feature = "ui")]

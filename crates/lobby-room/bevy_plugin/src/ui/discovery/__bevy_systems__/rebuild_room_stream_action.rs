@@ -28,9 +28,26 @@ pub fn rebuild_room_stream_action(
     };
     let rows = rows.map(Res::into_inner);
     let Some(row) = rows.and_then(|rows| rows.iter().find(|row| row.name == name).cloned()) else {
+        tracing::debug!(
+            target: "discovery",
+            room = %name.as_str(),
+            rows = rows.map_or(0, |rows| rows.len()),
+            stage = "no row in LobbyRows",
+            "room stream action"
+        );
         return;
     };
     let is_full = row.occupancy == core_discovery::RoomOccupancy::Full;
+    tracing::debug!(
+        target: "discovery",
+        room = %name.as_str(),
+        occupancy = ?row.occupancy,
+        occupants = row.occupants,
+        room_size = ?row.room_size,
+        is_full,
+        stage = "spawning action",
+        "room stream action"
+    );
     let wanted = (name.clone(), is_full);
     if shown.as_ref() == Some(&wanted) {
         return;

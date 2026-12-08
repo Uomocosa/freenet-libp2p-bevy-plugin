@@ -10,6 +10,20 @@ pub fn lobby_locate(
 ) -> BrpResult {
     let target: testing::LobbyTarget =
         serde_json::from_value(params.unwrap_or(Value::Null)).map_err(BrpError::internal)?;
+    let enter_room_buttons: Vec<_> = nodes
+        .iter()
+        .filter_map(|row| {
+            row.enter_room_button
+                .map(|button| button.as_str().to_string())
+        })
+        .collect();
+    tracing::debug!(
+        target: "testing",
+        ?target,
+        nodes = nodes.iter().count(),
+        ?enter_room_buttons,
+        "lobby locate request"
+    );
     let located = nodes
         .iter()
         .find(|row| match &target {

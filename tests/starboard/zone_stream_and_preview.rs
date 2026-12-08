@@ -102,7 +102,8 @@ async fn wait_until_preview_beside_stream(
 }
 
 #[rstest]
-#[ignore = "mainnet only: local failed (zone stream stuck Bootstrapping, seam/pump); just e2e-mainnet"]
+#[case::local(Network::Local)]
+#[ignore = "mainnet: just e2e-mainnet"]
 #[case::mainnet(Network::Mainnet)]
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn starboard_zone_stream_and_preview(#[case] network: Network) -> Result<(), String> {

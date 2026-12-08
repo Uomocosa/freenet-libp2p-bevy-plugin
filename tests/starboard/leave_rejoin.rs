@@ -24,7 +24,7 @@ const QUIET: Duration = Duration::from_secs(3);
 const CONVERGE_DEADLINE: Duration = Duration::from_secs(120);
 
 #[rstest]
-#[ignore = "mainnet only: local failed (lobby room not re-surfaced after leave+rejoin, seam/pump); just e2e-mainnet"]
+#[ignore = "mainnet only: local failed (production UI: stale join-action cache after room panel respawn); just e2e-mainnet"]
 #[case::mainnet(Network::Mainnet)]
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn starboard_leave_rejoin(#[case] network: Network) -> Result<(), String> {

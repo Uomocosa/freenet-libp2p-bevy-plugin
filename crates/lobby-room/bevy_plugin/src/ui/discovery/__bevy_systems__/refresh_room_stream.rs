@@ -22,11 +22,21 @@ pub fn refresh_room_stream(
     occupancy_bubble: Option<Single<&mut BackgroundColor, With<RoomStreamOccupancyBubble>>>,
     occupancy_text: Option<StreamOccupancyText>,
 ) {
+    let streamed = streamed.into_inner();
+    let rows = rows.map(Res::into_inner);
+    tracing::debug!(
+        target: "discovery",
+        room = ?(**streamed).as_ref().map(|room| room.as_str()),
+        has_row = (**streamed).as_ref().is_some_and(|name| {
+            rows.as_ref().is_some_and(|rows| rows.iter().any(|row| row.name == *name))
+        }),
+        panel_available = panel.is_some(),
+        stage = "refresh room stream",
+        "room stream"
+    );
     let Some(panel) = panel else {
         return;
     };
-    let streamed = streamed.into_inner();
-    let rows = rows.map(Res::into_inner);
     let row = (**streamed)
         .as_ref()
         .and_then(|name| rows?.iter().find(|row| row.name == *name));

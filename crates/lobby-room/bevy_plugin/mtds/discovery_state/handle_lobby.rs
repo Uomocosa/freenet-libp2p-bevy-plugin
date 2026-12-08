@@ -13,7 +13,20 @@ pub fn handle_lobby(
         &state.observed_lobby_heartbeats,
         now,
     );
-    if lobby == state.lobby {
+    let delivered_rooms = lobby.len();
+    let equals_state = lobby == state.lobby;
+    let memberships: Vec<_> = lobby
+        .iter()
+        .map(|(room, record)| (room.as_str().to_string(), record.members.len()))
+        .collect();
+    tracing::debug!(
+        target: "discovery",
+        rooms = delivered_rooms,
+        equals_state,
+        ?memberships,
+        "lobby sync: delivered lobby after lease filtering"
+    );
+    if equals_state {
         return Vec::new();
     }
     state.lobby = lobby;

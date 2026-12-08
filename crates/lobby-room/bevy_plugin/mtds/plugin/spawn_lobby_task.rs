@@ -122,6 +122,11 @@ mod tests {
     fn freenet_seam_pumps_deltas_to_outbox_and_drains() {
         let mut app = App::new();
         app.add_plugins(MinimalPlugins);
+        let real_peer = identity::Peer {
+            id: identity::PeerId::from("12D3KooWreal-peer"),
+            addrs: vec![identity::PeerAddr::from("/ip4/127.0.0.1/tcp/9000")],
+        };
+        app.insert_resource(p2p::LocalPeer(Some(real_peer.clone())));
         app.insert_resource(discovery::LobbyTaskOverride {
             orchestrator_port: None,
             peer: identity::Peer {
@@ -158,6 +163,14 @@ mod tests {
         assert!(
             drained[0].contains_key(&discovery::RoomName::from("room-a")),
             "delta contains the target room"
+        );
+        let room = drained[0]
+            .get(&discovery::RoomName::from("room-a"))
+            .expect("room-a");
+        assert_eq!(
+            room.members.get(&real_peer.id).map(|member| &member.peer),
+            Some(&real_peer),
+            "delta carries the real swarm peer so AddReachablePeer can seed Kademlia"
         );
 
         assert!(

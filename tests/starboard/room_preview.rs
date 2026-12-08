@@ -19,7 +19,8 @@ const LEASE_BUDGET: Duration = Duration::from_secs(60);
 const CURSOR_BUDGET: Duration = Duration::from_secs(60);
 
 #[rstest]
-#[ignore = "mainnet only: local failed (spectator preview stuck Bootstrapping, seam/pump); just e2e-mainnet"]
+#[case::local(Network::Local)]
+#[ignore = "mainnet: just e2e-mainnet"]
 #[case::mainnet(Network::Mainnet)]
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn starboard_room_preview(#[case] network: Network) -> Result<(), String> {

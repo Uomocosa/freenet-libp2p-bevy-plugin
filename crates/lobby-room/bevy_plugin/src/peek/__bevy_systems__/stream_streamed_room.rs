@@ -44,6 +44,13 @@ pub fn stream_streamed_room(
     if let Some(mut network) = network
         && let Some(member) = room_record.rendezvous_preview_dial(&state.me.id)
     {
+        tracing::debug!(
+            target: "peek",
+            room = %room.as_str(),
+            peer = %member.peer.id.as_str(),
+            "stream: announcing and dialing rendezvous member"
+        );
+        network.write(p2p::NetCommand::AddReachablePeer(member.peer.clone()));
         network.write(p2p::NetCommand::Dial(member.peer.clone()));
     }
     spectate.write(spectator::SpectateCommand::Start {
