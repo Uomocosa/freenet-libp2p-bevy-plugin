@@ -17,7 +17,7 @@ pub fn a_non_member_spectator_receives_zone_messages_until_stop(
     let topic = identity::Topic::from_zone(&swarms.game, &zone);
     let data =
         bincode::serialize(&42u8).map_err(|error| format!("zone message encode: {error}"))?;
-    testing::wait_for_player_history(&mut swarms, 0, &prefix, MAX_ROUNDS)?;
+    testing::wait_for_player_history(&mut swarms, &[(0, &prefix)], MAX_ROUNDS)?;
     core_testing::spectate(
         swarms.app_mut(1)?,
         spectator::SpectateSlot::Preview,

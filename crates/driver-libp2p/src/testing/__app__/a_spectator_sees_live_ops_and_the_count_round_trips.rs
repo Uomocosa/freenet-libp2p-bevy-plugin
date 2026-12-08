@@ -1,9 +1,5 @@
-use bevy::ecs::message::MessageCursor;
-use bevy::prelude::Messages;
-
 use crate::plugin;
 use crate::testing;
-use freenet_libp2p_bevy_core::p2p;
 use freenet_libp2p_bevy_core::replica_sync;
 use freenet_libp2p_bevy_core::spectator;
 use freenet_libp2p_bevy_core::testing as core_testing;
@@ -15,28 +11,7 @@ pub fn a_spectator_sees_live_ops_and_the_count_round_trips(
     mode: plugin::TransportMode,
 ) -> Result<(), String> {
     let (mut swarms, zone, prefix) = testing::spectator_pair::<core_testing::DummyMessage>(mode)?;
-    let mut player_events: MessageCursor<p2p::NetEvent> = swarms
-        .app(0)?
-        .world()
-        .resource::<Messages<p2p::NetEvent>>()
-        .get_cursor();
-    let mut history_seen = false;
-    swarms.run_until("player history", MAX_ROUNDS, |swarms| {
-        let Some(player) = swarms.app(0).ok() else {
-            return false;
-        };
-        let messages = player.world().resource::<Messages<p2p::NetEvent>>();
-        for event in player_events.read(messages) {
-            if let p2p::NetEvent::HistoryRecordStored {
-                id: p2p::ZoneHistoryRecordKind::Manifest(stored),
-            } = event
-                && stored == &prefix
-            {
-                history_seen = true;
-            }
-        }
-        history_seen
-    })?;
+    testing::wait_for_player_history(&mut swarms, &[(0, &prefix)], MAX_ROUNDS)?;
     core_testing::spectate(
         swarms.app_mut(1)?,
         spectator::SpectateSlot::Preview,

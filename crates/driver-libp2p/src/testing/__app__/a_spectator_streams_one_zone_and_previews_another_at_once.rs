@@ -12,9 +12,11 @@ pub fn a_spectator_streams_one_zone_and_previews_another_at_once(
 ) -> Result<(), String> {
     let (mut swarms, stream_zone, stream_prefix, preview_zone, preview_prefix) =
         testing::stream_and_preview(mode)?;
-    for (player_index, prefix) in [(0, &stream_prefix), (2, &preview_prefix)] {
-        testing::wait_for_player_history(&mut swarms, player_index, prefix, MAX_ROUNDS)?;
-    }
+    testing::wait_for_player_history(
+        &mut swarms,
+        &[(0, &stream_prefix), (2, &preview_prefix)],
+        MAX_ROUNDS,
+    )?;
     for (slot, zone, prefix) in [
         (spectator::SpectateSlot::Stream, stream_zone, stream_prefix),
         (
