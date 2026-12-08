@@ -9992,6 +9992,7 @@ dependencies = [
  "clap",
  "freenet-libp2p-bevy-plugin",
  "lobby_room_e2e",
+ "rstest",
  "serde",
  "serde_json",
  "starboard",

@@ -201,15 +201,17 @@ lele-config-guard MSG_FILE:
 
 # UI layer on the fake network (BRP suite by default): fast, for reviewing the UI.
 # Telegram stays silent. `just e2e direct_dial` runs one name pattern.
-# The `[^:]*::[^:]*` conjunct keeps the e2e test fns (one `mod::fn` level) and
-# leaves the unit tests nested inside the `e2e` binaries to `just test`.
+# Filter: keep legacy e2e fns (exactly one `::` between binary/test and fn), plus
+# converted rstest cases named `*_local` (e.g. `...::case_1_local`). Exclude
+# `*_mainnet` cases (run via `just e2e-mainnet`). `--run-ignored all` still runs
+# ignored non-mainnet cases (e.g. tests that still use env-driven fake setup).
 [group('e2e')]
 [doc('Run e2e BRP tests on the fake network (optional name pattern).')]
 [linux]
 e2e TEST="":
     #!/usr/bin/env bash
     set -euo pipefail
-    VK_ICD_FILENAMES={{ _lavapipe }} E2E_NETWORK=fake TELEGRAM_BOT_TOKEN= TELEGRAM_CHAT_ID= cargo nextest run -p lobby_room_e2e -p starboard_e2e --no-fail-fast -j 1 --test e2e -E 'test(/{{ TEST }}/) and test(/^[^:]*::[^:]*$/)' --all-features --run-ignored all -- --nocapture
+    VK_ICD_FILENAMES={{ _lavapipe }} E2E_NETWORK=fake TELEGRAM_BOT_TOKEN= TELEGRAM_CHAT_ID= cargo nextest run -p lobby_room_e2e -p starboard_e2e --no-fail-fast -j 1 --test e2e --ignore-default-filter -E 'test(/{{ TEST }}/) and ((test(/^[^:]*::[^:]*$/) or test(/::case_[0-9]+_local$/)) and not test(/_mainnet$/))' --all-features --run-ignored all -- --nocapture
 
 # Windows e2e is not supported yet and windows will be on top; gdigrab recording comes later.
 # E2E_WINDOW_MODE is not read by the harness yet.
@@ -217,7 +219,7 @@ e2e TEST="":
 [doc('Run e2e BRP tests on the fake network (optional name pattern).')]
 [windows]
 e2e TEST="":
-    $env:E2E_NETWORK="fake"; $env:TELEGRAM_BOT_TOKEN=""; $env:TELEGRAM_CHAT_ID=""; $env:E2E_WINDOW_MODE="on-top"; cargo nextest run -p lobby_room_e2e -p starboard_e2e --no-fail-fast -j 1 --test e2e -E 'test(/{{ TEST }}/) and test(/^[^:]*::[^:]*$/)' --all-features --run-ignored all -- --nocapture
+    $env:E2E_NETWORK="fake"; $env:TELEGRAM_BOT_TOKEN=""; $env:TELEGRAM_CHAT_ID=""; $env:E2E_WINDOW_MODE="on-top"; cargo nextest run -p lobby_room_e2e -p starboard_e2e --no-fail-fast -j 1 --test e2e --ignore-default-filter -E 'test(/{{ TEST }}/) and ((test(/^[^:]*::[^:]*$/) or test(/::case_[0-9]+_local$/)) and not test(/_mainnet$/))' --all-features --run-ignored all -- --nocapture
 
 [group('e2e')]
 [doc('Run e2e BRP tests on the fake network (optional name pattern).')]
@@ -238,7 +240,7 @@ e2e TEST="":
 e2e-record TEST="":
     #!/usr/bin/env bash
     set -euo pipefail
-    E2E_RECORD=1 VK_ICD_FILENAMES={{ _lavapipe }} E2E_NETWORK=fake cargo nextest run -p lobby_room_e2e -p starboard_e2e --no-fail-fast -j 1 --test e2e -E 'test(/{{ TEST }}/) and test(/^[^:]*::[^:]*$/)' --all-features --run-ignored all -- --nocapture
+    E2E_RECORD=1 VK_ICD_FILENAMES={{ _lavapipe }} E2E_NETWORK=fake cargo nextest run -p lobby_room_e2e -p starboard_e2e --no-fail-fast -j 1 --test e2e --ignore-default-filter -E 'test(/{{ TEST }}/) and ((test(/^[^:]*::[^:]*$/) or test(/::case_[0-9]+_local$/)) and not test(/_mainnet$/))' --all-features --run-ignored all -- --nocapture
 
 # Windows e2e is not supported yet and windows will be on top; gdigrab recording comes later.
 # E2E_WINDOW_MODE is not read by the harness yet.
@@ -246,7 +248,7 @@ e2e-record TEST="":
 [doc('Run e2e BRP tests on fake, recording one video per test.')]
 [windows]
 e2e-record TEST="":
-    $env:E2E_RECORD="1"; $env:E2E_NETWORK="fake"; $env:E2E_WINDOW_MODE="on-top"; cargo nextest run -p lobby_room_e2e -p starboard_e2e --no-fail-fast -j 1 --test e2e -E 'test(/{{ TEST }}/) and test(/^[^:]*::[^:]*$/)' --all-features --run-ignored all -- --nocapture
+    $env:E2E_RECORD="1"; $env:E2E_NETWORK="fake"; $env:E2E_WINDOW_MODE="on-top"; cargo nextest run -p lobby_room_e2e -p starboard_e2e --no-fail-fast -j 1 --test e2e --ignore-default-filter -E 'test(/{{ TEST }}/) and ((test(/^[^:]*::[^:]*$/) or test(/::case_[0-9]+_local$/)) and not test(/_mainnet$/))' --all-features --run-ignored all -- --nocapture
 
 [group('e2e')]
 [doc('Run e2e BRP tests on fake, recording one video per test.')]
@@ -271,7 +273,7 @@ e2e-mainnet TEST="" PAUSE="90" RUNS="1":
     # LOBBY_RUST_LOG default is loop-only; an exported value still wins.
     export LOBBY_RUST_LOG="${LOBBY_RUST_LOG:-{{ e2e_log_filter }}}"
     export E2E_RECORD="${E2E_RECORD:-1}"
-    names="$(cargo nextest list -p lobby_room_e2e -p starboard_e2e --test e2e --all-features --run-ignored all --message-format oneline -E 'test(/{{ TEST }}/) and test(/^[^:]*::[^:]*$/)' 2>/dev/null | sed -n 's/^lobby_room_e2e::e2e //p; s/^starboard_e2e::e2e //p')"
+    names="$(cargo nextest list -p lobby_room_e2e -p starboard_e2e --test e2e --all-features --run-ignored all --ignore-default-filter --message-format oneline -E 'test(/{{ TEST }}/) and (test(/^[^:]*::[^:]*$/) or test(/::case_[0-9]+_mainnet$/))' 2>/dev/null | sed -n 's/^lobby_room_e2e::e2e //p; s/^starboard_e2e::e2e //p')"
     if [ -z "$names" ]; then
         echo "e2e-mainnet: no test matches '{{ TEST }}'" >&2
         exit 1
@@ -286,7 +288,7 @@ e2e-mainnet TEST="" PAUSE="90" RUNS="1":
             if [ "$first" = 0 ]; then sleep {{ PAUSE }}; fi
             first=0
             echo "e2e-mainnet: $name"
-            if ! VK_ICD_FILENAMES={{ _lavapipe }} E2E_NETWORK=mainnet cargo nextest run -p lobby_room_e2e -p starboard_e2e --no-fail-fast -j 1 --test e2e -E "test(=$name)" --all-features --run-ignored all -- --nocapture; then
+            if ! VK_ICD_FILENAMES={{ _lavapipe }} E2E_NETWORK=mainnet cargo nextest run -p lobby_room_e2e -p starboard_e2e --no-fail-fast -j 1 --test e2e --ignore-default-filter -E "test(=$name)" --all-features --run-ignored all -- --nocapture; then
                 failed+=("$name")
             fi
         done <<< "$names"
@@ -309,10 +311,10 @@ e2e-mainnet TEST="" PAUSE="90" RUNS="1":
 e2e-mainnet TEST="" PAUSE="90" RUNS="1":
     if (-not $env:LOBBY_RUST_LOG) { $env:LOBBY_RUST_LOG = '{{ e2e_log_filter }}' }
     if (-not $env:E2E_RECORD) { $env:E2E_RECORD = '1' }
-    $env:E2E_WINDOW_MODE="on-top"; $names = cargo nextest list -p lobby_room_e2e -p starboard_e2e --test e2e --all-features --run-ignored all --message-format oneline -E 'test(/{{ TEST }}/) and test(/^[^:]*::[^:]*$/)' | ForEach-Object { $_ -replace '^lobby_room_e2e::e2e ', '' -replace '^starboard_e2e::e2e ', '' } | Where-Object { $_ -ne '' }
+    $env:E2E_WINDOW_MODE="on-top"; $names = cargo nextest list -p lobby_room_e2e -p starboard_e2e --test e2e --all-features --run-ignored all --ignore-default-filter --message-format oneline -E 'test(/{{ TEST }}/) and (test(/^[^:]*::[^:]*$/) or test(/::case_[0-9]+_mainnet$/))' | ForEach-Object { $_ -replace '^lobby_room_e2e::e2e ', '' -replace '^starboard_e2e::e2e ', '' } | Where-Object { $_ -ne '' }
     if (-not $names) { Write-Host "e2e-mainnet: no test matches '{{ TEST }}'"; exit 1 }
     $bad_runs = 0
-    for ($run = 1; $run -le {{ RUNS }}; $run++) { if ($run -gt 1) { Start-Sleep -Seconds {{ PAUSE }} }; Write-Host "e2e-mainnet: run $run of {{ RUNS }}"; $first = 1; $failed = @(); foreach ($name in $names) { if ($first -eq 0) { Start-Sleep -Seconds {{ PAUSE }} }; $first = 0; Write-Host "e2e-mainnet: $name"; $env:E2E_NETWORK="mainnet"; cargo nextest run -p lobby_room_e2e -p starboard_e2e --no-fail-fast -j 1 --test e2e -E "test(=$name)" --all-features --run-ignored all -- --nocapture; if ($LASTEXITCODE -ne 0) { $failed += $name } }; if ($failed.Count -gt 0) { Write-Host "e2e-mainnet: run ${run}: $($failed.Count) failed"; $failed | ForEach-Object { Write-Host "  $_" }; $bad_runs++ } else { Write-Host "e2e-mainnet: run $run passed" } }
+    for ($run = 1; $run -le {{ RUNS }}; $run++) { if ($run -gt 1) { Start-Sleep -Seconds {{ PAUSE }} }; Write-Host "e2e-mainnet: run $run of {{ RUNS }}"; $first = 1; $failed = @(); foreach ($name in $names) { if ($first -eq 0) { Start-Sleep -Seconds {{ PAUSE }} }; $first = 0; Write-Host "e2e-mainnet: $name"; $env:E2E_NETWORK="mainnet"; cargo nextest run -p lobby_room_e2e -p starboard_e2e --no-fail-fast -j 1 --test e2e --ignore-default-filter -E "test(=$name)" --all-features --run-ignored all -- --nocapture; if ($LASTEXITCODE -ne 0) { $failed += $name } }; if ($failed.Count -gt 0) { Write-Host "e2e-mainnet: run ${run}: $($failed.Count) failed"; $failed | ForEach-Object { Write-Host "  $_" }; $bad_runs++ } else { Write-Host "e2e-mainnet: run $run passed" } }
     Write-Host "e2e-mainnet: $bad_runs of {{ RUNS }} runs had failures"
     if ($bad_runs -ne 0) { exit 1 }
 

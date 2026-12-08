@@ -39,8 +39,24 @@ The raw command behind `e2e`:
 
 ```bash
 VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json E2E_NETWORK=fake \
-  cargo nextest run -p lobby_room_e2e -p starboard_e2e --test e2e -E 'test(//) and test(/^[^:]*::[^:]*$/)' --run-ignored all --all-features -j 1
+  cargo nextest run -p lobby_room_e2e -p starboard_e2e --test e2e -E 'test(//) and ((test(/^[^:]*::[^:]*$/) or test(/::case_[0-9]+_local$/)) and not test(/_mainnet$/))' --run-ignored all --all-features -j 1
 ```
+
+## Network cases (rstest)
+
+Some e2e stories use rstest cases to select the network. Example pattern (see `tests/starboard/concurrent_strokes_converge.rs`):
+
+```rust
+#[rstest]
+#[case::local(Network::Local)]
+#[ignore = "mainnet: just e2e-mainnet"]
+#[case::mainnet(Network::Mainnet)]
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn my_story(#[case] network: Network) -> Result<(), String> { /* ... */ }
+```
+
+- `just e2e <pattern>` runs local cases (and legacy fns) on the fake/local harness setup used by that recipe; `*_mainnet` cases are excluded.
+- `just e2e-mainnet <pattern>` runs legacy fns and `*_mainnet` cases (one at a time with the recipe’s pacing).
 
 ## The display
 
