@@ -7,65 +7,10 @@ use freenet_libp2p_bevy_plugin::{identity, p2p, replica_sync};
 
 use crate::starboard;
 
-pub fn sim_net(
-    game: &identity::GameId,
-) -> freenet_libp2p_bevy_plugin::testing::sim::Net<starboard::room::CursorUpdate> {
-    freenet_libp2p_bevy_plugin::testing::sim::Net::new(game.clone())
-}
-
-pub fn add_sim_node(
-    net: &mut freenet_libp2p_bevy_plugin::testing::sim::Net<starboard::room::CursorUpdate>,
-    game: &identity::GameId,
-    username: &str,
-    room: &discovery::RoomName,
-) -> identity::Peer {
-    let peer = freenet_libp2p_bevy_plugin::testing::peer(username, &[]);
-    let mut app = App::new();
-    app.add_plugins((
-        MinimalPlugins,
-        AssetPlugin::default(),
-        ImagePlugin::default_nearest(),
-    ));
-    net.add_peer_with(peer.clone(), app, |app| {
-        add_starboard_plugins(app, game, None, &peer.id, room);
-    });
-    peer
-}
-
-pub fn sim_dial(
-    net: &mut freenet_libp2p_bevy_plugin::testing::sim::Net<starboard::room::CursorUpdate>,
-    from: &identity::Peer,
-    to: &identity::Peer,
-) {
-    {
-        let mut link = net
-            .app_mut(&from.id)
-            .expect("dialer")
-            .world_mut()
-            .resource_mut::<p2p::Link<starboard::room::CursorUpdate>>();
-        link.send(p2p::Command::Net(p2p::NetCommand::AddReachablePeer(
-            to.clone(),
-        )));
-        link.send(p2p::Command::Net(p2p::NetCommand::Dial(to.clone())));
-    }
-    net.app_mut(&to.id)
-        .expect("target")
-        .world_mut()
-        .resource_mut::<p2p::Link<starboard::room::CursorUpdate>>()
-        .send(p2p::Command::Net(p2p::NetCommand::AddReachablePeer(
-            from.clone(),
-        )));
-    assert!(
-        net.run_until(10, |net| net.is_connected(&from.id, &to.id)),
-        "the peers never connected"
-    );
-}
-
-fn add_starboard_plugins(
+pub fn add_starboard_plugins(
     app: &mut App,
     game: &identity::GameId,
     history: Option<replica_sync::HistoryConfig>,
-    me: &identity::PeerId,
     room: &discovery::RoomName,
 ) {
     app.add_plugins(discovery::Plugin::new(discovery::Config::default()));
@@ -73,7 +18,8 @@ fn add_starboard_plugins(
         replica_sync::SyncPlugin::<starboard::canvas::Canvas>::new(game.clone())
             .with_history_config(history),
     );
-    app.insert_resource(room_status(me, room, Vec::new()));
+    let placeholder = identity::PeerId::from("placeholder");
+    app.insert_resource(room_status(&placeholder, room, Vec::new()));
     app.init_resource::<ButtonInput<MouseButton>>();
     app.init_resource::<AccumulatedMouseScroll>();
     app.add_message::<discovery::Event>();

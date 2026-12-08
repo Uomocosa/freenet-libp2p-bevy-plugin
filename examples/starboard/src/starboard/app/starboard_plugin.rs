@@ -90,6 +90,7 @@ mod tests {
     use freenet_libp2p_bevy_plugin::identity;
     use freenet_libp2p_bevy_plugin::lobby_room::discovery;
     use freenet_libp2p_bevy_plugin::replica_sync::{OpMeta, PendingOps, traits::ReplicatedState};
+    use freenet_libp2p_bevy_plugin::testing::Swarms;
     use freenet_libp2p_bevy_plugin::time;
 
     use rstest::rstest;
@@ -540,44 +541,55 @@ mod tests {
         starboard::canvas::hash_canvas(app.world().resource::<starboard::canvas::Canvas>())
     }
 
-    const SIM_CONVERGE_STEPS: u64 = 2000;
+    const CONVERGE_ROUNDS: usize = 2000;
 
-    #[test]
-    fn two_apps_converge_on_the_painted_canvas_on_the_sim() {
+    fn make_swarms(
+        game: &identity::GameId,
+        room: &discovery::RoomName,
+    ) -> Swarms<starboard::room::CursorUpdate> {
+        let game_for_app = game.clone();
+        let room_for_app = room.clone();
+        Swarms::new(
+            game,
+            2,
+            freenet_libp2p_bevy_plugin::plugin::TransportMode::Memory,
+            move |_, app| {
+                app.add_plugins((AssetPlugin::default(), ImagePlugin::default_nearest()));
+                test_harness::add_starboard_plugins(app, &game_for_app, None, &room_for_app);
+            },
+        )
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn two_apps_converge_on_the_painted_canvas_over_memory() {
         let game = identity::GameId::from("game");
         let room = discovery::RoomName::from("room-ae");
-        let mut net = test_harness::sim_net(&game);
-        let a = test_harness::add_sim_node(&mut net, &game, "a", &room);
-        let b = test_harness::add_sim_node(&mut net, &game, "b", &room);
-        assert!(
-            net.run_until(10, |net| {
-                freenet_libp2p_bevy_plugin::testing::ready_peer(net.app(&a.id).expect("a"))
-                    .is_some()
-                    && freenet_libp2p_bevy_plugin::testing::ready_peer(net.app(&b.id).expect("b"))
-                        .is_some()
-            }),
-            "the nodes never became ready"
-        );
-        test_harness::sim_dial(&mut net, &b, &a);
-        test_harness::join(net.app_mut(&a.id).expect("a"), &room, vec![b.id.clone()]);
-        test_harness::join(net.app_mut(&b.id).expect("b"), &room, vec![a.id.clone()]);
-        let _ = net.run_until(50, |_| false);
+        let mut swarms = make_swarms(&game, &room);
+        swarms.ready().expect("ready");
+        swarms.dial(1, 0).expect("dial");
+        let a_id = swarms.peer(0).expect("a peer").id.clone();
+        let b_id = swarms.peer(1).expect("b peer").id.clone();
+        test_harness::join(swarms.app_mut(0).expect("a"), &room, vec![b_id]);
+        test_harness::join(swarms.app_mut(1).expect("b"), &room, vec![a_id]);
+        let _ = swarms.run_until("settle after join", 50, |_| false);
         for op in scripted_ops() {
-            net.app_mut(&a.id)
+            swarms
+                .app_mut(0)
                 .expect("a")
                 .world_mut()
                 .write_message(starboard::input::PendingLocalDraw(op.clone()));
-            let _ = net.run_until(1, |_| false);
+            swarms.update_all();
         }
-        assert!(
-            net.run_until(SIM_CONVERGE_STEPS, |net| {
-                canvas_hash(net.app(&a.id).expect("a")) == canvas_hash(net.app(&b.id).expect("b"))
-            }),
-            "canvases did not converge"
-        );
-        for peer in [&a, &b] {
+        let converged = swarms
+            .run_until("canvases converge", CONVERGE_ROUNDS, |swarms| {
+                canvas_hash(swarms.app(0).expect("a")) == canvas_hash(swarms.app(1).expect("b"))
+            })
+            .is_ok();
+        assert!(converged, "canvases did not converge");
+        for index in [0, 1] {
             let cell = starboard::canvas::read_cell(
-                net.app(&peer.id)
+                swarms
+                    .app(index)
                     .expect("peer")
                     .world()
                     .resource::<starboard::canvas::Canvas>(),
@@ -587,44 +599,38 @@ mod tests {
         }
     }
 
-    #[test]
-    fn two_apps_painting_the_same_cells_right_after_joining_converge_on_the_sim() {
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn two_apps_painting_the_same_cells_right_after_joining_converge_over_memory() {
         let game = identity::GameId::from("game");
         let room = discovery::RoomName::from("room-ae");
-        let mut net = test_harness::sim_net(&game);
-        let a = test_harness::add_sim_node(&mut net, &game, "a", &room);
-        let b = test_harness::add_sim_node(&mut net, &game, "b", &room);
-        assert!(
-            net.run_until(10, |net| {
-                freenet_libp2p_bevy_plugin::testing::ready_peer(net.app(&a.id).expect("a"))
-                    .is_some()
-                    && freenet_libp2p_bevy_plugin::testing::ready_peer(net.app(&b.id).expect("b"))
-                        .is_some()
-            }),
-            "the nodes never became ready"
-        );
-        test_harness::sim_dial(&mut net, &b, &a);
-        test_harness::join(net.app_mut(&a.id).expect("a"), &room, vec![b.id.clone()]);
-        test_harness::join(net.app_mut(&b.id).expect("b"), &room, vec![a.id.clone()]);
-        let _ = net.run_until(50, |_| false);
+        let mut swarms = make_swarms(&game, &room);
+        swarms.ready().expect("ready");
+        swarms.dial(1, 0).expect("dial");
+        let a_id = swarms.peer(0).expect("a peer").id.clone();
+        let b_id = swarms.peer(1).expect("b peer").id.clone();
+        test_harness::join(swarms.app_mut(0).expect("a"), &room, vec![b_id]);
+        test_harness::join(swarms.app_mut(1).expect("b"), &room, vec![a_id]);
+        let _ = swarms.run_until("settle after join", 50, |_| false);
         for op in scripted_ops() {
-            for peer in [&a, &b] {
-                net.app_mut(&peer.id)
+            for index in [0, 1] {
+                swarms
+                    .app_mut(index)
                     .expect("peer")
                     .world_mut()
                     .write_message(starboard::input::PendingLocalDraw(op.clone()));
             }
-            let _ = net.run_until(1, |_| false);
+            swarms.update_all();
         }
-        assert!(
-            net.run_until(SIM_CONVERGE_STEPS, |net| {
-                canvas_hash(net.app(&a.id).expect("a")) == canvas_hash(net.app(&b.id).expect("b"))
-            }),
-            "canvases did not converge"
-        );
-        for peer in [&a, &b] {
+        let converged = swarms
+            .run_until("canvases converge", CONVERGE_ROUNDS, |swarms| {
+                canvas_hash(swarms.app(0).expect("a")) == canvas_hash(swarms.app(1).expect("b"))
+            })
+            .is_ok();
+        assert!(converged, "canvases did not converge");
+        for index in [0, 1] {
             let cell = starboard::canvas::read_cell(
-                net.app(&peer.id)
+                swarms
+                    .app(index)
                     .expect("peer")
                     .world()
                     .resource::<starboard::canvas::Canvas>(),
@@ -634,45 +640,38 @@ mod tests {
         }
     }
 
-    #[test]
-    fn a_joiner_learns_the_creators_room_subscription_and_both_converge_on_the_sim() {
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn a_joiner_learns_the_creators_room_subscription_and_both_converge_over_memory() {
         let game = identity::GameId::from("game");
         let room = discovery::RoomName::from("room-ae");
-        let mut net = test_harness::sim_net(&game);
-        let a = test_harness::add_sim_node(&mut net, &game, "a", &room);
-        let b = test_harness::add_sim_node(&mut net, &game, "b", &room);
-        assert!(
-            net.run_until(10, |net| {
-                freenet_libp2p_bevy_plugin::testing::ready_peer(net.app(&a.id).expect("a"))
-                    .is_some()
-                    && freenet_libp2p_bevy_plugin::testing::ready_peer(net.app(&b.id).expect("b"))
-                        .is_some()
-            }),
-            "the nodes never became ready"
-        );
-        test_harness::join(net.app_mut(&a.id).expect("a"), &room, Vec::new());
-        let _ = net.run_until(20, |_| false);
-        test_harness::sim_dial(&mut net, &b, &a);
-        test_harness::join(net.app_mut(&b.id).expect("b"), &room, vec![a.id.clone()]);
-        let _ = net.run_until(50, |_| false);
+        let mut swarms = make_swarms(&game, &room);
+        swarms.ready().expect("ready");
+        test_harness::join(swarms.app_mut(0).expect("a"), &room, Vec::new());
+        let _ = swarms.run_until("creator settles", 20, |_| false);
+        swarms.dial(1, 0).expect("dial");
+        let a_id = swarms.peer(0).expect("a peer").id.clone();
+        test_harness::join(swarms.app_mut(1).expect("b"), &room, vec![a_id]);
+        let _ = swarms.run_until("settle after join", 50, |_| false);
         for op in scripted_ops() {
-            for peer in [&b, &a] {
-                net.app_mut(&peer.id)
+            for index in [1, 0] {
+                swarms
+                    .app_mut(index)
                     .expect("peer")
                     .world_mut()
                     .write_message(starboard::input::PendingLocalDraw(op.clone()));
             }
-            let _ = net.run_until(1, |_| false);
+            swarms.update_all();
         }
-        assert!(
-            net.run_until(SIM_CONVERGE_STEPS, |net| {
-                canvas_hash(net.app(&a.id).expect("a")) == canvas_hash(net.app(&b.id).expect("b"))
-            }),
-            "canvases did not converge"
-        );
-        for peer in [&a, &b] {
+        let converged = swarms
+            .run_until("canvases converge", CONVERGE_ROUNDS, |swarms| {
+                canvas_hash(swarms.app(0).expect("a")) == canvas_hash(swarms.app(1).expect("b"))
+            })
+            .is_ok();
+        assert!(converged, "canvases did not converge");
+        for index in [0, 1] {
             let cell = starboard::canvas::read_cell(
-                net.app(&peer.id)
+                swarms
+                    .app(index)
                     .expect("peer")
                     .world()
                     .resource::<starboard::canvas::Canvas>(),
@@ -787,88 +786,75 @@ mod tests {
             && board_pixel(app, cell) == Some(starboard::render::palette_rgba(color))
     }
 
-    fn sim_pump_until_shown(
-        net: &mut freenet_libp2p_bevy_plugin::testing::sim::Net<starboard::room::CursorUpdate>,
-        viewer: &identity::PeerId,
+    fn swarms_pump_until_shown(
+        swarms: &mut Swarms<starboard::room::CursorUpdate>,
+        viewer: usize,
         cells: &[starboard::canvas::CellPos],
         color: starboard::identity::PaletteColor,
     ) {
-        let shown = net.run_until(SIM_CONVERGE_STEPS, |net| {
-            let Some(view) = net.app_mut(viewer) else {
-                return false;
-            };
-            cells.iter().all(|cell| cell_shown(view, *cell, color))
-        });
+        let shown = swarms
+            .run_until("viewer shows held stroke", CONVERGE_ROUNDS, |swarms| {
+                let Some(view) = swarms.app_mut(viewer).ok() else {
+                    return false;
+                };
+                cells.iter().all(|cell| cell_shown(view, *cell, color))
+            })
+            .is_ok();
         assert!(shown, "viewer never showed the held stroke");
     }
 
-    #[test]
-    fn a_held_stroke_is_on_the_drawers_canvas_and_board_before_release_on_the_sim() {
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn a_held_stroke_is_on_the_drawers_canvas_and_board_before_release_over_memory() {
         let game = identity::GameId::from("game");
         let room = discovery::RoomName::from("room-live");
-        let mut net = test_harness::sim_net(&game);
-        let a = test_harness::add_sim_node(&mut net, &game, "a", &room);
-        let b = test_harness::add_sim_node(&mut net, &game, "b", &room);
-        assert!(
-            net.run_until(10, |net| {
-                freenet_libp2p_bevy_plugin::testing::ready_peer(net.app(&a.id).expect("a"))
-                    .is_some()
-                    && freenet_libp2p_bevy_plugin::testing::ready_peer(net.app(&b.id).expect("b"))
-                        .is_some()
-            }),
-            "the nodes never became ready"
-        );
-        test_harness::sim_dial(&mut net, &b, &a);
-        test_harness::join(net.app_mut(&a.id).expect("a"), &room, vec![b.id.clone()]);
-        test_harness::join(net.app_mut(&b.id).expect("b"), &room, vec![a.id.clone()]);
-        let _ = net.run_until(50, |_| false);
-        spawn_window(net.app_mut(&a.id).expect("a"));
+        let mut swarms = make_swarms(&game, &room);
+        swarms.ready().expect("ready");
+        swarms.dial(1, 0).expect("dial");
+        let a_id = swarms.peer(0).expect("a peer").id.clone();
+        let b_id = swarms.peer(1).expect("b peer").id.clone();
+        test_harness::join(swarms.app_mut(0).expect("a"), &room, vec![b_id]);
+        test_harness::join(swarms.app_mut(1).expect("b"), &room, vec![a_id]);
+        let _ = swarms.run_until("settle after join", 50, |_| false);
+        spawn_window(swarms.app_mut(0).expect("a"));
 
-        let color = net
-            .app(&a.id)
+        let color = swarms
+            .app(0)
             .expect("a")
             .world()
             .resource::<starboard::input::OwnBrush>()
             .color;
         let path = stroke_path();
         let (&start, rest) = path.split_first().expect("a path");
-        start_held_stroke(net.app_mut(&a.id).expect("a"), start);
-        drag_held(net.app_mut(&a.id).expect("a"), rest);
+        start_held_stroke(swarms.app_mut(0).expect("a"), start);
+        drag_held(swarms.app_mut(0).expect("a"), rest);
 
         let (_, shown_while_held) = path.split_last().expect("a path");
-        sim_pump_until_shown(&mut net, &a.id, shown_while_held, color);
+        swarms_pump_until_shown(&mut swarms, 0, shown_while_held, color);
         assert!(
-            held(net.app(&a.id).expect("a")),
+            held(swarms.app(0).expect("a")),
             "the stroke is still held when it is checked"
         );
-        release_left(net.app_mut(&a.id).expect("a"));
-        sim_pump_until_shown(&mut net, &a.id, &path, color);
+        release_left(swarms.app_mut(0).expect("a"));
+        swarms_pump_until_shown(&mut swarms, 0, &path, color);
     }
 
-    #[test]
-    fn a_held_stroke_shows_on_the_other_peer_before_release_and_its_extension_too_on_the_sim() {
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn a_held_stroke_shows_on_the_other_peer_before_release_and_its_extension_too_over_memory()
+     {
         let game = identity::GameId::from("game");
         let room = discovery::RoomName::from("room-live");
-        let mut net = test_harness::sim_net(&game);
-        let a = test_harness::add_sim_node(&mut net, &game, "a", &room);
-        let b = test_harness::add_sim_node(&mut net, &game, "b", &room);
-        assert!(
-            net.run_until(10, |net| {
-                freenet_libp2p_bevy_plugin::testing::ready_peer(net.app(&a.id).expect("a"))
-                    .is_some()
-                    && freenet_libp2p_bevy_plugin::testing::ready_peer(net.app(&b.id).expect("b"))
-                        .is_some()
-            }),
-            "the nodes never became ready"
-        );
-        test_harness::sim_dial(&mut net, &b, &a);
-        test_harness::join(net.app_mut(&a.id).expect("a"), &room, vec![b.id.clone()]);
-        test_harness::join(net.app_mut(&b.id).expect("b"), &room, vec![a.id.clone()]);
-        let _ = net.run_until(50, |_| false);
-        spawn_window(net.app_mut(&a.id).expect("a"));
+        let mut swarms = make_swarms(&game, &room);
+        swarms.ready().expect("ready");
+        swarms.dial(1, 0).expect("dial");
+        let a_id = swarms.peer(0).expect("a peer").id.clone();
+        let b_id = swarms.peer(1).expect("b peer").id.clone();
+        test_harness::join(swarms.app_mut(0).expect("a"), &room, vec![b_id]);
+        test_harness::join(swarms.app_mut(1).expect("b"), &room, vec![a_id]);
+        let _ = swarms.run_until("settle after join", 50, |_| false);
+        spawn_window(swarms.app_mut(0).expect("a"));
 
-        let color = net
-            .app(&a.id)
+        let color = swarms
+            .app(0)
             .expect("a")
             .world()
             .resource::<starboard::input::OwnBrush>()
@@ -876,28 +862,34 @@ mod tests {
         let path = stroke_path();
         let (&start, rest) = path.split_first().expect("a path");
         let (partial, extension) = rest.split_at(3);
-        start_held_stroke(net.app_mut(&a.id).expect("a"), start);
-        drag_held(net.app_mut(&a.id).expect("a"), partial);
+        start_held_stroke(swarms.app_mut(0).expect("a"), start);
+        drag_held(swarms.app_mut(0).expect("a"), partial);
 
         let (seen_so_far, _) = path.split_at(3);
-        sim_pump_until_shown(&mut net, &b.id, seen_so_far, color);
+        swarms_pump_until_shown(&mut swarms, 1, seen_so_far, color);
         assert!(
-            held(net.app(&a.id).expect("a")),
+            held(swarms.app(0).expect("a")),
             "peer A still holds the button"
         );
 
-        drag_held(net.app_mut(&a.id).expect("a"), extension);
+        drag_held(swarms.app_mut(0).expect("a"), extension);
         let (_, shown_while_held) = path.split_last().expect("a path");
-        sim_pump_until_shown(&mut net, &b.id, shown_while_held, color);
+        swarms_pump_until_shown(&mut swarms, 1, shown_while_held, color);
         assert!(
-            held(net.app(&a.id).expect("a")),
+            held(swarms.app(0).expect("a")),
             "peer A still holds the button"
         );
 
-        release_left(net.app_mut(&a.id).expect("a"));
-        let converged = net.run_until(SIM_CONVERGE_STEPS, |net| {
-            canvas_hash(net.app(&a.id).expect("a")) == canvas_hash(net.app(&b.id).expect("b"))
-        });
+        release_left(swarms.app_mut(0).expect("a"));
+        let converged = swarms
+            .run_until(
+                "canvases converge after release",
+                CONVERGE_ROUNDS,
+                |swarms| {
+                    canvas_hash(swarms.app(0).expect("a")) == canvas_hash(swarms.app(1).expect("b"))
+                },
+            )
+            .is_ok();
         assert!(converged, "canvases did not converge after release");
     }
 
