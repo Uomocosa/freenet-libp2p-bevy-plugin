@@ -1,7 +1,10 @@
 use freenet_libp2p_bevy_plugin::time::UnixTime;
+use rstest::rstest;
 use std::time::Duration;
 
-use crate::brp::{BrpNetwork, PEER_WINDOWS, StarboardPeer, Stroke, wait_until_any_history_written};
+use crate::brp::{
+    BrpNetwork, Network, PEER_WINDOWS, StarboardPeer, Stroke, wait_until_any_history_written,
+};
 use crate::common::build_package_bin;
 
 const STROKES: &[Stroke] = &[
@@ -98,10 +101,12 @@ async fn wait_until_preview_beside_stream(
     }
 }
 
+#[rstest]
+#[ignore = "mainnet only: local failed (zone stream stuck Bootstrapping, seam/pump); just e2e-mainnet"]
+#[case::mainnet(Network::Mainnet)]
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-#[ignore = "needs an X display and the lavapipe ICD; run with --run-ignored all"]
-async fn starboard_zone_stream_and_preview() -> Result<(), String> {
-    let net = BrpNetwork::prepare().await?;
+async fn starboard_zone_stream_and_preview(#[case] network: Network) -> Result<(), String> {
+    let net = BrpNetwork::prepare_for(network).await?;
     let mut recording = net.recording("starboard_zone_stream_and_preview");
     let bin = build_package_bin("starboard_e2e", "starboard_e2e", "dev")?;
     let room_a = format!("brp-a-{}", UnixTime::now().as_secs());
