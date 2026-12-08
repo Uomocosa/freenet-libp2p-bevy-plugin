@@ -18,7 +18,6 @@ const QUIET: Duration = Duration::from_secs(3);
 const HOLDER_SETTLE: Duration = Duration::from_secs(5);
 
 #[rstest]
-#[ignore = "local: late joiner cannot bootstrap after holder killed (connected=0, no known peers); seam/bootstrap limitation, see report"]
 #[case::local(Network::Local)]
 #[ignore = "mainnet: just e2e-mainnet"]
 #[case::mainnet(Network::Mainnet)]

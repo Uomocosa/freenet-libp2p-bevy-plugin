@@ -24,7 +24,6 @@ const OTHERS_IN_TWO: usize = 1;
 const QUIET: Duration = Duration::from_secs(3);
 
 #[rstest]
-#[ignore = "local: late joiner cannot bootstrap after peers exited (connected=0, no known peers); seam/bootstrap limitation, see report"]
 #[case::local(Network::Local)]
 #[ignore = "mainnet: just e2e-mainnet"]
 #[case::mainnet(Network::Mainnet)]

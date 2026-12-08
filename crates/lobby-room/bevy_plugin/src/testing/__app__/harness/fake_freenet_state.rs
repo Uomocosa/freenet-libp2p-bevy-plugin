@@ -1,8 +1,9 @@
-use crate::discovery;
+use std::collections::HashMap;
 
 #[derive(Debug)]
 pub struct FakeFreenetState {
-    pub(crate) merged_state: Vec<u8>,
+    pub(crate) merged_states: HashMap<String, Vec<u8>>,
+    pub(crate) peer_keys: HashMap<String, String>,
     pub(crate) peers: Vec<(String, u16)>,
     pub(crate) paused: bool,
 }
@@ -16,9 +17,9 @@ impl Default for FakeFreenetState {
 impl FakeFreenetState {
     #[must_use]
     pub fn from_empty_lobby() -> Self {
-        let merged_state = bincode::serialize(&discovery::Lobby::default()).unwrap_or_default();
         Self {
-            merged_state,
+            merged_states: HashMap::new(),
+            peer_keys: HashMap::new(),
             peers: Vec::new(),
             paused: false,
         }
@@ -34,5 +35,7 @@ mod tests {
         let state = FakeFreenetState::from_empty_lobby();
         assert!(!state.paused);
         assert_eq!(state.peers, Vec::<(String, u16)>::new());
+        assert!(state.merged_states.is_empty());
+        assert!(state.peer_keys.is_empty());
     }
 }

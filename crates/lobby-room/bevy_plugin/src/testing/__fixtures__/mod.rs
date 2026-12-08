@@ -9,6 +9,7 @@ pub mod decode_lobby_snapshot;
 pub mod discovery_state_builder;
 pub mod drive_virtual_seconds;
 pub mod encode_heartbeat_targets;
+pub mod freenet_outbox_response;
 pub mod heartbeat_target;
 pub mod held_room_history;
 pub mod held_room_state;

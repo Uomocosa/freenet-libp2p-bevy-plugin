@@ -42,6 +42,7 @@ pub fn spawn_lobby_task(plugin: &discovery::Plugin, app: &mut App) {
                 lobbies: lobby_tx,
                 freenet_peers: peers_tx,
                 me: task_override.peer.id,
+                lobby_key: config.game.to_string(),
                 room_size: config.room_size,
                 interval_between_heartbeats: config.lease.interval_between_heartbeats,
                 last_publish_at: Mutex::new(None),
@@ -158,13 +159,18 @@ mod tests {
         app.update();
 
         let outbox = app.world().resource::<testing::FreenetOutbox>();
-        let drained: Vec<discovery::Lobby> = outbox.lock().expect("lock").drain(..).collect();
+        let drained: Vec<testing::FreenetLobbyDelta> =
+            outbox.lock().expect("lock").drain(..).collect();
         assert_eq!(drained.len(), 1);
+        assert_eq!(drained[0].key, "test", "delta carries the app's lobby key");
         assert!(
-            drained[0].contains_key(&discovery::RoomName::from("room-a")),
+            drained[0]
+                .lobby
+                .contains_key(&discovery::RoomName::from("room-a")),
             "delta contains the target room"
         );
         let room = drained[0]
+            .lobby
             .get(&discovery::RoomName::from("room-a"))
             .expect("room-a");
         assert_eq!(

@@ -47,7 +47,10 @@ pub fn pump_freenet_seam(
             "freenet seam: pushed lobby delta to outbox"
         );
         if let Ok(mut deltas) = outbox.lock() {
-            deltas.push(lobby);
+            deltas.push(testing::FreenetLobbyDelta {
+                key: seam.lobby_key.clone(),
+                lobby,
+            });
         }
     }
     *last_publish_at = Some(now);

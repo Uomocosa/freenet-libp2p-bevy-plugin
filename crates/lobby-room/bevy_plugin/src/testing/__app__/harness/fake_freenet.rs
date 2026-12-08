@@ -41,7 +41,13 @@ impl FakeFreenet {
     pub async fn drop_room(&self, room: &discovery::RoomName) {}
     pub async fn forget_member(&self, room: &discovery::RoomName, peer: &identity::PeerId) {}
     pub async fn pump(&self) -> Result<(), String> {}
-    pub async fn merge_delta(&self, delta: discovery::Lobby) -> Result<discovery::Lobby, String> {}
+    pub async fn merge_delta(
+        &self,
+        key: &str,
+        delta: discovery::Lobby,
+    ) -> Result<discovery::Lobby, String> {
+    }
+    pub async fn merge_outbox(&self, response: testing::FreenetOutboxResponse) {}
     #[must_use]
     pub fn spawn_pump_task(&self) -> JoinHandle<()> {}
 }
@@ -80,8 +86,8 @@ mod tests {
         let fake = FakeFreenet::new();
         let delta_a = room_with_member("room-a", "peer-a");
         let delta_b = room_with_member("room-a", "peer-b");
-        let _ = fake.merge_delta(delta_a).await.expect("merge a");
-        let merged = fake.merge_delta(delta_b).await.expect("merge b");
+        let _ = fake.merge_delta("token-a", delta_a).await.expect("merge a");
+        let merged = fake.merge_delta("token-a", delta_b).await.expect("merge b");
         let room = merged
             .get(&discovery::RoomName::from("room-a"))
             .expect("room present");

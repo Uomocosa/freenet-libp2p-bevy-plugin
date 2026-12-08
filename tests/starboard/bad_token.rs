@@ -19,7 +19,6 @@ fn expect_never_listed(peer: &str, reason: &str) -> Result<(), String> {
 }
 
 #[rstest]
-#[ignore = "local fake seam shares one lobby across tokens; token isolation needs real freenet (mainnet only)"]
 #[case::local(Network::Local)]
 #[ignore = "mainnet: just e2e-mainnet"]
 #[case::mainnet(Network::Mainnet)]

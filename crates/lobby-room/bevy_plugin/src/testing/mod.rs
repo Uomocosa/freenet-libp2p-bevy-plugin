@@ -74,7 +74,9 @@ pub use app::tick::tick;
 pub use app::tick_until::tick_until;
 
 pub use basic::enums::LobbyTarget;
-pub use basic::structs::{LobbyStatus, LoggedRoomMemberCount};
+pub use basic::structs::{
+    FreenetLobbyDelta, FreenetOutboxResponse, LobbyStatus, LoggedRoomMemberCount,
+};
 #[cfg(feature = "ui")]
 pub use basic::structs::{LocatableNode, LocatedNode, PinHovered};
 pub use fakes::brp_peer_server::BrpPeerServer;
@@ -97,6 +99,7 @@ pub use fixtures::decode_lobby_snapshot::decode_lobby_snapshot;
 pub use fixtures::discovery_state_builder::DiscoveryStateBuilder;
 pub use fixtures::drive_virtual_seconds::drive_virtual_seconds;
 pub use fixtures::encode_heartbeat_targets::encode_heartbeat_targets;
+pub use fixtures::freenet_outbox_response::freenet_outbox_response;
 pub use fixtures::heartbeat_target::heartbeat_target;
 pub use fixtures::held_room_history::held_room_history;
 pub use fixtures::held_room_state::held_room_state;

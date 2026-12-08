@@ -10,11 +10,13 @@ pub async fn forget_member(
     peer: &identity::PeerId,
 ) {
     let mut state = fake.state.lock().await;
-    let mut lobby: discovery::Lobby = bincode::deserialize(&state.merged_state).unwrap_or_default();
-    if let Some(entry) = lobby.get_mut(room) {
-        entry.members.remove(peer);
+    for merged_state in state.merged_states.values_mut() {
+        let mut lobby: discovery::Lobby = bincode::deserialize(merged_state).unwrap_or_default();
+        if let Some(entry) = lobby.get_mut(room) {
+            entry.members.remove(peer);
+        }
+        *merged_state = bincode::serialize(&lobby).unwrap_or_default();
     }
-    state.merged_state = bincode::serialize(&lobby).unwrap_or_default();
     drop(state);
     debug!(target: "testing", room = %room.as_str(), peer = %peer.as_str(), "fake-freenet: forgot member");
 }

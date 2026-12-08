@@ -15,6 +15,7 @@ pub struct FreenetSeam {
     pub lobbies: UnboundedSender<discovery::Lobby>,
     pub freenet_peers: UnboundedSender<Vec<freenet::FreenetPeer>>,
     pub me: identity::PeerId,
+    pub lobby_key: String,
     pub room_size: discovery::RoomSize,
     pub interval_between_heartbeats: Duration,
     pub last_publish_at: Mutex<Option<std::time::Instant>>,

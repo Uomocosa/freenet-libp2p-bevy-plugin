@@ -24,6 +24,18 @@ pub struct LobbyStatus {
     pub join_error: Option<String>,
 }
 
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct FreenetLobbyDelta {
+    pub key: String,
+    pub lobby: discovery::Lobby,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct FreenetOutboxResponse {
+    pub key: String,
+    pub deltas: Vec<FreenetLobbyDelta>,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LoggedRoomMemberCount {
     pub room: discovery::RoomName,
