@@ -77,6 +77,7 @@ pub use basic::enums::LobbyTarget;
 pub use basic::structs::{LobbyStatus, LoggedRoomMemberCount};
 #[cfg(feature = "ui")]
 pub use basic::structs::{LocatableNode, LocatedNode, PinHovered};
+pub use fakes::brp_peer_server::BrpPeerServer;
 pub use fakes::disconnected_client::disconnected_client;
 pub use fakes::live_lobby_subscription::live_lobby_subscription;
 #[cfg(feature = "ui")]

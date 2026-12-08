@@ -1,3 +1,4 @@
+pub mod brp_peer_server;
 pub mod disconnected_client;
 pub mod live_lobby_subscription;
 #[cfg(feature = "ui")]
