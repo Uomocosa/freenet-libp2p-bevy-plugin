@@ -31,9 +31,7 @@ pub fn run_until<Payload: p2p::traits::Message>(
             };
             let messages = app.world().resource::<Messages<p2p::NetEvent>>();
             for event in cursor.read(messages) {
-                if let p2p::NetEvent::HistoryRecordStored { id } = event {
-                    tracing::debug!(stage, player_index, round, ?id, "HistoryRecordStored seen");
-                }
+                tracing::trace!(stage, player_index, round, ?event, "net event");
             }
         }
         if done(swarms) {

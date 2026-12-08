@@ -43,10 +43,11 @@ thiserror.workspace = true
 tokio = { workspace = true, features = ["rt", "sync", "macros", "rt-multi-thread", "time", "io-util"] }
 tracing.workspace = true
 tracing-subscriber = { workspace = true, features = ["env-filter", "fmt"], optional = true }
+rand_core = { workspace = true, optional = true }
 
 [features]
 default = []
-testing = ["freenet-libp2p-bevy-core/testing", "tokio/net", "dep:tracing-subscriber"]
+testing = ["freenet-libp2p-bevy-core/testing", "tokio/net", "dep:tracing-subscriber", "dep:rand_core"]
 
 [dev-dependencies]
 freenet-libp2p-bevy-core = { workspace = true, features = ["testing"], default-features = true }

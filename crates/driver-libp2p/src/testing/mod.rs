@@ -16,13 +16,16 @@ pub use app::a_spectator_sees_live_ops_and_the_count_round_trips::a_spectator_se
 pub use app::a_spectator_streams_one_zone_and_previews_another_at_once::a_spectator_streams_one_zone_and_previews_another_at_once;
 pub use app::eight_peers_author_two_actions_each_and_converge::eight_peers_author_two_actions_each_and_converge;
 pub use app::fake_network_plugin::FakeNetworkPlugin;
+pub use app::log_players::log_players;
 pub use app::network_node::network_node;
 pub use app::network_node_with::network_node_with;
+pub use app::partitioned_peer_catches_up_after_heal_via_anti_entropy::partitioned_peer_catches_up_after_heal_via_anti_entropy;
 pub use app::spectator_pair::spectator_pair;
 pub use app::spectator_swarms::spectator_swarms;
 pub use app::spectator_trio::spectator_trio;
 pub use app::stream_and_preview::stream_and_preview;
 pub use app::swarms::Swarms;
+pub use app::three_peers_author_five_actions_each_and_converge_to_identical_log::three_peers_author_five_actions_each_and_converge_to_identical_log;
 pub use app::three_swarms_receive_a_room_payload_exactly_once::three_swarms_receive_a_room_payload_exactly_once;
 pub use app::two_spectators_on_one_zone_are_counted_separately::two_spectators_on_one_zone_are_counted_separately;
 pub use app::wait_for_player_history::wait_for_player_history;

@@ -46,6 +46,12 @@ impl TryFrom<&std::path::Path> for SavedKeypair {
     }
 }
 
+impl From<libp2p::identity::Keypair> for SavedKeypair {
+    fn from(keypair: libp2p::identity::Keypair) -> Self {
+        Self(keypair)
+    }
+}
+
 #[atomic_delegates]
 impl SavedKeypair {
     pub fn or_generated(saved: Option<&Self>) -> libp2p::identity::Keypair {}

@@ -3699,6 +3699,7 @@ dependencies = [
  "freenet-libp2p-bevy-core",
  "futures",
  "libp2p",
+ "rand_core 0.6.4",
  "rstest",
  "serde",
  "tempfile",

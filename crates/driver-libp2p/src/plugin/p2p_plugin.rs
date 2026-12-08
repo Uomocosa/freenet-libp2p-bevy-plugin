@@ -129,6 +129,22 @@ mod tests {
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn three_peers_author_five_actions_each_and_converge_to_identical_log_over_memory() {
+        driver_testing::three_peers_author_five_actions_each_and_converge_to_identical_log(
+            plugin::TransportMode::Memory,
+        )
+        .unwrap();
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn partitioned_peer_catches_up_after_heal_via_anti_entropy_over_memory() {
+        driver_testing::partitioned_peer_catches_up_after_heal_via_anti_entropy(
+            plugin::TransportMode::Memory,
+        )
+        .unwrap();
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn two_spectators_on_one_zone_are_counted_separately_over_memory() {
         driver_testing::two_spectators_on_one_zone_are_counted_separately(
             plugin::TransportMode::Memory,

@@ -12,6 +12,7 @@ pub struct Swarms<Payload: p2p::traits::Message = core_testing::DummyMessage> {
     pub apps: Vec<core_testing::TestApp>,
     pub game: identity::GameId,
     pub peers: Vec<Option<identity::Peer>>,
+    pub keypairs: Vec<libp2p::identity::Keypair>,
     pub marker: PhantomData<Payload>,
 }
 
@@ -29,7 +30,9 @@ impl<Payload: p2p::traits::Message> Swarms<Payload> {
             .try_init()
             .ok();
         let mut apps = Vec::with_capacity(count);
+        let mut keypairs = Vec::with_capacity(count);
         for index in 0..count {
+            let keypair = libp2p::identity::Keypair::generate_ed25519();
             let mut app = core_testing::TestApp::new();
             app.add_plugins(plugin::P2PPlugin(
                 plugin::Config::<Payload>::new(mode, plugin::MdnsMode::Disabled)
@@ -38,11 +41,13 @@ impl<Payload: p2p::traits::Message> Swarms<Payload> {
                         heartbeat: std::time::Duration::from_millis(10),
                         ..plugin::GossipsubConfig::default()
                     })
-                    .with_ready_debounce(std::time::Duration::from_millis(10)),
+                    .with_ready_debounce(std::time::Duration::from_millis(10))
+                    .with_keypair(plugin::SavedKeypair::from(keypair.clone())),
             ));
             extra(index, &mut app);
             app.update();
             apps.push(app);
+            keypairs.push(keypair);
         }
         tracing::debug!(
             stage = "new",
@@ -54,6 +59,7 @@ impl<Payload: p2p::traits::Message> Swarms<Payload> {
             apps,
             game: game.clone(),
             peers: vec![None; count],
+            keypairs,
             marker: PhantomData,
         }
     }
@@ -76,6 +82,7 @@ impl<Payload: p2p::traits::Message> Swarms<Payload> {
     pub fn app(&self, index: usize) -> Result<&App, String> {}
     pub fn app_mut(&mut self, index: usize) -> Result<&mut App, String> {}
     pub fn peer(&self, index: usize) -> Result<&identity::Peer, String> {}
+    pub fn keypair(&self, index: usize) -> Result<&libp2p::identity::Keypair, String> {}
     pub fn block(&mut self, a: usize, b: usize) -> Result<&mut Self, String> {}
     pub fn heal(&mut self, a: usize, b: usize) -> Result<&mut Self, String> {}
 }
@@ -100,6 +107,7 @@ mod tests {
         assert!(swarms.apps.is_empty());
         assert!(swarms.app(0).is_err());
         assert!(swarms.peer(0).is_err());
+        assert!(swarms.keypair(0).is_err());
         assert_eq!(swarms.game, game);
     }
 }
