@@ -23,6 +23,11 @@ impl<Payload: p2p::traits::Message> Swarms<Payload> {
         mode: plugin::TransportMode,
         mut extra: impl FnMut(usize, &mut App),
     ) -> Self {
+        tracing_subscriber::fmt()
+            .with_env_filter(tracing_subscriber::EnvFilter::from_default_env())
+            .with_test_writer()
+            .try_init()
+            .ok();
         let mut apps = Vec::with_capacity(count);
         for index in 0..count {
             let mut app = core_testing::TestApp::new();
@@ -39,7 +44,12 @@ impl<Payload: p2p::traits::Message> Swarms<Payload> {
             app.update();
             apps.push(app);
         }
-        tracing::debug!(target: "testing", stage = "new", peer_count = count, ?mode, "prepared real swarms");
+        tracing::debug!(
+            stage = "new",
+            peer_count = count,
+            ?mode,
+            "prepared real swarms"
+        );
         Self {
             apps,
             game: game.clone(),

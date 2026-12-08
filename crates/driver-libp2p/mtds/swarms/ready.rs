@@ -20,7 +20,6 @@ pub fn ready<Payload: p2p::traits::Message>(
                 };
                 *peer = core_testing::ready_peer(app).map(|ready| core_testing::dialable(&ready));
                 tracing::debug!(
-                    target: "testing",
                     stage = "ready",
                     round,
                     peer_index,
@@ -31,7 +30,6 @@ pub fn ready<Payload: p2p::traits::Message>(
         }
         if peers.iter().all(Option::is_some) {
             tracing::debug!(
-                target: "testing",
                 stage = "ready",
                 round,
                 peer_count = peers.len(),

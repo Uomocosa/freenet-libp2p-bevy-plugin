@@ -99,7 +99,6 @@ pub fn full_mesh<Payload: p2p::traits::Message>(
             .all(|row| row.iter().all(|connected| *connected))
         {
             tracing::debug!(
-                target: "testing",
                 stage = "full_mesh",
                 round,
                 peer_count,

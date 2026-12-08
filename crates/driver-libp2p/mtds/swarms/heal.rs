@@ -38,7 +38,6 @@ pub fn heal<Payload: p2p::traits::Message>(
             .send(p2p::Command::Net(p2p::NetCommand::Dial(a_peer.clone())));
     }
     tracing::debug!(
-        target: "testing",
         stage = "heal",
         a,
         b,

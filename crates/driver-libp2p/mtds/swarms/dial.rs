@@ -75,7 +75,6 @@ pub fn dial<Payload: p2p::traits::Message>(
         }
         if from_is_connected && to_is_connected {
             tracing::debug!(
-                target: "testing",
                 stage = "dial",
                 round,
                 from,

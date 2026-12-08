@@ -10,15 +10,22 @@ pub mod fixtures;
 #[path = "__queries__/mod.rs"]
 pub mod queries;
 
+pub use app::a_non_member_spectator_receives_zone_messages_until_stop::a_non_member_spectator_receives_zone_messages_until_stop;
 pub use app::a_partitioned_player_catches_up_after_heal::a_partitioned_player_catches_up_after_heal;
 pub use app::a_spectator_sees_live_ops_and_the_count_round_trips::a_spectator_sees_live_ops_and_the_count_round_trips;
+pub use app::a_spectator_streams_one_zone_and_previews_another_at_once::a_spectator_streams_one_zone_and_previews_another_at_once;
 pub use app::eight_peers_author_two_actions_each_and_converge::eight_peers_author_two_actions_each_and_converge;
 pub use app::fake_network_plugin::FakeNetworkPlugin;
 pub use app::network_node::network_node;
 pub use app::network_node_with::network_node_with;
 pub use app::spectator_pair::spectator_pair;
+pub use app::spectator_swarms::spectator_swarms;
+pub use app::spectator_trio::spectator_trio;
+pub use app::stream_and_preview::stream_and_preview;
 pub use app::swarms::Swarms;
 pub use app::three_swarms_receive_a_room_payload_exactly_once::three_swarms_receive_a_room_payload_exactly_once;
+pub use app::two_spectators_on_one_zone_are_counted_separately::two_spectators_on_one_zone_are_counted_separately;
+pub use app::wait_for_player_history::wait_for_player_history;
 pub use app::wait_ready_node::wait_ready_node;
 
 pub use fixtures::gossipsub_message_event::gossipsub_message_event;

@@ -14,7 +14,7 @@ pub fn run_until<Payload: p2p::traits::Message>(
     for round in 0..rounds {
         swarms.update_all();
         if done(swarms) {
-            tracing::debug!(target: "testing", stage, round, "condition met");
+            tracing::debug!(stage, round, "condition met");
             return Ok(());
         }
         std::thread::sleep(SETTLE);

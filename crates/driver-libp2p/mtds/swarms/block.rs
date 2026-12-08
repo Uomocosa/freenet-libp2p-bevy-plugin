@@ -21,7 +21,6 @@ pub fn block<Payload: p2p::traits::Message>(
     a_control.block_peer(&b_peer);
     b_control.block_peer(&a_peer);
     tracing::debug!(
-        target: "testing",
         stage = "block",
         a,
         b,

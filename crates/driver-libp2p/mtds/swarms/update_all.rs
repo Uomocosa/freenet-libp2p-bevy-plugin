@@ -6,7 +6,6 @@ pub fn update_all<Payload: p2p::traits::Message>(swarms: &mut testing::Swarms<Pa
         app.update();
     }
     tracing::debug!(
-        target: "testing",
         stage = "update_all",
         peer_count = swarms.apps.len(),
         "updated every app"

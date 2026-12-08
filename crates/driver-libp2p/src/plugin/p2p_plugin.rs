@@ -129,6 +129,54 @@ mod tests {
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn two_spectators_on_one_zone_are_counted_separately_over_memory() {
+        driver_testing::two_spectators_on_one_zone_are_counted_separately(
+            plugin::TransportMode::Memory,
+        )
+        .unwrap();
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn two_spectators_on_one_zone_are_counted_separately_over_tcp() {
+        driver_testing::two_spectators_on_one_zone_are_counted_separately(
+            plugin::TransportMode::Tcp,
+        )
+        .unwrap();
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn a_non_member_spectator_receives_zone_messages_until_stop_over_memory() {
+        driver_testing::a_non_member_spectator_receives_zone_messages_until_stop(
+            plugin::TransportMode::Memory,
+        )
+        .unwrap();
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn a_non_member_spectator_receives_zone_messages_until_stop_over_tcp() {
+        driver_testing::a_non_member_spectator_receives_zone_messages_until_stop(
+            plugin::TransportMode::Tcp,
+        )
+        .unwrap();
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn a_spectator_streams_one_zone_and_previews_another_at_once_over_memory() {
+        driver_testing::a_spectator_streams_one_zone_and_previews_another_at_once(
+            plugin::TransportMode::Memory,
+        )
+        .unwrap();
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn a_spectator_streams_one_zone_and_previews_another_at_once_over_tcp() {
+        driver_testing::a_spectator_streams_one_zone_and_previews_another_at_once(
+            plugin::TransportMode::Tcp,
+        )
+        .unwrap();
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn kademlia_history_record_survives_its_writer_leaving() {
         let game = identity::GameId::from("game");
         let mut writer = driver_testing::network_node::<testing::DummyMessage>(&game);

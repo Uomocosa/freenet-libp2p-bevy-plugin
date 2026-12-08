@@ -14,7 +14,7 @@ const PUSH_EVERY: usize = 25;
 pub fn a_spectator_sees_live_ops_and_the_count_round_trips(
     mode: plugin::TransportMode,
 ) -> Result<(), String> {
-    let (mut swarms, zone, prefix) = testing::spectator_pair(mode)?;
+    let (mut swarms, zone, prefix) = testing::spectator_pair::<core_testing::DummyMessage>(mode)?;
     let mut player_events: MessageCursor<p2p::NetEvent> = swarms
         .app(0)?
         .world()

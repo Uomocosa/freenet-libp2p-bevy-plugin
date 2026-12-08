@@ -13,7 +13,6 @@ pub fn join_all<Payload: p2p::traits::Message>(
         core_testing::join_player(app, zone, &prefix);
     }
     tracing::debug!(
-        target: "testing",
         stage = "join_all",
         %zone,
         peer_count = swarms.apps.len(),
