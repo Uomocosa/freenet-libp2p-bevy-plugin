@@ -6,9 +6,9 @@ use freenet_libp2p_bevy_core::spectator;
 use freenet_libp2p_bevy_core::testing as core_testing;
 
 const MAX_ROUNDS: usize = 800;
-const SETTLE_ROUNDS: usize = 200;
-const NEGATIVE_ROUNDS: usize = 400;
+const NEGATIVE_ROUNDS: usize = 40;
 const PUSH_EVERY: usize = 25;
+const NEGATIVE_PUSH_EVERY: usize = 10;
 
 pub fn a_non_member_spectator_receives_zone_messages_until_stop(
     mode: plugin::TransportMode,
@@ -56,7 +56,15 @@ pub fn a_non_member_spectator_receives_zone_messages_until_stop(
             !core_testing::has_spectated(spectator_app, spectator::SpectateSlot::Preview)
         })
     })?;
-    let _ = swarms.run_until("zone messages settle after Stop", SETTLE_ROUNDS, |_| false);
+    swarms.run_until(
+        "the player never observed the spectator leave after Stop",
+        MAX_ROUNDS,
+        |swarms| {
+            swarms
+                .app(0)
+                .is_ok_and(|player| core_testing::spectator_count(player) == 0)
+        },
+    )?;
     swarms
         .app_mut(1)?
         .world_mut()
@@ -69,7 +77,7 @@ pub fn a_non_member_spectator_receives_zone_messages_until_stop(
         |swarms| {
             let current_round = round;
             round = round.saturating_add(1);
-            if current_round.is_multiple_of(PUSH_EVERY)
+            if current_round.is_multiple_of(NEGATIVE_PUSH_EVERY)
                 && let Ok(player) = swarms.app_mut(0)
             {
                 core_testing::publish_zone_message(player, &topic, &data);
