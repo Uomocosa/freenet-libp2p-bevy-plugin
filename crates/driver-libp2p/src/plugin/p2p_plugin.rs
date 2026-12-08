@@ -129,6 +129,14 @@ mod tests {
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn eight_peers_converge_to_same_joint_seed_via_oplog_over_memory() {
+        driver_testing::eight_peers_converge_to_same_joint_seed_via_oplog(
+            plugin::TransportMode::Memory,
+        )
+        .unwrap();
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn three_peers_author_five_actions_each_and_converge_to_identical_log_over_memory() {
         driver_testing::three_peers_author_five_actions_each_and_converge_to_identical_log(
             plugin::TransportMode::Memory,

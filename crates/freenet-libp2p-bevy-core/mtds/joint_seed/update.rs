@@ -429,46 +429,4 @@ mod tests {
             [commit_reveal::JointSeedOutput::SeedReady(_)]
         ));
     }
-
-    #[cfg(feature = "testing")]
-    #[rustfmt::skip]
-    #[test]
-    fn eight_peers_converge_to_same_joint_seed_via_oplog() {
-        use crate::replica_sync; use crate::replica_sync::traits::ReplicatedState; use crate::testing;
-        let Some(testing::SimLogPlayers { mut net, peers, keypairs: _k, zone: _z }) = testing::sim_log_players::<commit_reveal::CommitRevealMessage>(8) else { panic!("sim_log_players setup failed"); };
-        let participants = peers.iter().map(|p| p.id.clone()).collect::<BTreeSet<_>>();
-        let mut shares = Vec::new(); let mut nonces = Vec::new(); let mut committed = vec![false; peers.len()]; let mut revealed = vec![false; peers.len()];
-        for index in 0..peers.len() {
-            let (mut sb, mut nb) = ([0_u8; 32], [0_u8; 32]);
-            sb[0] = u8::try_from(index).unwrap_or_default(); nb[0] = u8::try_from(index).unwrap_or_default();
-            shares.push(commit_reveal::SeedShare(sb)); nonces.push(commit_reveal::RevealNonce(nb));
-        }
-        assert!(net.run_until(800, |net| {
-            for (i, peer) in peers.iter().enumerate() {
-                if !committed[i] {
-                    let msg = commit_reveal::CommitRevealMessage::Commit { from: peer.id.clone(), commitment: commit_reveal::ShareCommitment::from_share(&shares[i], &nonces[i]) };
-                    let e = net.app_mut(&peer.id).expect("app").world_mut().resource_mut::<replica_sync::OpLog<commit_reveal::CommitRevealMessage>>().author(&peer.id, msg);
-                    net.app_mut(&peer.id).expect("app").world_mut().resource_mut::<replica_sync::PendingOps<replica_sync::OpLog<commit_reveal::CommitRevealMessage>>>().send(e);
-                    committed[i] = true;
-                }
-                let n = net.app(&peer.id).expect("app").world().resource::<replica_sync::OpLog<commit_reveal::CommitRevealMessage>>().entries_in_order().filter(|(_, m)| matches!(m, commit_reveal::CommitRevealMessage::Commit { .. })).count();
-                if n == peers.len() && !revealed[i] {
-                    let msg = commit_reveal::CommitRevealMessage::Reveal { from: peer.id.clone(), share: shares[i], nonce: nonces[i] };
-                    let e = net.app_mut(&peer.id).expect("app").world_mut().resource_mut::<replica_sync::OpLog<commit_reveal::CommitRevealMessage>>().author(&peer.id, msg);
-                    net.app_mut(&peer.id).expect("app").world_mut().resource_mut::<replica_sync::PendingOps<replica_sync::OpLog<commit_reveal::CommitRevealMessage>>>().send(e);
-                    revealed[i] = true;
-                }
-            }
-            let mut logs = peers.iter().map(|p| net.app(&p.id).expect("app").world().resource::<replica_sync::OpLog<commit_reveal::CommitRevealMessage>>().snapshot());
-            let Some(first) = logs.next() else { return false; };
-            logs.all(|l| l == first) && first.len() == peers.len() * 2
-        }));
-        let mut first_seed = None;
-        for peer in &peers {
-            let mut state = commit_reveal::JointSeed::new(participants.clone()); let mut out = Vec::new();
-            for (_, message) in net.app(&peer.id).expect("app").world().resource::<replica_sync::OpLog<commit_reveal::CommitRevealMessage>>().entries_in_order() { out.extend(update(&mut state, message.clone())); }
-            let seed = out.into_iter().find_map(|o| match o { commit_reveal::JointSeedOutput::SeedReady(s) => Some(s), commit_reveal::JointSeedOutput::Rejected { .. } => None }).expect("seed");
-            match &first_seed { Some(expected) => assert_eq!(&seed, expected), None => first_seed = Some(seed) }
-        }
-    }
 }

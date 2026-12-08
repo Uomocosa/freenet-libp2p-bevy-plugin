@@ -3,6 +3,7 @@ pub mod a_partitioned_player_catches_up_after_heal;
 pub mod a_spectator_sees_live_ops_and_the_count_round_trips;
 pub mod a_spectator_streams_one_zone_and_previews_another_at_once;
 pub mod eight_peers_author_two_actions_each_and_converge;
+pub mod eight_peers_converge_to_same_joint_seed_via_oplog;
 pub mod fake_network_plugin;
 pub mod log_players;
 pub mod network_node;

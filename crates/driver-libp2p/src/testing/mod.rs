@@ -15,6 +15,7 @@ pub use app::a_partitioned_player_catches_up_after_heal::a_partitioned_player_ca
 pub use app::a_spectator_sees_live_ops_and_the_count_round_trips::a_spectator_sees_live_ops_and_the_count_round_trips;
 pub use app::a_spectator_streams_one_zone_and_previews_another_at_once::a_spectator_streams_one_zone_and_previews_another_at_once;
 pub use app::eight_peers_author_two_actions_each_and_converge::eight_peers_author_two_actions_each_and_converge;
+pub use app::eight_peers_converge_to_same_joint_seed_via_oplog::eight_peers_converge_to_same_joint_seed_via_oplog;
 pub use app::fake_network_plugin::FakeNetworkPlugin;
 pub use app::log_players::log_players;
 pub use app::network_node::network_node;
