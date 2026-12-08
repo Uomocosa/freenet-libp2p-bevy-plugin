@@ -44,9 +44,6 @@ mod tests {
     use crate::identity;
     use crate::replica_sync;
     use crate::replica_sync::traits::ReplicatedState;
-    #[cfg(feature = "testing")]
-    use crate::testing;
-
     #[test]
     fn test_usage() {
         let gate = game_session::SessionGate::new(game_session::SessionVersion(String::from("v1")));
@@ -199,88 +196,6 @@ mod tests {
         assert_eq!(
             check(&gate, &log),
             game_session::SessionStatus::ActionBeforeHeader
-        );
-    }
-
-    #[cfg(feature = "testing")]
-    #[test]
-    fn three_peers_converge_on_header_and_version_gate_rejects_mismatch() {
-        let Some(testing::SimLogPlayers {
-            mut net,
-            peers,
-            keypairs: _keypairs,
-            zone: _zone,
-        }) = testing::sim_log_players::<game_session::SessionEntry<u32>>(3)
-        else {
-            panic!("sim_log_players setup failed");
-        };
-        let started = std::time::Instant::now();
-        let mut participants = std::collections::BTreeSet::new();
-        for peer in &peers {
-            participants.insert(peer.id.clone());
-        }
-        let header_entry = game_session::SessionEntry::Header(game_session::SessionHeader {
-            version: game_session::SessionVersion(String::from("v1")),
-            participants: participants.clone(),
-        });
-        let entry = {
-            let mut log = net
-                .app_mut(&peers[0].id)
-                .expect("app")
-                .world_mut()
-                .resource_mut::<replica_sync::OpLog<game_session::SessionEntry<u32>>>();
-            log.author(&peers[0].id, header_entry)
-        };
-        net.app_mut(&peers[0].id)
-            .expect("app")
-            .world_mut()
-            .resource_mut::<replica_sync::PendingOps<replica_sync::OpLog<game_session::SessionEntry<u32>>>>()
-            .send(entry);
-        net.step();
-        let converged = net.run_until(400, |net| {
-            peers.iter().all(|peer| {
-                net.app(&peer.id)
-                    .expect("app")
-                    .world()
-                    .resource::<replica_sync::OpLog<game_session::SessionEntry<u32>>>()
-                    .entries_in_order()
-                    .count()
-                    == 1
-            })
-        });
-        let elapsed = started.elapsed();
-        eprintln!("3 peers header convergence wall time: {elapsed:?}");
-        assert!(converged, "3 peers did not converge on session header");
-        let gate_v1 =
-            game_session::SessionGate::new(game_session::SessionVersion(String::from("v1")));
-        let gate_v2 =
-            game_session::SessionGate::new(game_session::SessionVersion(String::from("v2")));
-        let log_b = net
-            .app(&peers[1].id)
-            .expect("app")
-            .world()
-            .resource::<replica_sync::OpLog<game_session::SessionEntry<u32>>>();
-        let log_c = net
-            .app(&peers[2].id)
-            .expect("app")
-            .world()
-            .resource::<replica_sync::OpLog<game_session::SessionEntry<u32>>>();
-        assert_eq!(
-            check(&gate_v1, log_b),
-            game_session::SessionStatus::Ready {
-                participants: participants.clone()
-            }
-        );
-        assert_eq!(
-            check(&gate_v1, log_c),
-            game_session::SessionStatus::Ready { participants }
-        );
-        assert_eq!(
-            check(&gate_v2, log_c),
-            game_session::SessionStatus::VersionMismatch {
-                theirs: game_session::SessionVersion(String::from("v1")),
-                mine: game_session::SessionVersion(String::from("v2")),
-            }
         );
     }
 }

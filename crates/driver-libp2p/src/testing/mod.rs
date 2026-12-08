@@ -26,6 +26,7 @@ pub use app::spectator_trio::spectator_trio;
 pub use app::stream_and_preview::stream_and_preview;
 pub use app::swarms::Swarms;
 pub use app::three_peers_author_five_actions_each_and_converge_to_identical_log::three_peers_author_five_actions_each_and_converge_to_identical_log;
+pub use app::three_peers_converge_on_header_and_version_gate_rejects_mismatch::three_peers_converge_on_header_and_version_gate_rejects_mismatch;
 pub use app::three_swarms_receive_a_room_payload_exactly_once::three_swarms_receive_a_room_payload_exactly_once;
 pub use app::two_spectators_on_one_zone_are_counted_separately::two_spectators_on_one_zone_are_counted_separately;
 pub use app::wait_for_player_history::wait_for_player_history;

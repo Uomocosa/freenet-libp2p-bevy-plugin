@@ -15,6 +15,7 @@ pub mod stream_and_preview;
 pub mod swarms;
 pub mod test_control;
 pub mod three_peers_author_five_actions_each_and_converge_to_identical_log;
+pub mod three_peers_converge_on_header_and_version_gate_rejects_mismatch;
 pub mod three_swarms_receive_a_room_payload_exactly_once;
 pub mod two_spectators_on_one_zone_are_counted_separately;
 pub mod wait_for_player_history;

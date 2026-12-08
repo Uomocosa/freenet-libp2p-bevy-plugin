@@ -137,6 +137,14 @@ mod tests {
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn three_peers_converge_on_header_and_version_gate_rejects_mismatch_over_memory() {
+        driver_testing::three_peers_converge_on_header_and_version_gate_rejects_mismatch(
+            plugin::TransportMode::Memory,
+        )
+        .unwrap();
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn partitioned_peer_catches_up_after_heal_via_anti_entropy_over_memory() {
         driver_testing::partitioned_peer_catches_up_after_heal_via_anti_entropy(
             plugin::TransportMode::Memory,
