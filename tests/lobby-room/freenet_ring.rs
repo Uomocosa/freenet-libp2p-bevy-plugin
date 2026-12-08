@@ -1,3 +1,4 @@
+use rstest::rstest;
 use std::time::Duration;
 
 use crate::brp::{BrpNetwork, LobbyRoomPeer, Network, PEER_WINDOWS};
@@ -14,11 +15,12 @@ fn peer_count() -> usize {
         .clamp(1, 5)
 }
 
+#[rstest]
+#[ignore = "mainnet: just e2e-mainnet"]
+#[case::mainnet(Network::Mainnet)]
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-#[ignore = "needs an X display, the lavapipe ICD and a real network; run with --run-ignored all"]
-async fn freenet_ring() -> Result<(), String> {
-    Network::from_env().require_real("freenet_ring")?;
-    let net = BrpNetwork::prepare().await?;
+async fn freenet_ring(#[case] network: Network) -> Result<(), String> {
+    let net = BrpNetwork::prepare_for(network).await?;
     let mut recording = net.recording("freenet_ring");
     let bin = build_package_bin("lobby_room_e2e", "lobby_room_e2e", "dev")?;
     let mut peers = Vec::new();
