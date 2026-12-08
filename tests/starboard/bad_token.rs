@@ -1,6 +1,7 @@
 use freenet_libp2p_bevy_plugin::time::UnixTime;
+use rstest::rstest;
 
-use crate::brp::{BrpNetwork, PEER_WINDOWS, StarboardPeer};
+use crate::brp::{BrpNetwork, Network, PEER_WINDOWS, StarboardPeer};
 use crate::common::build_package_bin;
 
 const BAD_TOKEN: &str = "lobby-e2e/bad-token";
@@ -17,10 +18,14 @@ fn expect_never_listed(peer: &str, reason: &str) -> Result<(), String> {
     }
 }
 
+#[rstest]
+#[ignore = "local fake seam shares one lobby across tokens; token isolation needs real freenet (mainnet only)"]
+#[case::local(Network::Local)]
+#[ignore = "mainnet: just e2e-mainnet"]
+#[case::mainnet(Network::Mainnet)]
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-#[ignore = "needs an X display and the lavapipe ICD; run with --run-ignored all"]
-async fn starboard_bad_token() -> Result<(), String> {
-    let net = BrpNetwork::prepare().await?;
+async fn starboard_bad_token(#[case] network: Network) -> Result<(), String> {
+    let net = BrpNetwork::prepare_for(network).await?;
     let mut recording = net.recording("starboard_bad_token");
     let bin = build_package_bin("starboard_e2e", "starboard_e2e", "dev")?;
     let room = format!("brp-{}", UnixTime::now().as_secs());

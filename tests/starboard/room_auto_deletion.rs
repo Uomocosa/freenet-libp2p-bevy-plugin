@@ -1,4 +1,5 @@
 use freenet_libp2p_bevy_plugin::time::UnixTime;
+use rstest::rstest;
 use std::time::Duration;
 
 use crate::brp::{BrpNetwork, Network, PEER_WINDOWS, StarboardPeer};
@@ -7,11 +8,14 @@ use crate::common::build_package_bin;
 const HEARTBEATS_BEFORE_CRASH: Duration = Duration::from_secs(90);
 const ROOM_AUTO_DELETION_EXPIRY_WINDOW: Duration = Duration::from_mins(12);
 
+#[rstest]
+#[ignore = "local: fake freenet seam does not expire rooms (12-min auto-deletion); needs real freenet (mainnet only)"]
+#[case::local(Network::Local)]
+#[ignore = "mainnet: just e2e-mainnet"]
+#[case::mainnet(Network::Mainnet)]
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-#[ignore = "needs an X display, the lavapipe ICD and a real network; run with --run-ignored all"]
-async fn starboard_room_auto_deletion() -> Result<(), String> {
-    Network::from_env().require_real("starboard_room_auto_deletion")?;
-    let net = BrpNetwork::prepare().await?;
+async fn starboard_room_auto_deletion(#[case] network: Network) -> Result<(), String> {
+    let net = BrpNetwork::prepare_for(network).await?;
     let mut recording = net.recording("starboard_room_auto_deletion");
     let bin = build_package_bin("starboard_e2e", "starboard_e2e", "dev")?;
     let room = format!("room-{}", UnixTime::now().as_secs());

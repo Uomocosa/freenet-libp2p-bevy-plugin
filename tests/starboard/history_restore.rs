@@ -1,4 +1,5 @@
 use freenet_libp2p_bevy_plugin::time::UnixTime;
+use rstest::rstest;
 use std::time::Duration;
 
 use crate::brp::{
@@ -18,11 +19,13 @@ const QUIET: Duration = Duration::from_secs(3);
 const CONTENT_BUDGET: Duration = Duration::from_secs(120);
 const HISTORY_BUDGET: Duration = Duration::from_secs(120);
 
+#[rstest]
+#[case::local(Network::Local)]
+#[ignore = "mainnet: just e2e-mainnet"]
+#[case::mainnet(Network::Mainnet)]
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-#[ignore = "needs an X display, the lavapipe ICD and a real network; run with --run-ignored all"]
-async fn starboard_history_restore() -> Result<(), String> {
-    Network::from_env().require_real("starboard_history_restore")?;
-    let net = BrpNetwork::prepare().await?;
+async fn starboard_history_restore(#[case] network: Network) -> Result<(), String> {
+    let net = BrpNetwork::prepare_for(network).await?;
     let mut recording = net.recording("starboard_history_restore");
     let bin = build_package_bin("starboard_e2e", "starboard_e2e", "dev")?;
     let room = format!("brp-{}", UnixTime::now().as_secs());

@@ -1,7 +1,8 @@
 use freenet_libp2p_bevy_plugin::time::UnixTime;
+use rstest::rstest;
 use std::time::Duration;
 
-use crate::brp::{BrpNetwork, PEER_WINDOWS, StarboardPeer, Stroke};
+use crate::brp::{BrpNetwork, Network, PEER_WINDOWS, StarboardPeer, Stroke};
 use crate::common::build_package_bin;
 
 const STROKES: &[Stroke] = &[
@@ -16,10 +17,14 @@ const FIRST_CELL: (u16, u16) = (200, 300);
 const QUIET: Duration = Duration::from_secs(3);
 const HOLDER_SETTLE: Duration = Duration::from_secs(5);
 
+#[rstest]
+#[ignore = "local: late joiner cannot bootstrap after holder killed (connected=0, no known peers); seam/bootstrap limitation, see report"]
+#[case::local(Network::Local)]
+#[ignore = "mainnet: just e2e-mainnet"]
+#[case::mainnet(Network::Mainnet)]
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-#[ignore = "needs an X display and the lavapipe ICD; run with --run-ignored all"]
-async fn starboard_history_holder_killed() -> Result<(), String> {
-    let net = BrpNetwork::prepare().await?;
+async fn starboard_history_holder_killed(#[case] network: Network) -> Result<(), String> {
+    let net = BrpNetwork::prepare_for(network).await?;
     let mut recording = net.recording("starboard_history_holder_killed");
     let bin = build_package_bin("starboard_e2e", "starboard_e2e", "dev")?;
     let room = format!("brp-{}", UnixTime::now().as_secs());
