@@ -49,6 +49,7 @@ lele-bevy-preview = { git = "https://github.com/Uomocosa/telegram-bot-helper", t
 lele-bevy-state-machine = { git = "https://github.com/Uomocosa/lele-bevy-state-machine", tag = "v0.1.4" }
 libp2p = "=0.56.0"
 libp2p-identity = "=0.2.14"
+libp2p-swarm-test = "=0.6.0"
 lobby_contract = { path = "crates/lobby-room/freenet_contract" }
 lobby_room = { path = "examples/lobby_room" }
 lobby_room_e2e = { path = "tests/lobby-room" }

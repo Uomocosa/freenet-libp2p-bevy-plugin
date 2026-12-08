@@ -51,6 +51,7 @@ testing = ["freenet-libp2p-bevy-core/testing", "tokio/net", "dep:tracing-subscri
 
 [dev-dependencies]
 freenet-libp2p-bevy-core = { workspace = true, features = ["testing"], default-features = true }
+libp2p-swarm-test = { workspace = true, features = ["tokio"] }
 rstest.workspace = true
 tempfile.workspace = true
 tokio = { workspace = true, features = ["test-util"] }
