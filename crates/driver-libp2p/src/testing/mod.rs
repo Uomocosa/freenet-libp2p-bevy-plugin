@@ -12,16 +12,13 @@ pub mod queries;
 
 pub use app::a_partitioned_player_catches_up_after_heal::a_partitioned_player_catches_up_after_heal;
 pub use app::a_spectator_sees_live_ops_and_the_count_round_trips::a_spectator_sees_live_ops_and_the_count_round_trips;
-pub use app::connect_full_mesh::connect_full_mesh;
 pub use app::eight_peers_author_two_actions_each_and_converge::eight_peers_author_two_actions_each_and_converge;
 pub use app::fake_network_plugin::FakeNetworkPlugin;
 pub use app::network_node::network_node;
 pub use app::network_node_with::network_node_with;
-pub use app::player_node::player_node;
-pub use app::spectator_node::spectator_node;
 pub use app::spectator_pair::spectator_pair;
+pub use app::swarms::Swarms;
 pub use app::three_swarms_receive_a_room_payload_exactly_once::three_swarms_receive_a_room_payload_exactly_once;
-pub use app::update_until::update_until;
 pub use app::wait_ready_node::wait_ready_node;
 
 pub use fixtures::gossipsub_message_event::gossipsub_message_event;
