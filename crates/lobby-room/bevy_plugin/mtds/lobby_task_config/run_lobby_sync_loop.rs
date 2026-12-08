@@ -4,7 +4,6 @@ use tokio::time::Instant;
 
 use crate::discovery;
 use crate::freenet;
-use crate::identity;
 use crate::time;
 
 pub async fn run_lobby_sync_loop(
@@ -73,23 +72,13 @@ pub async fn run_lobby_sync_loop(
             state.discovery.lease.interval_between_heartbeats,
         ) {
             for current in current {
-                let room_member = discovery::RoomMember {
-                    peer: identity::Peer {
-                        id: state.me.clone(),
-                        addrs: current.addrs,
-                    },
-                    updated_at: time::UnixTime::now(),
-                    display_name: Some(current.display_name),
-                    membership: current.membership,
-                };
                 let room = current.room.clone();
-                match subscription.publish_heartbeat(
-                    &current.room,
+                let lobby = current.build_lobby_delta(
                     &state.me,
-                    room_member,
                     state.discovery.room_size,
-                    current.created_at,
-                ) {
+                    time::UnixTime::now(),
+                );
+                match subscription.publish_heartbeat(&lobby) {
                     Ok(()) => {
                         tracing::info!(target: "discovery", ?room, "lobby heartbeat published");
                     }

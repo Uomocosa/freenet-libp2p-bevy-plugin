@@ -9,6 +9,7 @@ pub mod esc_menu_panel;
 pub mod esc_menu_state;
 #[cfg(feature = "ui")]
 pub mod friends_drawer_state;
+pub mod heartbeat_target;
 #[cfg(feature = "ui")]
 pub mod leave_prompt;
 #[cfg(feature = "ui")]

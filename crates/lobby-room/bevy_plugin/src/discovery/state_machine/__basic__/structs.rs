@@ -12,15 +12,6 @@ pub struct Handshake {
     pub display_name: identity::Username,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct HeartbeatTarget {
-    pub room: discovery::RoomName,
-    pub created_at: time::UnixTime,
-    pub addrs: Vec<identity::PeerAddr>,
-    pub display_name: identity::Username,
-    pub membership: discovery::RoomMembership,
-}
-
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct HeldRoomHistory {
     pub created_at: time::UnixTime,
