@@ -85,6 +85,7 @@ pub use fixtures::net_event::net_event;
 pub use fixtures::network::Network;
 pub use fixtures::network_args::NetworkArgs;
 pub use fixtures::network_args_probe::NetworkArgsProbe;
+pub use fixtures::network_parse_error::NetworkParseError;
 #[cfg(feature = "ui")]
 pub use fixtures::node::node;
 pub use fixtures::other_zone_remote_input::other_zone_remote_input;

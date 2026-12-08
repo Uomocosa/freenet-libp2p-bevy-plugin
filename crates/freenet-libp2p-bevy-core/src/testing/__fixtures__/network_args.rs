@@ -1,16 +1,14 @@
-use clap::Args;
+use derive_more::Deref;
 
 use crate::testing;
 
-#[derive(Debug, Clone, Args)]
-pub struct NetworkArgs {
-    #[arg(long, value_enum, default_value = "mainnet")]
-    pub network: testing::Network,
-}
+#[derive(Debug, Clone, Deref)]
+pub struct NetworkArgs(pub testing::Network);
 
 impl NetworkArgs {
     pub const fn validate(&self) {
-        match self.network {
+        let Self(network) = self;
+        match network {
             testing::Network::Mainnet | testing::Network::DirectDial | testing::Network::Local => {}
         }
     }
@@ -18,25 +16,12 @@ impl NetworkArgs {
 
 #[cfg(test)]
 mod tests {
-    use clap::Parser;
-
     use crate::testing;
 
     #[test]
     fn test_usage() {
-        let args = testing::NetworkArgs {
-            network: testing::Network::Mainnet,
-        };
+        let args = testing::NetworkArgs(testing::Network::Mainnet);
         args.validate();
-        assert!(matches!(args.network, testing::Network::Mainnet));
-    }
-
-    #[test]
-    fn probe_parses_the_network_flags() {
-        let probe = testing::NetworkArgsProbe::try_parse_from(["probe"]).expect("defaults");
-        assert!(matches!(probe.network.network, testing::Network::Mainnet));
-        let probe = testing::NetworkArgsProbe::try_parse_from(["probe", "--network", "local"])
-            .expect("local");
-        assert!(matches!(probe.network.network, testing::Network::Local));
+        assert!(matches!(*args, testing::Network::Mainnet));
     }
 }

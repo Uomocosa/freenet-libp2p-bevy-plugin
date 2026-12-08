@@ -1,7 +1,11 @@
-use atomic_delegate_macros::atomic_delegates;
-use clap::ValueEnum;
+use std::fmt;
+use std::str::FromStr;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
+use atomic_delegate_macros::atomic_delegates;
+
+use crate::testing;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Network {
     Mainnet,
     DirectDial,
@@ -14,6 +18,32 @@ impl Network {
     pub fn from_env() -> Self {}
 }
 
+impl FromStr for Network {
+    type Err = testing::NetworkParseError;
+
+    fn from_str(raw: &str) -> Result<Self, Self::Err> {
+        match raw.to_ascii_lowercase().as_str() {
+            "mainnet" => Ok(Self::Mainnet),
+            "direct-dial" => Ok(Self::DirectDial),
+            "local" => Ok(Self::Local),
+            _ => Err(testing::NetworkParseError::UnknownNetwork {
+                raw: raw.to_owned(),
+            }),
+        }
+    }
+}
+
+impl fmt::Display for Network {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let name = match self {
+            Self::Mainnet => "mainnet",
+            Self::DirectDial => "direct-dial",
+            Self::Local => "local",
+        };
+        formatter.write_str(name)
+    }
+}
+
 impl Network {
     pub const fn require_real(&self, _scenario: &str) {
         match self {
@@ -24,22 +54,25 @@ impl Network {
 
 #[cfg(test)]
 mod tests {
+    use std::str::FromStr;
+
     use super::Network;
-    use clap::ValueEnum;
 
     #[test]
     fn test_usage() {
         assert_eq!(
-            Network::from_str("mainnet", false).expect("mainnet"),
+            Network::from_str("mainnet").expect("mainnet"),
             Network::Mainnet
         );
         assert_eq!(
-            Network::from_str("direct-dial", false).expect("direct-dial"),
+            Network::from_str("direct-dial").expect("direct-dial"),
             Network::DirectDial
         );
+        assert_eq!(Network::from_str("local").expect("local"), Network::Local);
+        let error = Network::from_str("bogus").expect_err("bogus must be rejected");
         assert_eq!(
-            Network::from_str("local", false).expect("local"),
-            Network::Local
+            error.to_string(),
+            "unknown network `bogus`, expected one of: mainnet, direct-dial, local"
         );
         Network::from_env().require_real("probe");
         Network::Mainnet.require_real("probe");

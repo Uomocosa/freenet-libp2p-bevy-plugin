@@ -34,6 +34,7 @@ pub mod net_event;
 pub mod network;
 pub mod network_args;
 pub mod network_args_probe;
+pub mod network_parse_error;
 #[cfg(feature = "ui")]
 pub mod node;
 pub mod other_zone_remote_input;

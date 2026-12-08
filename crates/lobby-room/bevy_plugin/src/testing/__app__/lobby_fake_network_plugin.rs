@@ -46,9 +46,7 @@ mod tests {
 
     #[test]
     fn test_usage() {
-        let args = testing::NetworkArgs {
-            network: testing::Network::Local,
-        };
+        let args = testing::NetworkArgs(testing::Network::Local);
         let plugin = testing::FakeNetworkPlugin::<u8>::from(&args);
         let mut app = App::new();
         app.add_plugins(super::LobbyFakeNetworkPlugin::new(&plugin));
@@ -58,9 +56,7 @@ mod tests {
 
     #[test]
     fn building_the_plugin_for_mainnet_inserts_no_task_override() {
-        let args = testing::NetworkArgs {
-            network: testing::Network::Mainnet,
-        };
+        let args = testing::NetworkArgs(testing::Network::Mainnet);
         let plugin = testing::FakeNetworkPlugin::<u8>::from(&args);
         let mut app = bevy::prelude::App::new();
         app.add_plugins(super::LobbyFakeNetworkPlugin::new(&plugin));
@@ -73,9 +69,7 @@ mod tests {
 
     #[test]
     fn building_the_plugin_for_local_inserts_a_freenet_seam_override() {
-        let args = testing::NetworkArgs {
-            network: testing::Network::Local,
-        };
+        let args = testing::NetworkArgs(testing::Network::Local);
         let plugin = testing::FakeNetworkPlugin::<u8>::from(&args);
         let mut app = bevy::prelude::App::new();
         app.add_plugins(super::LobbyFakeNetworkPlugin::new(&plugin));

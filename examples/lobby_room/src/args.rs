@@ -11,7 +11,7 @@ pub struct Args {
     pub username: String,
     #[arg(long)]
     pub token: Option<String>,
-    #[arg(long, value_enum, default_value = "both")]
+    #[arg(long, default_value = "both", value_parser = |raw: &str| raw.parse::<TransportMode>())]
     pub transport: TransportMode,
     /// Which lobby UI to run: the plugin's default one or the example's replacement.
     #[arg(long, value_enum, default_value = "default")]

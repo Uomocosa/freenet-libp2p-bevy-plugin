@@ -18,3 +18,6 @@ pub use saved_keypair_error::SavedKeypairError;
 
 pub mod transport_mode;
 pub use transport_mode::TransportMode;
+
+pub mod transport_mode_parse_error;
+pub use transport_mode_parse_error::TransportModeParseError;

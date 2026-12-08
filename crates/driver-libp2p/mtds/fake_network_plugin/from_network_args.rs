@@ -14,8 +14,9 @@ pub fn from_network_args<Payload>(
         id: identity::PeerId::from(format!("fake-peer-{process}-{index}")),
         addrs: vec![identity::PeerAddr::from("/ip4/127.0.0.1/tcp/4001")],
     };
+    let &core_testing::NetworkArgs(network) = args;
     testing::FakeNetworkPlugin {
-        network: args.network,
+        network,
         peer,
         marker: std::marker::PhantomData,
     }
@@ -29,9 +30,7 @@ mod tests {
 
     #[test]
     fn test_usage() {
-        let args = core_testing::NetworkArgs {
-            network: core_testing::Network::Mainnet,
-        };
+        let args = core_testing::NetworkArgs(core_testing::Network::Mainnet);
         let plugin = from_network_args::<u8>(&args);
         assert!(matches!(plugin.network, core_testing::Network::Mainnet));
     }

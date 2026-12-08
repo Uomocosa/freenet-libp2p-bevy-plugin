@@ -34,7 +34,6 @@ atomic-delegate-macros.workspace = true
 async-trait.workspace = true
 bevy.workspace = true
 bincode.workspace = true
-clap = { workspace = true, features = ["derive"] }
 derive_more = { workspace = true, features = ["deref", "display", "from"] }
 futures.workspace = true
 libp2p = { workspace = true, features = ["tokio", "quic", "tcp", "noise", "yamux", "dns", "identify", "ping", "relay", "dcutr", "request-response", "kad", "gossipsub", "mdns", "macros"] }

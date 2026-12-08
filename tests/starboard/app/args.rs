@@ -8,7 +8,7 @@ use clap::Parser;
 use freenet_libp2p_bevy_plugin::lobby_room::discovery;
 use freenet_libp2p_bevy_plugin::plugin::{self, TransportMode};
 use freenet_libp2p_bevy_plugin::replica_sync;
-use freenet_libp2p_bevy_plugin::testing::{self, NetworkArgs};
+use freenet_libp2p_bevy_plugin::testing;
 use freenet_libp2p_bevy_plugin::{identity, lobby_room};
 use starboard::starboard::app::StarboardApp;
 use starboard::starboard::room::CursorUpdate;
@@ -23,7 +23,7 @@ pub struct Args {
     pub username: String,
     #[arg(long)]
     pub token: Option<String>,
-    #[arg(long, value_enum, default_value = "both")]
+    #[arg(long, default_value = "both", value_parser = |raw: &str| raw.parse::<TransportMode>())]
     pub transport: TransportMode,
     #[arg(long)]
     pub freenet_node_dir: Option<PathBuf>,
@@ -31,8 +31,8 @@ pub struct Args {
     pub identity_file: Option<PathBuf>,
     #[arg(long)]
     pub peer_book_file: Option<PathBuf>,
-    #[command(flatten)]
-    pub network: NetworkArgs,
+    #[arg(long, default_value = "mainnet", value_parser = |raw: &str| raw.parse::<testing::Network>())]
+    pub network: testing::Network,
     #[arg(long)]
     pub e2e_port: u16,
     #[arg(long)]
@@ -94,7 +94,8 @@ impl Args {
             focused_mode: UpdateMode::Continuous,
             unfocused_mode: UpdateMode::Continuous,
         });
-        let fake = testing::FakeNetworkPlugin::<CursorUpdate>::from(&self.network);
+        let fake =
+            testing::FakeNetworkPlugin::<CursorUpdate>::from(&testing::NetworkArgs(self.network));
         let lobby = lobby_room::testing::LobbyFakeNetworkPlugin::new(&fake);
         app.add_plugins((fake, lobby))
             .add_plugins(game_app)

@@ -7,9 +7,9 @@ use clap::Parser;
 use freenet_libp2p_bevy_plugin::identity;
 use freenet_libp2p_bevy_plugin::lobby_room::testing::{LobbyE2EMethods, LobbyFakeNetworkPlugin};
 use freenet_libp2p_bevy_plugin::plugin::TransportMode;
+use freenet_libp2p_bevy_plugin::testing;
 use freenet_libp2p_bevy_plugin::testing::DirectDialE2EMethods;
 use freenet_libp2p_bevy_plugin::testing::harness::WindowOrigin;
-use freenet_libp2p_bevy_plugin::testing::{self, NetworkArgs};
 use lobby_room::app::{LobbyRoomApp, UiChoice};
 use lobby_room::ping::PingPayload;
 
@@ -23,7 +23,7 @@ pub struct Args {
     pub username: String,
     #[arg(long)]
     pub token: Option<String>,
-    #[arg(long, value_enum, default_value = "both")]
+    #[arg(long, default_value = "both", value_parser = |raw: &str| raw.parse::<TransportMode>())]
     pub transport: TransportMode,
     #[arg(long, value_enum, default_value = "default")]
     pub ui: UiChoice,
@@ -33,8 +33,8 @@ pub struct Args {
     pub freenet_node_dir: Option<PathBuf>,
     #[arg(long)]
     pub peer_book_file: Option<PathBuf>,
-    #[command(flatten)]
-    pub network: NetworkArgs,
+    #[arg(long, default_value = "mainnet", value_parser = |raw: &str| raw.parse::<testing::Network>())]
+    pub network: testing::Network,
     #[arg(long)]
     pub e2e_port: u16,
     #[arg(long)]
@@ -67,14 +67,15 @@ impl Args {
             unfocused_mode: UpdateMode::Continuous,
         });
         let ring = RingPeers::new();
-        if matches!(self.network.network, testing::Network::Local) {
+        if matches!(self.network, testing::Network::Local) {
             ring.set(1);
         } else {
             spawn_ring_poller(ws_port, ring.clone());
         }
         app.insert_resource(ring);
         app.add_systems(Update, freenet_libp2p_bevy_plugin::lobby_room::testing::bevy_systems::log_connected_room_member_count);
-        let fake = testing::FakeNetworkPlugin::<PingPayload>::from(&self.network);
+        let fake =
+            testing::FakeNetworkPlugin::<PingPayload>::from(&testing::NetworkArgs(self.network));
         let lobby = LobbyFakeNetworkPlugin::new(&fake);
         app.add_plugins((fake, lobby));
         app.add_plugins(LobbyRoomApp {

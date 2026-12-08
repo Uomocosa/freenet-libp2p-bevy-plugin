@@ -1495,9 +1495,7 @@ mod tests {
 
     #[tokio::test(flavor = "current_thread")]
     async fn the_drawer_menu_and_copy_flow_run_over_the_fake_network() {
-        let network = testing::NetworkArgs {
-            network: testing::Network::Local,
-        };
+        let network = testing::NetworkArgs(testing::Network::Local);
         let mut app = testing::default_ui_app(&network);
         app.update();
         let deadline = tokio::time::Instant::now()

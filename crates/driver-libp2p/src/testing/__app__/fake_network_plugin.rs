@@ -39,9 +39,7 @@ mod tests {
 
     #[test]
     fn test_usage() {
-        let args = core_testing::NetworkArgs {
-            network: core_testing::Network::Mainnet,
-        };
+        let args = core_testing::NetworkArgs(core_testing::Network::Mainnet);
         let plugin = super::FakeNetworkPlugin::<u8>::from(&args);
         assert!(matches!(plugin.network, core_testing::Network::Mainnet));
     }
@@ -50,9 +48,7 @@ mod tests {
     fn mainnet_build_adds_no_swarm_override() {
         let mut app = App::new();
         app.add_plugins(MinimalPlugins);
-        let args = core_testing::NetworkArgs {
-            network: core_testing::Network::Mainnet,
-        };
+        let args = core_testing::NetworkArgs(core_testing::Network::Mainnet);
         let plugin = testing::FakeNetworkPlugin::<u8>::from(&args);
         app.add_plugins(plugin);
         assert!(

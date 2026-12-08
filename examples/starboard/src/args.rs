@@ -15,7 +15,7 @@ pub struct Args {
     pub username: String,
     #[arg(long)]
     pub token: Option<String>,
-    #[arg(long, value_enum, default_value = "both")]
+    #[arg(long, default_value = "both", value_parser = |raw: &str| raw.parse::<TransportMode>())]
     pub transport: TransportMode,
     /// Folder the embedded Freenet node keeps its config, data and logs in (default: a temp dir).
     #[arg(long)]

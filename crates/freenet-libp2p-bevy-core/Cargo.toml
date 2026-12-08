@@ -55,7 +55,6 @@ curve25519-dalek.workspace = true
 rand_core.workspace = true
 sha2.workspace = true
 x25519-dalek = { workspace = true, features = ["static_secrets"] }
-clap = { workspace = true, features = ["derive"] }
 serde_json.workspace = true
 tempfile = { workspace = true, optional = true }
 reqwest = { workspace = true, features = ["rustls-tls", "json"], optional = true }

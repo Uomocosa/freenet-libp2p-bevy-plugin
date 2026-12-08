@@ -1,9 +1,6 @@
-use clap::Parser;
+use derive_more::Deref;
 
 use crate::testing;
 
-#[derive(Debug, Parser)]
-pub struct NetworkArgsProbe {
-    #[command(flatten)]
-    pub network: testing::NetworkArgs,
-}
+#[derive(Debug, Clone, Deref)]
+pub struct NetworkArgsProbe(pub testing::NetworkArgs);
