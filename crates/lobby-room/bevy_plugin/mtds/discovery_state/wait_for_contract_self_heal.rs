@@ -19,7 +19,13 @@ pub fn wait_for_contract_self_heal(state: &mut DiscoveryState, now: time::UnixTi
     if !healed && !timed_out {
         return Vec::new();
     }
-    if !healed {
+    if healed {
+        tracing::info!(
+            target: "discovery",
+            room = %name.as_str(),
+            "discovery join self-healed"
+        );
+    } else {
         tracing::warn!(target: "discovery", room = %name.as_str(), "join self-heal timed out; proceeding");
     }
     if let Some(room) = state.room.as_mut() {

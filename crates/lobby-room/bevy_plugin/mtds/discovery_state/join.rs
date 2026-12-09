@@ -25,7 +25,12 @@ pub fn join(
     outputs.extend(state.collect_room_peers_from_lobby());
     outputs.extend(state.broadcast_handshake());
     outputs.extend(state.dial_candidates(now));
-    tracing::info!(target: "discovery", room = %room.as_str(), "discovery joined room");
+    tracing::info!(
+        target: "discovery",
+        room = %room.as_str(),
+        ?how_entered,
+        "discovery joined room"
+    );
     outputs.push(Output::Notify(discovery::Event::Joined(room)));
     outputs
 }

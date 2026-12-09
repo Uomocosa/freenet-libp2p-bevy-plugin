@@ -10,6 +10,12 @@ pub fn handle_handshake(
     now: time::UnixTime,
 ) -> Vec<Output> {
     let Ok(handshake) = bincode::deserialize::<Handshake>(data) else {
+        tracing::warn!(
+            target: "discovery",
+            from = %from.as_str(),
+            bytes = data.len(),
+            "discovery handshake decode failed"
+        );
         return Vec::new();
     };
     let my_room = state.room.as_ref().map(|room| room.name.clone());

@@ -25,6 +25,12 @@ pub fn dial_candidates(state: &mut DiscoveryState, now: time::UnixTime) -> Vec<O
             addrs: candidate.addrs.clone(),
         })
         .collect();
+    tracing::debug!(
+        target: "discovery",
+        candidates = state.candidates.len(),
+        due = due.len(),
+        "discovery dial candidates evaluated"
+    );
     let mut outputs = Vec::new();
     for peer in due {
         tracing::debug!(target: "discovery", peer = %peer.id.as_str(), "discovery dial candidate");

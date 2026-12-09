@@ -35,6 +35,12 @@ pub fn handle_lobby(
     state.align_room_created_at();
     outputs.extend(state.wait_for_contract_self_heal(now));
     outputs.push(Output::Notify(discovery::Event::LobbyUpdated));
+    tracing::debug!(
+        target: "discovery",
+        rooms = delivered_rooms,
+        effects = outputs.len(),
+        "discovery lobby state updated"
+    );
     outputs
 }
 #[cfg(test)]
