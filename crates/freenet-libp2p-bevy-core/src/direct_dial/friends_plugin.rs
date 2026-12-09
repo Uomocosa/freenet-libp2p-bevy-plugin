@@ -34,8 +34,8 @@ impl bevy::prelude::Plugin for FriendsPlugin {
                         {
                             tracing::error!(
                                 target: "direct_dial",
-                                "friends list corrupt; moved to {}",
-                                quarantined.display()
+                                path = %quarantined.display(),
+                                "direct_dial friends list corrupt; moved aside"
                             );
                             startup_error = Some(format!(
                                 "friends list was corrupt; saved a copy at {}",
@@ -44,7 +44,8 @@ impl bevy::prelude::Plugin for FriendsPlugin {
                         } else {
                             tracing::error!(
                                 target: "direct_dial",
-                                "friends list corrupt and could not be moved aside"
+                                path = %path.display(),
+                                "direct_dial friends list corrupt and could not be moved aside"
                             );
                             startup_error = Some(String::from(
                                 "friends list is corrupt and could not be moved aside",
@@ -53,7 +54,12 @@ impl bevy::prelude::Plugin for FriendsPlugin {
                         direct_dial::PeerBook::default()
                     }
                     Err(error) => {
-                        tracing::error!(target: "direct_dial", "friends list unreadable: {error}");
+                        tracing::error!(
+                            target: "direct_dial",
+                            path = %path.display(),
+                            error = %error,
+                            "direct_dial friends list unreadable"
+                        );
                         direct_dial::PeerBook::default()
                     }
                 }

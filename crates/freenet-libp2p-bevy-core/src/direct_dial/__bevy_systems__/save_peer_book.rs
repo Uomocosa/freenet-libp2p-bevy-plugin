@@ -12,7 +12,11 @@ pub fn save_peer_book(
             && let Some(path) = config.as_ref()
             && let Err(error) = book.save_to_file(path)
         {
-            tracing::error!(target: "direct_dial", "peer book save failed: {error}");
+            tracing::error!(
+                target: "direct_dial",
+                error = %error,
+                "direct_dial peer book save failed"
+            );
         }
     }
 }

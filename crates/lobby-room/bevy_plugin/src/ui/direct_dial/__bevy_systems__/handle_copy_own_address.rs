@@ -23,9 +23,13 @@ pub fn handle_copy_own_address(
         return;
     };
     if let Some(mut clipboard) = clipboard
-        && clipboard.set_text(full).is_err()
+        && let Err(error) = clipboard.set_text(full)
     {
-        tracing::warn!(target: "direct_dial", "own address copy to the clipboard failed");
+        tracing::warn!(
+            target: "direct_dial",
+            error = ?error,
+            "direct_dial own address copy to clipboard failed"
+        );
     }
     commands.spawn((
         CopyToast(COPY_TOAST_LINGER_SECS),
