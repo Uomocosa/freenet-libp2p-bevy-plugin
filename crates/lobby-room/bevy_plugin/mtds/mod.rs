@@ -28,3 +28,5 @@ pub mod request_kind;
 pub mod resubscribe_gate;
 #[cfg(feature = "ui")]
 pub mod state;
+#[cfg(all(feature = "testing", feature = "e2e-harness", feature = "e2e-harness"))]
+pub mod test_net;

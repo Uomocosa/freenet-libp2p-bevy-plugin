@@ -25,3 +25,13 @@ pub use lobby_setup_error::LobbySetupError;
 
 mod peer_port_sink_guard;
 pub use peer_port_sink_guard::PeerPortSinkGuard;
+
+#[cfg(feature = "e2e-harness")]
+mod test_net;
+#[cfg(feature = "e2e-harness")]
+pub use test_net::TestNet;
+
+#[cfg(feature = "e2e-harness")]
+mod test_net_error;
+#[cfg(feature = "e2e-harness")]
+pub use test_net_error::TestNetError;

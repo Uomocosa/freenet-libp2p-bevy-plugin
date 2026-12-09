@@ -43,11 +43,13 @@ lobby_contract = { workspace = true, optional = true }
 thiserror.workspace = true
 tokio = { workspace = true, features = ["rt", "sync", "macros", "rt-multi-thread", "time", "io-util", "net"] }
 libp2p = { workspace = true, features = ["tokio", "quic", "tcp", "noise", "yamux", "dns", "identify", "ping", "relay", "dcutr", "request-response", "kad", "gossipsub", "mdns", "macros"] }
+rand_core = { workspace = true, features = ["getrandom"] }
 tracing.workspace = true
 futures-util.workspace = true
 freenet-stdlib = { workspace = true, features = ["net"] }
 tokio-tungstenite.workspace = true
 http.workspace = true
+x25519-dalek.workspace = true
 
 [features]
 ui = ["bevy/2d", "bevy/ui", "bevy/keyboard", "bevy/system_clipboard", "freenet-libp2p-bevy-core/ui"]
