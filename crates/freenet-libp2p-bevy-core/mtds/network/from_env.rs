@@ -7,6 +7,7 @@ pub fn from_env() -> testing::Network {
     match trimmed.as_str() {
         "local" => testing::Network::Local,
         "direct-dial" | "direct_dial" | "direct" => testing::Network::DirectDial,
+        "testnet" => testing::Network::TestNet,
         _ => testing::Network::Mainnet,
     }
 }
@@ -21,7 +22,10 @@ mod tests {
         let network = testing::Network::from_env();
         assert!(matches!(
             network,
-            testing::Network::Mainnet | testing::Network::DirectDial | testing::Network::Local
+            testing::Network::Mainnet
+                | testing::Network::DirectDial
+                | testing::Network::Local
+                | testing::Network::TestNet
         ));
         assert_eq!(from_env(), testing::Network::from_env());
     }

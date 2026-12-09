@@ -75,6 +75,7 @@ pub async fn try_from_network_setup(
                 _peer_port_sink_guard: Some(testing::harness::PeerPortSinkGuard),
             })
         }
+        testing::Network::TestNet => Err("testnet not wired yet".to_string()),
     }
 }
 

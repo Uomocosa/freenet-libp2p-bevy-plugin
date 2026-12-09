@@ -9,7 +9,10 @@ impl NetworkArgs {
     pub const fn validate(&self) {
         let Self(network) = self;
         match network {
-            testing::Network::Mainnet | testing::Network::DirectDial | testing::Network::Local => {}
+            testing::Network::Mainnet
+            | testing::Network::DirectDial
+            | testing::Network::Local
+            | testing::Network::TestNet => {}
         }
     }
 }
@@ -23,5 +26,6 @@ mod tests {
         let args = testing::NetworkArgs(testing::Network::Mainnet);
         args.validate();
         assert!(matches!(*args, testing::Network::Mainnet));
+        testing::NetworkArgs(testing::Network::TestNet).validate();
     }
 }

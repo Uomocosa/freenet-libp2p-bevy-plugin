@@ -12,9 +12,9 @@ impl From<testing::Network> for Deadlines {
     fn from(network: testing::Network) -> Self {
         let default = match network {
             testing::Network::Local => 1.0,
-            testing::Network::Mainnet | testing::Network::DirectDial => {
-                testing::harness::REAL_NETWORK_MULTIPLIER
-            }
+            testing::Network::Mainnet
+            | testing::Network::DirectDial
+            | testing::Network::TestNet => testing::harness::REAL_NETWORK_MULTIPLIER,
         };
         Self(Self::scale_from_env().unwrap_or(default))
     }
@@ -50,6 +50,9 @@ mod tests {
         let real = Deadlines::from(testing::Network::Mainnet);
         let scaled = real.lobby();
         assert!(scaled >= Duration::from_secs(400));
+        let testnet = Deadlines::from(testing::Network::TestNet);
+        assert_eq!(testnet, real);
+        assert!(testnet.lobby() >= Duration::from_secs(400));
         assert!(Deadlines::from(testing::Network::Local).action() <= Duration::from_secs(60) * 2);
         assert_eq!(
             Deadlines::from(testing::Network::Local).action(),

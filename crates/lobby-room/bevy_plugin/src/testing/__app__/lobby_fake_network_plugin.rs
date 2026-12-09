@@ -29,7 +29,9 @@ impl Plugin for LobbyFakeNetworkPlugin {
             ),
         );
         match self.network {
-            testing::Network::Mainnet | testing::Network::DirectDial => {}
+            testing::Network::Mainnet
+            | testing::Network::DirectDial
+            | testing::Network::TestNet => {}
             testing::Network::Local => {
                 app.insert_resource(discovery::LobbyTaskOverride(self.peer.clone()));
             }

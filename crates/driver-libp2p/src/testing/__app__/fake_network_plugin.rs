@@ -24,7 +24,8 @@ impl<Payload: p2p::traits::Message> Plugin for FakeNetworkPlugin<Payload> {
         match self.network {
             core_testing::Network::Mainnet
             | core_testing::Network::DirectDial
-            | core_testing::Network::Local => {}
+            | core_testing::Network::Local
+            | core_testing::Network::TestNet => {}
         }
     }
 }

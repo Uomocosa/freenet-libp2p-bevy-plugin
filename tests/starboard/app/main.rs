@@ -8,20 +8,23 @@ use starboard_e2e::args::Args;
 async fn main() -> bevy::app::AppExit {
     let args = Args::parse();
     Args::init_tracing();
-    let (_node_dir, ws_port) = if matches!(args.network, Network::DirectDial | Network::Local) {
-        match freenet_node::NodeDir::try_from(args.freenet_node_dir.clone()) {
-            Ok(node_dir) => (node_dir, 0),
-            Err(error) => {
-                eprintln!("failed to prepare the freenet node folder: {error}");
-                return bevy::app::AppExit::error();
+    let (_node_dir, ws_port) = match args.network {
+        Network::DirectDial | Network::Local => {
+            match freenet_node::NodeDir::try_from(args.freenet_node_dir.clone()) {
+                Ok(node_dir) => (node_dir, 0),
+                Err(error) => {
+                    eprintln!("failed to prepare the freenet node folder: {error}");
+                    return bevy::app::AppExit::error();
+                }
             }
         }
-    } else {
-        match freenet_node::EmbeddedNode::start(args.freenet_node_dir.clone()).await {
-            Ok(node) => (node.node_dir, node.websocket_port),
-            Err(error) => {
-                eprintln!("failed to start embedded freenet node: {error}");
-                return bevy::app::AppExit::error();
+        Network::Mainnet | Network::TestNet => {
+            match freenet_node::EmbeddedNode::start(args.freenet_node_dir.clone()).await {
+                Ok(node) => (node.node_dir, node.websocket_port),
+                Err(error) => {
+                    eprintln!("failed to start embedded freenet node: {error}");
+                    return bevy::app::AppExit::error();
+                }
             }
         }
     };
