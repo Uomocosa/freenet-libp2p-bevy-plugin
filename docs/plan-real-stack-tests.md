@@ -37,4 +37,4 @@ resubscribe, reconnect) never runs; only `mainnet` covers it.
 - `crates/driver-libp2p/src/swarm/message_codec.rs:28-39` (`MessageCodec::read_request`/`read_response`) reads to EOF with no message size limit.
 - `room_auto_deletion` remains mainnet-only (needs real contract expiry).
 - 4 e2e local stories take > 60 s (track; keep under the stress/log discipline).
-- `freenet-test-network` for a deterministic real-freenet tier: to discuss.
+- **TestNet tier done (2026-12-09):** we wrote our own launcher (`testing::harness::TestNet` in `crates/lobby-room/bevy_plugin`), which spawns one real `freenet network` gateway on loopback per test (`--log-dir` points its node log into the run's data dir). `freenet-test-network` was rejected: it pulls `freenet-stdlib 0.1.x` while our pin uses `0.12.1`, and both export the same `#[no_mangle] __frnt_set_id`, so the binary fails to link with a duplicate symbol (`report-S.md`). `freenet_ring`, `boot_race_heals` and `leave_rejoin` carry an ignored `#[case::testnet(Network::TestNet)]`; run them with the raw nextest command in `tests/README.md` (a `just e2e-testnet` recipe awaits the user's OK).

@@ -27,6 +27,7 @@ pub fn start() -> Result<testing::harness::TestNet, testing::harness::TestNetErr
             .as_nanos()
     );
     let data_dir = root.join(".local-run").join("testnet").join(stamp);
+    let log_dir = data_dir.join("logs");
     let xdg_config = data_dir.join("xdg-config");
     let xdg_data = data_dir.join("xdg-data");
     std::fs::create_dir_all(&xdg_config)?;
@@ -73,6 +74,8 @@ pub fn start() -> Result<testing::harness::TestNet, testing::harness::TestNetErr
         "--disable-auto-update".to_string(),
         "--transport-keypair".to_string(),
         data_dir.join("keypair.pem").to_string_lossy().into_owned(),
+        "--log-dir".to_string(),
+        log_dir.to_string_lossy().into_owned(),
     ];
     let child = Command::new(binary)
         .args(&args)
@@ -84,13 +87,14 @@ pub fn start() -> Result<testing::harness::TestNet, testing::harness::TestNetErr
         .stderr(std::process::Stdio::from(stderr))
         .spawn()?;
     eprintln!(
-        "testnet: gateway spawned_in={:.2}s pid={} ws_port={} network_port={} public_key={} dir={}",
+        "testnet: gateway spawned_in={:.2}s pid={} ws_port={} network_port={} public_key={} dir={} log_dir={}",
         started.elapsed().as_secs_f64(),
         child.id(),
         ws_port,
         network_port,
         public_key_hex,
-        data_dir.display()
+        data_dir.display(),
+        log_dir.display()
     );
     Ok(testing::harness::TestNet {
         child,

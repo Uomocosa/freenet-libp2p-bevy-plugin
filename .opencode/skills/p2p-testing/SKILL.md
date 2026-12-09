@@ -29,10 +29,23 @@ project's real thing or its official test tooling instead.
 | 2b engine scenario | N Bevy apps + real `P2PPlugin` talking: sync, partition/heal, spectators, convergence | none upstream (libp2p has no engine); built on libp2p `MemoryTransport` | `driver_libp2p::testing::Swarms`, `log_players`, `spectator_pair`… ; scenario = `pub fn x(mode) -> Result<(), String>` in `src/testing/__app__/`, 1-line tokio test in `src/plugin/p2p_plugin.rs` | `just tp driver-libp2p <name>` |
 | 3 contract | `LobbyContract` CRDT laws | River `common/tests/*merge_law*` (native, no wasm) | `freenet-contract-harness` | `just freenet-harness` |
 | 4 e2e `local` | real windows via BRP, real libp2p on loopback, freenet faked at OUR seam (`FakeFreenet` merges with the real `LobbyContract`) | River `no-sync` + `example-data` | `tests/{starboard,lobby-room}/*.rs`, `#[case::local(Network::Local)]` | `just e2e [pattern]` |
-| 5 e2e real | public freenet; later cross-OS and `freenet-test-network` | River `cli/tests` (real nodes) | `#[ignore] #[case::mainnet(Network::Mainnet)]` | `just e2e-mainnet [pattern]` |
+| 5 e2e testnet | real freenet 0.2.155 gateway on loopback (deploy/fetch, ring, subscribe lifecycle) | River `cli/tests` (real nodes) | `#[ignore = "testnet: real freenet on loopback"] #[case::testnet(Network::TestNet)]`, one gateway per test via `BrpNetwork` | raw nextest command below (`just e2e-testnet` pending user OK) |
+| 6 e2e mainnet | public freenet; later cross-OS | River `cli/tests` (real nodes) | `#[ignore] #[case::mainnet(Network::Mainnet)]` | `just e2e-mainnet [pattern]` |
 
 Accepted gap (same as River): in `local`, the lobby task's own freenet client code (`freenet::Client`,
-`fetch_or_deploy`, resubscribe, reconnect) never runs; only `mainnet` covers it.
+`fetch_or_deploy`, resubscribe, reconnect) never runs; `mainnet` covers it on the public network and **testnet** covers
+it on loopback in `freenet_ring` (ring join + lobby fetch), `boot_race_heals` (on-demand deploy + late joiner) and
+`leave_rejoin` (PUT/GET/UPDATE, unsubscribe, resubscribe, canvas convergence).
+
+TestNet logs: `.local-run/testnet/<pid>-<stamp>/logs/freenet.*.log` (`--log-dir`) and `gateway.log` in the same dir.
+Run one case with (full command; `--ignore-default-filter` is required, `.config/nextest.toml` excludes e2e cases by default):
+
+```bash
+VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json TELEGRAM_BOT_TOKEN= TELEGRAM_CHAT_ID= \
+CARGO_TARGET_DIR=$HOME/.cache/cargo-target/freenet-libp2p-bevy-plugin \
+cargo nextest run -p starboard_e2e --test e2e --all-features --ignore-default-filter \
+  --run-ignored only -E 'test(/boot_race_heals/) & test(/testnet$/)' -- --nocapture
+```
 
 ## 2. Writing each kind
 
@@ -66,7 +79,8 @@ async fn concurrent_strokes_converge(#[case] network: Network) -> Result<(), Str
 }
 ```
 - Every story has a `local` case unless it tests freenet itself (`freenet_ring`, `freenet_relaunch`) or needs real
-  contract expiry (`room_auto_deletion`) — those are mainnet-only, with the reason in the file.
+  contract expiry (`room_auto_deletion`) — those have no `local` case, with the reason in the file. `freenet_ring`,
+  `boot_race_heals` and `leave_rejoin` also carry an ignored `#[case::testnet(Network::TestNet)]`.
 - Direct-dial stories: one `#[case::local(Network::DirectDial)]`.
 - Hard cases are scripted through `net.freenet` (`Option<FakeFreenet>`, set for `Network::Local`): async `pause()`,
   `resume()`, `drop_room(&room)`, `forget_member(&room, &peer)`.

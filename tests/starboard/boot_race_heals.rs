@@ -11,6 +11,8 @@ const SETTLE: Duration = Duration::from_secs(5);
 #[case::local(Network::Local)]
 #[ignore = "mainnet: just e2e-mainnet"]
 #[case::mainnet(Network::Mainnet)]
+#[ignore = "testnet: real freenet on loopback"]
+#[case::testnet(Network::TestNet)]
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn starboard_boot_race_heals(#[case] network: Network) -> Result<(), String> {
     let net = BrpNetwork::try_from_network_setup(network, LobbySetup::Absent).await?;
