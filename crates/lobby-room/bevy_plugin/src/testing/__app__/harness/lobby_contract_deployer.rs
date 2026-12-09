@@ -1,4 +1,5 @@
 use std::sync::Arc;
+use std::time::Duration;
 
 use atomic_delegate_macros::atomic_delegates;
 use derive_more::Deref;
@@ -23,6 +24,12 @@ impl LobbyContractDeployer {
     pub async fn ensure_exists(
         &self,
         token: &testing::harness::LobbyToken,
+    ) -> Result<Vec<freenet_node::NodeDir>, testing::harness::LobbySetupError> {
+    }
+    pub async fn ensure_exists_with_absence_budget(
+        &self,
+        token: &testing::harness::LobbyToken,
+        absence_budget: Duration,
     ) -> Result<Vec<freenet_node::NodeDir>, testing::harness::LobbySetupError> {
     }
 }
@@ -51,5 +58,6 @@ mod tests {
             LobbyContractDeployer::lobby_key(&identity::GameId::from("other").contract_params());
         assert_ne!(first, other);
         let _ = LobbyContractDeployer::ensure_exists;
+        let _ = LobbyContractDeployer::ensure_exists_with_absence_budget;
     }
 }

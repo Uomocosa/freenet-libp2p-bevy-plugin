@@ -20,6 +20,10 @@ pub fn peer_args_with_token(
         "--freenet-node-dir".to_string(),
         node_dir.display().to_string(),
     ];
+    if let Some(gateway) = net.testnet_gateway() {
+        args.push("--freenet-gateway".to_string());
+        args.push(gateway.to_string());
+    }
     if matches!(net.network, testing::Network::DirectDial) {
         args.push("--identity-file".to_string());
         args.push(
@@ -53,5 +57,9 @@ mod tests {
         assert!(args.contains(&"3,4".to_string()));
         assert!(args.contains(&"--identity-file".to_string()));
         assert!(!args.iter().any(|arg| arg == "--orchestrator-port"));
+        let testnet = testing::brp_network(testing::Network::TestNet, "brp-1", "/tmp/brp-args");
+        let testnet_args = peer_args_with_token(&testnet, "ada", (3, 4), "brp-9");
+        assert!(testnet_args.contains(&"testnet".to_string()));
+        assert!(!testnet_args.iter().any(|arg| arg == "--freenet-gateway"));
     }
 }

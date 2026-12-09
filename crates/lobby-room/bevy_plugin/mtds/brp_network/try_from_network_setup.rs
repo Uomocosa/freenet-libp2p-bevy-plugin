@@ -39,6 +39,8 @@ pub async fn try_from_network_setup(
                 freenet: None,
                 _freenet_pump: None,
                 _peer_port_sink_guard: None,
+                _test_network: None,
+                testnet_gateway: None,
             })
         }
         testing::Network::DirectDial => Ok(testing::harness::BrpNetwork {
@@ -51,6 +53,8 @@ pub async fn try_from_network_setup(
             freenet: None,
             _freenet_pump: None,
             _peer_port_sink_guard: None,
+            _test_network: None,
+            testnet_gateway: None,
         }),
         testing::Network::Local => {
             let fake = testing::harness::FakeFreenet::new();
@@ -75,9 +79,16 @@ pub async fn try_from_network_setup(
                 freenet: Some(fake),
                 _freenet_pump: Some(testing::harness::FakeFreenetPumpGuard::new(pump)),
                 _peer_port_sink_guard: Some(testing::harness::PeerPortSinkGuard),
+                _test_network: None,
+                testnet_gateway: None,
             })
         }
-        testing::Network::TestNet => Err("testnet not wired yet".to_string()),
+        testing::Network::TestNet => {
+            testing::harness::BrpNetwork::try_from_testnet_setup(
+                setup, stamp, run_dir, display, deadlines,
+            )
+            .await
+        }
     }
 }
 

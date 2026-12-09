@@ -20,6 +20,8 @@ pub fn brp_network(
         freenet: None,
         _freenet_pump: None,
         _peer_port_sink_guard: None,
+        _test_network: None,
+        testnet_gateway: None,
     }
 }
 

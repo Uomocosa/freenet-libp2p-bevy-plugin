@@ -16,6 +16,8 @@ pub struct BrpNetwork {
     pub freenet: Option<testing::harness::FakeFreenet>,
     pub(crate) _freenet_pump: Option<testing::harness::FakeFreenetPumpGuard>,
     pub(crate) _peer_port_sink_guard: Option<testing::harness::PeerPortSinkGuard>,
+    pub(crate) _test_network: Option<testing::harness::TestNet>,
+    pub(crate) testnet_gateway: Option<freenet_node::Gateway>,
 }
 
 impl BrpNetwork {
@@ -32,6 +34,14 @@ impl BrpNetwork {
     pub async fn try_from_network_setup(
         network: testing::Network,
         setup: testing::harness::LobbySetup,
+    ) -> Result<Self, String> {
+    }
+    pub(crate) async fn try_from_testnet_setup(
+        setup: testing::harness::LobbySetup,
+        stamp: u64,
+        run_dir: PathBuf,
+        display: Option<core_harness::E2EDisplay>,
+        deadlines: core_harness::Deadlines,
     ) -> Result<Self, String> {
     }
 }
@@ -54,6 +64,15 @@ impl BrpNetwork {
             testing::Network::DirectDial => "direct-dial",
             testing::Network::Local => "local",
             testing::Network::TestNet => "testnet",
+        }
+    }
+
+    #[must_use]
+    pub fn testnet_gateway(&self) -> Option<freenet_node::Gateway> {
+        if self.network == testing::Network::TestNet {
+            self.testnet_gateway.clone()
+        } else {
+            None
         }
     }
 }
@@ -88,7 +107,9 @@ mod tests {
                 .clip_path()
                 .ends_with("e2e-probe.mp4")
         );
+        assert_eq!(net.testnet_gateway(), None);
         let testnet = testing::brp_network(testing::Network::TestNet, "brp-1", "/tmp/brp-test");
         assert_eq!(testnet.network_arg(), "testnet");
+        assert_eq!(testnet.testnet_gateway(), None);
     }
 }
