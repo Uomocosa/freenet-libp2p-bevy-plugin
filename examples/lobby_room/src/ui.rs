@@ -146,8 +146,9 @@ fn rebuild_list(
         return;
     }
     tracing::info!(
-        "lobby ui rooms={}",
-        state.as_deref().map_or(0, |state| state.lobby.len())
+        target: "discovery",
+        rooms = state.as_deref().map_or(0, |state| state.lobby.len()),
+        "lobby ui rooms"
     );
     commands
         .entity(*column)
@@ -249,10 +250,10 @@ fn on_create(
         let typed = field.value().to_string();
         let name = typed.trim();
         if name.is_empty() {
-            tracing::error!("lobby ui create rejected: empty room name");
+            tracing::error!(target: "discovery", "lobby ui create rejected: empty room name");
             continue;
         }
-        tracing::info!("lobby ui click create room={name}");
+        tracing::info!(target: "discovery", room = %name, "lobby ui click create");
         commands.write(discovery::Command::Create(discovery::RoomName::from(name)));
     }
 }
@@ -311,7 +312,7 @@ fn on_join(
     mut commands: MessageWriter<discovery::Command>,
 ) {
     for button in &buttons {
-        tracing::info!("lobby ui click join room={}", button.as_str());
+        tracing::info!(target: "discovery", room = %button.as_str(), "lobby ui click join");
         commands.write(discovery::Command::Join((**button).clone()));
     }
 }

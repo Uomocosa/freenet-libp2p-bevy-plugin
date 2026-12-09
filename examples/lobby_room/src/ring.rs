@@ -48,13 +48,18 @@ pub fn spawn_ring_poller(ws_port: u16, ring: RingPeers) {
         let mut client = freenet::Client::from_host_and_port_with_retry("127.0.0.1", ws_port).await;
         let mut has_logged_join = false;
         loop {
-            if let Ok(status) = client.node_status().await {
-                let count = status.ring_peers;
-                if count > 0 && !has_logged_join {
-                    tracing::info!("ring joined ring_peers={count}");
-                    has_logged_join = true;
+            match client.node_status().await {
+                Ok(status) => {
+                    let count = status.ring_peers;
+                    if count > 0 && !has_logged_join {
+                        tracing::info!(target: "discovery", ring_peers = count, "ring joined");
+                        has_logged_join = true;
+                    }
+                    ring.set(count);
                 }
-                ring.set(count);
+                Err(error) => {
+                    tracing::debug!(target: "discovery", error = ?error, "ring node status poll failed");
+                }
             }
             tokio::time::sleep(Duration::from_millis(500)).await;
         }

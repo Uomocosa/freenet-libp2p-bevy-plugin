@@ -61,10 +61,11 @@ pub fn log_room_messages(
         } = event
         {
             tracing::info!(
-                "lobby room_message room={} from={} user={}",
-                room.as_str(),
-                from.as_str(),
-                payload.as_str()
+                target: "discovery",
+                room = %room.as_str(),
+                from = %from.as_str(),
+                user = %payload.as_str(),
+                "lobby room_message"
             );
             senders.peers.insert(from);
         }
