@@ -16,7 +16,7 @@ async fn main() -> bevy::app::AppExit {
     {
         Ok(node) => node,
         Err(error) => {
-            tracing::warn!(target: "freenet", error = %error, "failed to start embedded freenet node");
+            tracing::error!(target: "freenet", error = %error, "failed to start embedded freenet node");
             return bevy::app::AppExit::error();
         }
     };

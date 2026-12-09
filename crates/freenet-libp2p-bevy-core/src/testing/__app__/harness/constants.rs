@@ -38,5 +38,6 @@ pub const MILLIS_PER_DAY: u64 = 86_400_000;
 pub const DISCOVER_DEADLINE: Duration = Duration::from_secs(180);
 pub const EXIT_DEADLINE: Duration = Duration::from_secs(30);
 pub const DEFAULT_RUST_LOG: &str = "info,starboard=debug,lobby_room=debug,discovery=debug";
+pub const DEFAULT_TEST_LOG_FILTER: &str = "warn,polling=info,recording=info,testnet=info";
 pub const LOG_TAIL_LINES: usize = 60;
 pub const NOISE_MARKER: &str = "history size against the per-process limit";

@@ -25,6 +25,7 @@ impl BrpNetwork {
         Self::prepare_for(testing::Network::from_env()).await
     }
     pub async fn prepare_for(network: testing::Network) -> Result<Self, String> {
+        core_harness::init_test_logging()?;
         Self::try_from_network_setup(network, testing::harness::LobbySetup::Ensured).await
     }
 }
