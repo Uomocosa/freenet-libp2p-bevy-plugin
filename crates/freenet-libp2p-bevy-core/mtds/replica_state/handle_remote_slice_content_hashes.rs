@@ -8,11 +8,23 @@ pub fn handle_remote_slice_content_hashes<Op>(
     remote: &replica_sync::ReplicaSliceContentHashes,
 ) -> Vec<replica_sync::state_machine::Output<Op>> {
     if state.phase != replica_sync::state_machine::Phase::Ready {
-        tracing::debug!(target: "replica_sync", "anti-entropy ignored phase={:?} reason=remote-hashes-not-ready", state.phase);
+        tracing::debug!(
+            target: "replica_sync",
+            from = %from,
+            phase = ?state.phase,
+            reason = "remote-hashes-not-ready",
+            "anti-entropy ignored"
+        );
         return Vec::new();
     }
     let Some(zone) = state.zone.clone() else {
-        tracing::debug!(target: "replica_sync", "anti-entropy ignored phase={:?} reason=remote-hashes-no-zone", state.phase);
+        tracing::debug!(
+            target: "replica_sync",
+            from = %from,
+            phase = ?state.phase,
+            reason = "remote-hashes-no-zone",
+            "anti-entropy ignored"
+        );
         return Vec::new();
     };
     let max_fetches = state.slice_anti_entropy.max_fetches_per_peer;
@@ -40,7 +52,15 @@ pub fn handle_remote_slice_content_hashes<Op>(
                 },
             )
             .collect();
-    tracing::debug!(target: "replica_sync", "anti-entropy compare fetches={}", outputs.len());
+    tracing::debug!(
+        target: "replica_sync",
+        from = %from,
+        zone = %zone.as_str(),
+        fetches = outputs.len(),
+        max_fetches,
+        awaiting = awaiting_len,
+        "anti-entropy compare"
+    );
     outputs
 }
 

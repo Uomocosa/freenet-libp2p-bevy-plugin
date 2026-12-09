@@ -27,10 +27,23 @@ pub fn handle_joined<Op>(
     state.kademlia_history.pending_fetch = None;
     let next = state.fetch_next();
     let is_fetching_snapshot = !next.is_empty();
-    tracing::debug!(target: "replica_sync", "snapshot joined zone={:?} members={:?} is_fetching_snapshot={} history_enabled={}", state.zone, state.member_snapshot.members, is_fetching_snapshot, state.kademlia_history.is_enabled);
+    tracing::debug!(
+        target: "replica_sync",
+        zone = ?state.zone,
+        members = ?state.member_snapshot.members,
+        is_fetching_snapshot,
+        history_enabled = state.kademlia_history.is_enabled,
+        "snapshot joined"
+    );
     if is_fetching_snapshot {
         return next;
     }
+    tracing::debug!(
+        target: "replica_sync",
+        zone = ?state.zone,
+        history_enabled = state.kademlia_history.is_enabled,
+        "snapshot fetch skipped: no member source"
+    );
     state.finish_member_fetch()
 }
 

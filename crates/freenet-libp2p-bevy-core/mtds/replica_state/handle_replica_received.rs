@@ -6,14 +6,28 @@ pub fn handle_replica_received<Op>(
     zone: &identity::ZoneName,
     data: Vec<u8>,
 ) -> Vec<replica_sync::state_machine::Output<Op>> {
-    tracing::debug!(target: "replica_sync", "replica received zone={:?} phase={:?}", zone, state.phase);
+    tracing::debug!(
+        target: "replica_sync",
+        zone = %zone.as_str(),
+        phase = ?state.phase,
+        bytes = data.len(),
+        "replica received"
+    );
     if state.phase != replica_sync::state_machine::Phase::FetchingSnapshotFromZoneMember
         || state.zone.as_ref() != Some(zone)
     {
+        tracing::debug!(
+            target: "replica_sync",
+            zone = %zone.as_str(),
+            phase = ?state.phase,
+            expected_zone = ?state.zone,
+            "replica ignored"
+        );
         return Vec::new();
     }
     state.member_snapshot.requested_at = None;
     state.phase = replica_sync::state_machine::Phase::Ready;
+    tracing::info!(target: "replica_sync", zone = %zone.as_str(), "replica applied: phase ready");
     let mut outputs = vec![replica_sync::state_machine::Output::Merge { bytes: data }];
     for (meta, op) in state.buffered_ops.drain(..) {
         outputs.push(replica_sync::state_machine::Output::Apply { meta, op });

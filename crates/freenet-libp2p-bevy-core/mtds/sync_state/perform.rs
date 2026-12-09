@@ -1,6 +1,7 @@
 use std::time::Duration;
 
 use bevy::prelude::MessageWriter;
+use tracing::{debug, warn};
 
 use crate::identity;
 use crate::p2p;
@@ -34,11 +35,10 @@ pub fn perform<Replica: replica_sync::traits::ReplicatedState>(
                 response: frame,
             });
         }
-        Output::Merge { bytes } => {
-            if let Ok(snapshot) = bincode::deserialize::<Replica::Snapshot>(&bytes) {
-                zone.merge(snapshot);
-            }
-        }
+        Output::Merge { bytes } => match bincode::deserialize::<Replica::Snapshot>(&bytes) {
+            Ok(snapshot) => zone.merge(snapshot),
+            Err(error) => warn!(target: "replica_sync", error = %error, "merge decode failed"),
+        },
         Output::Apply { meta, op } => zone.apply(meta, &op),
         Output::GetHistoryRecord { id } => pending.push(NetCommand::GetHistoryRecord { id }),
         Output::MergeAndWriteHistory {
@@ -66,18 +66,24 @@ pub fn perform<Replica: replica_sync::traits::ReplicatedState>(
             }
         }
         Output::PublishSliceContentHashes { zone, hashes } => {
-            tracing::debug!(target: "replica_sync", "anti-entropy publish zone={zone} slices={}", hashes.len());
+            let slices = hashes.len();
+            debug!(target: "replica_sync", zone = %zone, slices, "anti-entropy publish");
             let msg =
                 replica_sync::ReplicaSyncTopicMessage::<Replica::Op>::CompareSliceContentHashes {
                     zone: zone.clone(),
                     hashes,
                 };
-            if let Ok(data) = bincode::serialize(&msg) {
-                pending.push(NetCommand::Publish {
-                    topic: identity::Topic::from_replica_sync(game, &zone),
-                    data,
-                });
-            }
+            let data = match bincode::serialize(&msg) {
+                Ok(data) => data,
+                Err(error) => {
+                    warn!(target: "replica_sync", error = %error, "publish encode failed");
+                    return;
+                }
+            };
+            pending.push(NetCommand::Publish {
+                topic: identity::Topic::from_replica_sync(game, &zone),
+                data,
+            });
         }
         Output::FetchReplicaSlice { peer, zone, index } => {
             pending.push(NetCommand::FetchReplicaSlice {
@@ -92,7 +98,10 @@ pub fn perform<Replica: replica_sync::traits::ReplicatedState>(
             index,
         } => {
             let frame = bincode::serialize(&zone.slice_snapshot(index)).map_or_else(
-                |_| p2p::ReplicaResponse::Missing { zone: name.clone() },
+                |error| {
+                    warn!(target: "replica_sync", error = %error, "slice encode failed");
+                    p2p::ReplicaResponse::Missing { zone: name.clone() }
+                },
                 |data| p2p::ReplicaResponse::Slice {
                     zone: name.clone(),
                     index,
