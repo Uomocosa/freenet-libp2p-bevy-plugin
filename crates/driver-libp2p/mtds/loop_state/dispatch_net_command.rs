@@ -1,6 +1,5 @@
 use crate::swarm;
 use freenet_libp2p_bevy_core::p2p;
-use libp2p::gossipsub;
 use libp2p::swarm::dial_opts::PeerCondition;
 
 pub fn dispatch_net_command<Payload: p2p::traits::Message>(
@@ -33,20 +32,8 @@ pub fn dispatch_net_command<Payload: p2p::traits::Message>(
                 .ok();
         }
         p2p::NetCommand::RemoveHistoryRecords { prefix } => state.remove_history_records(&prefix),
-        p2p::NetCommand::Subscribe { topic } => {
-            let _ = state
-                .swarm
-                .behaviour_mut()
-                .gossipsub
-                .subscribe(&gossipsub::IdentTopic::new(topic.as_str()));
-        }
-        p2p::NetCommand::Unsubscribe { topic } => {
-            let _ = state
-                .swarm
-                .behaviour_mut()
-                .gossipsub
-                .unsubscribe(&gossipsub::IdentTopic::new(topic.as_str()));
-        }
+        p2p::NetCommand::Subscribe { topic } => state.subscribe_gossip(&topic),
+        p2p::NetCommand::Unsubscribe { topic } => state.unsubscribe_gossip(&topic),
         p2p::NetCommand::SubscribeZone { zone } => state.subscribe_zone(zone),
         p2p::NetCommand::UnsubscribeZone { zone } => state.unsubscribe_zone(&zone),
         p2p::NetCommand::WatchZone { zone } => state.watch_zone(zone),

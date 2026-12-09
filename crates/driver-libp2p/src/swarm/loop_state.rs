@@ -20,6 +20,7 @@ pub struct LoopState<Payload: p2p::traits::Message> {
     pub(crate) swarm: libp2p::Swarm<swarm::Behaviour<Payload>>,
     pub(crate) event_tx: tokio::sync::mpsc::UnboundedSender<p2p::Event<Payload>>,
     pub(crate) subscriptions: p2p::ZoneSubscriptions,
+    pub(crate) held_topics: p2p::HeldTopics,
     pub(crate) snapshot_replies: swarm::swarm_loop::PendingSnapshotReplies,
     pub(crate) outbound_replica_pages: swarm::swarm_loop::OutboundReplicaPages,
     pub(crate) inbound_replica_pages: std::collections::HashMap<
@@ -48,6 +49,7 @@ impl<Payload: p2p::traits::Message> LoopState<Payload> {
             swarm,
             event_tx,
             subscriptions,
+            held_topics: p2p::HeldTopics::default(),
             snapshot_replies,
             outbound_replica_pages: swarm::swarm_loop::OutboundReplicaPages::default(),
             inbound_replica_pages: std::collections::HashMap::new(),
@@ -109,6 +111,8 @@ impl<Payload: p2p::traits::Message> LoopState<Payload> {
     pub fn unwatch_zone(&mut self, zone: &identity::ZoneName) {}
     pub fn dial_mdns_peers(&mut self, peers: Vec<(libp2p::PeerId, libp2p::Multiaddr)>) {}
     pub fn dispatch_net_command(&mut self, command: p2p::NetCommand) {}
+    pub fn subscribe_gossip(&mut self, topic: &identity::Topic) {}
+    pub fn unsubscribe_gossip(&mut self, topic: &identity::Topic) {}
     pub fn handle_gossipsub(&mut self, gossip_event: gossipsub::Event) {}
     pub fn handle_message(
         &mut self,
@@ -377,11 +381,17 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn raw_unsubscribe_leaves_the_swarm() {
+    async fn unsubscribe_leaves_the_swarm_only_after_the_last_hold() {
         let (mut state, _rx) = testing::loop_state::<u32>().expect("swarm loop state");
         let topic = identity::Topic::from("global/topic");
         let hash = IdentTopic::new(topic.as_str()).hash();
         state.dispatch_net_command(p2p::NetCommand::Subscribe {
+            topic: topic.clone(),
+        });
+        state.dispatch_net_command(p2p::NetCommand::Subscribe {
+            topic: topic.clone(),
+        });
+        state.dispatch_net_command(p2p::NetCommand::Unsubscribe {
             topic: topic.clone(),
         });
         assert!(
@@ -390,7 +400,8 @@ mod tests {
                 .behaviour()
                 .gossipsub
                 .topics()
-                .any(|t| *t == hash)
+                .any(|t| *t == hash),
+            "still subscribed after one of two holds was released"
         );
         state.dispatch_net_command(p2p::NetCommand::Unsubscribe { topic });
         assert!(
