@@ -160,27 +160,43 @@ impl<Payload: p2p::traits::Message> LoopState<Payload> {
         peer_id: Option<libp2p::PeerId>,
         error: &libp2p::swarm::DialError,
     ) {
-        match peer_id {
-            Some(peer_id) => {
-                self.event_tx
-                    .send(p2p::Event::Net(p2p::NetEvent::DialFailed {
-                        peer_id: identity::PeerId(peer_id.to_string()),
-                        reason: error.to_string(),
-                    }))
-                    .ok();
-            }
-            None => {
-                tracing::debug!(target: "p2p", error = %error, "p2p dial failed without peer");
-            }
+        let Some(peer_id) = peer_id else {
+            tracing::debug!(target: "p2p", error = %error, "p2p dial failed without peer");
+            return;
+        };
+        tracing::warn!(target: "p2p", peer = %peer_id, error = %error, "p2p dial failed");
+        if self
+            .event_tx
+            .send(p2p::Event::Net(p2p::NetEvent::DialFailed {
+                peer_id: identity::PeerId(peer_id.to_string()),
+                reason: error.to_string(),
+            }))
+            .is_err()
+        {
+            tracing::warn!(
+                target: "p2p",
+                peer = %peer_id,
+                dropped = "dial failed",
+                "p2p event channel closed"
+            );
         }
     }
     pub(crate) fn publish_joined(&mut self, config: &plugin::GossipsubConfig, payload: &Payload) {
         let Some(zone) = self.subscriptions.joined().next().cloned() else {
-            self.event_tx
+            tracing::warn!(target: "p2p", "p2p zone publish rejected: no joined zone");
+            if self
+                .event_tx
                 .send(p2p::Event::Error(
                     "zone publish: no joined zone".to_string(),
                 ))
-                .ok();
+                .is_err()
+            {
+                tracing::warn!(
+                    target: "p2p",
+                    dropped = "zone publish error",
+                    "p2p event channel closed"
+                );
+            }
             return;
         };
         self.publish_zone(config, &zone, payload);

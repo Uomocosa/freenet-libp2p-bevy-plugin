@@ -18,20 +18,36 @@ pub fn note_connection<Payload: p2p::traits::Message>(
         } => {
             swarm::LoopState::<Payload>::log_established(&peer_id, connection_id, &endpoint);
             let kind = endpoint.get_remote_address().connection_kind_of();
-            state
+            let peer = identity::PeerId(peer_id.to_string());
+            if state
                 .event_tx
                 .send(p2p::Event::Net(p2p::NetEvent::ConnectionEstablished {
-                    peer_id: identity::PeerId(peer_id.to_string()),
+                    peer_id: peer.clone(),
                     kind,
                 }))
-                .ok();
+                .is_err()
+            {
+                tracing::debug!(
+                    target: "p2p",
+                    peer = %peer,
+                    dropped = "connection established",
+                    "p2p event channel closed"
+                );
+            }
             if num_established.get() == 1 {
-                state
+                tracing::info!(target: "p2p", peer = %peer, "p2p peer connected");
+                if state
                     .event_tx
-                    .send(p2p::Event::Net(p2p::NetEvent::PeerConnected(
-                        identity::PeerId(peer_id.to_string()),
-                    )))
-                    .ok();
+                    .send(p2p::Event::Net(p2p::NetEvent::PeerConnected(peer.clone())))
+                    .is_err()
+                {
+                    tracing::debug!(
+                        target: "p2p",
+                        peer = %peer,
+                        dropped = "peer connected",
+                        "p2p event channel closed"
+                    );
+                }
             }
         }
         SwarmEvent::ConnectionClosed {
@@ -50,12 +66,26 @@ pub fn note_connection<Payload: p2p::traits::Message>(
                 cause.as_ref(),
             );
             if num_established == 0 {
-                state
+                tracing::info!(
+                    target: "p2p",
+                    peer = %peer_id,
+                    cause = ?cause,
+                    "p2p peer disconnected"
+                );
+                if state
                     .event_tx
                     .send(p2p::Event::Net(p2p::NetEvent::PeerDisconnected(
                         identity::PeerId(peer_id.to_string()),
                     )))
-                    .ok();
+                    .is_err()
+                {
+                    tracing::debug!(
+                        target: "p2p",
+                        peer = %peer_id,
+                        dropped = "peer disconnected",
+                        "p2p event channel closed"
+                    );
+                }
             }
         }
         _ => {}
