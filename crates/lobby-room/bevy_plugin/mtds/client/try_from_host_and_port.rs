@@ -39,8 +39,12 @@ pub async fn try_from_host_and_port(
                 Message::Binary(data) => {
                     if let Ok(result) =
                         bincode::deserialize::<Result<HostResponse, ClientError>>(&data)
+                        && read_tx.send(result).is_err()
                     {
-                        let _ = read_tx.send(result);
+                        tracing::debug!(
+                            target: "freenet",
+                            "freenet websocket read channel closed"
+                        );
                     }
                 }
                 Message::Close(frame) => {
@@ -48,7 +52,12 @@ pub async fn try_from_host_and_port(
                     break;
                 }
                 Message::Ping(data) => {
-                    let _ = write_tx_clone.send(Message::Pong(data));
+                    if write_tx_clone.send(Message::Pong(data)).is_err() {
+                        tracing::debug!(
+                            target: "freenet",
+                            "freenet websocket write channel closed"
+                        );
+                    }
                 }
                 _ => {}
             }

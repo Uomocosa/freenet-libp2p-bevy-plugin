@@ -5,8 +5,14 @@ use crate::freenet;
 pub async fn next_reply(client: &mut freenet::Client) -> Result<HostResponse, freenet::Error> {
     loop {
         match client.recv().await? {
-            HostResponse::ContractResponse(ContractResponse::UpdateNotification { .. }) => {
-                tracing::debug!(target: "freenet", "contract update notification");
+            HostResponse::ContractResponse(ContractResponse::UpdateNotification {
+                key, ..
+            }) => {
+                tracing::debug!(
+                    target: "freenet",
+                    key = %key,
+                    "freenet contract update notification"
+                );
             }
             other => return Ok(other),
         }
