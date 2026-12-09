@@ -66,7 +66,10 @@ mod tests {
     use std::process::Command;
     use std::time::{Duration, Instant};
 
+    use freenet_libp2p_bevy_core::freenet_node;
+
     use super::TestNet;
+    use crate::freenet;
 
     #[test]
     fn test_usage() {
@@ -91,6 +94,45 @@ mod tests {
         assert!(entry.starts_with("127.0.0.1:"), "{entry}");
         assert_eq!(hex_key.len(), 64);
         assert!(hex_key.bytes().all(|byte| byte.is_ascii_hexdigit()));
+        let gateway: freenet_node::Gateway = entry.parse().expect("gateway entry parses");
+        let node = freenet_node::EmbeddedNode::try_from_node_dir_and_gateway(None, Some(gateway))
+            .await
+            .expect("embedded node starts");
+        let connected = Instant::now();
+        let budget = Duration::from_secs(60);
+        let mut node_peers = Vec::new();
+        let mut gateway_peers = Vec::new();
+        while (node_peers.is_empty() || gateway_peers.is_empty()) && connected.elapsed() < budget {
+            if node_peers.is_empty()
+                && let Ok(mut client) =
+                    freenet::Client::try_from_host_and_port("127.0.0.1", node.websocket_port).await
+            {
+                node_peers = client.connected_peers().await.unwrap_or_default();
+            }
+            if gateway_peers.is_empty()
+                && let Ok(mut client) =
+                    freenet::Client::try_from_host_and_port("127.0.0.1", net.ws_port).await
+            {
+                gateway_peers = client.connected_peers().await.unwrap_or_default();
+            }
+            if node_peers.is_empty() || gateway_peers.is_empty() {
+                tokio::time::sleep(Duration::from_millis(500)).await;
+            }
+        }
+        assert!(
+            !node_peers.is_empty(),
+            "embedded node saw no connected peer within 60 s"
+        );
+        assert!(
+            !gateway_peers.is_empty(),
+            "gateway saw no connected peer within 60 s"
+        );
+        eprintln!(
+            "testnet smoke: embedded node connected_in={:.2}s node_peers={} gateway_peers={}",
+            connected.elapsed().as_secs_f64(),
+            node_peers.len(),
+            gateway_peers.len()
+        );
         let status = std::fs::read_to_string(format!("/proc/{}/status", net.gateway_pid()))
             .unwrap_or_default();
         let rss = status

@@ -18,13 +18,14 @@ const DEPLOY_ATTEMPT_BUDGET: Duration = Duration::from_secs(120);
 const HELPER_HOST: &str = "127.0.0.1";
 
 pub async fn ensure_exists(
-    _deployer: &testing::harness::LobbyContractDeployer,
+    deployer: &testing::harness::LobbyContractDeployer,
     token: &testing::harness::LobbyToken,
 ) -> Result<Vec<freenet_node::NodeDir>, testing::harness::LobbySetupError> {
+    let gateway = deployer.as_ref().cloned();
     let started = Instant::now();
     let params = identity::GameId::from(token.as_str()).contract_params();
     let instance_id = *testing::harness::LobbyContractDeployer::lobby_key(&params).id();
-    let checker = freenet_node::EmbeddedNode::start(None)
+    let checker = freenet_node::EmbeddedNode::try_from_node_dir_and_gateway(None, gateway.clone())
         .await
         .map_err(testing::harness::LobbySetupError::NodeStart)?;
     let (checker_dir, checker_port) = (checker.node_dir, checker.websocket_port);
@@ -37,10 +38,10 @@ pub async fn ensure_exists(
     if readable.is_ok() {
         return Ok(vec![checker_dir]);
     }
-    let deployer = freenet_node::EmbeddedNode::start(None)
+    let helper = freenet_node::EmbeddedNode::try_from_node_dir_and_gateway(None, gateway)
         .await
         .map_err(testing::harness::LobbySetupError::NodeStart)?;
-    let (deployer_dir, deployer_port) = (deployer.node_dir, deployer.websocket_port);
+    let (deployer_dir, deployer_port) = (helper.node_dir, helper.websocket_port);
     let mut deployer =
         freenet::Client::from_host_and_port_with_retry(HELPER_HOST, deployer_port).await;
     let mut deploy_error = None;

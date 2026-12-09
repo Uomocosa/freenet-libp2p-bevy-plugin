@@ -5,6 +5,7 @@ use bevy::prelude::*;
 use bevy::window::{PresentMode, WindowPosition};
 use bevy::winit::{UpdateMode, WinitSettings};
 use clap::Parser;
+use freenet_libp2p_bevy_plugin::freenet_node;
 use freenet_libp2p_bevy_plugin::lobby_room::discovery;
 use freenet_libp2p_bevy_plugin::plugin::{self, TransportMode};
 use freenet_libp2p_bevy_plugin::replica_sync;
@@ -27,6 +28,8 @@ pub struct Args {
     pub transport: TransportMode,
     #[arg(long)]
     pub freenet_node_dir: Option<PathBuf>,
+    #[arg(long, value_parser = |raw: &str| raw.parse::<freenet_node::Gateway>())]
+    pub freenet_gateway: Option<freenet_node::Gateway>,
     #[arg(long)]
     pub identity_file: Option<PathBuf>,
     #[arg(long)]

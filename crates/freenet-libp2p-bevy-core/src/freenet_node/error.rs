@@ -12,4 +12,6 @@ pub enum Error {
     Config(#[source] anyhow::Error),
     #[error("could not build the node")]
     Build(#[source] anyhow::Error),
+    #[error("gateway must be '<socket addr>,<64 hex chars>'")]
+    InvalidGateway,
 }

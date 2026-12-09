@@ -19,7 +19,12 @@ async fn main() -> bevy::app::AppExit {
             }
         }
         Network::Mainnet | Network::TestNet => {
-            match freenet_node::EmbeddedNode::start(args.freenet_node_dir.clone()).await {
+            match freenet_node::EmbeddedNode::try_from_node_dir_and_gateway(
+                args.freenet_node_dir.clone(),
+                args.freenet_gateway.clone(),
+            )
+            .await
+            {
                 Ok(node) => (node.node_dir, node.websocket_port),
                 Err(error) => {
                     eprintln!("failed to start embedded freenet node: {error}");

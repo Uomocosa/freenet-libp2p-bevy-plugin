@@ -1,2 +1,2 @@
-mod start;
-pub use start::start;
+mod try_from_node_dir_and_gateway;
+pub use try_from_node_dir_and_gateway::try_from_node_dir_and_gateway;

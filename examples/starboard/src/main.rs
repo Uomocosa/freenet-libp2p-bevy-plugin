@@ -8,7 +8,12 @@ use freenet_libp2p_bevy_plugin::identity;
 async fn main() -> bevy::app::AppExit {
     let args = args::Args::parse();
     args::Args::init_tracing();
-    let node = match freenet_node::EmbeddedNode::start(args.freenet_node_dir.clone()).await {
+    let node = match freenet_node::EmbeddedNode::try_from_node_dir_and_gateway(
+        args.freenet_node_dir.clone(),
+        None,
+    )
+    .await
+    {
         Ok(node) => node,
         Err(error) => {
             eprintln!("failed to start embedded freenet node: {error}");

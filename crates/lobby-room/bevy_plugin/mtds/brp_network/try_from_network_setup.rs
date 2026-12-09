@@ -21,10 +21,12 @@ pub async fn try_from_network_setup(
         testing::Network::Mainnet => {
             let token = setup.lobby_token(stamp).to_string();
             let helpers = match setup {
-                testing::harness::LobbySetup::Ensured => testing::harness::LobbyContractDeployer
-                    .ensure_exists(&testing::harness::LobbyToken::from(token.as_str()))
-                    .await
-                    .map_err(|error| format!("lobby contract not ensured: {error:?}"))?,
+                testing::harness::LobbySetup::Ensured => {
+                    testing::harness::LobbyContractDeployer::new(None)
+                        .ensure_exists(&testing::harness::LobbyToken::from(token.as_str()))
+                        .await
+                        .map_err(|error| format!("lobby contract not ensured: {error:?}"))?
+                }
                 testing::harness::LobbySetup::Absent => Vec::new(),
             };
             Ok(testing::harness::BrpNetwork {

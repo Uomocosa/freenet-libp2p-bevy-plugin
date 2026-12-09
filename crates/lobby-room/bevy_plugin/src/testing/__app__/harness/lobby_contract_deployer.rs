@@ -1,13 +1,22 @@
 use std::sync::Arc;
 
 use atomic_delegate_macros::atomic_delegates;
+use derive_more::Deref;
 use freenet_libp2p_bevy_core::freenet_node;
 use freenet_stdlib::prelude::{ContractCode, ContractKey, Parameters, WrappedContract};
 
 use crate::discovery;
 use crate::testing;
 
-pub struct LobbyContractDeployer;
+#[derive(Deref)]
+pub struct LobbyContractDeployer(Option<freenet_node::Gateway>);
+
+impl LobbyContractDeployer {
+    #[must_use]
+    pub const fn new(gateway: Option<freenet_node::Gateway>) -> Self {
+        Self(gateway)
+    }
+}
 
 #[atomic_delegates]
 impl LobbyContractDeployer {
@@ -33,6 +42,8 @@ mod tests {
 
     #[test]
     fn test_usage() {
+        let deployer = LobbyContractDeployer::new(None);
+        assert!(deployer.is_none());
         let params = identity::GameId::from("lobby-e2e/ensured").contract_params();
         let first = LobbyContractDeployer::lobby_key(&params);
         assert_eq!(first, LobbyContractDeployer::lobby_key(&params));

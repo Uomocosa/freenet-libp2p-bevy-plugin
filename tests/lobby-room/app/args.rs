@@ -4,6 +4,7 @@ use bevy::prelude::*;
 use bevy::window::{PresentMode, WindowPosition};
 use bevy::winit::{UpdateMode, WinitSettings};
 use clap::Parser;
+use freenet_libp2p_bevy_plugin::freenet_node;
 use freenet_libp2p_bevy_plugin::identity;
 use freenet_libp2p_bevy_plugin::lobby_room::testing::{LobbyE2EMethods, LobbyFakeNetworkPlugin};
 use freenet_libp2p_bevy_plugin::plugin::TransportMode;
@@ -31,6 +32,8 @@ pub struct Args {
     pub room_ping: bool,
     #[arg(long)]
     pub freenet_node_dir: Option<PathBuf>,
+    #[arg(long, value_parser = |raw: &str| raw.parse::<freenet_node::Gateway>())]
+    pub freenet_gateway: Option<freenet_node::Gateway>,
     #[arg(long)]
     pub peer_book_file: Option<PathBuf>,
     #[arg(long, default_value = "mainnet", value_parser = |raw: &str| raw.parse::<testing::Network>())]
@@ -112,9 +115,12 @@ mod tests {
             "--e2e-port",
             "15710",
             "--room-ping",
+            "--freenet-gateway",
+            "127.0.0.1:31337,0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
         ])
         .expect("args");
         assert!(args.room_ping);
         assert_eq!(args.e2e_port, 15710);
+        assert!(args.freenet_gateway.is_some());
     }
 }

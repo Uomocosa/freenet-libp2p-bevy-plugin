@@ -8,8 +8,9 @@ use freenet::server::serve_client_api_with_listener;
 
 use crate::freenet_node;
 
-pub async fn start(
+pub async fn try_from_node_dir_and_gateway(
     kept_node_dir: Option<PathBuf>,
+    gateway: Option<freenet_node::Gateway>,
 ) -> Result<freenet_node::EmbeddedNode, freenet_node::Error> {
     let node_dir =
         freenet_node::NodeDir::try_from(kept_node_dir).map_err(freenet_node::Error::NodeDir)?;
@@ -32,13 +33,18 @@ pub async fn start(
         freenet_node::NodeDir::Kept(_) => None,
         freenet_node::NodeDir::Temporary(_) => Some(freenet_node::EmbeddedNode::free_udp_port()?),
     };
+    let mut network_api = NetworkArgs {
+        is_gateway: false,
+        network_port,
+        ..Default::default()
+    };
+    if let Some(gateway) = gateway {
+        network_api.gateway = Some(vec![gateway.to_string()]);
+        network_api.skip_load_from_network = true;
+    }
     let args = ConfigArgs {
         mode: Some(OperationMode::Network),
-        network_api: NetworkArgs {
-            is_gateway: false,
-            network_port,
-            ..Default::default()
-        },
+        network_api,
         config_paths: ConfigPathsArgs {
             config_dir: Some(base.clone()),
             data_dir: Some(base.clone()),

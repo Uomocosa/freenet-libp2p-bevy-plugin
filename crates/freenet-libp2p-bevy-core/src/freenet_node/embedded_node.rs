@@ -13,7 +13,11 @@ pub struct EmbeddedNode {
 
 #[atomic_delegates]
 impl EmbeddedNode {
-    pub async fn start(kept_node_dir: Option<PathBuf>) -> Result<Self, freenet_node::Error> {}
+    pub async fn try_from_node_dir_and_gateway(
+        kept_node_dir: Option<PathBuf>,
+        gateway: Option<freenet_node::Gateway>,
+    ) -> Result<Self, freenet_node::Error> {
+    }
 }
 
 impl EmbeddedNode {
@@ -33,6 +37,6 @@ mod tests {
     fn test_usage() {
         let port = freenet_node::EmbeddedNode::free_udp_port().expect("port");
         assert!(port > 0);
-        let _ = freenet_node::EmbeddedNode::start;
+        let _ = freenet_node::EmbeddedNode::try_from_node_dir_and_gateway;
     }
 }
