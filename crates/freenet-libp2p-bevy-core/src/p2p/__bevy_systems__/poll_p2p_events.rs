@@ -11,7 +11,10 @@ pub fn poll_p2p_events<Payload: p2p::traits::Message>(
     mut net_event_messages: MessageWriter<p2p::NetEvent>,
 ) {
     let Some(mut link) = link else {
-        commands.take_all();
+        let dropped = commands.take_all();
+        if !dropped.is_empty() {
+            tracing::debug!(target: "p2p", dropped = dropped.len(), "p2p commands dropped: no link");
+        }
         return;
     };
     for command in commands.take_all() {
@@ -21,10 +24,10 @@ pub fn poll_p2p_events<Payload: p2p::traits::Message>(
     for event in &drained {
         match event {
             p2p::Event::Net(p2p::NetEvent::Ready(me)) => {
-                tracing::info!("ready peer_id={} addrs={:?}", me.id, me.addrs);
+                tracing::info!(target: "p2p", peer = %me.id, addrs = ?me.addrs, "p2p ready");
             }
             p2p::Event::Error(message) => {
-                tracing::warn!("p2p error: {message}");
+                tracing::warn!(target: "p2p", error = %message, "p2p error");
             }
             _ => {}
         }
