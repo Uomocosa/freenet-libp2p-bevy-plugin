@@ -5,10 +5,7 @@ use crate::testing;
 pub fn start_capture(recording: &mut testing::harness::RunRecording, display: Option<&str>) {
     let Some(capture) = display.map(|name| testing::harness::ScreenCapture::from(name.to_string()))
     else {
-        eprintln!(
-            "e2e recording: {} not recorded, the run has no E2E display",
-            recording.test_name
-        );
+        tracing::info!(target: "recording", test = %recording.test_name, "recording skipped: no e2e display");
         return;
     };
     let clip = recording.clip_path();
@@ -25,7 +22,9 @@ pub fn start_capture(recording: &mut testing::harness::RunRecording, display: Op
             recording.capture = Some(capture);
             recording.process = Some(child);
         }
-        Err(error) => eprintln!("e2e recording: starting {binary}: {error}"),
+        Err(error) => {
+            tracing::warn!(target: "recording", %binary, error = %error, "recording capture start failed");
+        }
     }
 }
 

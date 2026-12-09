@@ -17,7 +17,9 @@ pub fn drop(recording: &mut testing::harness::RunRecording) {
             elapsed,
             &clip,
         ),
-        Err(error) => eprintln!("e2e recording: {error}"),
+        Err(error) => {
+            tracing::warn!(target: "recording", test = %recording.test_name, error = %error, "recording clip fit failed");
+        }
     }
 }
 

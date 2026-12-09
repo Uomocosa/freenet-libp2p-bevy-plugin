@@ -13,17 +13,17 @@ pub fn deliver(
 ) {
     let caption = testing::harness::RunRecording::caption(test_name, outcome, elapsed);
     if testing::harness::RunRecording::is_dry_run() {
-        println!(
-            "e2e recording: dry run, clip={} caption={caption}",
-            clip.display()
-        );
+        tracing::info!(target: "recording", clip = %clip.display(), caption = %caption, "recording dry run");
         return;
     }
     let path = clip.to_path_buf();
-    let _ = std::thread::spawn(move || {
+    if let Err(error) = std::thread::spawn(move || {
         TelegramBot::send_video_best_effort(&path, &Caption::from(caption.as_str()));
     })
-    .join();
+    .join()
+    {
+        tracing::warn!(target: "recording", error = ?error, "recording delivery thread panicked");
+    }
 }
 
 // no test_usage necessary

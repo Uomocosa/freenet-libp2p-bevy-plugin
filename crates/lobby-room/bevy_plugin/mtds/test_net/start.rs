@@ -11,11 +11,13 @@ pub fn start() -> Result<testing::harness::TestNet, testing::harness::TestNetErr
     let started = Instant::now();
     let binary = testing::harness::TestNet::binary_from_env();
     match Command::new(&binary).arg("--version").output() {
-        Ok(output) => eprintln!(
-            "testnet: freenet --version: {}",
-            String::from_utf8_lossy(&output.stdout).trim()
-        ),
-        Err(error) => eprintln!("testnet: freenet --version failed: {error}"),
+        Ok(output) => {
+            let version = String::from_utf8_lossy(&output.stdout);
+            tracing::info!(target: "testnet", version = %version.trim(), "testnet freenet version");
+        }
+        Err(error) => {
+            tracing::warn!(target: "testnet", error = %error, "testnet freenet version check failed");
+        }
     }
     let root = testing::harness::TestNet::repo_root()?;
     let stamp = format!(
@@ -86,15 +88,16 @@ pub fn start() -> Result<testing::harness::TestNet, testing::harness::TestNetErr
         .stdout(std::process::Stdio::from(log))
         .stderr(std::process::Stdio::from(stderr))
         .spawn()?;
-    eprintln!(
-        "testnet: gateway spawned_in={:.2}s pid={} ws_port={} network_port={} public_key={} dir={} log_dir={}",
-        started.elapsed().as_secs_f64(),
-        child.id(),
+    tracing::info!(
+        target: "testnet",
+        ms = started.elapsed().as_millis(),
+        pid = child.id(),
         ws_port,
         network_port,
-        public_key_hex,
-        data_dir.display(),
-        log_dir.display()
+        public_key = %public_key_hex,
+        dir = %data_dir.display(),
+        log_dir = %log_dir.display(),
+        "testnet gateway spawned"
     );
     Ok(testing::harness::TestNet {
         child,
