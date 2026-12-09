@@ -8,15 +8,22 @@ pub fn unsubscribe_zone<Payload: p2p::traits::Message>(
     zone: &identity::ZoneName,
 ) {
     let topic = state.subscriptions.zone_topic(zone);
-    state.subscriptions.unregister(&topic);
-    if state.subscriptions.zone(&topic).is_none() {
-        let _ = state
-            .swarm
-            .behaviour_mut()
-            .gossipsub
-            .unsubscribe(&gossipsub::IdentTopic::new(topic.as_str()));
+    match state.subscriptions.release(zone, p2p::ZoneHolder::Member) {
+        p2p::Released::Last => {
+            let _ = state
+                .swarm
+                .behaviour_mut()
+                .gossipsub
+                .unsubscribe(&gossipsub::IdentTopic::new(topic.as_str()));
+            tracing::info!(target: "p2p", zone = %zone.as_str(), "p2p zone unsubscribed");
+        }
+        p2p::Released::StillHeld { holds } => {
+            tracing::debug!(target: "p2p", zone = %zone.as_str(), holds, "p2p zone still held");
+        }
+        p2p::Released::NotHeld => {
+            tracing::warn!(target: "p2p", zone = %zone.as_str(), "p2p zone was not held");
+        }
     }
-    tracing::info!(target: "p2p", zone = %zone.as_str(), "p2p zone unsubscribed");
 }
 
 #[cfg(test)]
@@ -32,6 +39,6 @@ mod tests {
         let zone = identity::ZoneName::from("zone-a");
         state.subscribe_zone(zone.clone());
         unsubscribe_zone(&mut state, &zone);
-        assert!(state.subscriptions.joined.restricted().is_none());
+        assert!(state.subscriptions.joined().next().is_none());
     }
 }

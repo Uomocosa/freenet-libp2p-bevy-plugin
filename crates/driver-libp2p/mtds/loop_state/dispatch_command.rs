@@ -71,7 +71,7 @@ mod tests {
         ));
         let topic = state.subscriptions.zone_topic(&zone);
         assert_eq!(state.subscriptions.zone(&topic), Some(&zone));
-        assert_eq!(state.subscriptions.joined, identity::Zone::Restricted(zone));
+        assert_eq!(state.subscriptions.joined().next(), Some(&zone));
     }
 
     #[tokio::test]

@@ -171,7 +171,7 @@ impl<Payload: p2p::traits::Message> LoopState<Payload> {
         }
     }
     pub(crate) fn publish_joined(&mut self, config: &plugin::GossipsubConfig, payload: &Payload) {
-        let Some(zone) = self.subscriptions.joined.restricted().cloned() else {
+        let Some(zone) = self.subscriptions.joined().next().cloned() else {
             self.event_tx
                 .send(p2p::Event::Error(
                     "zone publish: no joined zone".to_string(),
@@ -426,7 +426,9 @@ mod tests {
         let (mut state, mut rx) = testing::loop_state::<u32>().expect("swarm loop state");
         let zone = identity::ZoneName::from("zone-a");
         let topic = state.subscriptions.zone_topic(&zone);
-        state.subscriptions.register(&topic, zone.clone());
+        state
+            .subscriptions
+            .hold(zone.clone(), p2p::ZoneHolder::Member);
         let data = bincode::serialize(&9u32).unwrap();
         state.handle_gossipsub(testing::gossipsub_message_event(
             libp2p::PeerId::random(),
@@ -448,7 +450,7 @@ mod tests {
         let (mut state, mut rx) = testing::loop_state::<u32>().expect("swarm loop state");
         let zone = identity::ZoneName::from("zone-a");
         let topic = state.subscriptions.zone_topic(&zone);
-        state.subscriptions.register(&topic, zone);
+        state.subscriptions.hold(zone, p2p::ZoneHolder::Member);
         state.handle_gossipsub(testing::gossipsub_message_event(
             libp2p::PeerId::random(),
             None,

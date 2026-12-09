@@ -15,6 +15,7 @@ pub mod embedded_node;
 #[cfg(all(feature = "testing", feature = "e2e-harness"))]
 pub mod git_hub_checkpoint_board;
 pub mod history_bootstrap;
+pub mod holds;
 pub mod joint_seed;
 #[cfg(all(feature = "testing", feature = "e2e-harness"))]
 pub mod keys_builder;
@@ -48,3 +49,4 @@ pub mod synthetic_input_queue;
 pub mod unix_nanos;
 #[cfg(all(feature = "testing", feature = "e2e-harness"))]
 pub mod window_origin;
+pub mod zone_subscriptions;

@@ -8,15 +8,25 @@ pub fn unwatch_zone<Payload: p2p::traits::Message>(
     zone: &identity::ZoneName,
 ) {
     let topic = state.subscriptions.zone_topic(zone);
-    let did_last_watcher_leave = state.subscriptions.unwatch(&topic, zone);
-    if did_last_watcher_leave && state.subscriptions.zone(&topic).is_none() {
-        let _ = state
-            .swarm
-            .behaviour_mut()
-            .gossipsub
-            .unsubscribe(&gossipsub::IdentTopic::new(topic.as_str()));
+    match state
+        .subscriptions
+        .release(zone, p2p::ZoneHolder::Spectator)
+    {
+        p2p::Released::Last => {
+            let _ = state
+                .swarm
+                .behaviour_mut()
+                .gossipsub
+                .unsubscribe(&gossipsub::IdentTopic::new(topic.as_str()));
+            tracing::info!(target: "p2p", zone = %zone.as_str(), "p2p zone unwatched");
+        }
+        p2p::Released::StillHeld { holds } => {
+            tracing::debug!(target: "p2p", zone = %zone.as_str(), holds, "p2p zone still watched");
+        }
+        p2p::Released::NotHeld => {
+            tracing::warn!(target: "p2p", zone = %zone.as_str(), "p2p zone was not watched");
+        }
     }
-    tracing::info!(target: "p2p", zone = %zone.as_str(), "p2p zone unwatched");
 }
 
 #[cfg(test)]
@@ -56,6 +66,6 @@ mod tests {
         let topic = state.subscriptions.zone_topic(&zone);
         unwatch_zone(&mut state, &zone);
         assert_eq!(state.subscriptions.zone(&topic), None);
-        assert!(state.subscriptions.watched.is_empty());
+        assert!(state.subscriptions.held.is_empty());
     }
 }

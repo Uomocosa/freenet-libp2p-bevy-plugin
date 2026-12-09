@@ -7,25 +7,38 @@ pub fn watch_zone<Payload: p2p::traits::Message>(
     state: &mut swarm::LoopState<Payload>,
     zone: identity::ZoneName,
 ) {
-    let topic = state.subscriptions.zone_topic(&zone);
+    let held_zone = zone;
     match state
-        .swarm
-        .behaviour_mut()
-        .gossipsub
-        .subscribe(&gossipsub::IdentTopic::new(topic.as_str()))
+        .subscriptions
+        .hold(held_zone.clone(), p2p::ZoneHolder::Spectator)
     {
-        Ok(_) => {
-            tracing::info!(target: "p2p", zone = %zone.as_str(), "p2p zone watched");
-            state.subscriptions.watch(&topic, zone);
+        p2p::Held::First => {
+            let topic = state.subscriptions.zone_topic(&held_zone);
+            match state
+                .swarm
+                .behaviour_mut()
+                .gossipsub
+                .subscribe(&gossipsub::IdentTopic::new(topic.as_str()))
+            {
+                Ok(_) => {
+                    tracing::info!(target: "p2p", zone = %held_zone.as_str(), "p2p zone watched");
+                }
+                Err(error) => {
+                    state
+                        .subscriptions
+                        .release(&held_zone, p2p::ZoneHolder::Spectator);
+                    state
+                        .event_tx
+                        .send(p2p::Event::Error(format!(
+                            "zone watch {}: {error}",
+                            held_zone.as_str()
+                        )))
+                        .ok();
+                }
+            }
         }
-        Err(error) => {
-            state
-                .event_tx
-                .send(p2p::Event::Error(format!(
-                    "zone watch {}: {error}",
-                    zone.as_str()
-                )))
-                .ok();
+        p2p::Held::Again { holds } => {
+            tracing::debug!(target: "p2p", zone = %held_zone.as_str(), holds, "p2p zone already watched");
         }
     }
 }
@@ -44,6 +57,6 @@ mod tests {
         watch_zone(&mut state, zone.clone());
         let topic = state.subscriptions.zone_topic(&zone);
         assert_eq!(state.subscriptions.zone(&topic), Some(&zone));
-        assert!(state.subscriptions.joined.restricted().is_none());
+        assert!(state.subscriptions.joined().next().is_none());
     }
 }

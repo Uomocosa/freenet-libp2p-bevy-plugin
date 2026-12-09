@@ -7,25 +7,38 @@ pub fn subscribe_zone<Payload: p2p::traits::Message>(
     state: &mut swarm::LoopState<Payload>,
     zone: identity::ZoneName,
 ) {
-    let topic = state.subscriptions.zone_topic(&zone);
+    let held_zone = zone;
     match state
-        .swarm
-        .behaviour_mut()
-        .gossipsub
-        .subscribe(&gossipsub::IdentTopic::new(topic.as_str()))
+        .subscriptions
+        .hold(held_zone.clone(), p2p::ZoneHolder::Member)
     {
-        Ok(_) => {
-            tracing::info!(target: "p2p", zone = %zone.as_str(), "p2p zone subscribed");
-            state.subscriptions.register(&topic, zone);
+        p2p::Held::First => {
+            let topic = state.subscriptions.zone_topic(&held_zone);
+            match state
+                .swarm
+                .behaviour_mut()
+                .gossipsub
+                .subscribe(&gossipsub::IdentTopic::new(topic.as_str()))
+            {
+                Ok(_) => {
+                    tracing::info!(target: "p2p", zone = %held_zone.as_str(), "p2p zone subscribed");
+                }
+                Err(error) => {
+                    state
+                        .subscriptions
+                        .release(&held_zone, p2p::ZoneHolder::Member);
+                    state
+                        .event_tx
+                        .send(p2p::Event::Error(format!(
+                            "zone subscribe {}: {error}",
+                            held_zone.as_str()
+                        )))
+                        .ok();
+                }
+            }
         }
-        Err(error) => {
-            state
-                .event_tx
-                .send(p2p::Event::Error(format!(
-                    "zone subscribe {}: {error}",
-                    zone.as_str()
-                )))
-                .ok();
+        p2p::Held::Again { holds } => {
+            tracing::debug!(target: "p2p", zone = %held_zone.as_str(), holds, "p2p zone already subscribed");
         }
     }
 }
@@ -41,6 +54,6 @@ mod tests {
     async fn test_usage() {
         let (mut state, _rx) = testing::loop_state::<u32>().expect("swarm loop state");
         subscribe_zone(&mut state, identity::ZoneName::from("zone-a"));
-        assert!(state.subscriptions.joined.restricted().is_some());
+        assert!(state.subscriptions.joined().next().is_some());
     }
 }

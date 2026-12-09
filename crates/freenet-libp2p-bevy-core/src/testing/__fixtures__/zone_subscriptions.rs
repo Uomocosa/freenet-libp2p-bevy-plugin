@@ -16,8 +16,8 @@ mod tests {
     fn test_usage() {
         let subscriptions = zone_subscriptions("game");
         assert_eq!(subscriptions.game, identity::GameId::from("game"));
-        assert_eq!(subscriptions.joined, identity::Zone::Global);
-        assert!(subscriptions.watched.is_empty());
-        assert!(subscriptions.by_topic.is_empty());
+        assert!(subscriptions.joined().next().is_none());
+        assert!(subscriptions.held.is_empty());
+        assert!(subscriptions.by_topic().next().is_none());
     }
 }

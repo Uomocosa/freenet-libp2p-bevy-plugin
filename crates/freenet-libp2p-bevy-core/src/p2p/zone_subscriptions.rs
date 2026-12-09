@@ -1,12 +1,11 @@
-use std::collections::HashMap;
+use atomic_delegate_macros::atomic_delegates;
 
 use crate::identity;
+use crate::p2p;
 
 pub struct ZoneSubscriptions {
     pub game: identity::GameId,
-    pub by_topic: HashMap<identity::Topic, identity::ZoneName>,
-    pub joined: identity::Zone,
-    pub watched: HashMap<identity::ZoneName, u32>,
+    pub held: p2p::HeldZones,
 }
 
 impl ZoneSubscriptions {
@@ -14,81 +13,39 @@ impl ZoneSubscriptions {
     pub fn new(game: identity::GameId) -> Self {
         Self {
             game,
-            by_topic: HashMap::new(),
-            joined: identity::Zone::Global,
-            watched: HashMap::new(),
+            held: p2p::HeldZones::default(),
         }
     }
 }
 
 impl ZoneSubscriptions {
-    pub fn register(&mut self, topic: &identity::Topic, zone: identity::ZoneName) {
-        self.by_topic.insert(topic.clone(), zone.clone());
-        self.joined = identity::Zone::Restricted(zone);
-    }
-    pub fn unregister(&mut self, topic: &identity::Topic) {
-        let Some(zone) = self.by_topic.get(topic).cloned() else {
-            return;
-        };
-        if self.joined.restricted() == Some(&zone) {
-            self.joined = identity::Zone::Global;
-        }
-        if !self.watched.contains_key(&zone) {
-            self.by_topic.remove(topic);
-        }
-    }
-    pub fn watch(&mut self, topic: &identity::Topic, zone: identity::ZoneName) {
-        self.by_topic.insert(topic.clone(), zone.clone());
-        let watchers = self.watched.entry(zone).or_insert(0);
-        *watchers = watchers.saturating_add(1);
-    }
-    pub fn unwatch(&mut self, topic: &identity::Topic, zone: &identity::ZoneName) -> bool {
-        let Some(remaining) = self.remaining_watchers_after_unwatch(zone) else {
-            return false;
-        };
-        if remaining == 0 {
-            self.release_unwatched_zone(topic, zone);
-        }
-        remaining == 0
+    pub fn hold(&mut self, zone: identity::ZoneName, role: p2p::ZoneHolder) -> p2p::Held {
+        let held_zone = zone;
+        self.held.hold(&held_zone, role)
     }
 }
 
 #[rustfmt::skip]
 impl ZoneSubscriptions {
-    #[must_use]
-    pub fn zone(&self, topic: &identity::Topic) -> Option<&identity::ZoneName> {
-        self.by_topic.get(topic)
+    pub fn release(&mut self, zone: &identity::ZoneName, role: p2p::ZoneHolder) -> p2p::Released { self.held.release(zone, role) }
+    pub fn by_topic(&self) -> impl Iterator<Item = (identity::Topic, &identity::ZoneName)> {
+        self.held.keys()
+            .map(|zone| (self.zone_topic(zone), zone))
     }
     #[must_use]
-    pub fn zone_topic(&self, zone: &identity::ZoneName) -> identity::Topic {
-        identity::Topic::from_zone(&self.game, zone)
-    }
+    pub fn zone_topic(&self, zone: &identity::ZoneName) -> identity::Topic { identity::Topic::from_zone(&self.game, zone) }
 }
 
+#[atomic_delegates]
 impl ZoneSubscriptions {
-    pub(crate) fn remaining_watchers_after_unwatch(
-        &mut self,
-        zone: &identity::ZoneName,
-    ) -> Option<u32> {
-        let watchers = self.watched.get_mut(zone)?;
-        *watchers = watchers.saturating_sub(1);
-        Some(*watchers)
-    }
-    pub(crate) fn release_unwatched_zone(
-        &mut self,
-        topic: &identity::Topic,
-        zone: &identity::ZoneName,
-    ) {
-        self.watched.remove(zone);
-        if self.joined.restricted() != Some(zone) {
-            self.by_topic.remove(topic);
-        }
-    }
+    pub fn joined(&self) -> impl Iterator<Item = &identity::ZoneName> {}
+    pub fn zone(&self, topic: &identity::Topic) -> Option<&identity::ZoneName> {}
 }
 
 #[cfg(test)]
 mod tests {
     use crate::identity;
+    use crate::p2p;
     use crate::testing;
 
     #[test]
@@ -97,13 +54,19 @@ mod tests {
         let mut zones = testing::zone_subscriptions("game");
         let topic = zones.zone_topic(&zone);
         assert_eq!(zones.zone(&topic), None);
-        assert_eq!(zones.joined, identity::Zone::Global);
-        zones.register(&topic, zone.clone());
+        assert!(zones.joined().next().is_none());
+        assert!(matches!(
+            zones.hold(zone.clone(), p2p::ZoneHolder::Member),
+            p2p::Held::First
+        ));
         assert_eq!(zones.zone(&topic), Some(&zone));
-        assert_eq!(zones.joined, identity::Zone::Restricted(zone));
-        zones.unregister(&topic);
+        assert_eq!(zones.joined().next(), Some(&zone));
+        assert!(matches!(
+            zones.release(&zone, p2p::ZoneHolder::Member),
+            p2p::Released::Last
+        ));
         assert_eq!(zones.zone(&topic), None);
-        assert_eq!(zones.joined, identity::Zone::Global);
+        assert!(zones.joined().next().is_none());
     }
 
     #[test]
@@ -111,12 +74,18 @@ mod tests {
         let mut zones = testing::zone_subscriptions("game");
         let zone = identity::ZoneName::from("zone-a");
         let topic = zones.zone_topic(&zone);
-        zones.watch(&topic, zone.clone());
+        assert!(matches!(
+            zones.hold(zone.clone(), p2p::ZoneHolder::Spectator),
+            p2p::Held::First
+        ));
         assert_eq!(zones.zone(&topic), Some(&zone));
-        assert_eq!(zones.joined, identity::Zone::Global);
-        zones.unwatch(&topic, &zone);
+        assert!(zones.joined().next().is_none());
+        assert!(matches!(
+            zones.release(&zone, p2p::ZoneHolder::Spectator),
+            p2p::Released::Last
+        ));
         assert_eq!(zones.zone(&topic), None);
-        assert_eq!(zones.joined, identity::Zone::Global);
+        assert!(zones.joined().next().is_none());
     }
 
     #[test]
@@ -124,13 +93,19 @@ mod tests {
         let mut zones = testing::zone_subscriptions("game");
         let zone = identity::ZoneName::from("zone-a");
         let topic = zones.zone_topic(&zone);
-        zones.watch(&topic, zone.clone());
-        zones.watch(&topic, zone.clone());
-        assert!(!zones.unwatch(&topic, &zone));
+        zones.hold(zone.clone(), p2p::ZoneHolder::Spectator);
+        zones.hold(zone.clone(), p2p::ZoneHolder::Spectator);
+        assert!(matches!(
+            zones.release(&zone, p2p::ZoneHolder::Spectator),
+            p2p::Released::StillHeld { holds: 1 }
+        ));
         assert_eq!(zones.zone(&topic), Some(&zone));
-        assert!(zones.unwatch(&topic, &zone));
+        assert!(matches!(
+            zones.release(&zone, p2p::ZoneHolder::Spectator),
+            p2p::Released::Last
+        ));
         assert_eq!(zones.zone(&topic), None);
-        assert!(!zones.watched.contains_key(&zone));
+        assert!(zones.held.is_empty());
     }
 
     #[test]
@@ -138,9 +113,12 @@ mod tests {
         let mut zones = testing::zone_subscriptions("game");
         let zone = identity::ZoneName::from("zone-a");
         let topic = zones.zone_topic(&zone);
-        assert!(!zones.unwatch(&topic, &zone));
+        assert!(matches!(
+            zones.release(&zone, p2p::ZoneHolder::Spectator),
+            p2p::Released::NotHeld
+        ));
         assert_eq!(zones.zone(&topic), None);
-        assert!(zones.watched.is_empty());
+        assert!(zones.held.is_empty());
     }
 
     #[test]
@@ -148,17 +126,26 @@ mod tests {
         let mut zones = testing::zone_subscriptions("game");
         let zone = identity::ZoneName::from("zone-a");
         let topic = zones.zone_topic(&zone);
-        zones.watch(&topic, zone.clone());
-        zones.watch(&topic, zone.clone());
-        zones.register(&topic, zone.clone());
-        assert!(!zones.unwatch(&topic, &zone));
+        zones.hold(zone.clone(), p2p::ZoneHolder::Spectator);
+        zones.hold(zone.clone(), p2p::ZoneHolder::Spectator);
+        zones.hold(zone.clone(), p2p::ZoneHolder::Member);
+        assert!(matches!(
+            zones.release(&zone, p2p::ZoneHolder::Spectator),
+            p2p::Released::StillHeld { holds: 2 }
+        ));
         assert_eq!(zones.zone(&topic), Some(&zone));
-        assert!(zones.unwatch(&topic, &zone));
+        assert!(matches!(
+            zones.release(&zone, p2p::ZoneHolder::Spectator),
+            p2p::Released::StillHeld { holds: 1 }
+        ));
         assert_eq!(zones.zone(&topic), Some(&zone));
-        assert_eq!(zones.joined, identity::Zone::Restricted(zone));
-        zones.unregister(&topic);
+        assert_eq!(zones.joined().next(), Some(&zone));
+        assert!(matches!(
+            zones.release(&zone, p2p::ZoneHolder::Member),
+            p2p::Released::Last
+        ));
         assert_eq!(zones.zone(&topic), None);
-        assert_eq!(zones.joined, identity::Zone::Global);
+        assert!(zones.joined().next().is_none());
     }
 
     #[test]
@@ -166,11 +153,14 @@ mod tests {
         let mut zones = testing::zone_subscriptions("game");
         let zone = identity::ZoneName::from("zone-a");
         let topic = zones.zone_topic(&zone);
-        zones.watch(&topic, zone.clone());
-        zones.register(&topic, zone.clone());
-        zones.unwatch(&topic, &zone);
+        zones.hold(zone.clone(), p2p::ZoneHolder::Spectator);
+        zones.hold(zone.clone(), p2p::ZoneHolder::Member);
+        assert!(matches!(
+            zones.release(&zone, p2p::ZoneHolder::Spectator),
+            p2p::Released::StillHeld { holds: 1 }
+        ));
         assert_eq!(zones.zone(&topic), Some(&zone));
-        assert_eq!(zones.joined, identity::Zone::Restricted(zone));
+        assert_eq!(zones.joined().next(), Some(&zone));
     }
 
     #[test]
@@ -178,12 +168,18 @@ mod tests {
         let mut zones = testing::zone_subscriptions("game");
         let zone = identity::ZoneName::from("zone-a");
         let topic = zones.zone_topic(&zone);
-        zones.register(&topic, zone.clone());
-        zones.watch(&topic, zone.clone());
-        zones.unregister(&topic);
+        zones.hold(zone.clone(), p2p::ZoneHolder::Member);
+        zones.hold(zone.clone(), p2p::ZoneHolder::Spectator);
+        assert!(matches!(
+            zones.release(&zone, p2p::ZoneHolder::Member),
+            p2p::Released::StillHeld { holds: 1 }
+        ));
         assert_eq!(zones.zone(&topic), Some(&zone));
-        assert_eq!(zones.joined, identity::Zone::Global);
-        zones.unwatch(&topic, &zone);
+        assert!(zones.joined().next().is_none());
+        assert!(matches!(
+            zones.release(&zone, p2p::ZoneHolder::Spectator),
+            p2p::Released::Last
+        ));
         assert_eq!(zones.zone(&topic), None);
     }
 }
