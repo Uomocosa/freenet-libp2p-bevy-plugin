@@ -107,7 +107,10 @@ where
     } else {
         fetched.ok_or(Error::Disconnected)?
     };
-    let node = state.node_status().await.unwrap_or_default();
+    let node = state.node_status().await.unwrap_or_else(|error| {
+        warn!(target: "freenet", %key, error = ?error, "contract node status query failed");
+        freenet::NodeStatus::default()
+    });
     info!(
         target: "freenet",
         %key,
