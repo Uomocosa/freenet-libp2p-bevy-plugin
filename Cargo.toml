@@ -23,7 +23,7 @@ version = "0.0.15"
 [workspace.dependencies]
 anyhow = "=1.0.104"
 async-trait = "=0.1.92"
-atomic-delegate-macros = { git = "https://github.com/Uomocosa/lele-rust-linter", tag = "v0.0.16" }
+atomic-delegate-macros = { git = "https://github.com/Uomocosa/lele-rust-linter", tag = "v0.0.17" }
 bevy = { version = "=0.20.1", default-features = false }
 bevy_ecs = { version = "=0.20.1", default-features = false }
 bevy_reflect = "=0.20.1"
