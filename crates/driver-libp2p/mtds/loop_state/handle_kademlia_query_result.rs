@@ -7,9 +7,13 @@ pub fn handle_kademlia_query_result<Payload: p2p::traits::Message>(
     result: kad::QueryResult,
 ) {
     let Some(event) = swarm::LoopState::<Payload>::history_event(result) else {
+        tracing::trace!(target: "p2p", reason = "not a history record", "p2p kademlia result ignored");
         return;
     };
-    state.event_tx.send(p2p::Event::Net(event)).ok();
+    tracing::debug!(target: "p2p", event = ?event, "p2p kademlia result forwarded");
+    if state.event_tx.send(p2p::Event::Net(event)).is_err() {
+        tracing::debug!(target: "p2p", dropped = "kademlia result", "p2p event channel closed");
+    }
 }
 
 #[cfg(test)]

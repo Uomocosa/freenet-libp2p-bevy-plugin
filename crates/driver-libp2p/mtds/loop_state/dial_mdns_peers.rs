@@ -8,14 +8,16 @@ pub fn dial_mdns_peers<Payload: p2p::traits::Message>(
 ) {
     for (peer, addr) in peers {
         if !state.mode.matches_transport(&addr) {
+            tracing::trace!(target: "p2p", peer = %peer, addr = %addr, reason = "transport mismatch", "p2p mdns peer skipped");
             continue;
         }
         let opts = DialOpts::peer_id(peer)
             .condition(PeerCondition::DisconnectedAndNotDialing)
             .addresses(vec![addr])
             .build();
-        if let Err(e) = state.swarm.dial(opts) {
-            tracing::debug!(target: "p2p", error = %e, "mdns dial skipped");
+        tracing::debug!(target: "p2p", peer = %peer, "p2p mdns dial attempted");
+        if let Err(error) = state.swarm.dial(opts) {
+            tracing::debug!(target: "p2p", peer = %peer, error = %error, "p2p mdns dial failed");
         }
     }
 }

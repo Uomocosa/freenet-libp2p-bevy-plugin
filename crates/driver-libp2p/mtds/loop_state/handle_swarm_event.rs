@@ -70,6 +70,7 @@ pub fn handle_swarm_event<Payload: p2p::traits::Message>(
         SwarmEvent::Behaviour(swarm::behaviour::BehaviourEvent::Kademlia(
             kad::Event::OutboundQueryProgressed { result, .. },
         )) => {
+            tracing::debug!(target: "p2p", result = ?result, "p2p kademlia query routed");
             state.handle_kademlia_query_result(result);
         }
         SwarmEvent::Behaviour(swarm::behaviour::BehaviourEvent::Gossipsub(gossip_event)) => {
@@ -91,11 +92,13 @@ pub fn handle_swarm_event<Payload: p2p::traits::Message>(
         SwarmEvent::Behaviour(swarm::behaviour::BehaviourEvent::Identify(
             identify::Event::Received { peer_id, info, .. },
         )) => {
+            tracing::debug!(target: "p2p", peer = %peer_id, listen_addrs = info.listen_addrs.len(), "p2p identify received");
             state.handle_identify(&peer_id, &info);
         }
         SwarmEvent::Behaviour(swarm::behaviour::BehaviourEvent::Mdns(mdns::Event::Discovered(
             peers,
         ))) => {
+            tracing::debug!(target: "p2p", discovered = peers.len(), "p2p mdns peers discovered");
             state.dial_mdns_peers(peers);
         }
         event
