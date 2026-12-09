@@ -9,13 +9,17 @@ pub fn send_replica_sync_request<Payload: p2p::traits::Message>(
 ) {
     tracing::debug!(target: "p2p", peer = %peer_id, request = ?request, "zone sync request sent");
     let Ok(libp2p_id) = peer_id.parse::<libp2p::PeerId>() else {
-        state
+        tracing::warn!(target: "p2p", peer = %peer_id, request = ?request, "p2p zone sync request dropped: invalid peer id");
+        if state
             .event_tx
             .send(p2p::Event::Net(p2p::NetEvent::ReplicaSyncRequestFailed {
                 from: peer_id.clone(),
                 request: request.engine_request(),
             }))
-            .ok();
+            .is_err()
+        {
+            tracing::warn!(target: "p2p", peer = %peer_id, dropped = "zone sync failure", "p2p event channel closed");
+        }
         return;
     };
     let request_id = state

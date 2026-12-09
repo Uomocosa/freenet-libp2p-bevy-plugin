@@ -39,9 +39,13 @@ pub fn handle_swarm_event<Payload: p2p::traits::Message>(
         }
         SwarmEvent::Behaviour(swarm::behaviour::BehaviourEvent::ReplicaSync(
             request_response::Event::OutboundFailure {
-                peer, request_id, ..
+                peer,
+                request_id,
+                error,
+                ..
             },
         )) => {
+            tracing::warn!(target: "p2p", peer = %peer, request_id = ?request_id, error = %error, "p2p zone sync request failed");
             let Some(request) = state.replica_sync_requests_in_flight.remove(&request_id) else {
                 tracing::debug!(target: "p2p", peer = %peer, "zone sync failure without a tracked request");
                 return;
@@ -52,13 +56,16 @@ pub fn handle_swarm_event<Payload: p2p::traits::Message>(
                     .inbound_replica_pages
                     .remove(&(from.clone(), zone.clone()));
             }
-            state
+            if state
                 .event_tx
                 .send(p2p::Event::Net(p2p::NetEvent::ReplicaSyncRequestFailed {
                     from,
                     request: request.engine_request(),
                 }))
-                .ok();
+                .is_err()
+            {
+                tracing::warn!(target: "p2p", peer = %peer, dropped = "zone sync failure", "p2p event channel closed");
+            }
         }
         SwarmEvent::Behaviour(swarm::behaviour::BehaviourEvent::Kademlia(
             kad::Event::OutboundQueryProgressed { result, .. },
@@ -71,12 +78,15 @@ pub fn handle_swarm_event<Payload: p2p::traits::Message>(
         SwarmEvent::Behaviour(swarm::behaviour::BehaviourEvent::RelayClient(
             relay::client::Event::ReservationReqAccepted { relay_peer_id, .. },
         )) => {
-            state
+            if state
                 .event_tx
                 .send(p2p::Event::Net(p2p::NetEvent::RelayReserved {
                     relay_peer_id: identity::PeerId(relay_peer_id.to_string()),
                 }))
-                .ok();
+                .is_err()
+            {
+                tracing::debug!(target: "p2p", peer = %relay_peer_id, dropped = "relay reserved", "p2p event channel closed");
+            }
         }
         SwarmEvent::Behaviour(swarm::behaviour::BehaviourEvent::Identify(
             identify::Event::Received { peer_id, info, .. },
@@ -95,7 +105,9 @@ pub fn handle_swarm_event<Payload: p2p::traits::Message>(
         SwarmEvent::OutgoingConnectionError { peer_id, error, .. } => {
             state.note_dial_failure(peer_id, &error);
         }
-        _ => {}
+        _ => {
+            tracing::trace!(target: "p2p", reason = "unhandled swarm event variant", "p2p swarm event ignored");
+        }
     }
 }
 
