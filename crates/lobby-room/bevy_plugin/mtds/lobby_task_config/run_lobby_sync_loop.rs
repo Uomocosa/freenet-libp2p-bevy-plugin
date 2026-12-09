@@ -17,18 +17,26 @@ pub async fn run_lobby_sync_loop(
     let mut last_refresh: Option<Instant> = None;
     let mut resubscribe_gate = discovery::ResubscribeGate::default();
     let mut last_publish: Option<Instant> = None;
+    tracing::info!(target: "discovery", me = %state.me, "discovery lobby sync loop started");
     loop {
         tokio::select! {
             _ = interval.tick() => {}
             changed = target.changed() => {
                 if changed.is_err() {
+                    tracing::info!(target: "discovery", me = %state.me, "discovery lobby sync loop stopped: target channel closed");
                     return;
                 }
                 last_publish = None;
             }
         }
         let now = Instant::now();
-        let mut lobby = subscription.poll().await.ok();
+        let mut lobby = match subscription.poll().await {
+            Ok(lobby) => Some(lobby),
+            Err(error) => {
+                tracing::debug!(target: "discovery", error = ?error, "discovery lobby subscription poll failed");
+                None
+            }
+        };
         resubscribe_gate.heal_replica_split(&mut subscription, now);
         if discovery::LobbyTaskConfig::is_due(last_refresh, now, discovery::LOBBY_REFRESH) {
             let budget = freenet::REQUEST_TIMEOUT;
@@ -62,6 +70,7 @@ pub async fn run_lobby_sync_loop(
             tracing::info!(target: "discovery", rooms = lobby.len(), "lobby changed");
             last_sent = Some(lobby.clone());
             if lobbies_tx.send(lobby).is_err() {
+                tracing::debug!(target: "discovery", me = %state.me, "discovery lobby sync loop stopped: lobbies channel closed");
                 return;
             }
         }

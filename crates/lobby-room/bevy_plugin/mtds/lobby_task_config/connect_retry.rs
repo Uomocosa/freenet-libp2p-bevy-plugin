@@ -41,16 +41,16 @@ pub async fn connect_retry(
                 };
             }
             Err(freenet::Error::Timeout(kind)) => {
-                warn!(target: "discovery", tries = tries, kind = %kind, "{kind} timed out, reconnecting");
+                warn!(target: "discovery", tries = tries, kind = %kind, "discovery connect timed out, reconnecting");
                 client =
                     freenet::Client::from_host_and_port_with_retry(&state.host, state.port).await;
             }
             Err(freenet::Error::ContractNotFound) => {
-                debug!(target: "discovery", tries = tries, "lobby absent and not in a room, waiting");
+                debug!(target: "discovery", tries = tries, "discovery lobby absent and not in a room, waiting");
                 tokio::time::sleep(discovery::MISSING_RETRY).await;
             }
             Err(e) => {
-                warn!(target: "discovery", tries = tries, error = ?e, "lobby fetch or deploy failed, retrying");
+                warn!(target: "discovery", tries = tries, error = ?e, "discovery lobby fetch or deploy failed, retrying");
                 let random = RandomState::new().build_hasher().finish();
                 let delay = freenet::Client::reconnect_delay(tries, random);
                 tokio::time::sleep(delay).await;
