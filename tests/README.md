@@ -11,7 +11,7 @@ Source of truth: [`.opencode/skills/p2p-testing/SKILL.md`](../.opencode/skills/p
 | 2b engine scenario | N Bevy apps + real `P2PPlugin` talking: sync, partition/heal, spectators, convergence | none upstream (libp2p has no engine); built on libp2p `MemoryTransport` | `driver_libp2p::testing::Swarms`, `log_players`, `spectator_pair`… ; scenario = `pub fn x(mode) -> Result<(), String>` in `src/testing/__app__/`, 1-line tokio test in `src/plugin/p2p_plugin.rs` | `just tp driver-libp2p <name>` |
 | 3 contract | `LobbyContract` CRDT laws | River `common/tests/*merge_law*` (native, no wasm) | `freenet-contract-harness` | `just freenet-harness` |
 | 4 e2e `local` | real windows via BRP, real libp2p on loopback, freenet faked at OUR seam (`FakeFreenet` merges with the real `LobbyContract`) | River `no-sync` + `example-data` | `tests/{starboard,lobby-room}/*.rs`, `#[case::local(Network::Local)]` | `just e2e [pattern]` |
-| 5 e2e testnet | real freenet 0.2.155 gateway on loopback: contract deploy/fetch, ring join, subscribe and reconnect lifecycle, without mainnet | River `cli/tests` (real nodes) | `tests/{starboard,lobby-room}/*.rs`, `#[ignore = "testnet: real freenet on loopback"] #[case::testnet(Network::TestNet)]`; one gateway + 0 peers per test, owned by `BrpNetwork` | full nextest command below (`just e2e-testnet` pending the user's OK) |
+| 5 e2e testnet | real freenet 0.2.155 gateway on loopback: contract deploy/fetch, ring join, subscribe and reconnect lifecycle, without mainnet | River `cli/tests` (real nodes) | `tests/{starboard,lobby-room}/*.rs`, `#[ignore = "testnet: real freenet on loopback"] #[case::testnet(Network::TestNet)]`; one gateway + 0 peers per test, owned by `BrpNetwork` | `just e2e-testnet [pattern]` |
 | 6 e2e mainnet | public freenet; later cross-OS | River `cli/tests` (real nodes) | `#[ignore] #[case::mainnet(Network::Mainnet)]` | `just e2e-mainnet [pattern]` |
 
 Accepted gap (same as River): in `local`, the lobby task's own freenet client code (`freenet::Client`, `fetch_or_deploy`,
@@ -35,7 +35,7 @@ cargo nextest run -p starboard_e2e --test e2e --all-features --ignore-default-fi
 ```
 
 Change `-p starboard_e2e` to `-p lobby_room_e2e` and the `test(/.../)` pattern for the other stories.
-A `just e2e-testnet [pattern]` recipe is pending the user's approval; until then use this command.
+Run them with `just e2e-testnet [pattern]` (Linux; 3 stories ~2 min). The recipe runs:
 
 ## The e2e suite: BRP tests
 
@@ -92,7 +92,7 @@ async fn my_story(#[case] network: Network) -> Result<(), String> { /* ... */ }
 
 - `just e2e <pattern>` runs `*_local` cases (local and direct-dial). Mainnet and testnet cases are `#[ignore]`d.
 - `just e2e-mainnet <pattern>` runs `*_mainnet` cases with `--run-ignored only` (one at a time with the recipe’s pacing).
-- Testnet cases run with the raw nextest command above (no `just` recipe yet).
+- `just e2e-testnet <pattern>` runs `*_testnet` cases with `--run-ignored only`, `-j 1`.
 
 ## The display
 

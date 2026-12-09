@@ -213,6 +213,18 @@ e2e TEST="":
     set -euo pipefail
     VK_ICD_FILENAMES={{ _lavapipe }} TELEGRAM_BOT_TOKEN= TELEGRAM_CHAT_ID= cargo nextest run -p lobby_room_e2e -p starboard_e2e --no-fail-fast -j 1 --test e2e --ignore-default-filter -E 'test(/{{ TEST }}/) & test(/::case_[0-9]+_local$/)' --all-features -- --nocapture
 
+# Real freenet on loopback: each test spawns its own `freenet network --is-gateway`
+# (testing::harness::TestNet) and the windows' embedded nodes join it. Needs a `freenet`
+# binary matching the workspace pin (E2E_FREENET_BINARY=/path, else `freenet` on PATH).
+# Testnet cases are `#[ignore]`d, so `--run-ignored only`. Gateway logs: .local-run/testnet/.
+[group('e2e')]
+[doc('Run e2e BRP tests against a local real-freenet test ring (optional name pattern).')]
+[linux]
+e2e-testnet TEST="":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    VK_ICD_FILENAMES={{ _lavapipe }} TELEGRAM_BOT_TOKEN= TELEGRAM_CHAT_ID= cargo nextest run -p lobby_room_e2e -p starboard_e2e --no-fail-fast -j 1 --test e2e --ignore-default-filter --run-ignored only -E 'test(/{{ TEST }}/) & test(/::case_[0-9]+_testnet$/)' --all-features -- --nocapture
+
 # Windows e2e is not supported yet and windows will be on top; gdigrab recording comes later.
 # E2E_WINDOW_MODE is not read by the harness yet.
 [group('e2e')]
