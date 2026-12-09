@@ -10,11 +10,14 @@ pub fn unsubscribe_zone<Payload: p2p::traits::Message>(
     let topic = state.subscriptions.zone_topic(zone);
     match state.subscriptions.release(zone, p2p::ZoneHolder::Member) {
         p2p::Released::Last => {
-            let _ = state
+            if !state
                 .swarm
                 .behaviour_mut()
                 .gossipsub
-                .unsubscribe(&gossipsub::IdentTopic::new(topic.as_str()));
+                .unsubscribe(&gossipsub::IdentTopic::new(topic.as_str()))
+            {
+                tracing::debug!(target: "p2p", zone = %zone.as_str(), "p2p zone unsubscribe was no-op");
+            }
             tracing::info!(target: "p2p", zone = %zone.as_str(), "p2p zone unsubscribed");
         }
         p2p::Released::StillHeld { holds } => {

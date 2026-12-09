@@ -24,16 +24,25 @@ pub fn watch_zone<Payload: p2p::traits::Message>(
                     tracing::info!(target: "p2p", zone = %held_zone.as_str(), "p2p zone watched");
                 }
                 Err(error) => {
+                    tracing::warn!(target: "p2p", zone = %held_zone.as_str(), error = %error, "p2p zone watch failed");
                     state
                         .subscriptions
                         .release(&held_zone, p2p::ZoneHolder::Spectator);
-                    state
+                    if state
                         .event_tx
                         .send(p2p::Event::Error(format!(
                             "zone watch {}: {error}",
                             held_zone.as_str()
                         )))
-                        .ok();
+                        .is_err()
+                    {
+                        tracing::warn!(
+                            target: "p2p",
+                            zone = %held_zone.as_str(),
+                            dropped = "zone watch error",
+                            "p2p event channel closed"
+                        );
+                    }
                 }
             }
         }

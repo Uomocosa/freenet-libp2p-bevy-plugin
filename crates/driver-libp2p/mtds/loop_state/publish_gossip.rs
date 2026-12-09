@@ -17,12 +17,26 @@ pub fn publish_gossip<Payload: p2p::traits::Message>(
         .all_peers()
         .filter(|(_, topics)| topics.iter().any(|subscribed| **subscribed == topic.hash()))
         .count();
-    tracing::debug!(target: "p2p", topic = %topic, subscribed_peers, "p2p gossip publish");
-    if let Err(error) = state.swarm.behaviour_mut().gossipsub.publish(topic, data) {
-        state
+    tracing::debug!(target: "p2p", topic = %topic, subscribed_peers, bytes = data.len(), "p2p gossip publish");
+    if let Err(error) = state
+        .swarm
+        .behaviour_mut()
+        .gossipsub
+        .publish(topic.clone(), data)
+    {
+        tracing::warn!(target: "p2p", topic = %topic, subscribed_peers, error = %error, "p2p gossip publish failed");
+        if state
             .event_tx
             .send(p2p::Event::Error(format!("gossip publish: {error}")))
-            .ok();
+            .is_err()
+        {
+            tracing::warn!(
+                target: "p2p",
+                topic = %topic,
+                dropped = "gossip publish error",
+                "p2p event channel closed"
+            );
+        }
     }
 }
 
