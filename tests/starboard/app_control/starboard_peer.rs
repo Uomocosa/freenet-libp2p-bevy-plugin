@@ -8,7 +8,7 @@ use freenet_libp2p_bevy_plugin::lobby_room::testing::{LobbyTarget, LocatedNode};
 use freenet_libp2p_bevy_plugin::testing::{CursorTarget, PointerPath, PointerSpeed};
 use serde_json::{Value, json};
 
-use super::{BrpNetwork, LobbyPeer, Peer, Stroke, poll_until};
+use super::{AppProcess, BrpNetwork, LobbyPeer, Stroke, poll_until};
 
 const HAND_SPEED: f32 = 600.0;
 const SCREEN_PREFIX: &str = "ui screen ";
@@ -29,7 +29,7 @@ impl StarboardPeer {
         window: (i32, i32),
     ) -> Result<Self, String> {
         let args = net.peer_args(name, window);
-        let peer = Peer::try_from_launch(bin, &args, net.display_name()).await?;
+        let peer = AppProcess::try_from_launch(bin, &args, net.display_name()).await?;
         Ok(Self {
             lobby: LobbyPeer::new(name, peer, net.deadlines),
         })
@@ -47,7 +47,7 @@ impl StarboardPeer {
         token: &str,
     ) -> Result<Self, String> {
         let args = net.peer_args_with_token(name, window, token);
-        let peer = Peer::try_from_launch(bin, &args, net.display_name()).await?;
+        let peer = AppProcess::try_from_launch(bin, &args, net.display_name()).await?;
         Ok(Self {
             lobby: LobbyPeer::new(name, peer, net.deadlines),
         })

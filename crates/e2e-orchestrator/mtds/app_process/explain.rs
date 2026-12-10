@@ -1,6 +1,6 @@
 use crate::testing;
 
-pub fn explain(peer: &testing::harness::Peer, message: &str) -> String {
+pub fn explain(peer: &testing::harness::AppProcess, message: &str) -> String {
     let log = std::fs::read_to_string(&peer.log).unwrap_or_default();
     let lines: Vec<&str> = log
         .lines()

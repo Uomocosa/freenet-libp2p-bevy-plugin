@@ -8,7 +8,7 @@ use serde_json::Value;
 
 use crate::testing;
 
-pub struct Peer {
+pub struct AppProcess {
     pub(crate) child: Child,
     pub(crate) client: testing::harness::BrpClient,
     pub log: PathBuf,
@@ -16,7 +16,7 @@ pub struct Peer {
 }
 
 #[atomic_delegates]
-impl Peer {
+impl AppProcess {
     pub async fn try_from_launch(
         bin: &Path,
         args: &[String],
@@ -26,19 +26,19 @@ impl Peer {
 }
 
 #[atomic_delegates]
-impl Drop for Peer {
+impl Drop for AppProcess {
     fn drop(&mut self) {}
 }
 
 #[atomic_delegates]
-impl Peer {
+impl AppProcess {
     pub async fn exit(&mut self) -> Result<(), String> {}
     #[must_use]
     pub fn explain(&self, message: &str) -> String {}
 }
 
 #[rustfmt::skip]
-impl Peer {
+impl AppProcess {
     pub async fn call<T: DeserializeOwned>(&self, method: &str, params: Value) -> Result<T, String> { self.client.call(method, params).await }
     #[must_use]
     pub const fn keys(&self, deadlines: testing::harness::Deadlines) -> testing::harness::KeysBuilder<'_> { testing::harness::KeysBuilder::new(&self.client, deadlines) }
@@ -48,7 +48,7 @@ impl Peer {
     pub fn log_contains(&self, line: &str) -> bool { self.log_text().contains(line) }
 }
 
-impl Peer {
+impl AppProcess {
     pub fn kill(&mut self) -> Result<(), String> {
         self.child
             .kill()
@@ -85,18 +85,18 @@ impl Peer {
 }
 
 #[atomic_delegates]
-impl Peer {
+impl AppProcess {
     pub(crate) async fn await_brp(&mut self) -> Result<(), String> {}
     pub(crate) fn exit_status(&mut self) -> Result<Option<ExitStatus>, String> {}
 }
 
 #[cfg(test)]
 mod tests {
-    use super::Peer;
+    use super::AppProcess;
 
     #[test]
     fn test_usage() {
-        assert!(Peer::free_port().is_ok());
-        let _ = Peer::lavapipe_icd();
+        assert!(AppProcess::free_port().is_ok());
+        let _ = AppProcess::lavapipe_icd();
     }
 }

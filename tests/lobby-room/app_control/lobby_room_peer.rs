@@ -4,7 +4,7 @@ use std::time::Duration;
 use freenet_libp2p_bevy_plugin::lobby_room::testing::LobbyStatus;
 use serde_json::json;
 
-use super::{BrpNetwork, LobbyPeer, Peer, poll_until};
+use super::{AppProcess, BrpNetwork, LobbyPeer, poll_until};
 
 /// One `lobby_room_e2e` process: the example app with the default lobby UI and room pings on.
 pub struct LobbyRoomPeer {
@@ -22,7 +22,7 @@ impl LobbyRoomPeer {
     ) -> Result<Self, String> {
         let mut args = net.peer_args(name, window);
         args.push("--room-ping".to_string());
-        let peer = Peer::try_from_launch(bin, &args, net.display_name()).await?;
+        let peer = AppProcess::try_from_launch(bin, &args, net.display_name()).await?;
         Ok(Self {
             lobby: LobbyPeer::new(name, peer, net.deadlines),
         })

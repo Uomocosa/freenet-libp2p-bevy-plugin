@@ -4,7 +4,7 @@ use serde_json::Value;
 
 use crate::testing;
 
-pub async fn await_brp(peer: &mut testing::harness::Peer) -> Result<(), String> {
+pub async fn await_brp(peer: &mut testing::harness::AppProcess) -> Result<(), String> {
     let started = Instant::now();
     loop {
         if peer

@@ -6,15 +6,15 @@ use serde_json::Value;
 
 use crate::input_script::CLICK_SPEED;
 use crate::input_step::InputStep;
-use crate::probe::ProbePeer;
+use crate::probe::ProbeApp;
 
 pub struct SyntheticDriver<'a> {
-    peer: &'a ProbePeer,
+    peer: &'a ProbeApp,
 }
 
 impl<'a> SyntheticDriver<'a> {
     #[must_use]
-    pub const fn new(peer: &'a ProbePeer) -> Self {
+    pub const fn new(peer: &'a ProbeApp) -> Self {
         Self { peer }
     }
 
@@ -74,7 +74,7 @@ mod tests {
 
     use super::SyntheticDriver;
     use crate::input_script::INPUT_SCRIPT;
-    use crate::probe::ProbePeer;
+    use crate::probe::ProbeApp;
 
     const PROBE_BIN: &str = env!("CARGO_BIN_EXE_input_probe");
 
@@ -87,7 +87,7 @@ mod tests {
         std::fs::create_dir_all(&run_dir).map_err(|error| error.to_string())?;
         let display = E2EDisplay::from_env(&run_dir)?
             .ok_or_else(|| "this smoke test only runs on Linux/X11".to_string())?;
-        let probe = ProbePeer::try_from_launch(Path::new(PROBE_BIN), &display.name).await?;
+        let probe = ProbeApp::try_from_launch(Path::new(PROBE_BIN), &display.name).await?;
         probe.wait_ready().await?;
         probe.clear().await?;
         SyntheticDriver::new(&probe).play(&INPUT_SCRIPT).await?;

@@ -7,7 +7,7 @@ use input_fidelity_e2e::input_record::InputRecord;
 use leyline_e2e_orchestrator::testing::harness::E2EDisplay;
 
 use crate::input_script::INPUT_SCRIPT;
-use crate::probe::ProbePeer;
+use crate::probe::ProbeApp;
 use crate::real_driver::RealDriver;
 use crate::synthetic_driver::SyntheticDriver;
 
@@ -23,7 +23,7 @@ fn run_dir(tag: &str) -> Result<std::path::PathBuf, String> {
 }
 
 async fn play_with_synthetic(bin: &Path, display: &str) -> Result<Vec<InputRecord>, String> {
-    let probe = ProbePeer::try_from_launch(bin, display).await?;
+    let probe = ProbeApp::try_from_launch(bin, display).await?;
     probe.wait_ready().await?;
     probe.clear().await?;
     SyntheticDriver::new(&probe).play(&INPUT_SCRIPT).await?;
@@ -34,7 +34,7 @@ async fn play_with_synthetic(bin: &Path, display: &str) -> Result<Vec<InputRecor
 }
 
 async fn play_with_real(bin: &Path, display: &str) -> Result<Vec<InputRecord>, String> {
-    let probe = ProbePeer::try_from_launch(bin, display).await?;
+    let probe = ProbeApp::try_from_launch(bin, display).await?;
     probe.wait_ready().await?;
     let geometry = probe.window().await?;
     let mut driver = RealDriver::try_from_geometry(display, &geometry)?;

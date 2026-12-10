@@ -6,7 +6,7 @@ use freenet_libp2p_bevy_plugin::lobby_room::testing::LobbyTarget;
 use freenet_libp2p_bevy_plugin::testing::{DirectDialStatus, Key};
 use serde_json::Value;
 
-use super::{BrpNetwork, Deadlines, Peer, UiPeer, poll_until};
+use super::{AppProcess, BrpNetwork, Deadlines, UiPeer, poll_until};
 
 const LINK_BUDGET: Duration = Duration::from_secs(120);
 
@@ -18,7 +18,7 @@ pub struct DirectDialPeer {
     args: Vec<String>,
     display: Option<String>,
     deadlines: Deadlines,
-    peer: Peer,
+    peer: AppProcess,
     earlier_logs: Vec<String>,
 }
 
@@ -33,7 +33,7 @@ impl DirectDialPeer {
     ) -> Result<Self, String> {
         let args = net.peer_args(name, window);
         let display = net.display_name().map(str::to_string);
-        let peer = Peer::try_from_launch(bin, &args, display.as_deref()).await?;
+        let peer = AppProcess::try_from_launch(bin, &args, display.as_deref()).await?;
         Ok(Self {
             name: name.to_string(),
             bin: bin.to_path_buf(),
@@ -215,7 +215,8 @@ impl DirectDialPeer {
     /// Returns an error if the app does not start or does not answer over BRP.
     pub async fn relaunch(&mut self) -> Result<(), String> {
         self.earlier_logs.push(self.peer.log_text());
-        self.peer = Peer::try_from_launch(&self.bin, &self.args, self.display.as_deref()).await?;
+        self.peer =
+            AppProcess::try_from_launch(&self.bin, &self.args, self.display.as_deref()).await?;
         Ok(())
     }
 

@@ -1,3 +1,6 @@
+mod app_process;
+pub use app_process::AppProcess;
+
 mod brp_client;
 pub use brp_client::BrpClient;
 
@@ -33,9 +36,6 @@ pub use keys_builder::KeysBuilder;
 
 mod log_file;
 pub use log_file::LogFile;
-
-mod peer;
-pub use peer::Peer;
 
 mod peer_port_sink;
 pub use peer_port_sink::PeerPortSink;

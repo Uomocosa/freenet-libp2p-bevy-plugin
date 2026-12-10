@@ -8,8 +8,8 @@ pub async fn try_from_launch(
     bin: &Path,
     args: &[String],
     display: Option<&str>,
-) -> Result<testing::harness::Peer, String> {
-    let port = testing::harness::Peer::free_port()?;
+) -> Result<testing::harness::AppProcess, String> {
+    let port = testing::harness::AppProcess::free_port()?;
     let log_dir = tempfile::tempdir().map_err(|e| format!("temp dir: {e}"))?;
     let log = log_dir.path().join("peer.log");
     let stdout = File::create(&log).map_err(|e| format!("create {}: {e}", log.display()))?;
@@ -30,13 +30,13 @@ pub async fn try_from_launch(
     if let Some(display) = display {
         command.env("DISPLAY", display).env_remove("XAUTHORITY");
     }
-    if let Some(icd) = testing::harness::Peer::lavapipe_icd() {
+    if let Some(icd) = testing::harness::AppProcess::lavapipe_icd() {
         command.env("VK_ICD_FILENAMES", icd);
     }
     let child = command
         .spawn()
         .map_err(|e| format!("spawn {}: {e}", bin.display()))?;
-    let mut peer = testing::harness::Peer {
+    let mut peer = testing::harness::AppProcess {
         child,
         client: testing::harness::BrpClient::new(port),
         log,

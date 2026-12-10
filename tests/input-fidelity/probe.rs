@@ -3,20 +3,20 @@ use std::time::Duration;
 
 use input_fidelity_e2e::input_record::InputRecord;
 use input_fidelity_e2e::window_geometry::WindowGeometry;
-use leyline_e2e_orchestrator::testing::harness::{Peer, Polling};
+use leyline_e2e_orchestrator::testing::harness::{AppProcess, Polling};
 use serde::de::DeserializeOwned;
 use serde_json::Value;
 
-pub struct ProbePeer {
-    peer: Peer,
+pub struct ProbeApp {
+    peer: AppProcess,
 }
 
-impl ProbePeer {
+impl ProbeApp {
     /// # Errors
     /// Returns an error if the probe binary does not start or does not answer over BRP.
     pub async fn try_from_launch(bin: &Path, display: &str) -> Result<Self, String> {
         let args: [String; 0] = [];
-        let peer = Peer::try_from_launch(bin, &args, Some(display))
+        let peer = AppProcess::try_from_launch(bin, &args, Some(display))
             .await
             .map_err(|error| format!("probe launch: {error}"))?;
         Ok(Self { peer })

@@ -3,21 +3,21 @@ use freenet_libp2p_bevy_plugin::testing::harness::KeysBuilder;
 use freenet_libp2p_bevy_plugin::testing::{CursorTarget, Key, PointerSpeed};
 use serde_json::{Value, json};
 
-use super::{DayMillis, Deadlines, Peer, poll_until};
+use super::{AppProcess, DayMillis, Deadlines, poll_until};
 
 const CLICK_SPEED: f32 = 1200.0;
 
 /// The default-UI inputs every app shares (click, type, key, locate) against one running peer.
-/// Errors carry the app's log tail through `Peer::explain`.
+/// Errors carry the app's log tail through `AppProcess::explain`.
 pub struct UiPeer<'a> {
     name: &'a str,
-    peer: &'a Peer,
+    peer: &'a AppProcess,
     deadlines: Deadlines,
 }
 
 impl<'a> UiPeer<'a> {
     #[must_use]
-    pub const fn new(name: &'a str, peer: &'a Peer, deadlines: Deadlines) -> Self {
+    pub const fn new(name: &'a str, peer: &'a AppProcess, deadlines: Deadlines) -> Self {
         Self {
             name,
             peer,

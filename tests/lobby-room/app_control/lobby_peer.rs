@@ -4,20 +4,20 @@ use freenet_libp2p_bevy_plugin::lobby_room::testing::{LobbyStatus, LobbyTarget};
 use freenet_libp2p_bevy_plugin::testing::Key;
 use serde_json::Value;
 
-use super::{Deadlines, LogFile, Peer, UiPeer, poll_until};
+use super::{AppProcess, Deadlines, LogFile, UiPeer, poll_until};
 
 const JOIN_FAILURE_BUDGET: Duration = Duration::from_secs(180);
 
 /// The lobby actions every app shares: create, join, membership, all through the default UI.
 pub struct LobbyPeer {
     name: String,
-    peer: Peer,
+    peer: AppProcess,
     deadlines: Deadlines,
 }
 
 impl LobbyPeer {
     #[must_use]
-    pub fn new(name: &str, peer: Peer, deadlines: Deadlines) -> Self {
+    pub fn new(name: &str, peer: AppProcess, deadlines: Deadlines) -> Self {
         Self {
             name: name.to_string(),
             peer,
@@ -40,7 +40,7 @@ impl LobbyPeer {
     }
 
     #[must_use]
-    pub const fn peer(&self) -> &Peer {
+    pub const fn peer(&self) -> &AppProcess {
         &self.peer
     }
 

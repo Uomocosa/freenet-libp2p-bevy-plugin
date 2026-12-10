@@ -9,7 +9,7 @@ pub use direct_dial_peer::DirectDialPeer;
 pub use freenet_libp2p_bevy_plugin::lobby_room::testing::harness::{BrpNetwork, LobbySetup};
 pub use freenet_libp2p_bevy_plugin::testing::Network;
 pub use freenet_libp2p_bevy_plugin::testing::harness::{
-    DayMillis, Deadlines, LogFile, PEER_WINDOWS, Peer, Polling,
+    AppProcess, DayMillis, Deadlines, LogFile, PEER_WINDOWS, Polling,
 };
 pub use lobby_peer::LobbyPeer;
 pub use lobby_room_peer::LobbyRoomPeer;

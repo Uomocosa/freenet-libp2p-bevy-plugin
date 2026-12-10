@@ -6,7 +6,7 @@ use input_fidelity_e2e::input_record::{InputRecord, KeyLabel, PressState};
 use leyline_e2e_orchestrator::testing::harness::E2EDisplay;
 
 use crate::input_script::SYNTHETIC_ONLY_SCRIPT;
-use crate::probe::ProbePeer;
+use crate::probe::ProbeApp;
 use crate::synthetic_driver::SyntheticDriver;
 
 const PROBE_BIN: &str = env!("CARGO_BIN_EXE_input_probe");
@@ -39,7 +39,7 @@ async fn synthetic_repeat_and_same_frame_are_recorded() -> Result<(), String> {
     std::fs::create_dir_all(&run_dir).map_err(|error| error.to_string())?;
     let display = E2EDisplay::from_env(&run_dir)?
         .ok_or_else(|| "this synthetic-only test only runs on Linux/X11".to_string())?;
-    let probe = ProbePeer::try_from_launch(Path::new(PROBE_BIN), &display.name).await?;
+    let probe = ProbeApp::try_from_launch(Path::new(PROBE_BIN), &display.name).await?;
     probe.wait_ready().await?;
     probe.clear().await?;
     SyntheticDriver::new(&probe)

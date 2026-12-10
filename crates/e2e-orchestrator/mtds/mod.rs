@@ -1,3 +1,4 @@
+pub mod app_process;
 pub mod brp_client;
 pub mod day_millis;
 pub mod deadlines;
@@ -6,7 +7,6 @@ pub mod git_hub_checkpoint_board;
 pub mod keys_builder;
 pub mod local_checkpoint_board;
 pub mod log_file;
-pub mod peer;
 pub mod polling;
 pub mod run_recording;
 pub mod screen_capture;

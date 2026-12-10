@@ -4,7 +4,7 @@ use serde_json::Value;
 
 use crate::testing;
 
-pub async fn exit(peer: &mut testing::harness::Peer) -> Result<(), String> {
+pub async fn exit(peer: &mut testing::harness::AppProcess) -> Result<(), String> {
     let _ = peer.client.call::<Value>("e2e/exit", Value::Null).await;
     let started = Instant::now();
     loop {

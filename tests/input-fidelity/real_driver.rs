@@ -372,7 +372,7 @@ mod tests {
 
     use super::{RealDriver, us_keycode};
     use crate::input_script::INPUT_SCRIPT;
-    use crate::probe::ProbePeer;
+    use crate::probe::ProbeApp;
 
     const PROBE_BIN: &str = env!("CARGO_BIN_EXE_input_probe");
 
@@ -397,7 +397,7 @@ mod tests {
         std::fs::create_dir_all(&run_dir).map_err(|error| error.to_string())?;
         let display = E2EDisplay::from_env(&run_dir)?
             .ok_or_else(|| "this smoke test only runs on Linux/X11".to_string())?;
-        let probe = ProbePeer::try_from_launch(Path::new(PROBE_BIN), &display.name).await?;
+        let probe = ProbeApp::try_from_launch(Path::new(PROBE_BIN), &display.name).await?;
         probe.wait_ready().await?;
         let geometry = probe.window().await?;
         let mut driver = RealDriver::try_from_geometry(&display.name, &geometry)?;
