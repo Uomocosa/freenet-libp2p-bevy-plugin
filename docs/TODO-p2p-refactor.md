@@ -39,6 +39,9 @@ test tiers: `just test` skips `*_preview`, `just previews` renders 2 at a time, 
 - Done when: `grep -rn "libp2p::\|tokio::" <engine modules>` only hits `tokio::sync` channel types (allowed) or nothing.
 
 ## 2. Crate split (verdigris-style workspace)
+**Superseded 2026-12-10** by `.local-run/orchestrator/2026-12-10-workspace-layout/plan.md` (workspace -> Leyline, jobs K0-K5).
+Done: K0 sim deleted, K1 `crates/freenet` (leyline-freenet), K2 `crates/e2e-orchestrator`, K3 core `identity/` gone, K4a vocabulary/lobby renames. Next: K4b, K4c, K5.
+
 Target (decided 2026-12-07; map + blockers: `.local-run/orchestrator/2026-12-05-p2p-refactor/plan-2-result.md`):
 ```
 crates/
@@ -55,8 +58,8 @@ crates/
 ```
 Names: `Libp2pEvent` -> `NetEvent`, `Event::Libp2p` -> `Event::Net` (the engine never says libp2p). Core `identity/` deleted
 (callers use `vocabulary::`). Harness `Peer` -> `LaunchedPeer`.
-- [ ] J1. Move the driver out of core into `driver-libp2p` (core then IS the engine).
-- [ ] J2. Split the rest of `p2p/` and `testing/`; NetEvent rename; ConnectionKind -> vocabulary; 2 `#[tokio::test]` -> `#[test]` or driver.
+- [x] J1. Move the driver out of core into `driver-libp2p` (core then IS the engine).
+- [x] J2. Split the rest of `p2p/` and `testing/`; NetEvent rename; ConnectionKind -> vocabulary; 2 `#[tokio::test]` -> `#[test]` or driver.
 - [ ] J3. Extract `sim` and `e2e-harness`.
 - [ ] J4. Extract `driver-freenet`.
 - [ ] J5. Rename core -> `net-engine`; README crate list.
