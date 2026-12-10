@@ -1,8 +1,8 @@
 use std::path::PathBuf;
 
 use atomic_delegate_macros::atomic_delegates;
-use freenet_libp2p_bevy_core::freenet_node;
 use freenet_libp2p_bevy_core::testing::harness as core_harness;
+use leyline_freenet as freenet_node;
 
 use crate::testing;
 

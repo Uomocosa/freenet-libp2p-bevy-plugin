@@ -18,7 +18,7 @@ _lavapipe := if os() == "linux" { `ls /usr/share/vulkan/icd.d/lvp_icd*.json 2>/d
 # Log filter for e2e-mainnet: lobby_room=info keeps the tick markers the BRP
 # checks read from the logs; freenet::config=info keeps the mainnet caption
 # detection truthful.
-e2e_log_filter := "warn,starboard=info,discovery=info,lobby_room=info,replica_sync=info,freenet_libp2p_bevy_core::methods::embedded_node=info,freenet_libp2p_bevy_lobby_room::testing::bevy_systems=info,freenet::config=info,freenet::operations::connect=debug,freenet::ring=debug,freenet::operations::get=debug,freenet::operations::put=debug,polling=info,p2p=info,recording=info,testnet=info"
+e2e_log_filter := "warn,starboard=info,discovery=info,lobby_room=info,replica_sync=info,leyline_freenet::mtds::embedded_node=info,freenet_libp2p_bevy_lobby_room::testing::bevy_systems=info,freenet::config=info,freenet::operations::connect=debug,freenet::ring=debug,freenet::operations::get=debug,freenet::operations::put=debug,polling=info,p2p=info,recording=info,testnet=info"
 
 [doc('Show this recipe list.')]
 default:
@@ -72,6 +72,7 @@ check-crate CRATE:
         vocabulary) dir=crates/vocabulary ;;
         lobby_contract) dir=crates/lobby-room/freenet_contract ;;
         freenet-libp2p-bevy-core) dir=crates/freenet-libp2p-bevy-core ;;
+        leyline-freenet) dir=crates/freenet ;;
         driver-libp2p) dir=crates/driver-libp2p ;;
         freenet-libp2p-bevy-lobby-room) dir=crates/lobby-room/bevy_plugin ;;
         lobby_room_shared_types) dir=crates/lobby-room/shared_types ;;
@@ -82,7 +83,7 @@ check-crate CRATE:
         lobby_room_e2e) dir=tests/lobby-room ;;
         starboard_e2e) dir=tests/starboard ;;
         *)
-            echo "check-crate: unknown crate '{{ CRATE }}'; known: vocabulary lobby_contract freenet-libp2p-bevy-core driver-libp2p freenet-libp2p-bevy-lobby-room lobby_room_shared_types freenet-libp2p-bevy-plugin lobby_room starboard input_fidelity_e2e lobby_room_e2e starboard_e2e" >&2
+            echo "check-crate: unknown crate '{{ CRATE }}'; known: vocabulary lobby_contract freenet-libp2p-bevy-core leyline-freenet driver-libp2p freenet-libp2p-bevy-lobby-room lobby_room_shared_types freenet-libp2p-bevy-plugin lobby_room starboard input_fidelity_e2e lobby_room_e2e starboard_e2e" >&2
             exit 1
             ;;
     esac
@@ -103,6 +104,7 @@ clippy:
 [doc('Run lele-lint over every workspace crate dir.')]
 lint:
     lele-lint --config lele.toml --check crates/freenet-libp2p-bevy-core
+    lele-lint --config lele.toml --check crates/freenet
     lele-lint --config lele.toml --check crates/driver-libp2p
     lele-lint --config lele.toml --check crates/lobby-room/bevy_plugin
     lele-lint --config lele.toml --check crates/freenet-libp2p-bevy-plugin
@@ -110,6 +112,7 @@ lint:
     lele-lint --config lele.toml --check crates/lobby-room/shared_types
     lele-lint --config lele.toml --check crates/vocabulary
     lele-lint crates/freenet-libp2p-bevy-core
+    lele-lint crates/freenet
     lele-lint crates/driver-libp2p
     lele-lint crates/lobby-room/bevy_plugin
     lele-lint crates/freenet-libp2p-bevy-plugin

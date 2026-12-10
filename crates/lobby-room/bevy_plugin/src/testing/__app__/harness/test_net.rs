@@ -66,7 +66,7 @@ mod tests {
     use std::process::Command;
     use std::time::{Duration, Instant};
 
-    use freenet_libp2p_bevy_core::freenet_node;
+    use leyline_freenet as freenet_node;
 
     use super::TestNet;
     use crate::freenet;

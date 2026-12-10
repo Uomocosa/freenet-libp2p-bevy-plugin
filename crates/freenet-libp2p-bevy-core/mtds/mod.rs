@@ -10,8 +10,6 @@ pub mod deadlines;
 pub mod dial_state;
 #[cfg(all(feature = "testing", feature = "e2e-harness"))]
 pub mod e2e_display;
-#[cfg(feature = "embedded-node")]
-pub mod embedded_node;
 #[cfg(all(feature = "testing", feature = "e2e-harness"))]
 pub mod git_hub_checkpoint_board;
 pub mod history_bootstrap;

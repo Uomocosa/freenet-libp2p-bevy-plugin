@@ -1,6 +1,6 @@
 use thiserror::Error;
 
-use freenet_libp2p_bevy_core::freenet_node;
+use leyline_freenet as freenet_node;
 
 use crate::freenet;
 

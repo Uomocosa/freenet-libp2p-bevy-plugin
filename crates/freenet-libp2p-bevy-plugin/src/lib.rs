@@ -3,6 +3,8 @@ pub use freenet_libp2p_bevy_core::identity::game_id;
 pub use freenet_libp2p_bevy_core::*;
 #[cfg(feature = "lobby-room")]
 pub use freenet_libp2p_bevy_lobby_room as lobby_room;
+#[cfg(feature = "embedded-node")]
+pub use leyline_freenet as freenet_node;
 
 #[cfg(feature = "testing")]
 pub mod testing {

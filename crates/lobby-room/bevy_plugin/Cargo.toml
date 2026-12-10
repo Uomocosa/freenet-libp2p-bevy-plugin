@@ -30,6 +30,7 @@ missing_errors_doc = "allow"
 [dependencies]
 driver-libp2p.workspace = true
 freenet-libp2p-bevy-core.workspace = true
+leyline-freenet = { workspace = true, optional = true }
 atomic-delegate-macros.workspace = true
 bevy.workspace = true
 vocabulary = { workspace = true, features = ["bevy"] }
@@ -53,7 +54,7 @@ x25519-dalek.workspace = true
 
 [features]
 ui = ["bevy/2d", "bevy/ui", "bevy/keyboard", "bevy/system_clipboard", "freenet-libp2p-bevy-core/ui"]
-e2e-harness = ["testing", "ui", "freenet-libp2p-bevy-core/e2e-harness", "freenet-libp2p-bevy-core/embedded-node", "dep:lobby_contract"]
+e2e-harness = ["testing", "ui", "freenet-libp2p-bevy-core/e2e-harness", "dep:leyline-freenet", "dep:lobby_contract"]
 testing = ["freenet-libp2p-bevy-core/testing", "driver-libp2p/testing", "dep:serde_json"]
 
 [dev-dependencies]

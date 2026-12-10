@@ -30,22 +30,22 @@ impl NodeDir {
 
 #[cfg(test)]
 mod tests {
-    use crate::freenet_node;
+    use crate::NodeDir;
 
     #[test]
     fn test_usage() {
-        let temporary = freenet_node::NodeDir::try_from(None).expect("temporary");
+        let temporary = NodeDir::try_from(None).expect("temporary");
         assert!(temporary.path().is_dir());
         let parent = tempfile::tempdir().expect("parent");
         let kept_path = parent.path().join("nested").join("node");
-        let kept = freenet_node::NodeDir::try_from(Some(kept_path.clone())).expect("kept");
+        let kept = NodeDir::try_from(Some(kept_path.clone())).expect("kept");
         assert!(kept_path.is_dir());
         assert_eq!(kept.path(), kept_path.as_path());
     }
 
     #[test]
     fn temporary_folder_is_removed_on_drop() {
-        let temporary = freenet_node::NodeDir::try_from(None).expect("temporary");
+        let temporary = NodeDir::try_from(None).expect("temporary");
         let path = temporary.path().to_path_buf();
         drop(temporary);
         assert!(!path.exists());

@@ -32,7 +32,6 @@ module_inception = "allow"
 missing_errors_doc = "allow"
 
 [dependencies]
-anyhow = { workspace = true, optional = true }
 async-trait.workspace = true
 atomic-delegate-macros.workspace = true
 bevy.workspace = true
@@ -48,7 +47,6 @@ tracing-subscriber = { workspace = true, features = ["env-filter"] }
 serde.workspace = true
 bincode.workspace = true
 zstd.workspace = true
-freenet = { workspace = true, optional = true }
 blake3.workspace = true
 chacha20poly1305.workspace = true
 curve25519-dalek.workspace = true
@@ -61,10 +59,9 @@ reqwest = { workspace = true, features = ["rustls-tls", "json"], optional = true
 telegram-bot-helper = { workspace = true, optional = true }
 
 [features]
-default = ["embedded-node"]
+default = []
 ui = ["bevy/2d", "bevy/ui"]
 e2e-harness = ["testing", "ui", "dep:reqwest", "dep:tempfile", "dep:telegram-bot-helper"]
-embedded-node = ["dep:anyhow", "dep:freenet", "dep:tempfile"]
 testing = ["tokio/net", "bevy/bevy_remote", "lele-bevy-state-machine/testing"]
 
 [dev-dependencies]

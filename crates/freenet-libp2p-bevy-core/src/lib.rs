@@ -2,8 +2,6 @@ pub mod commit_reveal;
 pub mod direct_dial;
 pub mod game_session;
 
-#[cfg(feature = "embedded-node")]
-pub mod freenet_node;
 pub mod identity;
 #[path = "../mtds/mod.rs"]
 mod mtds;

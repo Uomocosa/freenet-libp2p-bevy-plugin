@@ -7,5 +7,8 @@ pub use error::Error;
 mod gateway;
 pub use gateway::Gateway;
 
+#[path = "../mtds/mod.rs"]
+mod mtds;
+
 mod node_dir;
 pub use node_dir::NodeDir;

@@ -3,8 +3,8 @@ use std::time::Duration;
 
 use atomic_delegate_macros::atomic_delegates;
 use derive_more::Deref;
-use freenet_libp2p_bevy_core::freenet_node;
 use freenet_stdlib::prelude::{ContractCode, ContractKey, Parameters, WrappedContract};
+use leyline_freenet as freenet_node;
 
 use crate::discovery;
 use crate::testing;
