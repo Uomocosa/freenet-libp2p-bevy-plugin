@@ -28,10 +28,10 @@ module_inception = "allow"
 missing_errors_doc = "allow"
 
 [dependencies]
-freenet-libp2p-bevy-core = { workspace = true, features = ["testing", "e2e-harness"] }
+freenet-libp2p-bevy-core = { workspace = true, features = ["testing"] }
 async-trait.workspace = true
 atomic-delegate-macros.workspace = true
-bevy = { workspace = true, features = ["bevy_remote"] }
+bevy = { workspace = true, features = ["bevy_remote", "bevy_window"] }
 derive_more = { workspace = true, features = ["deref", "display", "from"] }
 reqwest = { workspace = true, features = ["rustls-tls", "json"] }
 serde.workspace = true

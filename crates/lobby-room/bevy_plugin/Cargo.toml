@@ -56,7 +56,7 @@ x25519-dalek.workspace = true
 [features]
 ui = ["bevy/2d", "bevy/ui", "bevy/keyboard", "bevy/system_clipboard", "freenet-libp2p-bevy-core/ui"]
 e2e-harness = ["testing", "ui", "dep:leyline-e2e-orchestrator", "dep:leyline-freenet", "dep:lobby_contract"]
-testing = ["freenet-libp2p-bevy-core/testing", "driver-libp2p/testing", "dep:serde_json"]
+testing = ["freenet-libp2p-bevy-core/testing", "driver-libp2p/testing", "bevy/bevy_remote", "dep:serde_json"]
 
 [dev-dependencies]
 freenet-libp2p-bevy-lobby-room = { workspace = true, features = ["testing", "ui"] }

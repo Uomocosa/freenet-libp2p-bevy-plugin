@@ -54,15 +54,11 @@ rand_core.workspace = true
 sha2.workspace = true
 x25519-dalek = { workspace = true, features = ["static_secrets"] }
 serde_json.workspace = true
-tempfile = { workspace = true, optional = true }
-reqwest = { workspace = true, features = ["rustls-tls", "json"], optional = true }
-telegram-bot-helper = { workspace = true, optional = true }
 
 [features]
 default = []
 ui = ["bevy/2d", "bevy/ui"]
-e2e-harness = ["testing", "ui", "dep:reqwest", "dep:tempfile", "dep:telegram-bot-helper"]
-testing = ["tokio/net", "bevy/bevy_remote", "lele-bevy-state-machine/testing"]
+testing = ["bevy/keyboard", "lele-bevy-state-machine/testing"]
 
 [dev-dependencies]
 lele-bevy-preview.workspace = true
