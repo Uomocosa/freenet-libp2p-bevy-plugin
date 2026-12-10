@@ -1,5 +1,5 @@
 [package]
-name = "vocabulary"
+name = "leyline-vocabulary"
 version.workspace = true
 edition.workspace = true
 

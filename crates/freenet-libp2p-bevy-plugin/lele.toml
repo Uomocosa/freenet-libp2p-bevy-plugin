@@ -4,7 +4,7 @@
 
 [package]
 
-depends_on = ["freenet-libp2p-bevy-core", "freenet-libp2p-bevy-lobby-room"]
+depends_on = ["freenet-libp2p-bevy-core", "lobby-room-plugin"]
 
 
 

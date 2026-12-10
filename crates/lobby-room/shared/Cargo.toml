@@ -1,5 +1,5 @@
 [package]
-name = "lobby_room_shared_types"
+name = "lobby-room-shared"
 version = "0.1.0"
 edition.workspace = true
 

@@ -45,4 +45,4 @@ pub const MISSING_RETRY: Duration = Duration::from_secs(2);
 pub const MAX_LOBBY_ROOMS: usize = 256;
 
 pub const LOBBY_CONTRACT_WASM: &[u8] =
-    include_bytes!("../../../../freenet_contract/lobby_contract.wasm");
+    include_bytes!("../../../../contract/lobby_room_contract.wasm");

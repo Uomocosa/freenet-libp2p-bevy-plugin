@@ -1,5 +1,5 @@
 [package]
-name = "freenet-libp2p-bevy-lobby-room"
+name = "lobby-room-plugin"
 version.workspace = true
 edition.workspace = true
 description = "Lobby-room kit for freenet-libp2p-bevy-plugin: Freenet lobby discovery, the Freenet client, lobby fakes, and the default lobby UI — depends on freenet-libp2p-bevy-core"
@@ -35,13 +35,13 @@ leyline-freenet = { workspace = true, optional = true }
 atomic-delegate-macros.workspace = true
 bevy.workspace = true
 vocabulary = { workspace = true, features = ["bevy"] }
-lobby_room_shared_types = { workspace = true, features = ["bevy"] }
+lobby-room-shared = { workspace = true, features = ["bevy"] }
 lele-bevy-state-machine.workspace = true
 derive_more = { workspace = true, features = ["deref", "deref_mut", "display", "from"] }
 bincode.workspace = true
 serde.workspace = true
 serde_json = { workspace = true, optional = true }
-lobby_contract = { workspace = true, optional = true }
+lobby-room-contract = { workspace = true, optional = true }
 thiserror.workspace = true
 tokio = { workspace = true, features = ["rt", "sync", "macros", "rt-multi-thread", "time", "io-util", "net"] }
 libp2p = { workspace = true, features = ["tokio", "quic", "tcp", "noise", "yamux", "dns", "identify", "ping", "relay", "dcutr", "request-response", "kad", "gossipsub", "mdns", "macros"] }
@@ -55,11 +55,11 @@ x25519-dalek.workspace = true
 
 [features]
 ui = ["bevy/2d", "bevy/ui", "bevy/keyboard", "bevy/system_clipboard", "freenet-libp2p-bevy-core/ui"]
-e2e-harness = ["testing", "ui", "dep:leyline-e2e-orchestrator", "dep:leyline-freenet", "dep:lobby_contract"]
+e2e-harness = ["testing", "ui", "dep:leyline-e2e-orchestrator", "dep:leyline-freenet", "dep:lobby-room-contract"]
 testing = ["freenet-libp2p-bevy-core/testing", "driver-libp2p/testing", "bevy/bevy_remote", "dep:serde_json"]
 
 [dev-dependencies]
-freenet-libp2p-bevy-lobby-room = { workspace = true, features = ["testing", "ui"] }
+lobby-room-plugin = { workspace = true, features = ["testing", "ui"] }
 lele-bevy-preview.workspace = true
 lele-bevy-state-machine = { workspace = true, features = ["testing"] }
 freenet-stdlib = { workspace = true, features = ["contract"] }

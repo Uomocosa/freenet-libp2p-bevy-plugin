@@ -2,11 +2,11 @@
 resolver = "3"
 members = [
     "crates/vocabulary",
-    "crates/lobby-room/freenet_contract",
+    "crates/lobby-room/contract",
     "crates/freenet-libp2p-bevy-core",
     "crates/driver-libp2p",
-    "crates/lobby-room/bevy_plugin",
-    "crates/lobby-room/shared_types",
+    "crates/lobby-room/plugin",
+    "crates/lobby-room/shared",
     "crates/freenet-libp2p-bevy-plugin",
     "crates/freenet",
     "crates/e2e-orchestrator",
@@ -40,7 +40,6 @@ enigo = { version = "=0.6.1", default-features = false }
 freenet = "=0.2.155"
 freenet-contract-harness = { git = "https://github.com/Uomocosa/freenet-contract-harness", tag = "v0.0.14" }
 freenet-libp2p-bevy-core = { path = "crates/freenet-libp2p-bevy-core", default-features = false }
-freenet-libp2p-bevy-lobby-room = { path = "crates/lobby-room/bevy_plugin" }
 freenet-libp2p-bevy-plugin = { path = "crates/freenet-libp2p-bevy-plugin" }
 freenet-macros = "=0.3.1"
 freenet-stdlib = { version = "=0.12.1" }
@@ -54,10 +53,11 @@ leyline-freenet = { path = "crates/freenet" }
 libp2p = "=0.56.0"
 libp2p-identity = "=0.2.14"
 libp2p-swarm-test = "=0.6.0"
-lobby_contract = { path = "crates/lobby-room/freenet_contract" }
+lobby-room-contract = { path = "crates/lobby-room/contract" }
+lobby-room-plugin = { path = "crates/lobby-room/plugin" }
+lobby-room-shared = { path = "crates/lobby-room/shared" }
 lobby_room = { path = "examples/lobby_room" }
 lobby_room_e2e = { path = "tests/lobby-room" }
-lobby_room_shared_types = { path = "crates/lobby-room/shared_types" }
 multiaddr = "=0.18.2"
 rand_core = "=0.6.4"
 reqwest = { version = "=0.12.28", default-features = false }
@@ -74,7 +74,7 @@ tokio = "=1.54.1"
 tokio-tungstenite = "=0.27.0"
 tracing = "=0.1.44"
 tracing-subscriber = "=0.3.23"
-vocabulary = { path = "crates/vocabulary" }
+vocabulary = { path = "crates/vocabulary", package = "leyline-vocabulary" }
 x25519-dalek = "=2.0.1"
 x11rb = "=0.13.2"
 zstd = "=0.14.3"

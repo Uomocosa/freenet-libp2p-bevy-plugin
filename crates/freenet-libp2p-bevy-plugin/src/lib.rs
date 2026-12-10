@@ -1,9 +1,9 @@
 pub use driver_libp2p::plugin;
 pub use freenet_libp2p_bevy_core::*;
-#[cfg(feature = "lobby-room")]
-pub use freenet_libp2p_bevy_lobby_room as lobby_room;
 #[cfg(feature = "embedded-node")]
 pub use leyline_freenet as freenet_node;
+#[cfg(feature = "lobby-room")]
+pub use lobby_room_plugin as lobby_room;
 pub use vocabulary;
 pub use vocabulary::game_id;
 

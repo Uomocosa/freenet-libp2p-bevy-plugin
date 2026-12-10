@@ -18,7 +18,7 @@ _lavapipe := if os() == "linux" { `ls /usr/share/vulkan/icd.d/lvp_icd*.json 2>/d
 # Log filter for e2e-mainnet: lobby_room=info keeps the tick markers the BRP
 # checks read from the logs; freenet::config=info keeps the mainnet caption
 # detection truthful.
-e2e_log_filter := "warn,starboard=info,discovery=info,lobby_room=info,replica_sync=info,leyline_freenet::mtds::embedded_node=info,freenet_libp2p_bevy_lobby_room::testing::bevy_systems=info,freenet::config=info,freenet::operations::connect=debug,freenet::ring=debug,freenet::operations::get=debug,freenet::operations::put=debug,polling=info,p2p=info,recording=info,testnet=info"
+e2e_log_filter := "warn,starboard=info,discovery=info,lobby_room=info,replica_sync=info,leyline_freenet::mtds::embedded_node=info,lobby_room_plugin::testing::bevy_systems=info,freenet::config=info,freenet::operations::connect=debug,freenet::ring=debug,freenet::operations::get=debug,freenet::operations::put=debug,polling=info,p2p=info,recording=info,testnet=info"
 
 [doc('Show this recipe list.')]
 default:
@@ -69,14 +69,14 @@ check-crate CRATE:
     #!/usr/bin/env bash
     set -euo pipefail
     case "{{ CRATE }}" in
-        vocabulary) dir=crates/vocabulary ;;
-        lobby_contract) dir=crates/lobby-room/freenet_contract ;;
+        leyline-vocabulary) dir=crates/vocabulary ;;
+        lobby-room-contract) dir=crates/lobby-room/contract ;;
         freenet-libp2p-bevy-core) dir=crates/freenet-libp2p-bevy-core ;;
         leyline-freenet) dir=crates/freenet ;;
         leyline-e2e-orchestrator) dir=crates/e2e-orchestrator ;;
         driver-libp2p) dir=crates/driver-libp2p ;;
-        freenet-libp2p-bevy-lobby-room) dir=crates/lobby-room/bevy_plugin ;;
-        lobby_room_shared_types) dir=crates/lobby-room/shared_types ;;
+        lobby-room-plugin) dir=crates/lobby-room/plugin ;;
+        lobby-room-shared) dir=crates/lobby-room/shared ;;
         freenet-libp2p-bevy-plugin) dir=crates/freenet-libp2p-bevy-plugin ;;
         lobby_room) dir=examples/lobby_room ;;
         starboard) dir=examples/starboard ;;
@@ -84,7 +84,7 @@ check-crate CRATE:
         lobby_room_e2e) dir=tests/lobby-room ;;
         starboard_e2e) dir=tests/starboard ;;
         *)
-            echo "check-crate: unknown crate '{{ CRATE }}'; known: vocabulary lobby_contract freenet-libp2p-bevy-core leyline-freenet leyline-e2e-orchestrator driver-libp2p freenet-libp2p-bevy-lobby-room lobby_room_shared_types freenet-libp2p-bevy-plugin lobby_room starboard input_fidelity_e2e lobby_room_e2e starboard_e2e" >&2
+            echo "check-crate: unknown crate '{{ CRATE }}'; known: leyline-vocabulary lobby-room-contract freenet-libp2p-bevy-core leyline-freenet leyline-e2e-orchestrator driver-libp2p lobby-room-plugin lobby-room-shared freenet-libp2p-bevy-plugin lobby_room starboard input_fidelity_e2e lobby_room_e2e starboard_e2e" >&2
             exit 1
             ;;
     esac
@@ -108,19 +108,19 @@ lint:
     lele-lint --config lele.toml --check crates/freenet
     lele-lint --config lele.toml --check crates/e2e-orchestrator
     lele-lint --config lele.toml --check crates/driver-libp2p
-    lele-lint --config lele.toml --check crates/lobby-room/bevy_plugin
+    lele-lint --config lele.toml --check crates/lobby-room/plugin
     lele-lint --config lele.toml --check crates/freenet-libp2p-bevy-plugin
-    lele-lint --config lele.toml --check crates/lobby-room/freenet_contract
-    lele-lint --config lele.toml --check crates/lobby-room/shared_types
+    lele-lint --config lele.toml --check crates/lobby-room/contract
+    lele-lint --config lele.toml --check crates/lobby-room/shared
     lele-lint --config lele.toml --check crates/vocabulary
     lele-lint crates/freenet-libp2p-bevy-core
     lele-lint crates/freenet
     lele-lint crates/e2e-orchestrator
     lele-lint crates/driver-libp2p
-    lele-lint crates/lobby-room/bevy_plugin
+    lele-lint crates/lobby-room/plugin
     lele-lint crates/freenet-libp2p-bevy-plugin
-    lele-lint crates/lobby-room/freenet_contract
-    lele-lint crates/lobby-room/shared_types
+    lele-lint crates/lobby-room/contract
+    lele-lint crates/lobby-room/shared
     lele-lint crates/vocabulary
 
 [group('dev')]
@@ -128,11 +128,11 @@ lint:
 bevy-lint:
     lele-bevy-lint --config lele.toml --check crates/freenet-libp2p-bevy-core
     lele-bevy-lint --config lele.toml --check crates/e2e-orchestrator
-    lele-bevy-lint --config lele.toml --check crates/lobby-room/bevy_plugin
+    lele-bevy-lint --config lele.toml --check crates/lobby-room/plugin
     lele-bevy-lint --config lele.toml --check crates/freenet-libp2p-bevy-plugin
     lele-bevy-lint crates/freenet-libp2p-bevy-core
     lele-bevy-lint crates/e2e-orchestrator
-    lele-bevy-lint crates/lobby-room/bevy_plugin
+    lele-bevy-lint crates/lobby-room/plugin
     lele-bevy-lint crates/freenet-libp2p-bevy-plugin
 
 # Regenerate the mtds indexes after adding or removing #[atomic_delegates] shells.
@@ -142,9 +142,9 @@ sync-methods:
     lele-lint --sync-methods crates/freenet-libp2p-bevy-core
     lele-lint --sync-methods crates/e2e-orchestrator
     lele-lint --sync-methods crates/driver-libp2p
-    lele-lint --sync-methods crates/lobby-room/bevy_plugin
-    lele-lint --sync-methods crates/lobby-room/freenet_contract
-    lele-lint --sync-methods crates/lobby-room/shared_types
+    lele-lint --sync-methods crates/lobby-room/plugin
+    lele-lint --sync-methods crates/lobby-room/contract
+    lele-lint --sync-methods crates/lobby-room/shared
 
 [group('gate')]
 [doc('Run the full workspace test suite (nextest, lavapipe ICD).')]
@@ -165,10 +165,10 @@ features:
     cargo check -p leyline-e2e-orchestrator
     cargo check -p driver-libp2p
     cargo check -p driver-libp2p --features testing
-    cargo check -p freenet-libp2p-bevy-lobby-room --no-default-features
-    cargo check -p freenet-libp2p-bevy-lobby-room --no-default-features --features testing
-    cargo check -p freenet-libp2p-bevy-lobby-room
-    cargo check -p freenet-libp2p-bevy-lobby-room --features testing
+    cargo check -p lobby-room-plugin --no-default-features
+    cargo check -p lobby-room-plugin --no-default-features --features testing
+    cargo check -p lobby-room-plugin
+    cargo check -p lobby-room-plugin --features testing
     cargo check -p freenet-libp2p-bevy-plugin --no-default-features
     cargo check -p freenet-libp2p-bevy-plugin --no-default-features --features lobby-room
     cargo check -p freenet-libp2p-bevy-plugin --no-default-features --features embedded-node
@@ -176,10 +176,10 @@ features:
     cargo check --workspace --all-targets --all-features
 
 [group('gate')]
-[doc('Check the wasm32 targets (vocabulary, lobby_room_shared_types).')]
+[doc('Check the wasm32 targets (leyline-vocabulary, lobby-room-shared).')]
 wasm:
-    cargo check -p vocabulary --target wasm32-unknown-unknown
-    cargo check -p lobby_room_shared_types --target wasm32-unknown-unknown
+    cargo check -p leyline-vocabulary --target wasm32-unknown-unknown
+    cargo check -p lobby-room-shared --target wasm32-unknown-unknown
 
 [group('gate')]
 [doc('Run the full prek gate on all files (same as CI).')]
@@ -453,15 +453,15 @@ slow *FLAGS:
 contract:
     #!/usr/bin/env bash
     set -euo pipefail
-    env -u RUSTC_WRAPPER -u RUSTC_WORKSPACE_WRAPPER -u CLIPPY_ARGS cargo build -p lobby_contract --release --target wasm32-unknown-unknown
-    cp "$CARGO_TARGET_DIR/wasm32-unknown-unknown/release/lobby_contract.wasm" crates/lobby-room/freenet_contract/lobby_contract.wasm
-    wc -c crates/lobby-room/freenet_contract/lobby_contract.wasm
-    sha256sum crates/lobby-room/freenet_contract/lobby_contract.wasm
+    env -u RUSTC_WRAPPER -u RUSTC_WORKSPACE_WRAPPER -u CLIPPY_ARGS cargo build -p lobby-room-contract --release --target wasm32-unknown-unknown
+    cp "$CARGO_TARGET_DIR/wasm32-unknown-unknown/release/lobby_room_contract.wasm" crates/lobby-room/contract/lobby_room_contract.wasm
+    wc -c crates/lobby-room/contract/lobby_room_contract.wasm
+    sha256sum crates/lobby-room/contract/lobby_room_contract.wasm
 
 [group('tools')]
 [doc('Print a fresh game id (lobby/token namespace).')]
 new-game-id:
-    cargo run -p freenet-libp2p-bevy-core --bin new-game-id
+    cargo run -p leyline-vocabulary --bin new-game-id
 
 # Reject AI attribution trailers in commit messages (commit-msg hook).
 no-coauthor MSG_FILE:

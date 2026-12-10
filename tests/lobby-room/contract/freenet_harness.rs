@@ -2,7 +2,7 @@ use std::collections::BTreeMap;
 
 use freenet_contract_harness::{SuiteConfig, run_suite};
 use freenet_stdlib::prelude::*;
-use lobby_contract::{
+use lobby_room_contract::{
     Lobby, LobbyContract, Peer, PeerAddr, PeerId, Room, RoomMember, RoomName, RoomSize, UnixTime,
 };
 
@@ -22,7 +22,7 @@ fn one_room(updated_at: u64, created_at: u64) -> Lobby {
             },
             updated_at: UnixTime::from_secs(updated_at),
             display_name: None,
-            membership: lobby_contract::RoomMembership::Occupant,
+            membership: lobby_room_contract::RoomMembership::Occupant,
         },
     );
     let mut lobby = Lobby::default();

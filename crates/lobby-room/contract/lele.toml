@@ -4,7 +4,7 @@
 
 [package]
 
-depends_on = ["vocabulary", "lobby_room_shared_types"]
+depends_on = ["leyline-vocabulary", "lobby-room-shared"]
 
 
 

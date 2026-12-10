@@ -1,5 +1,5 @@
 use freenet_stdlib::prelude::{ContractInterface, Parameters, State, StateDelta, UpdateData};
-use lobby_contract::LobbyContract;
+use lobby_room_contract::LobbyContract;
 use tracing::{debug, warn};
 
 use crate::discovery;

@@ -18,7 +18,7 @@ pub use basic::resources::{
 };
 pub use basic::structs::{JoinedRoom, LobbyRow, LobbyTaskChannels, RoomFriend, RoomRosterEntry};
 pub use basic::type_aliases::Members;
-pub use lobby_room_shared_types::{
+pub use lobby_room_shared::{
     Lobby, Room, RoomMember, RoomMembership, RoomName, RoomSize, RoomSizeError,
 };
 

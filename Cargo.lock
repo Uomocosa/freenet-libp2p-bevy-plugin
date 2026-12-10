@@ -3697,6 +3697,7 @@ dependencies = [
  "derive_more",
  "freenet-libp2p-bevy-core",
  "futures",
+ "leyline-vocabulary",
  "libp2p",
  "libp2p-swarm-test",
  "rand_core 0.6.4",
@@ -3707,7 +3708,6 @@ dependencies = [
  "tokio",
  "tracing",
  "tracing-subscriber",
- "vocabulary",
 ]
 
 [[package]]
@@ -4260,6 +4260,7 @@ dependencies = [
  "derive_more",
  "lele-bevy-preview",
  "lele-bevy-state-machine",
+ "leyline-vocabulary",
  "libp2p-identity",
  "rand_core 0.6.4",
  "rstest",
@@ -4271,41 +4272,8 @@ dependencies = [
  "tokio",
  "tracing",
  "tracing-subscriber",
- "vocabulary",
  "x25519-dalek 2.0.1",
  "zstd 0.14.3",
-]
-
-[[package]]
-name = "freenet-libp2p-bevy-lobby-room"
-version = "0.0.15"
-dependencies = [
- "atomic-delegate-macros",
- "bevy",
- "bincode",
- "derive_more",
- "driver-libp2p",
- "freenet-libp2p-bevy-core",
- "freenet-libp2p-bevy-lobby-room",
- "freenet-stdlib",
- "futures-util",
- "http",
- "lele-bevy-preview",
- "lele-bevy-state-machine",
- "leyline-e2e-orchestrator",
- "leyline-freenet",
- "libp2p",
- "lobby_contract",
- "lobby_room_shared_types",
- "rand_core 0.6.4",
- "serde",
- "serde_json",
- "thiserror 2.0.21",
- "tokio",
- "tokio-tungstenite 0.27.0",
- "tracing",
- "vocabulary",
- "x25519-dalek 2.0.1",
 ]
 
 [[package]]
@@ -4314,10 +4282,10 @@ version = "0.0.15"
 dependencies = [
  "driver-libp2p",
  "freenet-libp2p-bevy-core",
- "freenet-libp2p-bevy-lobby-room",
  "leyline-e2e-orchestrator",
  "leyline-freenet",
- "vocabulary",
+ "leyline-vocabulary",
+ "lobby-room-plugin",
 ]
 
 [[package]]
@@ -6180,6 +6148,7 @@ dependencies = [
  "bevy",
  "derive_more",
  "freenet-libp2p-bevy-core",
+ "leyline-vocabulary",
  "reqwest",
  "rstest",
  "serde",
@@ -6190,7 +6159,6 @@ dependencies = [
  "tokio",
  "tracing",
  "tracing-subscriber",
- "vocabulary",
 ]
 
 [[package]]
@@ -6206,6 +6174,24 @@ dependencies = [
  "thiserror 2.0.21",
  "tokio",
  "tracing",
+]
+
+[[package]]
+name = "leyline-vocabulary"
+version = "0.0.15"
+dependencies = [
+ "atomic-delegate-macros",
+ "bevy_ecs",
+ "bevy_reflect",
+ "bincode",
+ "blake3",
+ "derive_more",
+ "lele-bevy-state-machine",
+ "libp2p-identity",
+ "multiaddr",
+ "rstest",
+ "serde",
+ "thiserror 2.0.21",
 ]
 
 [[package]]
@@ -6829,7 +6815,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "11d3d7f243d5c5a8b9bb5d6dd2b1602c0cb0b9db1621bafc7ed66e35ff9fe092"
 
 [[package]]
-name = "lobby_contract"
+name = "lobby-room-contract"
 version = "0.0.15"
 dependencies = [
  "atomic-delegate-macros",
@@ -6837,10 +6823,56 @@ dependencies = [
  "derive_more",
  "freenet-macros",
  "freenet-stdlib",
- "lobby_room_shared_types",
+ "leyline-vocabulary",
+ "lobby-room-shared",
  "serde",
  "thiserror 2.0.21",
- "vocabulary",
+]
+
+[[package]]
+name = "lobby-room-plugin"
+version = "0.0.15"
+dependencies = [
+ "atomic-delegate-macros",
+ "bevy",
+ "bincode",
+ "derive_more",
+ "driver-libp2p",
+ "freenet-libp2p-bevy-core",
+ "freenet-stdlib",
+ "futures-util",
+ "http",
+ "lele-bevy-preview",
+ "lele-bevy-state-machine",
+ "leyline-e2e-orchestrator",
+ "leyline-freenet",
+ "leyline-vocabulary",
+ "libp2p",
+ "lobby-room-contract",
+ "lobby-room-plugin",
+ "lobby-room-shared",
+ "rand_core 0.6.4",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+ "tokio",
+ "tokio-tungstenite 0.27.0",
+ "tracing",
+ "x25519-dalek 2.0.1",
+]
+
+[[package]]
+name = "lobby-room-shared"
+version = "0.0.15"
+dependencies = [
+ "atomic-delegate-macros",
+ "bevy_reflect",
+ "bincode",
+ "derive_more",
+ "leyline-vocabulary",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
 ]
 
 [[package]]
@@ -6870,7 +6902,7 @@ dependencies = [
  "freenet-contract-harness",
  "freenet-libp2p-bevy-plugin",
  "freenet-stdlib",
- "lobby_contract",
+ "lobby-room-contract",
  "lobby_room",
  "reqwest",
  "rstest",
@@ -6880,20 +6912,6 @@ dependencies = [
  "tokio",
  "tracing",
  "tracing-subscriber",
-]
-
-[[package]]
-name = "lobby_room_shared_types"
-version = "0.0.15"
-dependencies = [
- "atomic-delegate-macros",
- "bevy_reflect",
- "bincode",
- "derive_more",
- "serde",
- "serde_json",
- "thiserror 2.0.21",
- "vocabulary",
 ]
 
 [[package]]
@@ -11204,24 +11222,6 @@ name = "version_check"
 version = "0.9.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
-
-[[package]]
-name = "vocabulary"
-version = "0.0.15"
-dependencies = [
- "atomic-delegate-macros",
- "bevy_ecs",
- "bevy_reflect",
- "bincode",
- "blake3",
- "derive_more",
- "lele-bevy-state-machine",
- "libp2p-identity",
- "multiaddr",
- "rstest",
- "serde",
- "thiserror 2.0.21",
-]
 
 [[package]]
 name = "walkdir"

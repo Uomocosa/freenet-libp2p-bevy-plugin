@@ -79,7 +79,7 @@ mod tests {
     }
 
     #[tokio::test]
-    #[ignore = "local freenet gateway: just tp freenet-libp2p-bevy-lobby-room testnet_smoke --run-ignored only"]
+    #[ignore = "local freenet gateway: just tp lobby-room-plugin testnet_smoke --run-ignored only"]
     async fn testnet_smoke_starts_and_answers() {
         let started = Instant::now();
         let net = TestNet::start().expect("gateway starts");
