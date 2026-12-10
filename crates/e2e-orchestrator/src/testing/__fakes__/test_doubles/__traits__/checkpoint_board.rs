@@ -1,7 +1,7 @@
 use async_trait::async_trait;
 
-use crate::identity;
 use crate::testing;
+use freenet_libp2p_bevy_core::identity;
 
 #[async_trait]
 pub trait CheckpointBoard: Send + Sync {

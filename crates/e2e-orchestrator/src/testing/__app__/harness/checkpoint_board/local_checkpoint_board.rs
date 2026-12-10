@@ -4,8 +4,8 @@ use async_trait::async_trait;
 use atomic_delegate_macros::atomic_delegates;
 use derive_more::Deref;
 
-use crate::identity;
 use crate::testing;
+use freenet_libp2p_bevy_core::identity;
 
 #[derive(Deref)]
 pub struct LocalCheckpointBoard(pub PathBuf);

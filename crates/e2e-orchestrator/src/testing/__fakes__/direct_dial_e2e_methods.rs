@@ -3,8 +3,8 @@ use std::marker::PhantomData;
 use bevy::remote::RemotePlugin;
 use derive_more::Deref;
 
-use crate::p2p;
 use crate::testing;
+use freenet_libp2p_bevy_core::p2p;
 
 #[derive(Deref)]
 pub struct DirectDialE2EMethods<Payload = u8>(PhantomData<fn() -> Payload>);

@@ -1,5 +1,5 @@
-use crate::identity;
 use crate::testing;
+use freenet_libp2p_bevy_core::identity;
 
 pub async fn read_peer_file(
     board: &testing::harness::LocalCheckpointBoard,
@@ -19,9 +19,9 @@ pub async fn read_peer_file(
 #[cfg(test)]
 mod tests {
     use super::read_peer_file;
-    use crate::identity;
     use crate::testing;
     use crate::testing::traits::CheckpointBoard;
+    use freenet_libp2p_bevy_core::identity;
 
     #[tokio::test]
     async fn test_usage() {

@@ -10,8 +10,6 @@ pub mod alive_zone_liveness;
 pub mod anchor;
 pub mod area;
 pub mod at_secs;
-#[cfg(feature = "e2e-harness")]
-pub mod board_status;
 pub mod dial_state_with_friend;
 pub mod dialable;
 pub mod hashes;
@@ -23,8 +21,6 @@ pub mod is_ready_event;
 pub mod joined_input;
 pub mod key;
 pub mod key_value_map;
-#[cfg(feature = "e2e-harness")]
-pub mod local_board;
 pub mod long_peer_id;
 pub mod long_two_addr_peer;
 pub mod machine;
@@ -43,7 +39,6 @@ pub mod peer_presence;
 #[cfg(feature = "ui")]
 pub mod placement;
 pub mod ready_replica_state;
-pub mod recorded_key_step;
 pub mod replica_received_input;
 pub mod saved_peer_books;
 pub mod script_checkpoint;

@@ -1,5 +1,5 @@
-use crate::identity;
 use crate::testing;
+use freenet_libp2p_bevy_core::identity;
 
 pub fn peer_from_statuses(
     name: &str,
@@ -45,8 +45,8 @@ pub fn peer_from_statuses(
 #[cfg(test)]
 mod tests {
     use super::peer_from_statuses;
-    use crate::identity;
     use crate::testing;
+    use freenet_libp2p_bevy_core::identity;
 
     #[test]
     fn test_usage() {

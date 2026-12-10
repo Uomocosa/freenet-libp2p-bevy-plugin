@@ -1,9 +1,5 @@
 pub mod capture_driver;
 pub mod capture_link;
 pub mod captured_outputs;
-pub mod direct_dial_e2e_methods;
 pub mod fake_machine_state;
 pub mod fake_replica;
-pub mod probe;
-pub mod stub_board;
-pub mod synthetic_input_queue;

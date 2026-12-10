@@ -1,10 +1,4 @@
-#[cfg(feature = "ui")]
-pub mod e2e_driver_app;
-#[cfg(feature = "ui")]
-pub mod e2e_driver_plugin;
 pub mod friends_app_with_book;
-#[cfg(feature = "e2e-harness")]
-pub mod harness;
 pub mod join_player;
 pub mod publish_zone_message;
 pub mod spawn_joined_zone;

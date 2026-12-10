@@ -16,16 +16,6 @@ pub mod queries;
 #[path = "__app__/__bevy_systems__/mod.rs"]
 pub mod bevy_systems;
 
-#[path = "__fakes__/test_doubles/__traits__/mod.rs"]
-pub mod traits;
-
-#[cfg(feature = "e2e-harness")]
-pub use app::harness;
-
-#[cfg(feature = "ui")]
-pub use app::e2e_driver_app::e2e_driver_app;
-#[cfg(feature = "ui")]
-pub use app::e2e_driver_plugin::E2EDriverPlugin;
 pub use app::friends_app_with_book::friends_app_with_book;
 pub use app::join_player::join_player;
 pub use app::publish_zone_message::publish_zone_message;
@@ -36,21 +26,13 @@ pub use app::sync_app_with_capture::sync_app_with_capture;
 pub use app::test_app::TestApp;
 pub use app::wait_connected_to_all::wait_connected_to_all;
 
-pub use basic::enums::{KeyStep, KeyStepError, PointerStep, SyntheticInput};
 pub use basic::messages::E2EExtensionEffect;
-pub use basic::newtypes::{EscapePresses, Millis, PointerSpeed, RepeatCount, TypedText};
-pub use basic::structs::{
-    CursorTarget, DirectDialBookEntry, DirectDialStatus, KeyEvent, Node, PointerPath, Seen,
-};
+pub use basic::structs::Node;
 pub use fakes::capture_driver::CaptureDriver;
 pub use fakes::capture_link::CaptureLink;
 pub use fakes::captured_outputs::CapturedOutputs;
-pub use fakes::direct_dial_e2e_methods::DirectDialE2EMethods;
 pub use fakes::fake_machine_state::FakeMachineState;
 pub use fakes::fake_replica::FakeReplica;
-pub use fakes::probe::Probe;
-pub use fakes::stub_board::StubBoard;
-pub use fakes::synthetic_input_queue::SyntheticInputQueue;
 
 pub use fixtures::DummyMessage;
 pub use fixtures::FREENET_NODE_STARTED;
@@ -61,8 +43,6 @@ pub use fixtures::alive_zone_liveness::alive_zone_liveness;
 pub use fixtures::anchor::anchor;
 pub use fixtures::area::area;
 pub use fixtures::at_secs::at_secs;
-#[cfg(feature = "e2e-harness")]
-pub use fixtures::board_status::board_status;
 pub use fixtures::dial_state_with_friend::dial_state_with_friend;
 pub use fixtures::dialable::dialable;
 pub use fixtures::hashes::hashes;
@@ -74,8 +54,6 @@ pub use fixtures::is_ready_event::is_ready_event;
 pub use fixtures::joined_input::joined_input;
 pub use fixtures::key::Key;
 pub use fixtures::key_value_map::KeyValueMap;
-#[cfg(feature = "e2e-harness")]
-pub use fixtures::local_board::local_board;
 pub use fixtures::long_peer_id::long_peer_id;
 pub use fixtures::long_two_addr_peer::long_two_addr_peer;
 pub use fixtures::machine::machine;
@@ -94,7 +72,6 @@ pub use fixtures::peer_presence::peer_presence;
 #[cfg(feature = "ui")]
 pub use fixtures::placement::placement;
 pub use fixtures::ready_replica_state::ready_replica_state;
-pub use fixtures::recorded_key_step::RecordedKeyStep;
 pub use fixtures::replica_received_input::replica_received_input;
 pub use fixtures::saved_peer_books::saved_peer_books;
 pub use fixtures::script_checkpoint::ScriptCheckpoint;

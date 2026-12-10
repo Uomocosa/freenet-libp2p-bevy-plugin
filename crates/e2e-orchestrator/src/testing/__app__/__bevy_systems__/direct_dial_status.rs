@@ -2,11 +2,11 @@ use bevy::prelude::*;
 use bevy::remote::{BrpError, BrpResult};
 use serde_json::Value;
 
-use crate::direct_dial;
-use crate::identity;
-use crate::p2p;
-use crate::peers;
 use crate::testing;
+use freenet_libp2p_bevy_core::direct_dial;
+use freenet_libp2p_bevy_core::identity;
+use freenet_libp2p_bevy_core::p2p;
+use freenet_libp2p_bevy_core::peers;
 
 pub fn direct_dial_status(
     In(_params): In<Option<Value>>,

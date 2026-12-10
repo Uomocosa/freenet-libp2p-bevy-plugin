@@ -82,7 +82,7 @@ pub use basic::structs::{LocatableNode, LocatedNode, PinHovered};
 pub use fakes::brp_peer_server::BrpPeerServer;
 pub use fakes::disconnected_client::disconnected_client;
 pub use fakes::live_lobby_subscription::live_lobby_subscription;
-#[cfg(feature = "ui")]
+#[cfg(feature = "e2e-harness")]
 pub use fakes::lobby_e2e_methods::LobbyE2EMethods;
 pub use fakes::reply_client::reply_client;
 pub use fakes::test_state::TestState;

@@ -19,7 +19,7 @@ pub mod list_state;
 #[cfg(all(feature = "testing", feature = "e2e-harness"))]
 pub mod lobby_contract_deployer;
 pub mod lobby_contract_subscription;
-#[cfg(all(feature = "testing", feature = "ui"))]
+#[cfg(all(feature = "testing", feature = "e2e-harness"))]
 pub mod lobby_e2e_methods;
 pub mod lobby_lease_limits;
 pub mod lobby_task_config;

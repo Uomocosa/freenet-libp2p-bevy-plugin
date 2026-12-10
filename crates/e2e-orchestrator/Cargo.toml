@@ -29,3 +29,20 @@ missing_errors_doc = "allow"
 
 [dependencies]
 freenet-libp2p-bevy-core = { workspace = true, features = ["testing", "e2e-harness"] }
+async-trait.workspace = true
+atomic-delegate-macros.workspace = true
+bevy = { workspace = true, features = ["bevy_remote"] }
+derive_more = { workspace = true, features = ["deref", "display", "from"] }
+reqwest = { workspace = true, features = ["rustls-tls", "json"] }
+serde.workspace = true
+serde_json.workspace = true
+telegram-bot-helper.workspace = true
+tempfile.workspace = true
+thiserror.workspace = true
+tokio = { workspace = true, features = ["rt", "sync", "macros", "rt-multi-thread", "time", "io-util"] }
+tracing.workspace = true
+tracing-subscriber = { workspace = true, features = ["env-filter"] }
+
+[dev-dependencies]
+rstest.workspace = true
+tokio = { workspace = true, features = ["test-util"] }

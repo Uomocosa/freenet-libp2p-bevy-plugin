@@ -1,8 +1,8 @@
 use async_trait::async_trait;
 use atomic_delegate_macros::atomic_delegates;
 
-use crate::identity;
 use crate::testing;
+use freenet_libp2p_bevy_core::identity;
 
 pub struct GitHubCheckpointBoard {
     pub(crate) client: reqwest::Client,
@@ -118,8 +118,8 @@ impl GitHubCheckpointBoard {
 #[cfg(test)]
 mod tests {
     use super::GitHubCheckpointBoard;
-    use crate::identity;
     use crate::testing;
+    use freenet_libp2p_bevy_core::identity;
 
     const DESCRIPTION_LIMIT: usize = 140;
 

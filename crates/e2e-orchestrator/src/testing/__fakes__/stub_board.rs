@@ -1,8 +1,8 @@
 use async_trait::async_trait;
 use derive_more::Deref;
 
-use crate::identity;
 use crate::testing;
+use freenet_libp2p_bevy_core::identity;
 
 #[derive(Deref)]
 pub struct StubBoard(pub Option<identity::Peer>);

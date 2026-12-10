@@ -6176,7 +6176,21 @@ dependencies = [
 name = "leyline-e2e-orchestrator"
 version = "0.0.15"
 dependencies = [
+ "async-trait",
+ "atomic-delegate-macros",
+ "bevy",
+ "derive_more",
  "freenet-libp2p-bevy-core",
+ "reqwest",
+ "rstest",
+ "serde",
+ "serde_json",
+ "telegram-bot-helper",
+ "tempfile",
+ "thiserror 2.0.21",
+ "tokio",
+ "tracing",
+ "tracing-subscriber",
 ]
 
 [[package]]

@@ -2,8 +2,8 @@ use bevy::prelude::*;
 use bevy::remote::{BrpError, BrpResult};
 use serde_json::Value;
 
-use crate::identity;
-use crate::p2p;
+use freenet_libp2p_bevy_core::identity;
+use freenet_libp2p_bevy_core::p2p;
 
 pub fn e2e_dial<Payload: p2p::traits::Message>(
     In(params): In<Option<Value>>,
