@@ -2,7 +2,7 @@ use bevy::prelude::*;
 use bevy::window::PresentMode;
 use bevy::winit::{UpdateMode, WinitSettings};
 use clap::Parser;
-use freenet_libp2p_bevy_core::testing::E2EDriverPlugin;
+use leyline_e2e_orchestrator::testing::E2EDriverPlugin;
 
 use crate::probe_e2e_methods::ProbeE2EMethods;
 

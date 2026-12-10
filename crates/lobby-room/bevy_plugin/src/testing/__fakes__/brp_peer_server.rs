@@ -130,7 +130,7 @@ mod tests {
         let server = testing::BrpPeerServer::start(json!([]))
             .await
             .expect("start peer");
-        let client = freenet_libp2p_bevy_core::testing::harness::BrpClient::new(server.port);
+        let client = leyline_e2e_orchestrator::testing::harness::BrpClient::new(server.port);
         let outbox: Vec<serde_json::Value> = client
             .call("freenet/outbox", serde_json::Value::Null)
             .await

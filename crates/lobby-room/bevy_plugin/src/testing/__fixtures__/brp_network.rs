@@ -1,6 +1,6 @@
 use std::path::PathBuf;
 
-use freenet_libp2p_bevy_core::testing::harness as core_harness;
+use leyline_e2e_orchestrator::testing::harness as core_harness;
 
 use crate::testing;
 

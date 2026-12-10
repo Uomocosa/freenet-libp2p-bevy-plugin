@@ -1,7 +1,7 @@
 use std::time::Duration;
 
-use freenet_libp2p_bevy_core::testing::harness::Polling;
-use freenet_libp2p_bevy_core::testing::{CursorTarget, PointerSpeed};
+use leyline_e2e_orchestrator::testing::harness::Polling;
+use leyline_e2e_orchestrator::testing::{CursorTarget, PointerSpeed};
 use serde_json::Value;
 
 use crate::input_script::CLICK_SPEED;
@@ -70,7 +70,7 @@ impl<'a> SyntheticDriver<'a> {
 mod tests {
     use std::path::Path;
 
-    use freenet_libp2p_bevy_core::testing::harness::E2EDisplay;
+    use leyline_e2e_orchestrator::testing::harness::E2EDisplay;
 
     use super::SyntheticDriver;
     use crate::input_script::INPUT_SCRIPT;

@@ -1,4 +1,4 @@
-use freenet_libp2p_bevy_core::testing::KeyStep;
+use leyline_e2e_orchestrator::testing::KeyStep;
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum InputStep {
@@ -9,7 +9,8 @@ pub enum InputStep {
 
 #[cfg(test)]
 mod tests {
-    use freenet_libp2p_bevy_core::testing::{Key, KeyStep};
+    use freenet_libp2p_bevy_core::testing::Key;
+    use leyline_e2e_orchestrator::testing::KeyStep;
 
     use super::InputStep;
 

@@ -31,6 +31,7 @@ missing_errors_doc = "allow"
 driver-libp2p.workspace = true
 freenet-libp2p-bevy-core.workspace = true
 freenet-libp2p-bevy-lobby-room = { workspace = true, optional = true }
+leyline-e2e-orchestrator = { workspace = true, optional = true }
 leyline-freenet = { workspace = true, optional = true }
 
 [features]
@@ -39,4 +40,4 @@ ui = ["freenet-libp2p-bevy-core/ui", "freenet-libp2p-bevy-lobby-room?/ui"]
 embedded-node = ["dep:leyline-freenet"]
 lobby-room = ["dep:freenet-libp2p-bevy-lobby-room"]
 testing = ["lobby-room", "freenet-libp2p-bevy-core/testing", "driver-libp2p/testing", "freenet-libp2p-bevy-lobby-room/testing"]
-e2e = ["testing", "ui", "freenet-libp2p-bevy-core/e2e-harness", "freenet-libp2p-bevy-lobby-room/e2e-harness"]
+e2e = ["testing", "ui", "dep:leyline-e2e-orchestrator", "freenet-libp2p-bevy-lobby-room/e2e-harness"]

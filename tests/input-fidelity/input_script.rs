@@ -1,6 +1,7 @@
 use std::sync::LazyLock;
 
-use freenet_libp2p_bevy_core::testing::{Key, KeyStep, Millis, RepeatCount};
+use freenet_libp2p_bevy_core::testing::Key;
+use leyline_e2e_orchestrator::testing::{KeyStep, Millis, RepeatCount};
 
 use crate::input_step::InputStep;
 
@@ -44,7 +45,7 @@ mod tests {
     fn test_usage() {
         assert_eq!(INPUT_SCRIPT.len(), 12);
         assert!(INPUT_SCRIPT.contains(&InputStep::Keys(
-            freenet_libp2p_bevy_core::testing::KeyStep::Text("aB1 ".to_owned())
+            leyline_e2e_orchestrator::testing::KeyStep::Text("aB1 ".to_owned())
         )));
         assert_eq!(SYNTHETIC_ONLY_SCRIPT.len(), 2);
         let mut points: Vec<(f32, f32)> = Vec::new();

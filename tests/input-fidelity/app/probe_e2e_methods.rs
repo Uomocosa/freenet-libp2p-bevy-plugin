@@ -1,6 +1,6 @@
 use bevy::prelude::*;
 use bevy::remote::RemotePlugin;
-use freenet_libp2p_bevy_core::testing::traits::E2EMethods;
+use leyline_e2e_orchestrator::testing::traits::E2EMethods;
 
 use crate::bevy_systems;
 use crate::input_recorder::InputRecorder;
@@ -23,7 +23,7 @@ impl E2EMethods for ProbeE2EMethods {
 mod tests {
     use bevy::prelude::*;
     use bevy::remote::{RemoteMethods, RemotePlugin};
-    use freenet_libp2p_bevy_core::testing::traits::E2EMethods;
+    use leyline_e2e_orchestrator::testing::traits::E2EMethods;
 
     use super::ProbeE2EMethods;
     use crate::input_recorder::InputRecorder;

@@ -2,7 +2,7 @@ pub struct PeerPortSinkGuard;
 
 #[rustfmt::skip]
 impl Drop for PeerPortSinkGuard {
-    fn drop(&mut self) { freenet_libp2p_bevy_core::testing::harness::PeerPortSink::set(None); }
+    fn drop(&mut self) { leyline_e2e_orchestrator::testing::harness::PeerPortSink::set(None); }
 }
 
 #[cfg(test)]

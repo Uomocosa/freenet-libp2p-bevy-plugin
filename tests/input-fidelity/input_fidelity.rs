@@ -1,10 +1,10 @@
 use std::path::Path;
 use std::time::Duration;
 
-use freenet_libp2p_bevy_core::testing::harness::E2EDisplay;
 use input_fidelity_e2e::canonical_input::CanonicalInput;
 use input_fidelity_e2e::fidelity_report::FidelityReport;
 use input_fidelity_e2e::input_record::InputRecord;
+use leyline_e2e_orchestrator::testing::harness::E2EDisplay;
 
 use crate::input_script::INPUT_SCRIPT;
 use crate::probe::ProbePeer;

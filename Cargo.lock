@@ -4294,6 +4294,7 @@ dependencies = [
  "http",
  "lele-bevy-preview",
  "lele-bevy-state-machine",
+ "leyline-e2e-orchestrator",
  "leyline-freenet",
  "libp2p",
  "lobby_contract",
@@ -4316,6 +4317,7 @@ dependencies = [
  "driver-libp2p",
  "freenet-libp2p-bevy-core",
  "freenet-libp2p-bevy-lobby-room",
+ "leyline-e2e-orchestrator",
  "leyline-freenet",
 ]
 
@@ -5730,6 +5732,7 @@ dependencies = [
  "clap",
  "enigo",
  "freenet-libp2p-bevy-core",
+ "leyline-e2e-orchestrator",
  "serde",
  "serde_json",
  "tokio",
@@ -6167,6 +6170,13 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "409851a618475d2d5796377cad353802345cba92c867d9fbcde9cf4eac4e14df"
 dependencies = [
  "lexical-util",
+]
+
+[[package]]
+name = "leyline-e2e-orchestrator"
+version = "0.0.15"
+dependencies = [
+ "freenet-libp2p-bevy-core",
 ]
 
 [[package]]

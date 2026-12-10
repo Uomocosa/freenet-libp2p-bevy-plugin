@@ -9,6 +9,7 @@ members = [
     "crates/lobby-room/shared_types",
     "crates/freenet-libp2p-bevy-plugin",
     "crates/freenet",
+    "crates/e2e-orchestrator",
     "examples/lobby_room",
     "examples/starboard",
     "tests/input-fidelity",
@@ -48,6 +49,7 @@ futures-util = "=0.3.34"
 http = "=1.5.0"
 lele-bevy-preview = { git = "https://github.com/Uomocosa/telegram-bot-helper", tag = "v0.0.20" }
 lele-bevy-state-machine = { git = "https://github.com/Uomocosa/lele-bevy-state-machine", tag = "v0.1.4" }
+leyline-e2e-orchestrator = { path = "crates/e2e-orchestrator" }
 leyline-freenet = { path = "crates/freenet" }
 libp2p = "=0.56.0"
 libp2p-identity = "=0.2.14"

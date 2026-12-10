@@ -24,7 +24,7 @@ pub async fn pump(fake: &testing::harness::FakeFreenet) -> Result<(), String> {
     let mut failures: HashMap<String, usize> = HashMap::new();
     let mut live_peers = Vec::new();
     for (name, port) in &peers {
-        let client = freenet_libp2p_bevy_core::testing::harness::BrpClient::new(*port);
+        let client = leyline_e2e_orchestrator::testing::harness::BrpClient::new(*port);
         let outbox = tokio::time::timeout(
             PEER_CALL_TIMEOUT,
             client.call::<testing::FreenetOutboxResponse>("freenet/outbox", Value::Null),
@@ -69,7 +69,7 @@ pub async fn pump(fake: &testing::harness::FakeFreenet) -> Result<(), String> {
         };
         let lobby: discovery::Lobby = bincode::deserialize(state_bytes).unwrap_or_default();
         let rooms = lobby.len();
-        let client = freenet_libp2p_bevy_core::testing::harness::BrpClient::new(*port);
+        let client = leyline_e2e_orchestrator::testing::harness::BrpClient::new(*port);
         let delivered = tokio::time::timeout(
             PEER_CALL_TIMEOUT,
             client.call::<Value>("freenet/deliver", serde_json::json!({ "lobby": lobby })),

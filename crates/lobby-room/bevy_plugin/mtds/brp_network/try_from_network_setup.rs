@@ -1,6 +1,6 @@
 use std::path::Path;
 
-use freenet_libp2p_bevy_core::testing::harness as core_harness;
+use leyline_e2e_orchestrator::testing::harness as core_harness;
 
 use crate::testing;
 use crate::time;
@@ -59,7 +59,7 @@ pub async fn try_from_network_setup(
         testing::Network::Local => {
             let fake = testing::harness::FakeFreenet::new();
             let (tx, mut rx) = tokio::sync::mpsc::unbounded_channel::<u16>();
-            freenet_libp2p_bevy_core::testing::harness::PeerPortSink::set(Some(tx));
+            leyline_e2e_orchestrator::testing::harness::PeerPortSink::set(Some(tx));
             let fake_for_ports = fake.clone();
             tokio::spawn(async move {
                 while let Some(port) = rx.recv().await {

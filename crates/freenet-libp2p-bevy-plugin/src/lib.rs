@@ -12,5 +12,8 @@ pub mod testing {
         FakeNetworkPlugin, Swarms, gossipsub_message_event, kademlia_record_found, log_players,
         loop_state, net_event_from_kademlia_result, network_node,
     };
+    #[cfg(not(feature = "e2e"))]
     pub use freenet_libp2p_bevy_core::testing::*;
+    #[cfg(feature = "e2e")]
+    pub use leyline_e2e_orchestrator::testing::*;
 }

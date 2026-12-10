@@ -2,8 +2,8 @@ use std::path::Path;
 use std::time::Duration;
 
 use bevy::input::keyboard::KeyCode;
-use freenet_libp2p_bevy_core::testing::harness::E2EDisplay;
 use input_fidelity_e2e::input_record::{InputRecord, KeyLabel, PressState};
+use leyline_e2e_orchestrator::testing::harness::E2EDisplay;
 
 use crate::input_script::SYNTHETIC_ONLY_SCRIPT;
 use crate::probe::ProbePeer;

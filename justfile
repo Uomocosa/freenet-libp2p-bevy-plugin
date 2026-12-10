@@ -73,6 +73,7 @@ check-crate CRATE:
         lobby_contract) dir=crates/lobby-room/freenet_contract ;;
         freenet-libp2p-bevy-core) dir=crates/freenet-libp2p-bevy-core ;;
         leyline-freenet) dir=crates/freenet ;;
+        leyline-e2e-orchestrator) dir=crates/e2e-orchestrator ;;
         driver-libp2p) dir=crates/driver-libp2p ;;
         freenet-libp2p-bevy-lobby-room) dir=crates/lobby-room/bevy_plugin ;;
         lobby_room_shared_types) dir=crates/lobby-room/shared_types ;;
@@ -83,7 +84,7 @@ check-crate CRATE:
         lobby_room_e2e) dir=tests/lobby-room ;;
         starboard_e2e) dir=tests/starboard ;;
         *)
-            echo "check-crate: unknown crate '{{ CRATE }}'; known: vocabulary lobby_contract freenet-libp2p-bevy-core leyline-freenet driver-libp2p freenet-libp2p-bevy-lobby-room lobby_room_shared_types freenet-libp2p-bevy-plugin lobby_room starboard input_fidelity_e2e lobby_room_e2e starboard_e2e" >&2
+            echo "check-crate: unknown crate '{{ CRATE }}'; known: vocabulary lobby_contract freenet-libp2p-bevy-core leyline-freenet leyline-e2e-orchestrator driver-libp2p freenet-libp2p-bevy-lobby-room lobby_room_shared_types freenet-libp2p-bevy-plugin lobby_room starboard input_fidelity_e2e lobby_room_e2e starboard_e2e" >&2
             exit 1
             ;;
     esac
@@ -105,6 +106,7 @@ clippy:
 lint:
     lele-lint --config lele.toml --check crates/freenet-libp2p-bevy-core
     lele-lint --config lele.toml --check crates/freenet
+    lele-lint --config lele.toml --check crates/e2e-orchestrator
     lele-lint --config lele.toml --check crates/driver-libp2p
     lele-lint --config lele.toml --check crates/lobby-room/bevy_plugin
     lele-lint --config lele.toml --check crates/freenet-libp2p-bevy-plugin
@@ -113,6 +115,7 @@ lint:
     lele-lint --config lele.toml --check crates/vocabulary
     lele-lint crates/freenet-libp2p-bevy-core
     lele-lint crates/freenet
+    lele-lint crates/e2e-orchestrator
     lele-lint crates/driver-libp2p
     lele-lint crates/lobby-room/bevy_plugin
     lele-lint crates/freenet-libp2p-bevy-plugin
@@ -124,9 +127,11 @@ lint:
 [doc('Run lele-bevy-lint over the Bevy crates.')]
 bevy-lint:
     lele-bevy-lint --config lele.toml --check crates/freenet-libp2p-bevy-core
+    lele-bevy-lint --config lele.toml --check crates/e2e-orchestrator
     lele-bevy-lint --config lele.toml --check crates/lobby-room/bevy_plugin
     lele-bevy-lint --config lele.toml --check crates/freenet-libp2p-bevy-plugin
     lele-bevy-lint crates/freenet-libp2p-bevy-core
+    lele-bevy-lint crates/e2e-orchestrator
     lele-bevy-lint crates/lobby-room/bevy_plugin
     lele-bevy-lint crates/freenet-libp2p-bevy-plugin
 
@@ -135,6 +140,7 @@ bevy-lint:
 [doc('Regenerate mtds indexes after adding/removing atomic shells.')]
 sync-methods:
     lele-lint --sync-methods crates/freenet-libp2p-bevy-core
+    lele-lint --sync-methods crates/e2e-orchestrator
     lele-lint --sync-methods crates/driver-libp2p
     lele-lint --sync-methods crates/lobby-room/bevy_plugin
     lele-lint --sync-methods crates/lobby-room/freenet_contract
@@ -156,6 +162,7 @@ features:
     cargo check -p freenet-libp2p-bevy-core --no-default-features
     cargo check -p freenet-libp2p-bevy-core --no-default-features --features testing
     cargo check -p freenet-libp2p-bevy-core
+    cargo check -p leyline-e2e-orchestrator
     cargo check -p driver-libp2p
     cargo check -p driver-libp2p --features testing
     cargo check -p freenet-libp2p-bevy-lobby-room --no-default-features
