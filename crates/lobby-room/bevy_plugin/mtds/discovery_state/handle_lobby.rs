@@ -45,8 +45,8 @@ pub fn handle_lobby(
 }
 #[cfg(test)]
 mod tests {
-    use crate::identity;
     use std::collections::BTreeMap;
+    use vocabulary;
 
     use super::handle_lobby;
     use crate::discovery;
@@ -56,8 +56,8 @@ mod tests {
 
     #[test]
     fn test_usage() {
-        let mut state = DiscoveryState::new(identity::Peer {
-            id: identity::PeerId::from("me"),
+        let mut state = DiscoveryState::new(vocabulary::Peer {
+            id: vocabulary::PeerId::from("me"),
             addrs: Vec::new(),
         });
         state.room = Some(discovery::JoinedRoom {
@@ -70,11 +70,11 @@ mod tests {
         let mut members = BTreeMap::new();
         for peer in ["me", "a"] {
             members.insert(
-                identity::PeerId::from(peer),
+                vocabulary::PeerId::from(peer),
                 discovery::RoomMember {
-                    peer: identity::Peer {
-                        id: identity::PeerId::from(peer),
-                        addrs: vec![identity::PeerAddr::from("/ip4/1")],
+                    peer: vocabulary::Peer {
+                        id: vocabulary::PeerId::from(peer),
+                        addrs: vec![vocabulary::PeerAddr::from("/ip4/1")],
                     },
                     updated_at: time::UnixTime::from_secs(3),
                     display_name: None,
@@ -94,13 +94,13 @@ mod tests {
         assert_eq!(
             handle_lobby(&mut state, lobby.clone(), time::UnixTime::from_secs(10)),
             vec![
-                Output::NetCommand(p2p::NetCommand::AddReachablePeer(identity::Peer {
-                    id: identity::PeerId::from("a"),
-                    addrs: vec![identity::PeerAddr::from("/ip4/1")],
+                Output::NetCommand(p2p::NetCommand::AddReachablePeer(vocabulary::Peer {
+                    id: vocabulary::PeerId::from("a"),
+                    addrs: vec![vocabulary::PeerAddr::from("/ip4/1")],
                 })),
-                Output::NetCommand(p2p::NetCommand::Dial(identity::Peer {
-                    id: identity::PeerId::from("a"),
-                    addrs: vec![identity::PeerAddr::from("/ip4/1")],
+                Output::NetCommand(p2p::NetCommand::Dial(vocabulary::Peer {
+                    id: vocabulary::PeerId::from("a"),
+                    addrs: vec![vocabulary::PeerAddr::from("/ip4/1")],
                 })),
                 Output::Notify(discovery::Event::LobbyUpdated),
             ]
@@ -114,8 +114,8 @@ mod tests {
 
     #[test]
     fn test_new_room_member_is_dialed_in_the_same_update() {
-        let mut state = DiscoveryState::new(identity::Peer {
-            id: identity::PeerId::from("me"),
+        let mut state = DiscoveryState::new(vocabulary::Peer {
+            id: vocabulary::PeerId::from("me"),
             addrs: Vec::new(),
         });
         state.room = Some(discovery::JoinedRoom {
@@ -130,11 +130,11 @@ mod tests {
                 .iter()
                 .map(|peer| {
                     (
-                        identity::PeerId::from(*peer),
+                        vocabulary::PeerId::from(*peer),
                         discovery::RoomMember {
-                            peer: identity::Peer {
-                                id: identity::PeerId::from(*peer),
-                                addrs: vec![identity::PeerAddr::from("/ip4/1")],
+                            peer: vocabulary::Peer {
+                                id: vocabulary::PeerId::from(*peer),
+                                addrs: vec![vocabulary::PeerAddr::from("/ip4/1")],
                             },
                             updated_at: time::UnixTime::from_secs(3),
                             display_name: None,

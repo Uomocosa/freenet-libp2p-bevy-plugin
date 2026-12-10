@@ -1,10 +1,10 @@
-use crate::identity;
 use crate::spectator;
 use crate::time;
+use vocabulary;
 
 pub fn update_sessions_on_zone<Op: Clone>(
     machine: &mut spectator::Machine<Op>,
-    zone: &identity::ZoneName,
+    zone: &vocabulary::ZoneName,
     input: spectator::state_machine::SpectateInput<Op, Vec<u8>>,
     now: time::UnixTime,
 ) -> Vec<spectator::MachineOutput<Op, Vec<u8>>> {
@@ -28,17 +28,17 @@ pub fn update_sessions_on_zone<Op: Clone>(
 #[cfg(test)]
 mod tests {
     use super::update_sessions_on_zone;
-    use crate::identity;
     use crate::spectator;
     use crate::time;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
-        let mut machine = spectator::Machine::<u8>::new(identity::GameId::from("game"));
+        let mut machine = spectator::Machine::<u8>::new(vocabulary::GameId::from("game"));
         assert_eq!(
             update_sessions_on_zone(
                 &mut machine,
-                &identity::ZoneName::from("zone"),
+                &vocabulary::ZoneName::from("zone"),
                 spectator::state_machine::SpectateInput::Tick,
                 time::UnixTime::EPOCH,
             ),

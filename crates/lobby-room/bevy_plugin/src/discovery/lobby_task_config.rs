@@ -7,13 +7,13 @@ use tokio::time::Instant;
 
 use crate::discovery;
 use crate::freenet;
-use crate::identity;
+use vocabulary;
 
 #[derive(Clone)]
 pub struct LobbyTaskConfig {
     pub host: String,
     pub port: u16,
-    pub me: identity::PeerId,
+    pub me: vocabulary::PeerId,
     pub params: Vec<u8>,
     pub discovery: discovery::Config,
 }
@@ -39,7 +39,7 @@ impl LobbyTaskConfig {
 impl LobbyTaskConfig {
     pub(crate) async fn spawn_lobby_tasks(&self, channels: discovery::LobbyTaskChannels) {}
     pub(crate) fn seed_lobby_for_deploy(
-        me: &identity::PeerId,
+        me: &vocabulary::PeerId,
         room_size: discovery::RoomSize,
         target: Option<&discovery::state_machine::HeartbeatTarget>,
     ) -> discovery::Lobby {

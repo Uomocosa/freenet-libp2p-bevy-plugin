@@ -3,16 +3,16 @@ use std::collections::{BTreeMap, BTreeSet};
 use bevy::prelude::Entity;
 
 use crate::discovery;
-use crate::identity;
 use discovery::state_machine::DiscoveryState;
+use vocabulary;
 
 #[must_use]
 pub fn desired_membership(
     state: &DiscoveryState,
     room_entity_by_name: &BTreeMap<discovery::RoomName, Entity>,
 ) -> (
-    BTreeMap<identity::PeerId, Entity>,
-    BTreeMap<identity::PeerId, BTreeSet<Entity>>,
+    BTreeMap<vocabulary::PeerId, Entity>,
+    BTreeMap<vocabulary::PeerId, BTreeSet<Entity>>,
 ) {
     let mut member_views: Vec<(&discovery::Members, Entity)> = Vec::new();
     if let Some(joined) = state.room.as_ref()
@@ -32,8 +32,8 @@ pub fn desired_membership(
             member_views.push((&room.members, room_entity));
         }
     }
-    let mut desired_in_room: BTreeMap<identity::PeerId, Entity> = BTreeMap::new();
-    let mut desired_holds: BTreeMap<identity::PeerId, BTreeSet<Entity>> = BTreeMap::new();
+    let mut desired_in_room: BTreeMap<vocabulary::PeerId, Entity> = BTreeMap::new();
+    let mut desired_holds: BTreeMap<vocabulary::PeerId, BTreeSet<Entity>> = BTreeMap::new();
     for (members, room_entity) in member_views {
         for (peer, member) in members {
             match member.membership {
@@ -74,8 +74,8 @@ mod tests {
 
     use super::desired_membership;
     use crate::discovery;
-    use crate::identity;
     use crate::testing;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
@@ -88,14 +88,14 @@ mod tests {
                 testing::room_members(&[("alice", None, discovery::RoomMembership::Occupant)]),
             ),
         )]);
-        let state = testing::DiscoveryStateBuilder::new(identity::PeerId::from("me"))
+        let state = testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from("me"))
             .with_lobby(lobby)
             .build();
         let by_name = BTreeMap::from([(room, Entity::PLACEHOLDER)]);
         let (in_room, holds) = desired_membership(&state, &by_name);
         assert_eq!(
             in_room,
-            BTreeMap::from([(identity::PeerId::from("alice"), Entity::PLACEHOLDER)])
+            BTreeMap::from([(vocabulary::PeerId::from("alice"), Entity::PLACEHOLDER)])
         );
         assert_eq!(holds, BTreeMap::new());
     }
@@ -125,7 +125,7 @@ mod tests {
                 ),
             ),
         ]);
-        let state = testing::DiscoveryStateBuilder::new(identity::PeerId::from("me"))
+        let state = testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from("me"))
             .with_lobby(lobby)
             .in_room(testing::joined_room(
                 "room-a",
@@ -138,7 +138,10 @@ mod tests {
         let other = Entity::from_bits(2);
         let by_name = BTreeMap::from([(room_a, joined), (room_b, other)]);
         let (in_room, _) = desired_membership(&state, &by_name);
-        assert_eq!(in_room.get(&identity::PeerId::from("alice")), Some(&joined));
-        assert_eq!(in_room.get(&identity::PeerId::from("bob")), Some(&other));
+        assert_eq!(
+            in_room.get(&vocabulary::PeerId::from("alice")),
+            Some(&joined)
+        );
+        assert_eq!(in_room.get(&vocabulary::PeerId::from("bob")), Some(&other));
     }
 }

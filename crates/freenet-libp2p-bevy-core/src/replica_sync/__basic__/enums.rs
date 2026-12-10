@@ -1,9 +1,9 @@
 use bevy::prelude::SystemSet;
 use serde::{Deserialize, Serialize};
 
-use crate::identity;
 use crate::replica_sync;
 use crate::time;
+use vocabulary;
 
 #[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum ReplicaSyncSet {
@@ -14,17 +14,17 @@ pub enum ReplicaSyncSet {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ReplicaSyncTopicMessage<Op> {
     ApplyThisOp {
-        zone: identity::ZoneName,
+        zone: vocabulary::ZoneName,
         meta: replica_sync::OpMeta,
         op: Op,
     },
     CompareSliceContentHashes {
-        zone: identity::ZoneName,
+        zone: vocabulary::ZoneName,
         hashes: replica_sync::ReplicaSliceContentHashes,
     },
     SpectatorLease {
-        zone: identity::ZoneName,
-        spectator: identity::PeerId,
+        zone: vocabulary::ZoneName,
+        spectator: vocabulary::PeerId,
         until: time::UnixTime,
     },
 }

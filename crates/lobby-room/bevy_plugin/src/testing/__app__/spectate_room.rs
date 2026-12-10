@@ -1,9 +1,9 @@
 use bevy::prelude::{Assets, Image, World};
 
-use crate::identity;
 use crate::peek;
 use crate::spectator;
 use crate::testing;
+use vocabulary;
 
 pub fn spectate_room(
     world: &mut World,
@@ -14,7 +14,7 @@ pub fn spectate_room(
     let image = world
         .resource_mut::<Assets<Image>>()
         .add(testing::test_pattern_image());
-    let zone = identity::ZoneName::from(room);
+    let zone = vocabulary::ZoneName::from(room);
     match slot {
         spectator::SpectateSlot::Preview => {
             world.insert_resource(peek::RoomPreviewTarget { zone, image });
@@ -30,10 +30,10 @@ pub fn spectate_room(
 mod tests {
     use bevy::prelude::{App, Assets, Image};
 
-    use crate::identity;
     use crate::peek;
     use crate::spectator;
     use crate::testing;
+    use vocabulary;
 
     use super::spectate_room;
 
@@ -49,7 +49,7 @@ mod tests {
         );
         assert_eq!(
             app.world().resource::<peek::RoomPreviewTarget>().zone,
-            identity::ZoneName::from("alpha")
+            vocabulary::ZoneName::from("alpha")
         );
         assert!(
             testing::find_entity::<spectator::Spectated<testing::FakeReplica<u8, u8>>>(

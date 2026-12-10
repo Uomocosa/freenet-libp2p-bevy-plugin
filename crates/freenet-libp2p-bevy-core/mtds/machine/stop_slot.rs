@@ -16,18 +16,18 @@ pub fn stop_slot<Op: Clone>(
 #[cfg(test)]
 mod tests {
     use super::stop_slot;
-    use crate::identity;
     use crate::mtds::machine::start_slot;
     use crate::p2p;
     use crate::spectator;
     use crate::testing;
     use crate::time;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
         let mut machine = testing::machine();
-        machine.me = Some(identity::PeerId::from("me"));
-        let zone = identity::ZoneName::from("zone");
+        machine.me = Some(vocabulary::PeerId::from("me"));
+        let zone = vocabulary::ZoneName::from("zone");
         start_slot(
             &mut machine,
             spectator::SpectateSlot::Stream,
@@ -53,18 +53,18 @@ mod tests {
     #[test]
     fn stopping_preview_leaves_stream_intact() {
         let mut machine = testing::machine();
-        machine.me = Some(identity::PeerId::from("me"));
+        machine.me = Some(vocabulary::PeerId::from("me"));
         start_slot(
             &mut machine,
             spectator::SpectateSlot::Stream,
-            &identity::ZoneName::from("stream-zone"),
+            &vocabulary::ZoneName::from("stream-zone"),
             p2p::HistoryKeyPrefix::from("stream-prefix"),
             time::UnixTime::from_secs(10),
         );
         start_slot(
             &mut machine,
             spectator::SpectateSlot::Preview,
-            &identity::ZoneName::from("preview-zone"),
+            &vocabulary::ZoneName::from("preview-zone"),
             p2p::HistoryKeyPrefix::from("preview-prefix"),
             time::UnixTime::from_secs(11),
         );
@@ -86,20 +86,20 @@ mod tests {
                 .any(|output| matches!(
                     output,
                     spectator::state_machine::SpectateOutput::UnwatchZone(zone)
-                        if *zone == identity::ZoneName::from("preview-zone")
+                        if *zone == vocabulary::ZoneName::from("preview-zone")
                 ))
         );
         assert_eq!(
             machine.zone_of(spectator::SpectateSlot::Stream),
-            Some(&identity::ZoneName::from("stream-zone"))
+            Some(&vocabulary::ZoneName::from("stream-zone"))
         );
     }
 
     #[test]
     fn stopping_one_of_two_slots_on_one_zone_keeps_the_lease_and_the_subscription() {
         let mut machine = testing::machine();
-        machine.me = Some(identity::PeerId::from("me"));
-        let zone = identity::ZoneName::from("shared");
+        machine.me = Some(vocabulary::PeerId::from("me"));
+        let zone = vocabulary::ZoneName::from("shared");
         start_slot(
             &mut machine,
             spectator::SpectateSlot::Preview,

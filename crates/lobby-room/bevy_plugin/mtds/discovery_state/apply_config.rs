@@ -15,21 +15,21 @@ pub fn apply_config(state: &mut DiscoveryState, config: &discovery::Config) {
 mod tests {
     use super::apply_config;
     use crate::discovery;
-    use crate::identity;
     use discovery::state_machine::DiscoveryState;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
-        let mut state = DiscoveryState::new(identity::Peer {
-            id: identity::PeerId::from("me"),
+        let mut state = DiscoveryState::new(vocabulary::Peer {
+            id: vocabulary::PeerId::from("me"),
             addrs: Vec::new(),
         });
         let config = discovery::Config {
-            display_name: identity::Username::from("alice"),
+            display_name: vocabulary::Username::from("alice"),
             ..discovery::Config::default()
         };
         apply_config(&mut state, &config);
-        assert_eq!(state.display_name, identity::Username::from("alice"));
+        assert_eq!(state.display_name, vocabulary::Username::from("alice"));
         assert_eq!(state.game, config.game);
     }
 }

@@ -1,6 +1,6 @@
-use crate::identity;
 use crate::spectator;
 use crate::time;
+use vocabulary;
 
 pub fn stop_spectating<Op, Snap>(
     state: &mut spectator::state_machine::SpectatorState<Op, Snap>,
@@ -25,7 +25,7 @@ pub fn stop_spectating<Op, Snap>(
     state.pending_slice_requests.clear();
     state.next_lease_at = time::UnixTime::EPOCH;
     outputs.push(spectator::state_machine::SpectateOutput::Unsubscribe(
-        identity::Topic::from_replica_sync(&state.game, &zone),
+        vocabulary::Topic::from_replica_sync(&state.game, &zone),
     ));
     outputs.push(spectator::state_machine::SpectateOutput::UnwatchZone(zone));
     outputs
@@ -34,16 +34,16 @@ pub fn stop_spectating<Op, Snap>(
 #[cfg(test)]
 mod tests {
     use super::stop_spectating;
-    use crate::identity;
     use crate::spectator;
     use crate::testing;
     use crate::time;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
         let mut state =
             testing::spectator_state(Some("zone"), spectator::state_machine::SpectatePhase::Live);
-        state.me = Some(identity::PeerId::from("me"));
+        state.me = Some(vocabulary::PeerId::from("me"));
         state.buffered_ops.push((testing::meta(1, 1), 2_u8));
         let now = time::UnixTime::from_secs(50);
         let outputs = stop_spectating(&mut state, now);
@@ -51,17 +51,17 @@ mod tests {
             outputs,
             vec![
                 spectator::state_machine::SpectateOutput::PublishLease {
-                    zone: identity::ZoneName::from("zone"),
-                    spectator: identity::PeerId::from("me"),
+                    zone: vocabulary::ZoneName::from("zone"),
+                    spectator: vocabulary::PeerId::from("me"),
                     until: now,
                 },
                 spectator::state_machine::SpectateOutput::Unsubscribe(
-                    identity::Topic::from_replica_sync(
-                        &identity::GameId::from("game"),
-                        &identity::ZoneName::from("zone"),
+                    vocabulary::Topic::from_replica_sync(
+                        &vocabulary::GameId::from("game"),
+                        &vocabulary::ZoneName::from("zone"),
                     )
                 ),
-                spectator::state_machine::SpectateOutput::UnwatchZone(identity::ZoneName::from(
+                spectator::state_machine::SpectateOutput::UnwatchZone(vocabulary::ZoneName::from(
                     "zone"
                 )),
             ]
@@ -90,12 +90,12 @@ mod tests {
             outputs,
             vec![
                 spectator::state_machine::SpectateOutput::Unsubscribe(
-                    identity::Topic::from_replica_sync(
-                        &identity::GameId::from("game"),
-                        &identity::ZoneName::from("zone"),
+                    vocabulary::Topic::from_replica_sync(
+                        &vocabulary::GameId::from("game"),
+                        &vocabulary::ZoneName::from("zone"),
                     )
                 ),
-                spectator::state_machine::SpectateOutput::UnwatchZone(identity::ZoneName::from(
+                spectator::state_machine::SpectateOutput::UnwatchZone(vocabulary::ZoneName::from(
                     "zone"
                 )),
             ]

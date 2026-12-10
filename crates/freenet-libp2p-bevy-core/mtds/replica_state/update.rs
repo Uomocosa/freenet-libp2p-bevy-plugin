@@ -17,10 +17,10 @@ pub fn update<Op>(
 #[cfg(test)]
 mod tests {
     use super::update;
-    use crate::identity;
     use crate::p2p;
     use crate::replica_sync;
     use crate::replica_sync::state_machine::{Input, Phase, ReplicaState, ZoneLiveness};
+    use vocabulary;
 
     #[test]
     fn test_usage() {
@@ -29,9 +29,9 @@ mod tests {
         let outputs = update(
             &mut state,
             Input::Joined {
-                zone: identity::ZoneName::from("r"),
+                zone: vocabulary::ZoneName::from("r"),
                 prefix: p2p::HistoryKeyPrefix::from("prefix"),
-                members: vec![identity::PeerId::from("a")],
+                members: vec![vocabulary::PeerId::from("a")],
                 liveness: ZoneLiveness::default(),
             },
             now,

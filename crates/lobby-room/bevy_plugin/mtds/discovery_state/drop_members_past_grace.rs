@@ -30,23 +30,23 @@ pub fn drop_members_past_grace(state: &mut DiscoveryState, now: time::UnixTime) 
 mod tests {
     use super::drop_members_past_grace;
     use crate::discovery;
-    use crate::identity;
     use crate::time;
     use discovery::state_machine::DiscoveryState;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
-        let mut state = DiscoveryState::new(identity::Peer {
-            id: identity::PeerId::from("me"),
+        let mut state = DiscoveryState::new(vocabulary::Peer {
+            id: vocabulary::PeerId::from("me"),
             addrs: Vec::new(),
         });
         let mut members = discovery::Members::new();
         for peer in ["live", "gone"] {
             members.insert(
-                identity::PeerId::from(peer),
+                vocabulary::PeerId::from(peer),
                 discovery::RoomMember {
-                    peer: identity::Peer {
-                        id: identity::PeerId::from(peer),
+                    peer: vocabulary::Peer {
+                        id: vocabulary::PeerId::from(peer),
                         addrs: Vec::new(),
                     },
                     updated_at: time::UnixTime::EPOCH,
@@ -62,13 +62,13 @@ mod tests {
             members,
             how_entered: discovery::HowRoomWasEntered::Created,
         });
-        state.connected.insert(identity::PeerId::from("live"));
+        state.connected.insert(vocabulary::PeerId::from("live"));
         let _ = drop_members_past_grace(&mut state, time::UnixTime::from_secs(100));
         let left: Vec<_> = state
             .room
             .as_ref()
             .map(|room| room.members.keys().cloned().collect())
             .unwrap_or_default();
-        assert_eq!(left, vec![identity::PeerId::from("live")]);
+        assert_eq!(left, vec![vocabulary::PeerId::from("live")]);
     }
 }

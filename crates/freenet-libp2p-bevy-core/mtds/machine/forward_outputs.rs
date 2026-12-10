@@ -18,9 +18,9 @@ pub fn forward_outputs<Op: Clone>(
 #[cfg(test)]
 mod tests {
     use super::forward_outputs;
-    use crate::identity;
     use crate::spectator;
     use crate::testing;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
@@ -29,7 +29,7 @@ mod tests {
             &mut machine,
             spectator::SpectateSlot::Preview,
             vec![spectator::state_machine::SpectateOutput::WatchZone(
-                identity::ZoneName::from("zone"),
+                vocabulary::ZoneName::from("zone"),
             )],
             false,
         );
@@ -39,7 +39,7 @@ mod tests {
     #[test]
     fn a_second_subscription_to_one_topic_is_dropped_until_the_last_unsubscribe() {
         let mut machine = testing::machine();
-        let topic = identity::Topic::from("game/zone");
+        let topic = vocabulary::Topic::from("game/zone");
         let subscribe =
             || spectator::state_machine::SpectateOutput::<u8, Vec<u8>>::Subscribe(topic.clone());
         let first = forward_outputs(

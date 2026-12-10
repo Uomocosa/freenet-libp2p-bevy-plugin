@@ -115,23 +115,19 @@ mod tests {
                     max: 8,
                     entries: vec![
                         core_discovery::RoomRosterEntry {
-                            id: freenet_libp2p_bevy_core::identity::PeerId::from(
-                                "12D3KooWcarol0Zm9c",
-                            ),
+                            id: vocabulary::PeerId::from("12D3KooWcarol0Zm9c"),
                             name: String::from("carol"),
                             status: core_discovery::MemberRoomStatus::Connecting,
                             is_me: false,
                         },
                         core_discovery::RoomRosterEntry {
-                            id: freenet_libp2p_bevy_core::identity::PeerId::from(
-                                "12D3KooWbob000Kd2a",
-                            ),
+                            id: vocabulary::PeerId::from("12D3KooWbob000Kd2a"),
                             name: String::from("bob"),
                             status: core_discovery::MemberRoomStatus::Connected,
                             is_me: false,
                         },
                         core_discovery::RoomRosterEntry {
-                            id: freenet_libp2p_bevy_core::identity::PeerId::from("me"),
+                            id: vocabulary::PeerId::from("me"),
                             name: String::from("alice"),
                             status: core_discovery::MemberRoomStatus::Connected,
                             is_me: true,

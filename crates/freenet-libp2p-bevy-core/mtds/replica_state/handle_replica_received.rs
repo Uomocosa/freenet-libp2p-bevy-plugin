@@ -1,9 +1,9 @@
-use crate::identity;
 use crate::replica_sync;
+use vocabulary;
 
 pub fn handle_replica_received<Op>(
     state: &mut replica_sync::state_machine::ReplicaState<Op>,
-    zone: &identity::ZoneName,
+    zone: &vocabulary::ZoneName,
     data: Vec<u8>,
 ) -> Vec<replica_sync::state_machine::Output<Op>> {
     tracing::debug!(
@@ -38,14 +38,17 @@ pub fn handle_replica_received<Op>(
 #[cfg(test)]
 mod tests {
     use super::handle_replica_received;
-    use crate::identity;
     use crate::replica_sync::state_machine::ReplicaState;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
         let mut state = ReplicaState::<u8>::default();
-        let outputs =
-            handle_replica_received(&mut state, &identity::ZoneName::from("zone"), vec![1, 2, 3]);
+        let outputs = handle_replica_received(
+            &mut state,
+            &vocabulary::ZoneName::from("zone"),
+            vec![1, 2, 3],
+        );
         assert_eq!(outputs, Vec::new());
     }
 }

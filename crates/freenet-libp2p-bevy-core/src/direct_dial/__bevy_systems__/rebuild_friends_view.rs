@@ -3,9 +3,9 @@ use std::collections::BTreeSet;
 use bevy::prelude::*;
 
 use crate::direct_dial;
-use crate::identity;
 use crate::peers;
 use crate::presence;
+use vocabulary;
 
 pub fn rebuild_friends_view(
     dial: Option<Res<direct_dial::state_machine::DialState>>,
@@ -13,7 +13,7 @@ pub fn rebuild_friends_view(
     connected_peers: Query<&peers::Peer, With<peers::Connected>>,
     mut view: ResMut<direct_dial::FriendsView>,
 ) {
-    let friend_ids: Vec<identity::PeerId> = dial
+    let friend_ids: Vec<vocabulary::PeerId> = dial
         .map(|dial| {
             dial.entries
                 .iter()
@@ -22,7 +22,7 @@ pub fn rebuild_friends_view(
                 .collect()
         })
         .unwrap_or_default();
-    let connected: BTreeSet<identity::PeerId> = connected_peers
+    let connected: BTreeSet<vocabulary::PeerId> = connected_peers
         .iter()
         .map(|peer| (**peer).clone())
         .collect();

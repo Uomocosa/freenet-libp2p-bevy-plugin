@@ -1,12 +1,12 @@
 use libp2p::gossipsub;
 
 use crate::swarm;
-use freenet_libp2p_bevy_core::identity;
 use freenet_libp2p_bevy_core::p2p;
+use vocabulary;
 
 pub fn publish_gossip<Payload: p2p::traits::Message>(
     state: &mut swarm::LoopState<Payload>,
-    topic: &identity::Topic,
+    topic: &vocabulary::Topic,
     data: Vec<u8>,
 ) {
     let topic = gossipsub::IdentTopic::new(topic.as_str());
@@ -44,14 +44,18 @@ pub fn publish_gossip<Payload: p2p::traits::Message>(
 mod tests {
     use super::publish_gossip;
     use crate::testing;
-    use freenet_libp2p_bevy_core::identity;
     use freenet_libp2p_bevy_core::p2p;
+    use vocabulary;
 
     #[tokio::test]
     async fn test_usage() {
         let (mut state, mut rx) = testing::loop_state::<u32>().expect("swarm loop state");
         let result = {
-            publish_gossip(&mut state, &identity::Topic::from("global/topic"), vec![1]);
+            publish_gossip(
+                &mut state,
+                &vocabulary::Topic::from("global/topic"),
+                vec![1],
+            );
             rx.try_recv()
         };
         assert!(matches!(

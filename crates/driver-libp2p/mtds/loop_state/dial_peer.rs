@@ -1,12 +1,12 @@
 use crate::swarm;
-use freenet_libp2p_bevy_core::identity;
 use freenet_libp2p_bevy_core::p2p;
 use libp2p::swarm::dial_opts::{DialOpts, PeerCondition};
+use vocabulary;
 
 pub fn dial_peer<Payload: p2p::traits::Message>(
     state: &mut swarm::LoopState<Payload>,
-    peer_id: &identity::PeerId,
-    addrs: &[identity::PeerAddr],
+    peer_id: &vocabulary::PeerId,
+    addrs: &[vocabulary::PeerAddr],
     condition: PeerCondition,
 ) {
     let multiaddrs: Vec<libp2p::Multiaddr> = addrs.iter().filter_map(|a| a.parse().ok()).collect();
@@ -41,14 +41,14 @@ mod tests {
     use libp2p::swarm::dial_opts::PeerCondition;
 
     use crate::testing;
-    use freenet_libp2p_bevy_core::identity;
     use freenet_libp2p_bevy_core::p2p;
+    use vocabulary;
 
     #[tokio::test]
     async fn test_usage() {
         let (mut state, mut rx) = testing::loop_state::<u32>().expect("swarm loop state");
-        let peer = identity::PeerId(libp2p::PeerId::random().to_string());
-        let addrs = vec![identity::PeerAddr::from("/ip4/127.0.0.1/tcp/9")];
+        let peer = vocabulary::PeerId(libp2p::PeerId::random().to_string());
+        let addrs = vec![vocabulary::PeerAddr::from("/ip4/127.0.0.1/tcp/9")];
         let gentle = PeerCondition::DisconnectedAndNotDialing;
         dial_peer(&mut state, &peer, &addrs, gentle);
         assert!(rx.try_recv().is_err());

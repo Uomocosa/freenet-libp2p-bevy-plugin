@@ -1,9 +1,9 @@
 use bevy::prelude::MessageWriter;
 
-use crate::identity;
 use crate::p2p;
 use crate::replica_sync;
 use crate::spectator;
+use vocabulary;
 
 pub fn carry_out_network_output<S: replica_sync::traits::ReplicatedState>(
     machine: &spectator::Machine<S::Op>,
@@ -50,7 +50,7 @@ pub fn carry_out_network_output<S: replica_sync::traits::ReplicatedState>(
             };
             if let Ok(data) = bincode::serialize(message) {
                 network.write(NetCommand::Publish {
-                    topic: identity::Topic::from_replica_sync(game, zone),
+                    topic: vocabulary::Topic::from_replica_sync(game, zone),
                     data,
                 });
             }
@@ -67,7 +67,7 @@ pub fn carry_out_network_output<S: replica_sync::traits::ReplicatedState>(
             };
             if let Ok(data) = bincode::serialize(&message) {
                 network.write(NetCommand::Publish {
-                    topic: identity::Topic::from_replica_sync(game, zone),
+                    topic: vocabulary::Topic::from_replica_sync(game, zone),
                     data,
                 });
             }
@@ -83,18 +83,18 @@ mod tests {
     use bevy::ecs::system::RunSystemOnce;
     use bevy::prelude::*;
 
-    use crate::identity;
     use crate::p2p;
     use crate::spectator;
     use crate::testing;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
         let mut app = testing::TestApp::new();
         app.add_message::<p2p::NetCommand>();
         app.insert_resource(testing::machine());
-        app.insert_resource(spectator::SpectatorGame(identity::GameId::from("game")));
-        let zone = identity::ZoneName::from("zone");
+        app.insert_resource(spectator::SpectatorGame(vocabulary::GameId::from("game")));
+        let zone = vocabulary::ZoneName::from("zone");
         app.world_mut()
             .run_system_once_with(
                 |input: In<spectator::state_machine::SpectateOutput<u8, Vec<u8>>>,
@@ -123,7 +123,7 @@ mod tests {
         let mut app = testing::TestApp::new();
         app.add_message::<p2p::NetCommand>();
         app.insert_resource(testing::machine());
-        app.insert_resource(spectator::SpectatorGame(identity::GameId::from("game")));
+        app.insert_resource(spectator::SpectatorGame(vocabulary::GameId::from("game")));
         app.world_mut()
             .run_system_once_with(
                 |input: In<spectator::state_machine::SpectateOutput<u8, Vec<u8>>>,

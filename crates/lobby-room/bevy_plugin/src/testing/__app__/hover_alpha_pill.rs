@@ -4,9 +4,9 @@ use bevy::picking::hover::Hovered;
 use bevy::prelude::{ChildOf, Entity, World};
 
 use crate::discovery;
-use crate::identity;
 use crate::testing;
 use crate::ui;
+use vocabulary;
 
 pub fn hover_alpha_pill(world: &mut World) {
     testing::show_room_preview(world, "alpha");
@@ -28,8 +28,8 @@ pub fn hover_alpha_pill(world: &mut World) {
     world.insert_resource(discovery::RoomFriendNames(BTreeMap::from([(
         discovery::RoomName::from("alpha"),
         vec![
-            identity::Username::from("alice"),
-            identity::Username::from("bob"),
+            vocabulary::Username::from("alice"),
+            vocabulary::Username::from("bob"),
         ],
     )])));
 }

@@ -1,11 +1,11 @@
-use crate::identity;
 use crate::replica_sync;
 use crate::spectator;
 use crate::time;
+use vocabulary;
 
 pub fn route_slice_received<Op: Clone>(
     machine: &mut spectator::Machine<Op>,
-    zone: &identity::ZoneName,
+    zone: &vocabulary::ZoneName,
     index: replica_sync::ReplicaSliceIndex,
     snapshot: Vec<u8>,
     now: time::UnixTime,
@@ -24,18 +24,18 @@ pub fn route_slice_received<Op: Clone>(
 #[cfg(test)]
 mod tests {
     use super::route_slice_received;
-    use crate::identity;
     use crate::replica_sync;
     use crate::spectator;
     use crate::time;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
-        let mut machine = spectator::Machine::<u8>::new(identity::GameId::from("game"));
+        let mut machine = spectator::Machine::<u8>::new(vocabulary::GameId::from("game"));
         assert_eq!(
             route_slice_received(
                 &mut machine,
-                &identity::ZoneName::from("zone"),
+                &vocabulary::ZoneName::from("zone"),
                 replica_sync::ReplicaSliceIndex(0),
                 Vec::new(),
                 time::UnixTime::EPOCH,

@@ -23,7 +23,7 @@ mod tests {
     use crate::ui;
     use bevy::prelude::*;
     use core_discovery::{MemberRoomStatus, RoomRosterEntry};
-    use freenet_libp2p_bevy_core::identity;
+    use vocabulary;
 
     #[test]
     fn prune_member_icons_ui_png_preview() {
@@ -53,7 +53,7 @@ mod tests {
                     ]
                     .into_iter()
                     .map(|(id, name, status, is_me)| RoomRosterEntry {
-                        id: identity::PeerId::from(id),
+                        id: vocabulary::PeerId::from(id),
                         name: String::from(name),
                         status,
                         is_me,
@@ -92,7 +92,7 @@ mod tests {
                                 bevy::render::render_resource::TextureFormat::Rgba8UnormSrgb,
                                 bevy::asset::RenderAssetUsages::default(),
                             ));
-                            icons.insert(identity::PeerId::from(peer), handle);
+                            icons.insert(vocabulary::PeerId::from(peer), handle);
                         }
                     },
                 );

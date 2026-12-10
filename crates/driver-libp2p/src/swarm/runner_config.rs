@@ -6,14 +6,14 @@ use crate::plugin;
 use crate::swarm;
 #[cfg(feature = "testing")]
 use crate::testing;
-use freenet_libp2p_bevy_core::identity;
 use freenet_libp2p_bevy_core::p2p;
+use vocabulary;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RunnerConfig {
     pub mode: plugin::TransportMode,
     pub mdns: plugin::MdnsMode,
-    pub game: identity::GameId,
+    pub game: vocabulary::GameId,
     pub gossipsub: plugin::GossipsubConfig,
     pub ready_debounce: Duration,
 }
@@ -56,7 +56,7 @@ impl RunnerConfig {
 #[cfg(test)]
 mod tests {
     use super::RunnerConfig;
-    use freenet_libp2p_bevy_core::identity;
+    use vocabulary;
 
     use crate::plugin;
 
@@ -65,7 +65,7 @@ mod tests {
         let config = RunnerConfig {
             mode: plugin::TransportMode::Both,
             mdns: plugin::MdnsMode::Disabled,
-            game: identity::GameId::from("test"),
+            game: vocabulary::GameId::from("test"),
             gossipsub: plugin::GossipsubConfig::default(),
             ready_debounce: std::time::Duration::from_millis(250),
         };

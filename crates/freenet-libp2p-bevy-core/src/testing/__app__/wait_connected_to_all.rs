@@ -1,17 +1,17 @@
 use std::time::Duration;
 
-use crate::identity;
 use crate::p2p;
 use crate::testing;
+use vocabulary;
 
 pub async fn wait_connected_to_all<Payload: p2p::traits::Message>(
     node: &mut testing::Node<Payload>,
-    peers: &[identity::PeerId],
+    peers: &[vocabulary::PeerId],
 ) -> bool {
     let Some(deadline) = std::time::Instant::now().checked_add(Duration::from_secs(10)) else {
         return false;
     };
-    let mut seen: Vec<identity::PeerId> = Vec::new();
+    let mut seen: Vec<vocabulary::PeerId> = Vec::new();
     while seen.len() < peers.len() {
         let remaining = deadline.saturating_duration_since(std::time::Instant::now());
         let event = testing::wait_for_message(&mut node.events, remaining, |event| {
@@ -33,9 +33,9 @@ pub async fn wait_connected_to_all<Payload: p2p::traits::Message>(
 
 #[cfg(test)]
 mod tests {
-    use crate::identity;
     use crate::p2p;
     use crate::testing;
+    use vocabulary;
 
     use super::wait_connected_to_all;
 
@@ -51,10 +51,10 @@ mod tests {
         };
         event_tx
             .send(p2p::Event::Net(p2p::NetEvent::PeerConnected(
-                identity::PeerId::from("a"),
+                vocabulary::PeerId::from("a"),
             )))
             .expect("send");
-        assert!(wait_connected_to_all(&mut node, &[identity::PeerId::from("a")]).await);
+        assert!(wait_connected_to_all(&mut node, &[vocabulary::PeerId::from("a")]).await);
         node.handle.abort();
     }
 }

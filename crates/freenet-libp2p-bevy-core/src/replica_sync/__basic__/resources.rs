@@ -1,10 +1,10 @@
 use bevy::prelude::{Resource, Timer};
 use derive_more::{Deref, DerefMut};
 
-use crate::identity;
+use vocabulary;
 
 #[derive(Resource, Deref)]
-pub struct SyncGame(pub identity::GameId);
+pub struct SyncGame(pub vocabulary::GameId);
 
 #[derive(Resource, Deref, DerefMut)]
 pub struct AntiEntropyTimer(pub Timer);

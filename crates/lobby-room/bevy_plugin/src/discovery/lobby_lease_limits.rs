@@ -3,8 +3,8 @@ use std::time::Duration;
 use atomic_delegate_macros::atomic_delegates;
 
 use crate::discovery;
-use crate::identity;
 use crate::time;
+use vocabulary;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct LobbyLeaseLimits {
@@ -18,7 +18,7 @@ impl LobbyLeaseLimits {
         &self,
         lobby: &mut discovery::Lobby,
         observed: &std::collections::BTreeMap<
-            (discovery::RoomName, identity::PeerId),
+            (discovery::RoomName, vocabulary::PeerId),
             discovery::state_machine::ObservedLobbyHeartbeat,
         >,
         now: time::UnixTime,

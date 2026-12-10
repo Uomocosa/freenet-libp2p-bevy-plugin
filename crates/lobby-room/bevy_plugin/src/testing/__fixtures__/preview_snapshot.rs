@@ -1,7 +1,7 @@
 use crate::discovery;
 use crate::freenet;
-use crate::identity;
 use crate::testing;
+use vocabulary;
 
 #[must_use]
 pub fn preview_snapshot() -> discovery::state_machine::DiscoveryState {
@@ -53,7 +53,7 @@ pub fn preview_snapshot() -> discovery::state_machine::DiscoveryState {
             ),
         ),
     ]);
-    testing::DiscoveryStateBuilder::new(identity::PeerId::from("me"))
+    testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from("me"))
         .with_freenet_peers(peers)
         .lobby_fetched()
         .with_lobby(lobby)

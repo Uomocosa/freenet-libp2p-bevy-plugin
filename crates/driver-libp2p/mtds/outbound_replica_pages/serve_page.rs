@@ -1,10 +1,10 @@
 use crate::swarm;
-use freenet_libp2p_bevy_core::identity;
+use vocabulary;
 
 pub fn serve_page(
     pages: &mut swarm::swarm_loop::OutboundReplicaPages,
-    from: &identity::PeerId,
-    zone: &identity::ZoneName,
+    from: &vocabulary::PeerId,
+    zone: &vocabulary::ZoneName,
     page: u32,
 ) -> swarm::ReplicaWireResponse {
     let missing = || swarm::ReplicaWireResponse::Missing { zone: zone.clone() };
@@ -31,8 +31,8 @@ pub fn serve_page(
 
 #[cfg(test)]
 mod tests {
-    use freenet_libp2p_bevy_core::identity;
     use freenet_libp2p_bevy_core::p2p;
+    use vocabulary;
 
     use super::serve_page;
     use crate::swarm;
@@ -40,8 +40,8 @@ mod tests {
     #[test]
     fn test_usage() {
         let mut pages = swarm::swarm_loop::OutboundReplicaPages::default();
-        let from = identity::PeerId::from("peer");
-        let zone = identity::ZoneName::from("zone");
+        let from = vocabulary::PeerId::from("peer");
+        let zone = vocabulary::ZoneName::from("zone");
         pages.remember(p2p::ReplyId(1), from.clone(), zone.clone());
         pages.cache(p2p::ReplyId(1), &zone, &vec![3; 120 * 1024]);
         assert!(matches!(

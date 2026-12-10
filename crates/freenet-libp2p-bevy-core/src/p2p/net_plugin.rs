@@ -2,18 +2,18 @@ use std::marker::PhantomData;
 
 use bevy::prelude::*;
 
-use crate::identity;
 use crate::p2p;
 use crate::peers;
+use vocabulary;
 
 pub struct NetPlugin<Payload: p2p::traits::Message> {
-    pub game: identity::GameId,
+    pub game: vocabulary::GameId,
     pub marker: PhantomData<Payload>,
 }
 
 impl<Payload: p2p::traits::Message> NetPlugin<Payload> {
     #[must_use]
-    pub const fn new(game: identity::GameId) -> Self {
+    pub const fn new(game: vocabulary::GameId) -> Self {
         Self {
             game,
             marker: PhantomData,
@@ -52,14 +52,14 @@ mod tests {
     use bevy::prelude::*;
 
     use super::NetPlugin;
-    use crate::identity;
     use crate::p2p;
     use crate::testing;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
         let mut app = testing::TestApp::new().with_plugin(NetPlugin::<testing::DummyMessage>::new(
-            identity::GameId::from("test"),
+            vocabulary::GameId::from("test"),
         ));
         app.update();
         assert!(
@@ -99,7 +99,7 @@ mod tests {
             testing::CaptureDriver(started.clone()),
         )));
         app.add_plugins(NetPlugin::<testing::DummyMessage>::new(
-            identity::GameId::from("test"),
+            vocabulary::GameId::from("test"),
         ));
         app.update();
         assert!(started.load(std::sync::atomic::Ordering::SeqCst));

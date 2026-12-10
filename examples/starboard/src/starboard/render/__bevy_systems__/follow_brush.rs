@@ -75,16 +75,16 @@ mod tests {
     use bevy::prelude::*;
     use bevy::window::PrimaryWindow;
     use discovery::state_machine::DiscoveryState;
-    use freenet_libp2p_bevy_plugin::identity;
     use freenet_libp2p_bevy_plugin::lobby_room::discovery;
     use freenet_libp2p_bevy_plugin::time;
+    use freenet_libp2p_bevy_plugin::vocabulary;
 
     use super::follow_brush;
     use crate::starboard;
 
     fn ready_status() -> DiscoveryState {
         freenet_libp2p_bevy_plugin::lobby_room::testing::DiscoveryStateBuilder::new(
-            identity::PeerId::from("me"),
+            vocabulary::PeerId::from("me"),
         )
         .in_room(discovery::JoinedRoom {
             name: discovery::RoomName::from("alpha"),
@@ -212,8 +212,8 @@ mod tests {
     #[test]
     fn test_usage_1() {
         let mut app = app_with_outline();
-        app.insert_resource(DiscoveryState::new(identity::Peer {
-            id: identity::PeerId::from("me"),
+        app.insert_resource(DiscoveryState::new(vocabulary::Peer {
+            id: vocabulary::PeerId::from("me"),
             addrs: Vec::new(),
         }));
         let changed = starboard::input::OwnBrush {

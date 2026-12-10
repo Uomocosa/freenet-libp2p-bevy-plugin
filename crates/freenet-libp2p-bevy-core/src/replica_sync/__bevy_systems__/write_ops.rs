@@ -1,16 +1,16 @@
 use bevy::prelude::*;
 
-use crate::identity;
 use crate::p2p;
 use crate::peers;
 use crate::replica_sync;
+use vocabulary;
 
 pub fn write_ops<Replica: replica_sync::traits::ReplicatedState>(
     mut writer: ResMut<replica_sync::PendingOps<Replica>>,
     mut clock: ResMut<replica_sync::LamportClock>,
     local_peer: Res<p2p::LocalPeer>,
     me_zones: Query<&peers::InZone, With<peers::Me>>,
-    zone_names: Query<&identity::ZoneName>,
+    zone_names: Query<&vocabulary::ZoneName>,
     game: Res<replica_sync::SyncGame>,
     mut zone: ResMut<Replica>,
     mut commands: MessageWriter<p2p::NetCommand>,
@@ -31,7 +31,7 @@ pub fn write_ops<Replica: replica_sync::traits::ReplicatedState>(
         return;
     };
     let author = me.id.peer_author();
-    let topic = identity::Topic::from_replica_sync(game, &zone_name);
+    let topic = vocabulary::Topic::from_replica_sync(game, &zone_name);
     for op in ops {
         let meta = replica_sync::OpMeta {
             lamport: clock.tick(),

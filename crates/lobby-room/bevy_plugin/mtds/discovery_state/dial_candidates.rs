@@ -1,8 +1,8 @@
 use crate::discovery;
-use crate::identity;
 use crate::p2p;
 use crate::time;
 use discovery::state_machine::{DiscoveryState, Output};
+use vocabulary;
 
 #[must_use]
 pub fn dial_candidates(state: &mut DiscoveryState, now: time::UnixTime) -> Vec<Output> {
@@ -10,7 +10,7 @@ pub fn dial_candidates(state: &mut DiscoveryState, now: time::UnixTime) -> Vec<O
         return Vec::new();
     }
     let redial_interval = discovery::state_machine::REDIAL_INTERVAL;
-    let due: Vec<identity::Peer> = state
+    let due: Vec<vocabulary::Peer> = state
         .candidates
         .iter()
         .filter(|(peer, _)| !state.connected.contains(*peer))
@@ -20,7 +20,7 @@ pub fn dial_candidates(state: &mut DiscoveryState, now: time::UnixTime) -> Vec<O
                 .get(*peer)
                 .is_none_or(|redial| redial.is_due(now))
         })
-        .map(|(peer, candidate)| identity::Peer {
+        .map(|(peer, candidate)| vocabulary::Peer {
             id: peer.clone(),
             addrs: candidate.addrs.clone(),
         })
@@ -46,15 +46,15 @@ pub fn dial_candidates(state: &mut DiscoveryState, now: time::UnixTime) -> Vec<O
 mod tests {
     use super::dial_candidates;
     use crate::discovery;
-    use crate::identity;
     use crate::p2p;
     use crate::time;
     use discovery::state_machine::{DiscoveryState, Output};
+    use vocabulary;
 
     #[test]
     fn test_usage() {
-        let mut state = DiscoveryState::new(identity::Peer {
-            id: identity::PeerId::from("me"),
+        let mut state = DiscoveryState::new(vocabulary::Peer {
+            id: vocabulary::PeerId::from("me"),
             addrs: Vec::new(),
         });
         state.room = Some(discovery::JoinedRoom {
@@ -65,17 +65,17 @@ mod tests {
             how_entered: discovery::HowRoomWasEntered::Created,
         });
         let peers = vec![
-            identity::Peer {
-                id: identity::PeerId::from("a"),
-                addrs: vec![identity::PeerAddr::from("/ip4/1")],
+            vocabulary::Peer {
+                id: vocabulary::PeerId::from("a"),
+                addrs: vec![vocabulary::PeerAddr::from("/ip4/1")],
             },
-            identity::Peer {
-                id: identity::PeerId::from("b"),
-                addrs: vec![identity::PeerAddr::from("/ip4/2")],
+            vocabulary::Peer {
+                id: vocabulary::PeerId::from("b"),
+                addrs: vec![vocabulary::PeerAddr::from("/ip4/2")],
             },
         ];
         state.add_candidates(peers, time::UnixTime::from_secs(1));
-        state.connected.insert(identity::PeerId::from("b"));
+        state.connected.insert(vocabulary::PeerId::from("b"));
         let mut outputs = dial_candidates(&mut state, time::UnixTime::from_secs(10));
         outputs.extend(dial_candidates(&mut state, time::UnixTime::from_secs(10)));
         assert!(matches!(

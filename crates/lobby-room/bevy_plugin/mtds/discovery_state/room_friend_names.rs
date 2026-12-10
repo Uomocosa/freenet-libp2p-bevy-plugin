@@ -1,13 +1,13 @@
 use std::collections::BTreeMap;
 
 use crate::discovery;
-use crate::identity;
 use discovery::state_machine::DiscoveryState;
+use vocabulary;
 
 pub fn room_friend_names(
     state: &DiscoveryState,
-    friend_ids: &[identity::PeerId],
-) -> BTreeMap<discovery::RoomName, Vec<identity::Username>> {
+    friend_ids: &[vocabulary::PeerId],
+) -> BTreeMap<discovery::RoomName, Vec<vocabulary::Username>> {
     state
         .lobby
         .keys()
@@ -28,21 +28,21 @@ mod tests {
 
     use super::room_friend_names;
     use crate::discovery;
-    use crate::identity;
     use crate::testing;
+    use vocabulary;
 
     const LONG_ID: &str = "12D3KooWG6RuxbaapnwtPga2GDrawEZ9wWUsHGYt78dZ6Lrj99RC";
 
     #[test]
     fn test_usage() {
-        let state = testing::DiscoveryStateBuilder::new(identity::PeerId::from("me")).build();
+        let state = testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from("me")).build();
         let names = room_friend_names(&state, &[]);
         assert_eq!(names, BTreeMap::new());
     }
 
     #[test]
     fn names_of_friend_occupants_are_listed() {
-        let state = testing::DiscoveryStateBuilder::new(identity::PeerId::from("me"))
+        let state = testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from("me"))
             .with_lobby(testing::lobby_with(vec![(
                 "alpha",
                 testing::room(
@@ -56,16 +56,16 @@ mod tests {
                 ),
             )]))
             .build();
-        let names = room_friend_names(&state, &[identity::PeerId::from("alice")]);
+        let names = room_friend_names(&state, &[vocabulary::PeerId::from("alice")]);
         assert_eq!(
             testing::friend_names_in_room(&names, "alpha"),
-            &[identity::Username::from("Alice")]
+            &[vocabulary::Username::from("Alice")]
         );
     }
 
     #[test]
     fn a_friend_history_holder_is_not_listed() {
-        let state = testing::DiscoveryStateBuilder::new(identity::PeerId::from("me"))
+        let state = testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from("me"))
             .with_lobby(testing::lobby_with(vec![(
                 "gamma",
                 testing::room(
@@ -79,13 +79,13 @@ mod tests {
                 ),
             )]))
             .build();
-        let names = room_friend_names(&state, &[identity::PeerId::from("alice")]);
+        let names = room_friend_names(&state, &[vocabulary::PeerId::from("alice")]);
         assert_eq!(testing::friend_names_in_room(&names, "gamma"), []);
     }
 
     #[test]
     fn a_member_without_a_display_name_falls_back_to_the_short_peer_id() {
-        let state = testing::DiscoveryStateBuilder::new(identity::PeerId::from("me"))
+        let state = testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from("me"))
             .with_lobby(testing::lobby_with(vec![(
                 "alpha",
                 testing::room(
@@ -95,16 +95,16 @@ mod tests {
                 ),
             )]))
             .build();
-        let names = room_friend_names(&state, &[identity::PeerId::from(LONG_ID)]);
+        let names = room_friend_names(&state, &[vocabulary::PeerId::from(LONG_ID)]);
         assert_eq!(
             testing::friend_names_in_room(&names, "alpha"),
-            &[identity::Username::from("12D3Koo...99RC")]
+            &[vocabulary::Username::from("12D3Koo...99RC")]
         );
     }
 
     #[test]
     fn an_empty_display_name_falls_back_to_the_short_peer_id() {
-        let state = testing::DiscoveryStateBuilder::new(identity::PeerId::from("me"))
+        let state = testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from("me"))
             .with_lobby(testing::lobby_with(vec![(
                 "alpha",
                 testing::room(
@@ -118,16 +118,16 @@ mod tests {
                 ),
             )]))
             .build();
-        let names = room_friend_names(&state, &[identity::PeerId::from("carol")]);
+        let names = room_friend_names(&state, &[vocabulary::PeerId::from("carol")]);
         assert_eq!(
             testing::friend_names_in_room(&names, "alpha"),
-            &[identity::Username::from("carol")]
+            &[vocabulary::Username::from("carol")]
         );
     }
 
     #[test]
     fn names_are_sorted() {
-        let state = testing::DiscoveryStateBuilder::new(identity::PeerId::from("me"))
+        let state = testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from("me"))
             .with_lobby(testing::lobby_with(vec![(
                 "alpha",
                 testing::room(
@@ -142,17 +142,17 @@ mod tests {
             )]))
             .build();
         let friends = [
-            identity::PeerId::from("bob"),
-            identity::PeerId::from("zoe"),
-            identity::PeerId::from("alice"),
+            vocabulary::PeerId::from("bob"),
+            vocabulary::PeerId::from("zoe"),
+            vocabulary::PeerId::from("alice"),
         ];
         let names = room_friend_names(&state, &friends);
         assert_eq!(
             testing::friend_names_in_room(&names, "alpha"),
             &[
-                identity::Username::from("Alice"),
-                identity::Username::from("Zoe"),
-                identity::Username::from("bob"),
+                vocabulary::Username::from("Alice"),
+                vocabulary::Username::from("Zoe"),
+                vocabulary::Username::from("bob"),
             ]
         );
     }

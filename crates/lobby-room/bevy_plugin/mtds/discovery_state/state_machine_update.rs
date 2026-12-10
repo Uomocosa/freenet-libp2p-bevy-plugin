@@ -33,13 +33,13 @@ mod tests {
     use super::state_machine_update;
     use crate::discovery;
     use crate::freenet;
-    use crate::identity;
     use crate::time;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
-        let me = identity::Peer {
-            id: identity::PeerId::from("me"),
+        let me = vocabulary::Peer {
+            id: vocabulary::PeerId::from("me"),
             addrs: Vec::new(),
         };
         let mut state = discovery::state_machine::DiscoveryState::new(me);

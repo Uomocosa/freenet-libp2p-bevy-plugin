@@ -1,9 +1,9 @@
-use crate::identity;
 use crate::replica_sync;
+use vocabulary;
 
 pub fn handle_remote_slice_content_hashes<Op>(
     state: &replica_sync::state_machine::ReplicaState<Op>,
-    from: &identity::PeerId,
+    from: &vocabulary::PeerId,
     local: &replica_sync::ReplicaSliceContentHashes,
     remote: &replica_sync::ReplicaSliceContentHashes,
 ) -> Vec<replica_sync::state_machine::Output<Op>> {
@@ -67,9 +67,9 @@ pub fn handle_remote_slice_content_hashes<Op>(
 #[cfg(test)]
 mod tests {
     use super::handle_remote_slice_content_hashes;
-    use crate::identity;
     use crate::replica_sync;
     use crate::replica_sync::state_machine::ReplicaState;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
@@ -77,7 +77,7 @@ mod tests {
         let local = replica_sync::ReplicaSliceContentHashes::default();
         let outputs = handle_remote_slice_content_hashes(
             &state,
-            &identity::PeerId::from("peer"),
+            &vocabulary::PeerId::from("peer"),
             &local,
             &local,
         );

@@ -1,14 +1,14 @@
 use async_trait::async_trait;
 
 use crate::testing;
-use freenet_libp2p_bevy_core::identity;
+use vocabulary;
 
 #[async_trait]
 pub trait CheckpointBoard: Send + Sync {
     async fn mark_completed(&self, checkpoint: &testing::ScriptCheckpoint) -> Result<(), String>;
     async fn has_completed(&self, checkpoint: &testing::ScriptCheckpoint) -> Result<bool, String>;
-    async fn publish_peer(&self, name: &str, peer: &identity::Peer) -> Result<(), String>;
-    async fn find_peer(&self, name: &str) -> Result<Option<identity::Peer>, String>;
+    async fn publish_peer(&self, name: &str, peer: &vocabulary::Peer) -> Result<(), String>;
+    async fn find_peer(&self, name: &str) -> Result<Option<vocabulary::Peer>, String>;
 }
 
 #[cfg(test)]

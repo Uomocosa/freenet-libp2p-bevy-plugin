@@ -59,13 +59,13 @@ pub fn oldest_held_rooms_to_evict_until_history_limits_hold(
 mod tests {
     use super::oldest_held_rooms_to_evict_until_history_limits_hold;
     use crate::discovery;
-    use crate::identity;
     use crate::p2p;
     use crate::testing;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
-        let mut state = testing::DiscoveryStateBuilder::new(identity::PeerId::from("me"))
+        let mut state = testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from("me"))
             .with_held_rooms(testing::held_rooms_by_room(&[("a", 1)]))
             .build();
         state.history_size_limits.per_process_bytes = p2p::HistoryByteCount(5);
@@ -79,7 +79,7 @@ mod tests {
 
     #[test]
     fn held_room_left_first_is_evicted_first() {
-        let mut state = testing::DiscoveryStateBuilder::new(identity::PeerId::from("me"))
+        let mut state = testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from("me"))
             .with_held_rooms(testing::held_rooms_by_room(&[
                 ("new", 30),
                 ("old", 10),
@@ -103,7 +103,7 @@ mod tests {
 
     #[test]
     fn leaving_a_third_room_evicts_the_one_left_first_when_two_are_allowed() {
-        let mut state = testing::DiscoveryStateBuilder::new(identity::PeerId::from("me"))
+        let mut state = testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from("me"))
             .with_held_rooms(testing::held_rooms_by_room(&[
                 ("c", 30),
                 ("a", 10),
@@ -121,7 +121,7 @@ mod tests {
 
     #[test]
     fn rejoined_room_is_not_counted_twice() {
-        let mut state = testing::DiscoveryStateBuilder::new(identity::PeerId::from("me"))
+        let mut state = testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from("me"))
             .with_held_rooms(testing::held_rooms_by_room(&[("a", 10), ("b", 20)]))
             .build();
         state.history_size_limits.max_held_rooms = 2;
@@ -135,7 +135,7 @@ mod tests {
 
     #[test]
     fn nothing_is_evicted_under_the_limit() {
-        let mut state = testing::DiscoveryStateBuilder::new(identity::PeerId::from("me"))
+        let mut state = testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from("me"))
             .with_held_rooms(testing::held_rooms_by_room(&[("a", 1)]))
             .build();
         state.history_size_limits.per_process_bytes = p2p::HistoryByteCount(15);
@@ -149,7 +149,7 @@ mod tests {
 
     #[test]
     fn current_room_alone_over_the_limit_evicts_every_held_room_but_itself() {
-        let mut state = testing::DiscoveryStateBuilder::new(identity::PeerId::from("me"))
+        let mut state = testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from("me"))
             .with_held_rooms(testing::held_rooms_by_room(&[("a", 1), ("b", 2)]))
             .build();
         state.history_size_limits.per_process_bytes = p2p::HistoryByteCount(10);

@@ -1,11 +1,11 @@
 use crate::discovery;
-use crate::identity;
 use discovery::state_machine::DiscoveryState;
+use vocabulary;
 
 pub fn room_friends(
     state: &DiscoveryState,
     room: &discovery::RoomName,
-    friend_ids: &[identity::PeerId],
+    friend_ids: &[vocabulary::PeerId],
 ) -> Vec<discovery::RoomFriend> {
     let Some(record) = state.lobby.get(room) else {
         return Vec::new();
@@ -22,7 +22,7 @@ pub fn room_friends(
                         .clone()
                         .filter(|name| !name.is_empty())
                         .unwrap_or_else(|| {
-                            identity::Username::from(identity::ShortPeerId::from(id).as_str())
+                            vocabulary::Username::from(vocabulary::ShortPeerId::from(id).as_str())
                         }),
                 }
             })
@@ -36,21 +36,21 @@ pub fn room_friends(
 mod tests {
     use super::room_friends;
     use crate::discovery;
-    use crate::identity;
     use crate::testing;
+    use vocabulary;
 
     const LONG_ID: &str = "12D3KooWG6RuxbaapnwtPga2GDrawEZ9wWUsHGYt78dZ6Lrj99RC";
 
     #[test]
     fn test_usage() {
-        let state = testing::DiscoveryStateBuilder::new(identity::PeerId::from("me")).build();
+        let state = testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from("me")).build();
         let friends = room_friends(&state, &discovery::RoomName::from("alpha"), &[]);
         assert_eq!(friends, Vec::new());
     }
 
     #[test]
     fn friend_occupants_carry_their_peer_and_name() {
-        let state = testing::DiscoveryStateBuilder::new(identity::PeerId::from("me"))
+        let state = testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from("me"))
             .with_lobby(testing::lobby_with(vec![(
                 "alpha",
                 testing::room(
@@ -67,14 +67,14 @@ mod tests {
         let friends = room_friends(
             &state,
             &discovery::RoomName::from("alpha"),
-            &[identity::PeerId::from("alice")],
+            &[vocabulary::PeerId::from("alice")],
         );
         assert_eq!(friends, vec![testing::room_friend("alice", "Alice")]);
     }
 
     #[test]
     fn a_friend_history_holder_is_not_listed() {
-        let state = testing::DiscoveryStateBuilder::new(identity::PeerId::from("me"))
+        let state = testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from("me"))
             .with_lobby(testing::lobby_with(vec![(
                 "gamma",
                 testing::room(
@@ -91,14 +91,14 @@ mod tests {
         let friends = room_friends(
             &state,
             &discovery::RoomName::from("gamma"),
-            &[identity::PeerId::from("alice")],
+            &[vocabulary::PeerId::from("alice")],
         );
         assert_eq!(friends, Vec::new());
     }
 
     #[test]
     fn a_member_without_a_display_name_falls_back_to_the_short_peer_id() {
-        let state = testing::DiscoveryStateBuilder::new(identity::PeerId::from("me"))
+        let state = testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from("me"))
             .with_lobby(testing::lobby_with(vec![(
                 "alpha",
                 testing::room(
@@ -111,7 +111,7 @@ mod tests {
         let friends = room_friends(
             &state,
             &discovery::RoomName::from("alpha"),
-            &[identity::PeerId::from(LONG_ID)],
+            &[vocabulary::PeerId::from(LONG_ID)],
         );
         assert_eq!(
             friends,
@@ -121,7 +121,7 @@ mod tests {
 
     #[test]
     fn an_empty_display_name_falls_back_to_the_short_peer_id() {
-        let state = testing::DiscoveryStateBuilder::new(identity::PeerId::from("me"))
+        let state = testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from("me"))
             .with_lobby(testing::lobby_with(vec![(
                 "alpha",
                 testing::room(
@@ -138,14 +138,14 @@ mod tests {
         let friends = room_friends(
             &state,
             &discovery::RoomName::from("alpha"),
-            &[identity::PeerId::from("carol")],
+            &[vocabulary::PeerId::from("carol")],
         );
         assert_eq!(friends, vec![testing::room_friend("carol", "carol")]);
     }
 
     #[test]
     fn friends_are_sorted_by_name() {
-        let state = testing::DiscoveryStateBuilder::new(identity::PeerId::from("me"))
+        let state = testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from("me"))
             .with_lobby(testing::lobby_with(vec![(
                 "alpha",
                 testing::room(
@@ -160,9 +160,9 @@ mod tests {
             )]))
             .build();
         let ids = [
-            identity::PeerId::from("bob"),
-            identity::PeerId::from("zoe"),
-            identity::PeerId::from("alice"),
+            vocabulary::PeerId::from("bob"),
+            vocabulary::PeerId::from("zoe"),
+            vocabulary::PeerId::from("alice"),
         ];
         let friends = room_friends(&state, &discovery::RoomName::from("alpha"), &ids);
         assert_eq!(
@@ -177,18 +177,18 @@ mod tests {
 
     #[test]
     fn an_unknown_room_has_no_friends() {
-        let state = testing::DiscoveryStateBuilder::new(identity::PeerId::from("me")).build();
+        let state = testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from("me")).build();
         let friends = room_friends(
             &state,
             &discovery::RoomName::from("alpha"),
-            &[identity::PeerId::from("alice")],
+            &[vocabulary::PeerId::from("alice")],
         );
         assert_eq!(friends, Vec::new());
     }
 
     #[test]
     fn an_unknown_peer_is_skipped() {
-        let state = testing::DiscoveryStateBuilder::new(identity::PeerId::from("me"))
+        let state = testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from("me"))
             .with_lobby(testing::lobby_with(vec![(
                 "alpha",
                 testing::room(
@@ -206,8 +206,8 @@ mod tests {
             &state,
             &discovery::RoomName::from("alpha"),
             &[
-                identity::PeerId::from("alice"),
-                identity::PeerId::from("missing"),
+                vocabulary::PeerId::from("alice"),
+                vocabulary::PeerId::from("missing"),
             ],
         );
         assert_eq!(friends, vec![testing::room_friend("alice", "Alice")]);

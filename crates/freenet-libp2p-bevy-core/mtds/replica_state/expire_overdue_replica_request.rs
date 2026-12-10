@@ -18,11 +18,11 @@ pub fn expire_overdue_replica_request<Op>(
 #[cfg(test)]
 mod tests {
     use super::expire_overdue_replica_request;
-    use crate::identity;
     use crate::p2p;
     use crate::replica_sync;
     use crate::replica_sync::state_machine::{Input, Output, ReplicaState};
     use crate::testing;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
@@ -34,9 +34,9 @@ mod tests {
     #[test]
     fn an_overdue_replica_request_is_retried() {
         let mut state = ReplicaState::<u8>::default();
-        let zone = identity::ZoneName::from("r");
-        let first = identity::PeerId::from("a");
-        let second = identity::PeerId::from("b");
+        let zone = vocabulary::ZoneName::from("r");
+        let first = vocabulary::PeerId::from("a");
+        let second = vocabulary::PeerId::from("b");
         let joined = state.update(
             Input::Joined {
                 zone: zone.clone(),
@@ -67,12 +67,12 @@ mod tests {
     #[test]
     fn a_fresh_replica_request_is_left_alone() {
         let mut state = ReplicaState::<u8>::default();
-        let zone = identity::ZoneName::from("r");
+        let zone = vocabulary::ZoneName::from("r");
         state.update(
             Input::Joined {
                 zone,
                 prefix: p2p::HistoryKeyPrefix::from("prefix"),
-                members: vec![identity::PeerId::from("a"), identity::PeerId::from("b")],
+                members: vec![vocabulary::PeerId::from("a"), vocabulary::PeerId::from("b")],
                 liveness: testing::alive_zone_liveness(),
             },
             testing::at_secs(0),

@@ -1,12 +1,12 @@
 use crate::plugin;
 use crate::swarm;
-use freenet_libp2p_bevy_core::identity;
 use freenet_libp2p_bevy_core::p2p;
 use freenet_libp2p_bevy_core::testing as core_testing;
+use vocabulary;
 
 #[must_use]
 pub fn network_node_with<Payload: p2p::traits::Message>(
-    game: &identity::GameId,
+    game: &vocabulary::GameId,
     mode: plugin::TransportMode,
 ) -> core_testing::Node<Payload> {
     let (commands, command_rx) = tokio::sync::mpsc::unbounded_channel();
@@ -36,8 +36,8 @@ pub fn network_node_with<Payload: p2p::traits::Message>(
 
 #[cfg(test)]
 mod tests {
-    use freenet_libp2p_bevy_core::identity;
     use freenet_libp2p_bevy_core::testing as core_testing;
+    use vocabulary;
 
     use super::network_node_with;
     use crate::plugin;
@@ -45,7 +45,7 @@ mod tests {
     #[tokio::test]
     async fn test_usage() {
         let node = network_node_with::<core_testing::DummyMessage>(
-            &identity::GameId::from("game"),
+            &vocabulary::GameId::from("game"),
             plugin::TransportMode::Tcp,
         );
         assert!(!node.handle.is_finished());

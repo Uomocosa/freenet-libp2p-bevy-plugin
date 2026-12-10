@@ -23,15 +23,15 @@ pub fn from_peer_book(
 mod tests {
     use super::from_peer_book;
     use crate::direct_dial;
-    use crate::identity;
     use crate::time;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
         let mut book = direct_dial::PeerBook::default();
-        assert!(book.add_friend(identity::Peer {
-            id: identity::PeerId::from("alice"),
-            addrs: vec![identity::PeerAddr::from("/ip4/127.0.0.1/tcp/4001")],
+        assert!(book.add_friend(vocabulary::Peer {
+            id: vocabulary::PeerId::from("alice"),
+            addrs: vec![vocabulary::PeerAddr::from("/ip4/127.0.0.1/tcp/4001")],
         }));
         let state = from_peer_book(&book, time::UnixTime::from_secs(7));
         assert_eq!(state.entries.len(), 1);

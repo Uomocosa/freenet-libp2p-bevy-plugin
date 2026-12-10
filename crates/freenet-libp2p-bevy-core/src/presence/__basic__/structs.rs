@@ -1,7 +1,7 @@
-use crate::identity;
+use vocabulary;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Whereabouts {
-    pub zone: identity::Zone,
-    pub display_name: Option<identity::Username>,
+    pub zone: vocabulary::Zone,
+    pub display_name: Option<vocabulary::Username>,
 }

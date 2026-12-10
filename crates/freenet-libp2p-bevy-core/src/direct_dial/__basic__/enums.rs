@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-use crate::identity;
+use vocabulary;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum KnownPeerKind {
@@ -12,5 +12,5 @@ pub enum KnownPeerKind {
 pub enum FriendPresence {
     Offline,
     Online,
-    InZone(identity::ZoneName),
+    InZone(vocabulary::ZoneName),
 }

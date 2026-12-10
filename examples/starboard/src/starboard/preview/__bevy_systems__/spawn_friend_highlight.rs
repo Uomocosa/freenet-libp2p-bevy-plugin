@@ -51,16 +51,16 @@ pub fn spawn_friend_highlight(
 mod tests {
     use bevy::camera::visibility::RenderLayers;
     use bevy::prelude::*;
-    use freenet_libp2p_bevy_plugin::identity;
     use freenet_libp2p_bevy_plugin::lobby_room::discovery;
+    use freenet_libp2p_bevy_plugin::vocabulary;
 
     use super::spawn_friend_highlight;
     use crate::starboard;
 
     fn friend() -> discovery::RoomFriend {
         discovery::RoomFriend {
-            peer: identity::PeerId::from("peer-a"),
-            name: identity::Username::from("alice"),
+            peer: vocabulary::PeerId::from("peer-a"),
+            name: vocabulary::Username::from("alice"),
         }
     }
 

@@ -1,9 +1,9 @@
 use bevy::prelude::{Reflect, SystemSet};
 use serde::{Deserialize, Serialize};
 
-use crate::identity;
 use crate::p2p;
 use crate::replica_sync;
+use vocabulary;
 
 #[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum P2PSet {
@@ -21,10 +21,10 @@ pub enum ChunkError {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ReplicaRequest {
     Replica {
-        zone: identity::ZoneName,
+        zone: vocabulary::ZoneName,
     },
     Slice {
-        zone: identity::ZoneName,
+        zone: vocabulary::ZoneName,
         index: replica_sync::ReplicaSliceIndex,
     },
 }
@@ -33,14 +33,14 @@ pub enum ReplicaRequest {
 pub enum Command<Payload> {
     Net(p2p::NetCommand),
     Send {
-        peer_id: identity::PeerId,
+        peer_id: vocabulary::PeerId,
         payload: Payload,
     },
     PublishInJoinedZone {
         payload: Payload,
     },
     PublishToSpecificZone {
-        zone: identity::ZoneName,
+        zone: vocabulary::ZoneName,
         payload: Payload,
     },
 }
@@ -49,12 +49,12 @@ pub enum Command<Payload> {
 pub enum Event<Payload> {
     Net(p2p::NetEvent),
     Message {
-        from: identity::PeerId,
+        from: vocabulary::PeerId,
         payload: Payload,
     },
     ZoneMessage {
-        zone: identity::ZoneName,
-        from: identity::PeerId,
+        zone: vocabulary::ZoneName,
+        from: vocabulary::PeerId,
         payload: Payload,
     },
     Error(String),

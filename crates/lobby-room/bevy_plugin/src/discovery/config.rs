@@ -3,12 +3,12 @@ use bevy::prelude::Resource;
 
 use crate::discovery;
 use crate::freenet;
-use crate::identity;
+use vocabulary;
 
 #[derive(Resource, Debug, Clone)]
 pub struct Config {
-    pub game: identity::GameId,
-    pub display_name: identity::Username,
+    pub game: vocabulary::GameId,
+    pub display_name: vocabulary::Username,
     pub room_size: discovery::RoomSize,
     pub deploy_policy: freenet::DeployPolicy,
     pub lease: discovery::HolderHeartbeatIntervals,
@@ -18,8 +18,8 @@ pub struct Config {
 impl Default for Config {
     fn default() -> Self {
         Self {
-            game: identity::GameId::from("test"),
-            display_name: identity::Username::from("anonymous"),
+            game: vocabulary::GameId::from("test"),
+            display_name: vocabulary::Username::from("anonymous"),
             room_size: discovery::RoomSize::DEFAULT,
             deploy_policy: freenet::DeployPolicy::default(),
             lease: discovery::HolderHeartbeatIntervals::default(),
@@ -33,7 +33,7 @@ impl Config {
     pub async fn run(
         &self,
         endpoint: discovery::FreenetPort,
-        ready: tokio::sync::oneshot::Receiver<identity::Peer>,
+        ready: tokio::sync::oneshot::Receiver<vocabulary::Peer>,
         target: tokio::sync::watch::Receiver<Vec<discovery::state_machine::HeartbeatTarget>>,
         lobbies: tokio::sync::mpsc::UnboundedSender<discovery::Lobby>,
         peers: tokio::sync::mpsc::UnboundedSender<Vec<freenet::FreenetPeer>>,

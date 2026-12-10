@@ -127,10 +127,10 @@ mod tests {
 
     use super::FriendsPlugin;
     use crate::direct_dial;
-    use crate::identity;
     use crate::p2p;
     use crate::testing;
     use crate::time;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
@@ -138,16 +138,16 @@ mod tests {
         app.add_plugins(MinimalPlugins);
         app.add_plugins(FriendsPlugin::new(direct_dial::Config::from(None)));
         app.world_mut()
-            .insert_resource(p2p::LocalPeer(Some(identity::Peer {
-                id: identity::PeerId::from("me"),
+            .insert_resource(p2p::LocalPeer(Some(vocabulary::Peer {
+                id: vocabulary::PeerId::from("me"),
                 addrs: Vec::new(),
             })));
         app.world_mut()
-            .insert_resource(p2p::ObservedAddr(Some(identity::PeerAddr::from(
+            .insert_resource(p2p::ObservedAddr(Some(vocabulary::PeerAddr::from(
                 "/ip4/1.2.3.4/tcp/4001",
             ))));
         app.world_mut()
-            .write_message(p2p::NetEvent::ObservedAddr(identity::PeerAddr::from(
+            .write_message(p2p::NetEvent::ObservedAddr(vocabulary::PeerAddr::from(
                 "/ip4/1.2.3.4/tcp/4001",
             )));
         app.update();
@@ -225,8 +225,8 @@ mod tests {
         app.world_mut()
             .resource_mut::<direct_dial::state_machine::DialState>()
             .update(
-                direct_dial::state_machine::Input::FriendAdded(identity::Peer {
-                    id: identity::PeerId::from("alice"),
+                direct_dial::state_machine::Input::FriendAdded(vocabulary::Peer {
+                    id: vocabulary::PeerId::from("alice"),
                     addrs: Vec::new(),
                 }),
                 now,
@@ -268,7 +268,7 @@ mod tests {
         let mut app = testing::friends_app_with_book(&book);
         app.update();
         app.world_mut().write_message(p2p::NetEvent::DialFailed {
-            peer_id: identity::PeerId::from("alice"),
+            peer_id: vocabulary::PeerId::from("alice"),
             reason: String::from("refused"),
         });
         app.update();
@@ -278,13 +278,13 @@ mod tests {
         let alice_attempts = state
             .entries
             .iter()
-            .find(|entry| entry.peer.id == identity::PeerId::from("alice"))
+            .find(|entry| entry.peer.id == vocabulary::PeerId::from("alice"))
             .map(|entry| entry.failed_attempts)
             .unwrap_or_default();
         let bob_attempts = state
             .entries
             .iter()
-            .find(|entry| entry.peer.id == identity::PeerId::from("bob"))
+            .find(|entry| entry.peer.id == vocabulary::PeerId::from("bob"))
             .map(|entry| entry.failed_attempts)
             .unwrap_or_default();
         assert_eq!(alice_attempts, 1);
@@ -294,7 +294,7 @@ mod tests {
     #[test]
     fn inbound_ephemeral_address_is_not_saved() {
         let mut app = testing::friends_app_with_book(&direct_dial::PeerBook::default());
-        let mallory = identity::PeerId::from("mallory");
+        let mallory = vocabulary::PeerId::from("mallory");
         app.world_mut()
             .write_message(p2p::NetEvent::ConnectionEstablished {
                 peer_id: mallory.clone(),
@@ -307,7 +307,7 @@ mod tests {
             .world()
             .resource::<direct_dial::state_machine::DialState>();
         assert_eq!(state.entries, Vec::new());
-        let listen = vec![identity::PeerAddr::from("/ip4/10.0.0.5/tcp/4001")];
+        let listen = vec![vocabulary::PeerAddr::from("/ip4/10.0.0.5/tcp/4001")];
         app.world_mut()
             .write_message(p2p::NetEvent::PeerListenAddrs {
                 peer_id: mallory.clone(),

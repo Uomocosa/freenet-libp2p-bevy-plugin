@@ -5,15 +5,15 @@ use bevy::prelude::*;
 use bevy::window::Window;
 use freenet_libp2p_bevy_plugin::lobby_room::{LobbyRoomPlugins, discovery, peek, ui};
 use freenet_libp2p_bevy_plugin::plugin::{MdnsMode, TransportMode};
-use freenet_libp2p_bevy_plugin::{direct_dial, identity, plugin, replica_sync};
+use freenet_libp2p_bevy_plugin::{direct_dial, plugin, replica_sync, vocabulary};
 
 use crate::starboard::app::StarboardPlugin;
 use crate::starboard::canvas::Canvas;
 use crate::starboard::room::CursorUpdate;
 
 pub struct StarboardApp {
-    pub username: identity::Username,
-    pub game: identity::GameId,
+    pub username: vocabulary::Username,
+    pub game: vocabulary::GameId,
     pub transport: TransportMode,
     pub keypair: Option<plugin::SavedKeypair>,
     pub peer_book_file: Option<PathBuf>,

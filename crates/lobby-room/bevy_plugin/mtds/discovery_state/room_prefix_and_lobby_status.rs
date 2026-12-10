@@ -1,14 +1,14 @@
 use crate::discovery;
-use crate::identity;
 use crate::p2p;
 use crate::replica_sync;
 use crate::time;
 use discovery::state_machine::DiscoveryState;
+use vocabulary;
 
 #[must_use]
 pub fn room_prefix_and_lobby_status(
     state: Option<&DiscoveryState>,
-    game: &identity::GameId,
+    game: &vocabulary::GameId,
     room_name: &discovery::RoomName,
 ) -> (
     p2p::HistoryKeyPrefix,
@@ -65,7 +65,7 @@ pub fn room_prefix_and_lobby_status(
                     has_other_history_holders: false,
                 };
             };
-            let live_members: Vec<(&identity::PeerId, &discovery::RoomMember)> = record
+            let live_members: Vec<(&vocabulary::PeerId, &discovery::RoomMember)> = record
                 .members
                 .iter()
                 .filter(|(_, room_member)| {
@@ -101,15 +101,15 @@ pub fn room_prefix_and_lobby_status(
 mod tests {
     use super::room_prefix_and_lobby_status;
     use crate::discovery;
-    use crate::identity;
     use crate::p2p;
     use crate::testing;
     use crate::time;
     use discovery::state_machine::DiscoveryState;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
-        let game = identity::GameId::from("game");
+        let game = vocabulary::GameId::from("game");
         let room = discovery::RoomName::from("room");
         let (prefix, lobby_status) = room_prefix_and_lobby_status(None, &game, &room);
         assert_eq!(
@@ -118,8 +118,8 @@ mod tests {
         );
         assert!(lobby_status.is_zone_still_listed);
         assert!(!lobby_status.has_other_history_holders);
-        let empty = DiscoveryState::new(identity::Peer {
-            id: identity::PeerId::from("me"),
+        let empty = DiscoveryState::new(vocabulary::Peer {
+            id: vocabulary::PeerId::from("me"),
             addrs: Vec::new(),
         });
         let (same_prefix, empty_status) = room_prefix_and_lobby_status(Some(&empty), &game, &room);
@@ -129,7 +129,7 @@ mod tests {
 
     #[test]
     fn expired_holder_alone_means_the_room_is_gone() {
-        let game = identity::GameId::from("game");
+        let game = vocabulary::GameId::from("game");
         let room = discovery::RoomName::from("room");
         let lobby = testing::lobby_with(vec![(
             "room",
@@ -139,7 +139,7 @@ mod tests {
                 testing::room_members(&[("holder", None, discovery::RoomMembership::Departed)]),
             ),
         )]);
-        let state = testing::DiscoveryStateBuilder::new(identity::PeerId::from("me"))
+        let state = testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from("me"))
             .with_lobby(lobby)
             .build();
         let (_, lobby_status) = room_prefix_and_lobby_status(Some(&state), &game, &room);
@@ -149,7 +149,7 @@ mod tests {
 
     #[test]
     fn fresh_holder_means_wait_for_history() {
-        let game = identity::GameId::from("game");
+        let game = vocabulary::GameId::from("game");
         let room = discovery::RoomName::from("room");
         let lobby = testing::lobby_with(vec![(
             "room",
@@ -163,7 +163,7 @@ mod tests {
                 )]),
             ),
         )]);
-        let state = testing::DiscoveryStateBuilder::new(identity::PeerId::from("me"))
+        let state = testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from("me"))
             .with_lobby(lobby)
             .build();
         let (_, lobby_status) = room_prefix_and_lobby_status(Some(&state), &game, &room);
@@ -173,7 +173,7 @@ mod tests {
 
     #[test]
     fn joiner_with_only_its_own_entry_sees_the_room_as_gone() {
-        let game = identity::GameId::from("game");
+        let game = vocabulary::GameId::from("game");
         let room = discovery::RoomName::from("room");
         let lobby = testing::lobby_with(vec![(
             "room",
@@ -186,7 +186,7 @@ mod tests {
                 ]),
             ),
         )]);
-        let state = testing::DiscoveryStateBuilder::new(identity::PeerId::from("me"))
+        let state = testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from("me"))
             .with_lobby(lobby)
             .in_room(discovery::JoinedRoom {
                 name: room.clone(),
@@ -203,7 +203,7 @@ mod tests {
 
     #[test]
     fn creator_with_only_its_own_entry_sees_a_new_room() {
-        let game = identity::GameId::from("game");
+        let game = vocabulary::GameId::from("game");
         let room = discovery::RoomName::from("room");
         let lobby = testing::lobby_with(vec![(
             "room",
@@ -213,7 +213,7 @@ mod tests {
                 testing::room_members(&[("me", None, discovery::RoomMembership::Occupant)]),
             ),
         )]);
-        let state = testing::DiscoveryStateBuilder::new(identity::PeerId::from("me"))
+        let state = testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from("me"))
             .with_lobby(lobby)
             .in_room(testing::joined_room(
                 "room",
@@ -229,9 +229,9 @@ mod tests {
 
     #[test]
     fn late_joiner_with_fetched_empty_lobby_sees_the_room_as_gone() {
-        let game = identity::GameId::from("game");
+        let game = vocabulary::GameId::from("game");
         let room = discovery::RoomName::from("room");
-        let state = testing::DiscoveryStateBuilder::new(identity::PeerId::from("me"))
+        let state = testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from("me"))
             .in_room(discovery::JoinedRoom {
                 name: room.clone(),
                 created_at: time::UnixTime::EPOCH,

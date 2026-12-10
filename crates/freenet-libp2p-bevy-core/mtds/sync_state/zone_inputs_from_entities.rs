@@ -1,15 +1,15 @@
 use bevy::prelude::Entity;
 use bevy::prelude::{Has, Query, With};
 
-use crate::identity;
 use crate::p2p;
 use crate::peers;
 use crate::replica_sync;
 use crate::time;
+use vocabulary;
 
 pub fn zone_inputs_from_entities<Op>(
     state: &mut replica_sync::bevy_systems::SyncState<Op>,
-    game: &identity::GameId,
+    game: &vocabulary::GameId,
     me_zones: &Query<&peers::InZone, With<peers::Me>>,
     zone_details: &Query<replica_sync::ZoneDetails<'_>>,
     member_peers: &Query<(&peers::Peer, Has<peers::Connected>, Has<peers::Me>)>,
@@ -30,7 +30,7 @@ pub fn zone_inputs_from_entities<Op>(
                 is_zone_still_listed: true,
                 has_other_history_holders: false,
             });
-        let mut member_ids: Vec<identity::PeerId> = members.map_or_else(Vec::new, |members| {
+        let mut member_ids: Vec<vocabulary::PeerId> = members.map_or_else(Vec::new, |members| {
             let members: &[Entity] = members;
             members
                 .iter()
@@ -48,13 +48,13 @@ pub fn zone_inputs_from_entities<Op>(
         (None, None) => {}
         (Some(previous), None) => {
             commands.push(p2p::NetCommand::Unsubscribe {
-                topic: identity::Topic::from_replica_sync(game, &previous),
+                topic: vocabulary::Topic::from_replica_sync(game, &previous),
             });
             state.reset_after_leaving();
         }
         (None, Some((zone_name, prefix, members, liveness))) => {
             commands.push(p2p::NetCommand::Subscribe {
-                topic: identity::Topic::from_replica_sync(game, &zone_name),
+                topic: vocabulary::Topic::from_replica_sync(game, &zone_name),
             });
             inputs.push(replica_sync::state_machine::Input::Joined {
                 zone: zone_name,
@@ -65,10 +65,10 @@ pub fn zone_inputs_from_entities<Op>(
         }
         (Some(previous), Some((zone_name, prefix, members, liveness))) if previous != zone_name => {
             commands.push(p2p::NetCommand::Unsubscribe {
-                topic: identity::Topic::from_replica_sync(game, &previous),
+                topic: vocabulary::Topic::from_replica_sync(game, &previous),
             });
             commands.push(p2p::NetCommand::Subscribe {
-                topic: identity::Topic::from_replica_sync(game, &zone_name),
+                topic: vocabulary::Topic::from_replica_sync(game, &zone_name),
             });
             inputs.push(replica_sync::state_machine::Input::Joined {
                 zone: zone_name,
@@ -99,29 +99,33 @@ mod tests {
     use bevy::prelude::{Entity, Has, Query, Res, ResMut, With};
 
     use super::zone_inputs_from_entities;
-    use crate::identity;
     use crate::p2p;
     use crate::peers;
     use crate::replica_sync;
     use crate::testing;
     use crate::time;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
-        let game = identity::GameId::from("game");
-        let zone = identity::ZoneName::from("zone");
+        let game = vocabulary::GameId::from("game");
+        let zone = vocabulary::ZoneName::from("zone");
         let mut app = testing::sync_app_with_capture(game.clone());
         let zone_entity = testing::spawn_joined_zone(
             &mut app,
             &zone,
-            vec![identity::PeerId::from("alice")],
+            vec![vocabulary::PeerId::from("alice")],
             p2p::HistoryKeyPrefix::new(&game, &zone, time::UnixTime::from_secs(7)),
             replica_sync::state_machine::ZoneLiveness {
                 is_zone_still_listed: true,
                 has_other_history_holders: false,
             },
         );
-        assert!(app.world().get::<identity::ZoneName>(zone_entity).is_some());
+        assert!(
+            app.world()
+                .get::<vocabulary::ZoneName>(zone_entity)
+                .is_some()
+        );
         let (commands, inputs) = app
             .world_mut()
             .run_system_once(
@@ -149,8 +153,8 @@ mod tests {
 
     #[test]
     fn sync_state_reacts_to_zone_membership_changes() {
-        let game = identity::GameId::from("game");
-        let zone = identity::ZoneName::from("zone");
+        let game = vocabulary::GameId::from("game");
+        let zone = vocabulary::ZoneName::from("zone");
         let prefix = p2p::HistoryKeyPrefix::new(&game, &zone, time::UnixTime::from_secs(7));
         let liveness = replica_sync::state_machine::ZoneLiveness {
             is_zone_still_listed: true,
@@ -165,7 +169,7 @@ mod tests {
         let zone_entity = testing::spawn_joined_zone(
             &mut app,
             &zone,
-            vec![identity::PeerId::from("alice")],
+            vec![vocabulary::PeerId::from("alice")],
             prefix,
             liveness,
         );

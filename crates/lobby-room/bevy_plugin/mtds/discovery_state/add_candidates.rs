@@ -1,10 +1,10 @@
 use crate::discovery;
-use crate::identity;
 use crate::time;
+use vocabulary;
 
 pub fn add_candidates(
     state: &mut discovery::state_machine::DiscoveryState,
-    peers: impl IntoIterator<Item = identity::Peer>,
+    peers: impl IntoIterator<Item = vocabulary::Peer>,
     now: time::UnixTime,
 ) {
     for peer in peers {
@@ -25,9 +25,9 @@ pub fn add_candidates(
 mod tests {
     use super::add_candidates;
     use crate::discovery;
-    use crate::identity;
     use crate::testing;
     use crate::time;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
@@ -46,7 +46,7 @@ mod tests {
         assert!(
             state
                 .candidates
-                .contains_key(&identity::PeerId::from("alice"))
+                .contains_key(&vocabulary::PeerId::from("alice"))
         );
     }
 }

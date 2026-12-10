@@ -149,8 +149,8 @@ mod tests {
     use bevy::time::TimeUpdateStrategy;
     use bevy::ui::Pressed;
     use bevy::window::{CursorIcon, PrimaryWindow, SystemCursorIcon};
-    use freenet_libp2p_bevy_core::identity;
     use freenet_libp2p_bevy_core::time;
+    use vocabulary;
 
     #[test]
     fn a_rebuilt_action_slot_is_refilled_with_the_join_button() {
@@ -555,7 +555,7 @@ mod tests {
                             Some(core_discovery::RoomName::from("alpha"));
                         world.spawn(spectator::Spectated::<testing::FakeReplica<u8, u8>> {
                             slot: spectator::SpectateSlot::Stream,
-                            zone: identity::ZoneName::from("alpha"),
+                            zone: vocabulary::ZoneName::from("alpha"),
                             state: testing::FakeReplica::default(),
                             freshness: spectator::SpectateFreshness::Bootstrapping,
                         });
@@ -630,7 +630,7 @@ mod tests {
     fn the_yes_answer_leaves_the_room_and_closes_the_prompt() {
         let mut app = testing::lobby_ui_app(
             Some(
-                testing::DiscoveryStateBuilder::new(identity::PeerId::from("me"))
+                testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from("me"))
                     .in_room(testing::joined_room(
                         "alpha",
                         0,
@@ -667,7 +667,7 @@ mod tests {
     fn the_no_answer_closes_the_prompt_without_leaving() {
         let mut app = testing::lobby_ui_app(
             Some(
-                testing::DiscoveryStateBuilder::new(identity::PeerId::from("me"))
+                testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from("me"))
                     .in_room(testing::joined_room(
                         "alpha",
                         0,
@@ -819,7 +819,7 @@ mod tests {
         app.world_mut()
             .resource_mut::<Messages<replica_sync::JoinFailure>>()
             .write(replica_sync::JoinFailure::HistoryUnavailable(
-                identity::ZoneName::from("beta"),
+                vocabulary::ZoneName::from("beta"),
             ));
         app.update();
         assert_eq!(
@@ -890,7 +890,7 @@ mod tests {
         )]);
         let mut app = testing::lobby_ui_app(
             Some(
-                testing::DiscoveryStateBuilder::new(identity::PeerId::from("me"))
+                testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from("me"))
                     .with_lobby(lobby)
                     .lobby_fetched()
                     .build(),
@@ -1055,7 +1055,7 @@ mod tests {
     fn pressing_the_leave_door_opens_the_leave_prompt_once() {
         let mut app = testing::lobby_ui_app(
             Some(
-                testing::DiscoveryStateBuilder::new(identity::PeerId::from("me"))
+                testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from("me"))
                     .in_room(testing::joined_room(
                         "alpha",
                         0,
@@ -1166,7 +1166,7 @@ mod tests {
         let visibility = |app: &App| *app.world().get::<Visibility>(button).expect("leave button");
         assert_eq!(visibility(&app), Visibility::Hidden);
         app.insert_resource(
-            testing::DiscoveryStateBuilder::new(identity::PeerId::from("me"))
+            testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from("me"))
                 .in_room(testing::joined_room(
                     "alpha",
                     0,
@@ -1247,7 +1247,7 @@ mod tests {
     fn the_joining_screen_names_the_room_from_the_state() {
         let mut app = testing::lobby_ui_app(
             Some(
-                testing::DiscoveryStateBuilder::new(identity::PeerId::from("me"))
+                testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from("me"))
                     .in_room(testing::joined_room(
                         "alpha",
                         0,
@@ -1281,7 +1281,7 @@ mod tests {
     fn the_join_failed_screen_shows_the_recorded_error() {
         let mut app = testing::lobby_ui_app(
             Some(
-                testing::DiscoveryStateBuilder::new(identity::PeerId::from("me"))
+                testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from("me"))
                     .in_room(testing::joined_room(
                         "alpha",
                         0,
@@ -1628,9 +1628,9 @@ mod build_plugin_tests {
     use bevy::prelude::*;
     use bevy::state::app::StatesPlugin;
     use bevy::time::TimeUpdateStrategy;
-    use freenet_libp2p_bevy_core::identity;
     use freenet_libp2p_bevy_core::time;
     use std::time::Duration;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
@@ -1657,7 +1657,7 @@ mod build_plugin_tests {
         app.add_plugins(ui::discovery::LobbyRoomUiPlugin);
         Plugin::finish(&ui::discovery::LobbyRoomUiPlugin, &mut app);
         app.insert_resource(
-            testing::DiscoveryStateBuilder::new(identity::PeerId::from("me"))
+            testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from("me"))
                 .in_room(core_discovery::JoinedRoom {
                     name: core_discovery::RoomName::from("alpha"),
                     created_at: time::UnixTime::EPOCH,

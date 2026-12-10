@@ -17,7 +17,7 @@ pub fn room_members(
 #[cfg(test)]
 mod tests {
     use crate::discovery;
-    use crate::identity;
+    use vocabulary;
 
     use super::room_members;
 
@@ -31,7 +31,7 @@ mod tests {
         assert_eq!(members[0].peer.id.as_str(), "a");
         assert_eq!(
             members[1].display_name,
-            Some(identity::Username::from("Bob"))
+            Some(vocabulary::Username::from("Bob"))
         );
         assert_eq!(members[1].membership, discovery::RoomMembership::Departed);
     }

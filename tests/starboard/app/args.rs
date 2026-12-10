@@ -10,7 +10,7 @@ use freenet_libp2p_bevy_plugin::lobby_room::discovery;
 use freenet_libp2p_bevy_plugin::plugin::{self, TransportMode};
 use freenet_libp2p_bevy_plugin::replica_sync;
 use freenet_libp2p_bevy_plugin::testing;
-use freenet_libp2p_bevy_plugin::{identity, lobby_room};
+use freenet_libp2p_bevy_plugin::{lobby_room, vocabulary};
 use starboard::starboard::app::StarboardApp;
 use starboard::starboard::room::CursorUpdate;
 
@@ -52,7 +52,7 @@ impl Args {
             .init();
     }
 
-    pub fn run(&self, ws_port: u16, game: &identity::GameId) -> AppExit {
+    pub fn run(&self, ws_port: u16, game: &vocabulary::GameId) -> AppExit {
         let keypair = match self
             .identity_file
             .as_deref()
@@ -66,7 +66,7 @@ impl Args {
             None => None,
         };
         let game_app = StarboardApp {
-            username: identity::Username::from(self.username.clone()),
+            username: vocabulary::Username::from(self.username.clone()),
             game: game.clone(),
             transport: self.transport,
             keypair,

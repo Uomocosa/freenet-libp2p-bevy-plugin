@@ -1,6 +1,6 @@
 use std::collections::BTreeMap;
 
 use crate::discovery;
-use crate::identity;
+use vocabulary;
 
-pub type Members = BTreeMap<identity::PeerId, discovery::RoomMember>;
+pub type Members = BTreeMap<vocabulary::PeerId, discovery::RoomMember>;

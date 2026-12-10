@@ -163,10 +163,7 @@ mod tests {
         ));
         app.world_mut()
             .resource_mut::<ui::roster::MemberIcons>()
-            .insert(
-                freenet_libp2p_bevy_core::identity::PeerId::from("far"),
-                Handle::default(),
-            );
+            .insert(vocabulary::PeerId::from("far"), Handle::default());
         app.update();
 
         let mut rows = app

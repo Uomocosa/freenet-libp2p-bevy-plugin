@@ -1,12 +1,12 @@
 use bevy::prelude::App;
 
-use crate::identity;
 use crate::p2p;
 use crate::peers;
 use crate::replica_sync;
 use crate::testing;
+use vocabulary;
 
-pub fn join_player(app: &mut App, zone: &identity::ZoneName, prefix: &p2p::HistoryKeyPrefix) {
+pub fn join_player(app: &mut App, zone: &vocabulary::ZoneName, prefix: &p2p::HistoryKeyPrefix) {
     let zone_entity = app
         .world_mut()
         .spawn((
@@ -19,7 +19,7 @@ pub fn join_player(app: &mut App, zone: &identity::ZoneName, prefix: &p2p::Histo
         ))
         .id();
     let self_id =
-        testing::ready_peer(app).map_or_else(|| identity::PeerId::from("me"), |peer| peer.id);
+        testing::ready_peer(app).map_or_else(|| vocabulary::PeerId::from("me"), |peer| peer.id);
     app.world_mut().spawn((
         peers::Peer::from(self_id),
         peers::Me,
@@ -31,10 +31,10 @@ pub fn join_player(app: &mut App, zone: &identity::ZoneName, prefix: &p2p::Histo
 mod tests {
     use bevy::prelude::With;
 
-    use crate::identity;
     use crate::p2p;
     use crate::peers;
     use crate::testing;
+    use vocabulary;
 
     use super::join_player;
 
@@ -43,7 +43,7 @@ mod tests {
         let mut app = testing::TestApp::new();
         join_player(
             &mut app,
-            &identity::ZoneName::from("zone"),
+            &vocabulary::ZoneName::from("zone"),
             &p2p::HistoryKeyPrefix::from("prefix"),
         );
         assert_eq!(
@@ -51,7 +51,7 @@ mod tests {
             1
         );
         assert_eq!(
-            testing::count_matching::<(), With<identity::ZoneName>>(app.world_mut()),
+            testing::count_matching::<(), With<vocabulary::ZoneName>>(app.world_mut()),
             1
         );
     }

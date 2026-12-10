@@ -1,11 +1,11 @@
 use crate::testing;
-use freenet_libp2p_bevy_core::identity;
 use freenet_libp2p_bevy_core::p2p;
+use vocabulary;
 
 pub fn peer<Payload: p2p::traits::Message>(
     swarms: &testing::Swarms<Payload>,
     index: usize,
-) -> Result<&identity::Peer, String> {
+) -> Result<&vocabulary::Peer, String> {
     swarms
         .peers
         .get(index)

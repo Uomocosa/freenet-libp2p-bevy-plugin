@@ -21,16 +21,16 @@ where
 
 #[cfg(test)]
 mod tests {
-    use crate::identity;
     use crate::replica_sync;
     use crate::replica_sync::traits::ReplicatedState;
+    use vocabulary;
 
     use super::entries_for_slice;
 
     #[test]
     fn test_usage() {
         let mut log = replica_sync::OpLog::<u32>::default();
-        let author = identity::PeerId::from("a");
+        let author = vocabulary::PeerId::from("a");
         let entry = log.author(&author, 7);
         log.apply(
             replica_sync::OpMeta {

@@ -62,7 +62,7 @@ mod tests {
 
     use super::handle_copy_own_address;
     use freenet_libp2p_bevy_core::direct_dial as core_direct_dial;
-    use freenet_libp2p_bevy_core::identity;
+    use vocabulary;
 
     #[test]
     fn handle_copy_own_address_ui_png_preview() {
@@ -73,7 +73,7 @@ mod tests {
             build: |app: &mut App| {
                 app.insert_resource(core_direct_dial::OwnShareAddress(Some(
                     core_direct_dial::OwnAddress {
-                        id: identity::PeerId::from("me"),
+                        id: vocabulary::PeerId::from("me"),
                         short: String::from("me"),
                         full: Some(String::from("/ip4/127.0.0.1/tcp/4001/p2p/me")),
                     },

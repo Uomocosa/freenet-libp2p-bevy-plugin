@@ -3,25 +3,25 @@ use std::collections::BTreeMap;
 use atomic_delegate_macros::atomic_delegates;
 use bevy::prelude::{MessageWriter, Resource};
 
-use crate::identity;
 use crate::p2p;
 use crate::replica_sync;
 use crate::spectator;
 use crate::time;
+use vocabulary;
 
 #[derive(Resource)]
 pub struct Machine<Op: Clone> {
-    pub game: identity::GameId,
-    pub me: Option<identity::PeerId>,
+    pub game: vocabulary::GameId,
+    pub me: Option<vocabulary::PeerId>,
     pub sessions:
         BTreeMap<spectator::SpectateSlot, spectator::state_machine::SpectatorState<Op, Vec<u8>>>,
     pub in_zone: spectator::InZone,
-    pub topic_subscriptions: BTreeMap<identity::Topic, u32>,
+    pub topic_subscriptions: BTreeMap<vocabulary::Topic, u32>,
 }
 
 impl<Op: Clone> Machine<Op> {
     #[must_use]
-    pub fn new(game: identity::GameId) -> Self {
+    pub fn new(game: vocabulary::GameId) -> Self {
         Self {
             game,
             me: None,
@@ -63,12 +63,16 @@ impl<Op: Clone> Machine<Op> {
 #[atomic_delegates]
 impl<Op: Clone> Machine<Op> {
     #[must_use]
-    pub fn is_lease_owner(&self, slot: spectator::SpectateSlot, zone: &identity::ZoneName) -> bool {
+    pub fn is_lease_owner(
+        &self,
+        slot: spectator::SpectateSlot,
+        zone: &vocabulary::ZoneName,
+    ) -> bool {
     }
     #[must_use]
-    pub fn does_any_slot_watch(&self, zone: &identity::ZoneName) -> bool {}
+    pub fn does_any_slot_watch(&self, zone: &vocabulary::ZoneName) -> bool {}
     #[must_use]
-    pub fn zone_of(&self, slot: spectator::SpectateSlot) -> Option<&identity::ZoneName> {}
+    pub fn zone_of(&self, slot: spectator::SpectateSlot) -> Option<&vocabulary::ZoneName> {}
 }
 
 impl<Op: Clone> Machine<Op> {
@@ -137,7 +141,7 @@ impl<Op: Clone> Machine<Op> {
             .collect()
     }
 
-    pub(crate) fn note_topic_subscription(&mut self, topic: &identity::Topic) -> bool {
+    pub(crate) fn note_topic_subscription(&mut self, topic: &vocabulary::Topic) -> bool {
         let count = self.topic_subscriptions.entry(topic.clone()).or_insert(0);
         *count = count.saturating_add(1);
         *count == 1
@@ -173,7 +177,7 @@ impl<Op: Clone> Machine<Op> {
         is_stopping: bool,
     ) -> bool {
     }
-    pub(crate) fn release_topic_subscription(&mut self, topic: &identity::Topic) -> bool {}
+    pub(crate) fn release_topic_subscription(&mut self, topic: &vocabulary::Topic) -> bool {}
     pub(crate) fn route_snapshot(
         &mut self,
         history_prefix: &p2p::HistoryKeyPrefix,
@@ -189,8 +193,8 @@ impl<Op: Clone> Machine<Op> {
     }
     pub(crate) fn route_remote_slice_content_hashes(
         &mut self,
-        from: &identity::PeerId,
-        zone: &identity::ZoneName,
+        from: &vocabulary::PeerId,
+        zone: &vocabulary::ZoneName,
         local: &replica_sync::ReplicaSliceContentHashes,
         remote: &replica_sync::ReplicaSliceContentHashes,
         now: time::UnixTime,
@@ -198,7 +202,7 @@ impl<Op: Clone> Machine<Op> {
     }
     pub(crate) fn route_slice_received(
         &mut self,
-        zone: &identity::ZoneName,
+        zone: &vocabulary::ZoneName,
         index: replica_sync::ReplicaSliceIndex,
         snapshot: Vec<u8>,
         now: time::UnixTime,
@@ -207,7 +211,7 @@ impl<Op: Clone> Machine<Op> {
     pub(crate) fn start_slot(
         &mut self,
         slot: spectator::SpectateSlot,
-        zone: &identity::ZoneName,
+        zone: &vocabulary::ZoneName,
         history_prefix: p2p::HistoryKeyPrefix,
         now: time::UnixTime,
     ) -> Vec<spectator::MachineOutput<Op, Vec<u8>>> {
@@ -225,13 +229,13 @@ impl<Op: Clone> Machine<Op> {
     }
     pub(crate) fn update_local_peer(
         &mut self,
-        peer: Option<identity::PeerId>,
+        peer: Option<vocabulary::PeerId>,
         now: time::UnixTime,
     ) -> Vec<spectator::MachineOutput<Op, Vec<u8>>> {
     }
     pub(crate) fn update_players(
         &mut self,
-        players: Vec<identity::PeerId>,
+        players: Vec<vocabulary::PeerId>,
         now: time::UnixTime,
     ) -> Vec<spectator::MachineOutput<Op, Vec<u8>>> {
     }
@@ -244,7 +248,7 @@ impl<Op: Clone> Machine<Op> {
     }
     pub(crate) fn update_sessions_on_zone(
         &mut self,
-        zone: &identity::ZoneName,
+        zone: &vocabulary::ZoneName,
         input: spectator::state_machine::SpectateInput<Op, Vec<u8>>,
         now: time::UnixTime,
     ) -> Vec<spectator::MachineOutput<Op, Vec<u8>>> {

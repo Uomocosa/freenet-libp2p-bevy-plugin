@@ -3,10 +3,10 @@ use std::time::Duration;
 use bevy::prelude::MessageWriter;
 use tracing::{debug, warn};
 
-use crate::identity;
 use crate::p2p;
 use crate::replica_sync;
 use crate::replica_sync::traits::HistoryRecordWrites;
+use vocabulary;
 
 pub fn perform<Replica: replica_sync::traits::ReplicatedState>(
     output: replica_sync::state_machine::Output<Replica::Op>,
@@ -16,7 +16,7 @@ pub fn perform<Replica: replica_sync::traits::ReplicatedState>(
     record_ttl: Duration,
     pending: &mut Vec<p2p::NetCommand>,
     failures: &mut Option<MessageWriter<replica_sync::JoinFailure>>,
-    game: &identity::GameId,
+    game: &vocabulary::GameId,
 ) {
     use p2p::NetCommand;
     use replica_sync::state_machine::Output;
@@ -81,7 +81,7 @@ pub fn perform<Replica: replica_sync::traits::ReplicatedState>(
                 }
             };
             pending.push(NetCommand::Publish {
-                topic: identity::Topic::from_replica_sync(game, &zone),
+                topic: vocabulary::Topic::from_replica_sync(game, &zone),
                 data,
             });
         }
@@ -119,17 +119,17 @@ pub fn perform<Replica: replica_sync::traits::ReplicatedState>(
 #[cfg(test)]
 mod tests {
     use super::perform;
-    use crate::identity;
     use crate::p2p;
     use crate::replica_sync;
     use crate::replica_sync::traits::ReplicatedState;
     use crate::testing;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
         let mut zone = testing::FakeReplica::<u8, Vec<u8>>::default();
         let mut pending = Vec::new();
-        let game = identity::GameId::from("game");
+        let game = vocabulary::GameId::from("game");
         perform(
             replica_sync::state_machine::Output::GetHistoryRecord {
                 id: p2p::ZoneHistoryRecordKind::Manifest(p2p::HistoryKeyPrefix::from("abc")),
@@ -151,13 +151,13 @@ mod tests {
             stored_snapshot: vec![1, 2, 3],
             ..Default::default()
         };
-        let name = identity::ZoneName::from("zone");
+        let name = vocabulary::ZoneName::from("zone");
         let expected = bincode::serialize(&zone.snapshot()).expect("snapshot");
         let frame = replica_sync::bevy_systems::SyncState::<u8>::replica_frame(&zone, name);
         assert_eq!(
             frame,
             p2p::ReplicaResponse::Replica {
-                zone: identity::ZoneName::from("zone"),
+                zone: vocabulary::ZoneName::from("zone"),
                 data: expected,
             }
         );

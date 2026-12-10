@@ -2,7 +2,7 @@ use std::collections::BTreeMap;
 
 use bevy::camera::visibility::RenderLayers;
 use bevy::prelude::*;
-use freenet_libp2p_bevy_plugin::identity;
+use freenet_libp2p_bevy_plugin::vocabulary;
 
 use crate::starboard;
 
@@ -10,8 +10,8 @@ pub fn draw_cursor_sprites(
     commands: &mut Commands,
     images: &mut Assets<Image>,
     sprites: &mut starboard::render::CursorSprites,
-    cursors: &BTreeMap<identity::PeerId, starboard::room::CursorUpdate>,
-    brushes: &BTreeMap<identity::PeerId, starboard::identity::DailyBrush>,
+    cursors: &BTreeMap<vocabulary::PeerId, starboard::room::CursorUpdate>,
+    brushes: &BTreeMap<vocabulary::PeerId, starboard::identity::DailyBrush>,
     view: &starboard::render::CanvasView,
     window: Vec2,
     placement: starboard::render::CursorPlacement,
@@ -86,8 +86,8 @@ pub fn draw_cursor_sprites(
 mod tests {
     use bevy::camera::visibility::RenderLayers;
     use bevy::prelude::*;
-    use freenet_libp2p_bevy_plugin::identity;
     use freenet_libp2p_bevy_plugin::lobby_room::spectator;
+    use freenet_libp2p_bevy_plugin::vocabulary;
 
     use super::draw_cursor_sprites;
     use crate::starboard;
@@ -156,7 +156,7 @@ mod tests {
             .init_resource::<starboard::input::OwnBrush>()
             .insert_resource(starboard::room::RoomBrushes(
                 std::collections::BTreeMap::from([(
-                    identity::PeerId::from("peer-a"),
+                    vocabulary::PeerId::from("peer-a"),
                     starboard::identity::DailyBrush {
                         shape: starboard::identity::Shape::Circle,
                         color: starboard::identity::PaletteColor(0),
@@ -175,7 +175,7 @@ mod tests {
             .resource_mut::<starboard::preview::SlotCursors>()
             .entry(freenet_libp2p_bevy_plugin::lobby_room::spectator::SpectateSlot::Preview)
             .or_default()
-            .insert(identity::PeerId::from("peer-a"), cursor(300));
+            .insert(vocabulary::PeerId::from("peer-a"), cursor(300));
     }
 
     fn config() -> lele_bevy_preview::preview::Config {
@@ -204,7 +204,7 @@ mod tests {
     #[test]
     fn test_usage() {
         let mut app = app();
-        let peer = identity::PeerId::from("peer-a");
+        let peer = vocabulary::PeerId::from("peer-a");
         app.world_mut()
             .resource_mut::<starboard::preview::SlotCursors>()
             .entry(spectator::SpectateSlot::Preview)

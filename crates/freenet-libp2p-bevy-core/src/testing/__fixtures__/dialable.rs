@@ -1,21 +1,21 @@
-use crate::identity;
+use vocabulary;
 
 #[must_use]
-pub fn dialable(peer: &identity::Peer) -> identity::Peer {
-    identity::Peer {
+pub fn dialable(peer: &vocabulary::Peer) -> vocabulary::Peer {
+    vocabulary::Peer {
         id: peer.id.clone(),
         addrs: peer
             .addrs
             .iter()
-            .map(|addr| identity::PeerAddr(addr.replace("/ip4/0.0.0.0/", "/ip4/127.0.0.1/")))
+            .map(|addr| vocabulary::PeerAddr(addr.replace("/ip4/0.0.0.0/", "/ip4/127.0.0.1/")))
             .collect(),
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use crate::identity;
     use crate::testing;
+    use vocabulary;
 
     use super::dialable;
 
@@ -26,7 +26,7 @@ mod tests {
         assert_eq!(dialed.id, peer.id);
         assert_eq!(
             dialed.addrs,
-            vec![identity::PeerAddr::from("/ip4/127.0.0.1/tcp/5001")]
+            vec![vocabulary::PeerAddr::from("/ip4/127.0.0.1/tcp/5001")]
         );
     }
 }

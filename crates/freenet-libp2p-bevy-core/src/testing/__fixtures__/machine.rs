@@ -1,9 +1,9 @@
-use crate::identity;
 use crate::spectator;
+use vocabulary;
 
 #[must_use]
 pub fn machine() -> spectator::Machine<u8> {
-    spectator::Machine::new(identity::GameId::from("game"))
+    spectator::Machine::new(vocabulary::GameId::from("game"))
 }
 
 #[cfg(test)]

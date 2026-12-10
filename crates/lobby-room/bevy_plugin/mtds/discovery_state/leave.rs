@@ -23,14 +23,14 @@ pub fn leave(state: &mut DiscoveryState, now: time::UnixTime) -> Vec<Output> {
 mod tests {
     use super::leave;
     use crate::discovery;
-    use crate::identity;
     use crate::time;
     use discovery::state_machine::DiscoveryState;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
-        let mut state = DiscoveryState::new(identity::Peer {
-            id: identity::PeerId::from("me"),
+        let mut state = DiscoveryState::new(vocabulary::Peer {
+            id: vocabulary::PeerId::from("me"),
             addrs: Vec::new(),
         });
         assert_eq!(leave(&mut state, time::UnixTime::from_secs(1)), Vec::new());

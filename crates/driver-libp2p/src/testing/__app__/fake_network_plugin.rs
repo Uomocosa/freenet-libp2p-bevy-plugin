@@ -3,13 +3,13 @@ use std::marker::PhantomData;
 use atomic_delegate_macros::atomic_delegates;
 use bevy::prelude::{App, Plugin};
 
-use freenet_libp2p_bevy_core::identity;
 use freenet_libp2p_bevy_core::p2p;
 use freenet_libp2p_bevy_core::testing as core_testing;
+use vocabulary;
 
 pub struct FakeNetworkPlugin<Payload> {
     pub network: core_testing::Network,
-    pub peer: identity::Peer,
+    pub peer: vocabulary::Peer,
     pub(crate) marker: PhantomData<Payload>,
 }
 

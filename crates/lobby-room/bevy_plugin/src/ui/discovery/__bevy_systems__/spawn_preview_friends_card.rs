@@ -33,9 +33,9 @@ pub fn spawn_preview_friends_card(
 mod tests {
     use super::spawn_preview_friends_card;
     use crate::discovery as core_discovery;
-    use crate::identity;
     use crate::ui;
     use bevy::prelude::*;
+    use vocabulary;
 
     #[test]
     fn spawn_preview_friends_card_ui_png_preview() {
@@ -86,8 +86,8 @@ mod tests {
                             std::collections::BTreeMap::from([(
                                 core_discovery::RoomName::from("alpha"),
                                 vec![
-                                    identity::Username::from("alice"),
-                                    identity::Username::from("bob"),
+                                    vocabulary::Username::from("alice"),
+                                    vocabulary::Username::from("bob"),
                                 ],
                             )]),
                         ));

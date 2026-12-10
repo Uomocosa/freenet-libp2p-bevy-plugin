@@ -1,17 +1,17 @@
 use std::collections::{BTreeMap, BTreeSet};
 
-use freenet_libp2p_bevy_plugin::identity;
 use freenet_libp2p_bevy_plugin::time;
+use freenet_libp2p_bevy_plugin::vocabulary;
 
 use crate::starboard;
 
 #[must_use]
 pub fn room_brushes<'a>(
-    members: impl IntoIterator<Item = &'a identity::PeerId>,
+    members: impl IntoIterator<Item = &'a vocabulary::PeerId>,
     created_at: time::UnixTime,
     now: time::UnixTime,
-) -> BTreeMap<identity::PeerId, starboard::identity::DailyBrush> {
-    let sorted_peers: BTreeSet<&identity::PeerId> = members.into_iter().collect();
+) -> BTreeMap<vocabulary::PeerId, starboard::identity::DailyBrush> {
+    let sorted_peers: BTreeSet<&vocabulary::PeerId> = members.into_iter().collect();
     let mut taken = BTreeSet::new();
     let mut assigned = BTreeMap::new();
 
@@ -48,8 +48,8 @@ pub fn room_brushes<'a>(
 mod tests {
     use std::collections::BTreeSet;
 
-    use freenet_libp2p_bevy_plugin::identity::PeerId;
     use freenet_libp2p_bevy_plugin::time::UnixTime;
+    use freenet_libp2p_bevy_plugin::vocabulary::PeerId;
 
     use super::room_brushes;
     use crate::starboard;

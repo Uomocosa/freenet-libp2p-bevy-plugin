@@ -1,11 +1,11 @@
 use crate::swarm;
-use freenet_libp2p_bevy_core::identity;
 use freenet_libp2p_bevy_core::p2p;
 use libp2p::gossipsub;
+use vocabulary;
 
 pub fn unsubscribe_gossip<Payload: p2p::traits::Message>(
     state: &mut swarm::LoopState<Payload>,
-    topic: &identity::Topic,
+    topic: &vocabulary::Topic,
 ) {
     match state.held_topics.release(topic, ()) {
         p2p::Released::Last => {
@@ -30,14 +30,14 @@ mod tests {
     use super::unsubscribe_gossip;
 
     use crate::testing;
-    use freenet_libp2p_bevy_core::identity;
     use freenet_libp2p_bevy_core::p2p;
     use libp2p::gossipsub::IdentTopic;
+    use vocabulary;
 
     #[tokio::test]
     async fn test_usage() {
         let (mut state, _rx) = testing::loop_state::<u32>().expect("swarm loop state");
-        let topic = identity::Topic::from("global/topic");
+        let topic = vocabulary::Topic::from("global/topic");
         let hash = IdentTopic::new(topic.as_str()).hash();
         state.dispatch_net_command(p2p::NetCommand::Subscribe {
             topic: topic.clone(),

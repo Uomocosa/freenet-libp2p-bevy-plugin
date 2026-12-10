@@ -1,7 +1,7 @@
-use crate::identity;
 use crate::p2p;
 use crate::replica_sync;
 use crate::time;
+use vocabulary;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum SpectatePhase {
@@ -19,36 +19,36 @@ pub enum SpectateInput<Op, Snap> {
     },
     Topic(replica_sync::ReplicaSyncTopicMessage<Op>),
     RemoteSliceContentHashes {
-        from: identity::PeerId,
-        zone: identity::ZoneName,
+        from: vocabulary::PeerId,
+        zone: vocabulary::ZoneName,
         local: replica_sync::ReplicaSliceContentHashes,
         remote: replica_sync::ReplicaSliceContentHashes,
     },
     SliceReceived {
-        zone: identity::ZoneName,
+        zone: vocabulary::ZoneName,
         index: replica_sync::ReplicaSliceIndex,
         snapshot: Snap,
     },
-    Players(Vec<identity::PeerId>),
-    LocalPeer(Option<identity::PeerId>),
+    Players(Vec<vocabulary::PeerId>),
+    LocalPeer(Option<vocabulary::PeerId>),
     Tick,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum SpectateOutput<Op, Snap> {
-    Subscribe(identity::Topic),
-    Unsubscribe(identity::Topic),
-    WatchZone(identity::ZoneName),
-    UnwatchZone(identity::ZoneName),
+    Subscribe(vocabulary::Topic),
+    Unsubscribe(vocabulary::Topic),
+    WatchZone(vocabulary::ZoneName),
+    UnwatchZone(vocabulary::ZoneName),
     GetHistoryRecord(p2p::ZoneHistoryRecordKind),
     RequestSlice {
-        from: identity::PeerId,
+        from: vocabulary::PeerId,
         index: replica_sync::ReplicaSliceIndex,
     },
     Publish(replica_sync::ReplicaSyncTopicMessage<Op>),
     PublishLease {
-        zone: identity::ZoneName,
-        spectator: identity::PeerId,
+        zone: vocabulary::ZoneName,
+        spectator: vocabulary::PeerId,
         until: time::UnixTime,
     },
     Merge(Snap),

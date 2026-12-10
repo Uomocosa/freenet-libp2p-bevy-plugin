@@ -1,6 +1,6 @@
 use crate::discovery;
-use crate::identity;
 use discovery::state_machine::{DiscoveryState, Handshake};
+use vocabulary;
 
 #[must_use]
 pub fn handshake(state: &DiscoveryState) -> Handshake {
@@ -15,7 +15,7 @@ pub fn handshake(state: &DiscoveryState) -> Handshake {
     let peers = room
         .members
         .iter()
-        .map(|(peer, member)| identity::Peer {
+        .map(|(peer, member)| vocabulary::Peer {
             id: peer.clone(),
             addrs: member.peer.addrs.clone(),
         })
@@ -32,17 +32,17 @@ pub fn handshake(state: &DiscoveryState) -> Handshake {
 mod tests {
     use super::handshake;
     use crate::discovery;
-    use crate::identity;
     use discovery::state_machine::DiscoveryState;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
-        let state = DiscoveryState::new(identity::Peer {
-            id: identity::PeerId::from("me"),
-            addrs: vec![identity::PeerAddr::from("/ip4/9")],
+        let state = DiscoveryState::new(vocabulary::Peer {
+            id: vocabulary::PeerId::from("me"),
+            addrs: vec![vocabulary::PeerAddr::from("/ip4/9")],
         });
         let handshake = handshake(&state);
         assert_eq!(handshake.room, None);
-        assert_eq!(handshake.addrs, vec![identity::PeerAddr::from("/ip4/9")]);
+        assert_eq!(handshake.addrs, vec![vocabulary::PeerAddr::from("/ip4/9")]);
     }
 }

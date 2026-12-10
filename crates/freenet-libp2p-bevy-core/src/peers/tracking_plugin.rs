@@ -28,9 +28,9 @@ mod tests {
     use bevy::prelude::*;
 
     use super::TrackingPlugin;
-    use crate::identity;
     use crate::p2p;
     use crate::peers;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
@@ -50,8 +50,8 @@ mod tests {
     fn ready_peer_becomes_the_me_entity() {
         let mut app = App::new();
         app.add_plugins(MinimalPlugins);
-        app.insert_resource(p2p::LocalPeer(Some(identity::Peer {
-            id: identity::PeerId::from("me"),
+        app.insert_resource(p2p::LocalPeer(Some(vocabulary::Peer {
+            id: vocabulary::PeerId::from("me"),
             addrs: Vec::new(),
         })));
         app.add_plugins(TrackingPlugin);
@@ -59,11 +59,11 @@ mod tests {
         let mut found = app
             .world_mut()
             .query_filtered::<&peers::Peer, With<peers::Me>>();
-        let ids: Vec<identity::PeerId> = found
+        let ids: Vec<vocabulary::PeerId> = found
             .iter(app.world())
             .map(|peer| (**peer).clone())
             .collect();
-        assert_eq!(ids, vec![identity::PeerId::from("me")]);
+        assert_eq!(ids, vec![vocabulary::PeerId::from("me")]);
     }
 
     #[test]
@@ -71,7 +71,7 @@ mod tests {
         let mut app = App::new();
         app.add_plugins(MinimalPlugins);
         app.add_plugins(TrackingPlugin);
-        let peer = identity::PeerId::from("alice");
+        let peer = vocabulary::PeerId::from("alice");
         let connected_ids = |app: &mut App| {
             let mut found = app
                 .world_mut()
@@ -88,7 +88,7 @@ mod tests {
         app.world_mut()
             .write_message(p2p::NetEvent::PeerDisconnected(peer));
         app.update();
-        assert_eq!(connected_ids(&mut app), Vec::<identity::PeerId>::new());
+        assert_eq!(connected_ids(&mut app), Vec::<vocabulary::PeerId>::new());
     }
 }
 

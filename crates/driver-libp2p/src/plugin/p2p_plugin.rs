@@ -40,9 +40,9 @@ mod tests {
     use super::P2PPlugin;
     use crate::plugin;
     use crate::testing as driver_testing;
-    use freenet_libp2p_bevy_core::identity;
     use freenet_libp2p_bevy_core::p2p;
     use freenet_libp2p_bevy_core::testing;
+    use vocabulary;
 
     const READY_TIMEOUT: Duration = Duration::from_secs(10);
     const HISTORY_EVENT_TIMEOUT: Duration = Duration::from_secs(15);
@@ -210,7 +210,7 @@ mod tests {
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn kademlia_history_record_survives_its_writer_leaving() {
-        let game = identity::GameId::from("game");
+        let game = vocabulary::GameId::from("game");
         let mut writer = driver_testing::network_node::<testing::DummyMessage>(&game);
         let mut middle = driver_testing::network_node::<testing::DummyMessage>(&game);
         let mut reader = driver_testing::network_node::<testing::DummyMessage>(&game);

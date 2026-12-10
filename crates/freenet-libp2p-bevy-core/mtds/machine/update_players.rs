@@ -1,10 +1,10 @@
-use crate::identity;
 use crate::spectator;
 use crate::time;
+use vocabulary;
 
 pub fn update_players<Op: Clone>(
     machine: &mut spectator::Machine<Op>,
-    players: Vec<identity::PeerId>,
+    players: Vec<vocabulary::PeerId>,
     now: time::UnixTime,
 ) -> Vec<spectator::MachineOutput<Op, Vec<u8>>> {
     let slots: Vec<spectator::SpectateSlot> = machine.sessions.keys().copied().collect();
@@ -30,17 +30,17 @@ pub fn update_players<Op: Clone>(
 #[cfg(test)]
 mod tests {
     use super::update_players;
-    use crate::identity;
     use crate::spectator;
     use crate::time;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
-        let mut machine = spectator::Machine::<u8>::new(identity::GameId::from("game"));
+        let mut machine = spectator::Machine::<u8>::new(vocabulary::GameId::from("game"));
         assert_eq!(
             update_players(
                 &mut machine,
-                vec![identity::PeerId::from("a")],
+                vec![vocabulary::PeerId::from("a")],
                 time::UnixTime::EPOCH
             ),
             Vec::new()

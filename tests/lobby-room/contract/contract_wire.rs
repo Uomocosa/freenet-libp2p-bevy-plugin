@@ -1,22 +1,22 @@
 use std::collections::BTreeMap;
 
-use freenet_libp2p_bevy_plugin::identity;
 use freenet_libp2p_bevy_plugin::lobby_room::discovery;
 use freenet_libp2p_bevy_plugin::time;
+use freenet_libp2p_bevy_plugin::vocabulary;
 
 // needed helper: one lobby with a named and an unnamed member, as the plugin writes it
 fn plugin_lobby() -> discovery::Lobby {
     let mut members = BTreeMap::new();
     for (peer, name) in [("alice-peer", Some("alice")), ("bob-peer", None)] {
         members.insert(
-            identity::PeerId::from(peer),
+            vocabulary::PeerId::from(peer),
             discovery::RoomMember {
-                peer: identity::Peer {
-                    id: identity::PeerId::from(peer),
-                    addrs: vec![identity::PeerAddr::from("/ip4/127.0.0.1/tcp/1")],
+                peer: vocabulary::Peer {
+                    id: vocabulary::PeerId::from(peer),
+                    addrs: vec![vocabulary::PeerAddr::from("/ip4/127.0.0.1/tcp/1")],
                 },
                 updated_at: time::UnixTime::from_secs(7),
-                display_name: name.map(identity::Username::from),
+                display_name: name.map(vocabulary::Username::from),
                 membership: discovery::RoomMembership::Occupant,
             },
         );

@@ -7,7 +7,7 @@ use tokio::sync::mpsc::UnboundedReceiver;
 
 use crate::discovery;
 use crate::freenet;
-use crate::identity;
+use vocabulary;
 
 #[derive(Resource, Debug, Clone, Copy, PartialEq, Eq, Deref)]
 pub struct FreenetPort(pub u16);
@@ -24,16 +24,16 @@ pub struct HeartbeatTargetSender(
 );
 
 #[derive(Resource, Debug, Clone, Deref)]
-pub struct LobbyTaskOverride(pub identity::Peer);
+pub struct LobbyTaskOverride(pub vocabulary::Peer);
 
 #[derive(Resource, Debug, Deref)]
-pub struct LocalPeerSender(pub Mutex<Option<tokio::sync::oneshot::Sender<identity::Peer>>>);
+pub struct LocalPeerSender(pub Mutex<Option<tokio::sync::oneshot::Sender<vocabulary::Peer>>>);
 
 #[derive(Resource, Debug, Default, Clone, PartialEq, Eq, Deref)]
 pub struct LobbyRows(pub Vec<discovery::LobbyRow>);
 
 #[derive(Resource, Debug, Default, Clone, PartialEq, Eq, Deref, Reflect)]
-pub struct RoomFriendNames(pub BTreeMap<discovery::RoomName, Vec<identity::Username>>);
+pub struct RoomFriendNames(pub BTreeMap<discovery::RoomName, Vec<vocabulary::Username>>);
 
 #[derive(Resource, Debug, Default, Clone, PartialEq, Eq, Reflect)]
 pub struct RoomRoster {

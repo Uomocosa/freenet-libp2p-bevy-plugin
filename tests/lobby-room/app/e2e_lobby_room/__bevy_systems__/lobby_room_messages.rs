@@ -19,7 +19,7 @@ pub fn lobby_room_messages(
 #[cfg(test)]
 mod tests {
     use bevy::prelude::*;
-    use freenet_libp2p_bevy_plugin::identity;
+    use freenet_libp2p_bevy_plugin::vocabulary;
     use lobby_room::ping::RoomMessageSenders;
     use serde_json::Value;
 
@@ -27,7 +27,7 @@ mod tests {
     fn test_usage() {
         let mut app = App::new();
         let mut senders = RoomMessageSenders::default();
-        senders.peers.insert(identity::PeerId::from("peer-b"));
+        senders.peers.insert(vocabulary::PeerId::from("peer-b"));
         app.insert_resource(senders);
         let system = app.world_mut().register_system(super::lobby_room_messages);
         let result = app.world_mut().run_system_with(system, None);

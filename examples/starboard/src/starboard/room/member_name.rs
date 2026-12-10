@@ -1,12 +1,12 @@
 use discovery::state_machine::DiscoveryState;
-use freenet_libp2p_bevy_plugin::identity;
 use freenet_libp2p_bevy_plugin::lobby_room::discovery;
+use freenet_libp2p_bevy_plugin::vocabulary;
 
 #[must_use]
 pub fn member_name(
     state: &DiscoveryState,
-    zone: Option<&identity::ZoneName>,
-    peer: &identity::PeerId,
+    zone: Option<&vocabulary::ZoneName>,
+    peer: &vocabulary::PeerId,
 ) -> String {
     let members = zone.map_or_else(
         || state.room.as_ref().map(|room| &room.members),
@@ -27,27 +27,27 @@ pub fn member_name(
 mod tests {
 
     use discovery::state_machine::DiscoveryState;
-    use freenet_libp2p_bevy_plugin::identity;
     use freenet_libp2p_bevy_plugin::lobby_room::discovery;
     use freenet_libp2p_bevy_plugin::time;
+    use freenet_libp2p_bevy_plugin::vocabulary;
 
     use super::member_name;
 
     fn member(peer: &str, name: &str) -> discovery::RoomMember {
         discovery::RoomMember {
-            peer: identity::Peer {
-                id: identity::PeerId::from(peer),
+            peer: vocabulary::Peer {
+                id: vocabulary::PeerId::from(peer),
                 addrs: Vec::new(),
             },
             updated_at: time::UnixTime::EPOCH,
-            display_name: Some(identity::Username::from(name)),
+            display_name: Some(vocabulary::Username::from(name)),
             membership: discovery::RoomMembership::Occupant,
         }
     }
 
     fn status_with_room_and_lobby(peer: &str, name: &str) -> DiscoveryState {
         let mut members = discovery::Members::new();
-        members.insert(identity::PeerId::from(peer), member(peer, name));
+        members.insert(vocabulary::PeerId::from(peer), member(peer, name));
         let lobby = discovery::Lobby::from([(
             discovery::RoomName::from("beta"),
             discovery::Room {
@@ -57,7 +57,7 @@ mod tests {
             },
         )]);
         freenet_libp2p_bevy_plugin::lobby_room::testing::DiscoveryStateBuilder::new(
-            identity::PeerId::from("me"),
+            vocabulary::PeerId::from("me"),
         )
         .with_lobby(lobby)
         .in_room(discovery::JoinedRoom {
@@ -72,20 +72,20 @@ mod tests {
 
     #[test]
     fn test_usage() {
-        let peer = identity::PeerId::from("peer-a");
+        let peer = vocabulary::PeerId::from("peer-a");
         let state = status_with_room_and_lobby("peer-a", "ada");
         assert_eq!(member_name(&state, None, &peer), "ada");
-        let beta = identity::ZoneName::from("beta");
+        let beta = vocabulary::ZoneName::from("beta");
         assert_eq!(member_name(&state, Some(&beta), &peer), "ada");
-        let stranger = identity::PeerId::from("peer-z");
+        let stranger = vocabulary::PeerId::from("peer-z");
         assert_eq!(member_name(&state, None, &stranger), "peer-z");
     }
 
     #[test]
     fn a_zone_name_comes_from_the_lobby_record_not_the_joined_room() {
-        let peer = identity::PeerId::from("peer-a");
+        let peer = vocabulary::PeerId::from("peer-a");
         let state = status_with_room_and_lobby("peer-a", "ada");
-        let gamma = identity::ZoneName::from("gamma");
+        let gamma = vocabulary::ZoneName::from("gamma");
         assert_eq!(
             member_name(&state, Some(&gamma), &peer),
             "peer-a",

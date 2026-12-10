@@ -70,21 +70,21 @@ pub fn draw_cursor_labels(
 mod tests {
     use bevy::prelude::*;
     use discovery::state_machine::DiscoveryState;
-    use freenet_libp2p_bevy_plugin::identity;
     use freenet_libp2p_bevy_plugin::lobby_room::{discovery, spectator};
     use freenet_libp2p_bevy_plugin::time;
+    use freenet_libp2p_bevy_plugin::vocabulary;
 
     use super::draw_cursor_labels;
     use crate::starboard;
 
     fn member(peer: &str, name: &str) -> discovery::RoomMember {
         discovery::RoomMember {
-            peer: identity::Peer {
-                id: identity::PeerId::from(peer),
+            peer: vocabulary::Peer {
+                id: vocabulary::PeerId::from(peer),
                 addrs: Vec::new(),
             },
             updated_at: time::UnixTime::EPOCH,
-            display_name: Some(identity::Username::from(name)),
+            display_name: Some(vocabulary::Username::from(name)),
             membership: discovery::RoomMembership::Occupant,
         }
     }
@@ -92,11 +92,11 @@ mod tests {
     fn status_with(peers: &[(&str, &str)], lobby_peers: &[(&str, &str)]) -> DiscoveryState {
         let mut members = discovery::Members::new();
         for (peer, name) in peers {
-            members.insert(identity::PeerId::from(*peer), member(peer, name));
+            members.insert(vocabulary::PeerId::from(*peer), member(peer, name));
         }
         let mut lobby_members = discovery::Members::new();
         for (peer, name) in lobby_peers {
-            lobby_members.insert(identity::PeerId::from(*peer), member(peer, name));
+            lobby_members.insert(vocabulary::PeerId::from(*peer), member(peer, name));
         }
         let lobby = discovery::Lobby::from([(
             discovery::RoomName::from("beta"),
@@ -107,7 +107,7 @@ mod tests {
             },
         )]);
         freenet_libp2p_bevy_plugin::lobby_room::testing::DiscoveryStateBuilder::new(
-            identity::PeerId::from("me"),
+            vocabulary::PeerId::from("me"),
         )
         .with_lobby(lobby)
         .in_room(discovery::JoinedRoom {
@@ -126,7 +126,7 @@ mod tests {
             .spawn((
                 starboard::render::Cursor,
                 placement,
-                starboard::render::Owner::Peer(identity::PeerId::from("peer-a")),
+                starboard::render::Owner::Peer(vocabulary::PeerId::from("peer-a")),
                 Sprite {
                     custom_size: Some(Vec2::splat(20.0)),
                     ..default()
@@ -175,7 +175,7 @@ mod tests {
         let mut app = app();
         app.world_mut().spawn(spectator::Spectated {
             slot: spectator::SpectateSlot::Stream,
-            zone: identity::ZoneName::from("beta"),
+            zone: vocabulary::ZoneName::from("beta"),
             state: starboard::canvas::Canvas::default(),
             freshness: spectator::SpectateFreshness::Live,
         });

@@ -1,10 +1,10 @@
-use crate::identity;
 use crate::spectator;
+use vocabulary;
 
 pub fn is_lease_owner<Op: Clone>(
     machine: &spectator::Machine<Op>,
     slot: spectator::SpectateSlot,
-    zone: &identity::ZoneName,
+    zone: &vocabulary::ZoneName,
 ) -> bool {
     machine
         .sessions
@@ -16,9 +16,9 @@ pub fn is_lease_owner<Op: Clone>(
 #[cfg(test)]
 mod tests {
     use super::is_lease_owner;
-    use crate::identity;
     use crate::spectator;
     use crate::testing;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
@@ -31,7 +31,7 @@ mod tests {
             "prefix",
             spectator::state_machine::MIN_LEASE_INTERVAL,
         );
-        let zone = identity::ZoneName::from("shared");
+        let zone = vocabulary::ZoneName::from("shared");
         assert!(is_lease_owner(
             &machine,
             spectator::SpectateSlot::Preview,
@@ -55,7 +55,7 @@ mod tests {
         assert!(is_lease_owner(
             &machine,
             spectator::SpectateSlot::Stream,
-            &identity::ZoneName::from("shared")
+            &vocabulary::ZoneName::from("shared")
         ));
     }
 }

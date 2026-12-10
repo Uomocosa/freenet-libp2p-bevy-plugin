@@ -4,8 +4,8 @@ use bevy::prelude::Resource;
 use derive_more::Deref;
 
 use crate::direct_dial;
-use crate::identity;
 use crate::presence;
+use vocabulary;
 
 #[derive(Resource, Debug, Default, Clone, PartialEq, Eq, Deref)]
 pub struct FriendsView(pub Vec<direct_dial::FriendView>);
@@ -13,9 +13,9 @@ pub struct FriendsView(pub Vec<direct_dial::FriendView>);
 impl FriendsView {
     #[must_use]
     pub fn from_friend_ids(
-        friend_ids: &[identity::PeerId],
+        friend_ids: &[vocabulary::PeerId],
         presence: &presence::PeerPresence,
-        connected: &BTreeSet<identity::PeerId>,
+        connected: &BTreeSet<vocabulary::PeerId>,
     ) -> Self {
         let mut entries: Vec<direct_dial::FriendView> = friend_ids
             .iter()
@@ -37,7 +37,7 @@ impl FriendsView {
                     None => (direct_dial::FriendPresence::Offline, None),
                 };
                 let name =
-                    known_name.unwrap_or_else(|| identity::ShortPeerId::from(id).to_string());
+                    known_name.unwrap_or_else(|| vocabulary::ShortPeerId::from(id).to_string());
                 direct_dial::FriendView {
                     id: id.clone(),
                     name,
@@ -62,9 +62,9 @@ mod tests {
 
     use super::FriendsView;
     use crate::direct_dial;
-    use crate::identity;
     use crate::presence;
     use crate::testing;
+    use vocabulary;
 
     const LONG_ID: &str = "12D3KooWG6RuxbaapnwtPga2GDrawEZ9wWUsHGYt78dZ6Lrj99RC";
 
@@ -77,39 +77,39 @@ mod tests {
 
     #[test]
     fn offline_connected_and_in_zone_presence() {
-        let connected = BTreeSet::from([identity::PeerId::from(LONG_ID)]);
+        let connected = BTreeSet::from([vocabulary::PeerId::from(LONG_ID)]);
         let view = FriendsView::from_friend_ids(
             &[
-                identity::PeerId::from("alice"),
-                identity::PeerId::from(LONG_ID),
-                identity::PeerId::from("bob"),
+                vocabulary::PeerId::from("alice"),
+                vocabulary::PeerId::from(LONG_ID),
+                vocabulary::PeerId::from("bob"),
             ],
             &testing::peer_presence(
                 "bob",
                 Some("Bob"),
-                identity::Zone::Restricted(identity::ZoneName::from("zone-7")),
+                vocabulary::Zone::Restricted(vocabulary::ZoneName::from("zone-7")),
             ),
             &connected,
         );
         assert_eq!(view.len(), 3);
         let bob = view
             .iter()
-            .find(|friend| friend.id == identity::PeerId::from("bob"))
+            .find(|friend| friend.id == vocabulary::PeerId::from("bob"))
             .expect("bob");
         assert_eq!(
             bob.presence,
-            direct_dial::FriendPresence::InZone(identity::ZoneName::from("zone-7"))
+            direct_dial::FriendPresence::InZone(vocabulary::ZoneName::from("zone-7"))
         );
         assert_eq!(bob.name, "Bob");
         let online = view
             .iter()
-            .find(|friend| friend.id == identity::PeerId::from(LONG_ID))
+            .find(|friend| friend.id == vocabulary::PeerId::from(LONG_ID))
             .expect("online friend");
         assert_eq!(online.presence, direct_dial::FriendPresence::Online);
         assert_eq!(online.name, "12D3Koo...99RC");
         let offline = view
             .iter()
-            .find(|friend| friend.id == identity::PeerId::from("alice"))
+            .find(|friend| friend.id == vocabulary::PeerId::from("alice"))
             .expect("offline friend");
         assert_eq!(offline.presence, direct_dial::FriendPresence::Offline);
         assert_eq!(offline.name, "alice");
@@ -117,13 +117,15 @@ mod tests {
 
     #[test]
     fn online_first_then_by_name() {
-        let connected =
-            BTreeSet::from([identity::PeerId::from("zoe"), identity::PeerId::from("mia")]);
+        let connected = BTreeSet::from([
+            vocabulary::PeerId::from("zoe"),
+            vocabulary::PeerId::from("mia"),
+        ]);
         let view = FriendsView::from_friend_ids(
             &[
-                identity::PeerId::from("zoe"),
-                identity::PeerId::from("adam"),
-                identity::PeerId::from("mia"),
+                vocabulary::PeerId::from("zoe"),
+                vocabulary::PeerId::from("adam"),
+                vocabulary::PeerId::from("mia"),
             ],
             &presence::PeerPresence::default(),
             &connected,
@@ -134,10 +136,13 @@ mod tests {
 
     #[test]
     fn a_friend_in_the_global_zone_is_not_in_a_restricted_zone() {
-        let in_global = testing::peer_presence("bob", Some("Bob"), identity::Zone::Global);
-        let connected = BTreeSet::from([identity::PeerId::from("bob")]);
-        let view =
-            FriendsView::from_friend_ids(&[identity::PeerId::from("bob")], &in_global, &connected);
+        let in_global = testing::peer_presence("bob", Some("Bob"), vocabulary::Zone::Global);
+        let connected = BTreeSet::from([vocabulary::PeerId::from("bob")]);
+        let view = FriendsView::from_friend_ids(
+            &[vocabulary::PeerId::from("bob")],
+            &in_global,
+            &connected,
+        );
         assert_eq!(view[0].presence, direct_dial::FriendPresence::Online);
         assert_eq!(view[0].name, "bob");
     }

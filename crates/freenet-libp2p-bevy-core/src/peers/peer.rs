@@ -1,14 +1,14 @@
 use bevy::prelude::Component;
 use derive_more::{Deref, From};
 
-use crate::identity;
+use vocabulary;
 
 #[derive(Component, Debug, Clone, PartialEq, Eq, Deref, From)]
-pub struct Peer(pub identity::PeerId);
+pub struct Peer(pub vocabulary::PeerId);
 
 #[rustfmt::skip]
-impl PartialEq<identity::PeerId> for Peer {
-    fn eq(&self, other: &identity::PeerId) -> bool {
+impl PartialEq<vocabulary::PeerId> for Peer {
+    fn eq(&self, other: &vocabulary::PeerId) -> bool {
         **self == *other
     }
 }
@@ -16,12 +16,12 @@ impl PartialEq<identity::PeerId> for Peer {
 #[cfg(test)]
 mod tests {
     use super::Peer;
-    use crate::identity;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
-        let peer = Peer::from(identity::PeerId::from("alice"));
-        assert_eq!(peer, identity::PeerId::from("alice"));
-        assert_ne!(peer, identity::PeerId::from("bob"));
+        let peer = Peer::from(vocabulary::PeerId::from("alice"));
+        assert_eq!(peer, vocabulary::PeerId::from("alice"));
+        assert_ne!(peer, vocabulary::PeerId::from("bob"));
     }
 }

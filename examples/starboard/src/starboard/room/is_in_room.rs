@@ -13,15 +13,15 @@ pub fn is_in_room(state: &DiscoveryState) -> bool {
 mod tests {
     use discovery::state_machine::DiscoveryState;
 
-    use freenet_libp2p_bevy_plugin::identity;
     use freenet_libp2p_bevy_plugin::lobby_room::discovery;
     use freenet_libp2p_bevy_plugin::time;
+    use freenet_libp2p_bevy_plugin::vocabulary;
 
     use super::is_in_room;
 
     fn status_with(phase: discovery::JoinPhase) -> DiscoveryState {
         freenet_libp2p_bevy_plugin::lobby_room::testing::DiscoveryStateBuilder::new(
-            identity::PeerId::from("me"),
+            vocabulary::PeerId::from("me"),
         )
         .in_room(discovery::JoinedRoom {
             name: discovery::RoomName::from("alpha"),
@@ -35,7 +35,7 @@ mod tests {
 
     fn empty_state() -> DiscoveryState {
         freenet_libp2p_bevy_plugin::lobby_room::testing::DiscoveryStateBuilder::new(
-            identity::PeerId::from("me"),
+            vocabulary::PeerId::from("me"),
         )
         .build()
     }

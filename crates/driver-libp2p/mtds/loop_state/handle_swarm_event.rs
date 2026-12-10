@@ -1,5 +1,4 @@
 use crate::swarm;
-use freenet_libp2p_bevy_core::identity;
 use freenet_libp2p_bevy_core::p2p;
 use libp2p::identify;
 use libp2p::kad;
@@ -7,6 +6,7 @@ use libp2p::mdns;
 use libp2p::relay;
 use libp2p::request_response;
 use libp2p::swarm::SwarmEvent;
+use vocabulary;
 
 pub fn handle_swarm_event<Payload: p2p::traits::Message>(
     state: &mut swarm::LoopState<Payload>,
@@ -16,7 +16,7 @@ pub fn handle_swarm_event<Payload: p2p::traits::Message>(
         SwarmEvent::NewListenAddr { address, .. } => {
             state
                 .listen_addrs
-                .push(identity::PeerAddr(address.to_string()));
+                .push(vocabulary::PeerAddr(address.to_string()));
             if state.ready_deadline.is_none() {
                 let now = tokio::time::Instant::now();
                 state.ready_deadline = now.checked_add(state.ready_debounce);
@@ -50,7 +50,7 @@ pub fn handle_swarm_event<Payload: p2p::traits::Message>(
                 tracing::debug!(target: "p2p", peer = %peer, "zone sync failure without a tracked request");
                 return;
             };
-            let from = identity::PeerId(peer.to_string());
+            let from = vocabulary::PeerId(peer.to_string());
             if let swarm::ReplicaWireRequest::Replica { ref zone, .. } = request {
                 state
                     .inbound_replica_pages
@@ -82,7 +82,7 @@ pub fn handle_swarm_event<Payload: p2p::traits::Message>(
             if state
                 .event_tx
                 .send(p2p::Event::Net(p2p::NetEvent::RelayReserved {
-                    relay_peer_id: identity::PeerId(relay_peer_id.to_string()),
+                    relay_peer_id: vocabulary::PeerId(relay_peer_id.to_string()),
                 }))
                 .is_err()
             {

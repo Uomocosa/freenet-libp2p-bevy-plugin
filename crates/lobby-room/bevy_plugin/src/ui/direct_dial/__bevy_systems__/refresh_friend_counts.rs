@@ -26,7 +26,7 @@ mod tests {
 
     use super::refresh_friend_counts;
     use freenet_libp2p_bevy_core::direct_dial as core_direct_dial;
-    use freenet_libp2p_bevy_core::identity;
+    use vocabulary;
 
     #[test]
     fn refresh_friend_counts_ui_png_preview() {
@@ -37,12 +37,12 @@ mod tests {
             build: |app: &mut App| {
                 app.insert_resource(core_direct_dial::FriendsView(vec![
                     core_direct_dial::FriendView {
-                        id: identity::PeerId::from("alice"),
+                        id: vocabulary::PeerId::from("alice"),
                         name: String::from("alice"),
                         presence: core_direct_dial::FriendPresence::Offline,
                     },
                     core_direct_dial::FriendView {
-                        id: identity::PeerId::from("bob"),
+                        id: vocabulary::PeerId::from("bob"),
                         name: String::from("bob"),
                         presence: core_direct_dial::FriendPresence::Online,
                     },

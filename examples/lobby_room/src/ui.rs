@@ -320,7 +320,7 @@ fn on_join(
 #[cfg(test)]
 mod tests {
     use bevy::prelude::*;
-    use freenet_libp2p_bevy_plugin::identity;
+    use freenet_libp2p_bevy_plugin::vocabulary;
 
     use super::LobbyUi;
     use discovery::state_machine::DiscoveryState;
@@ -345,7 +345,7 @@ mod tests {
             },
         );
         freenet_libp2p_bevy_plugin::lobby_room::testing::DiscoveryStateBuilder::new(
-            identity::PeerId::from("me"),
+            vocabulary::PeerId::from("me"),
         )
         .with_lobby(lobby)
         .build()
@@ -431,7 +431,7 @@ mod tests {
         is_me: bool,
     ) -> discovery::RoomRosterEntry {
         discovery::RoomRosterEntry {
-            id: identity::PeerId::from(id),
+            id: vocabulary::PeerId::from(id),
             name: String::from(name),
             status,
             is_me,

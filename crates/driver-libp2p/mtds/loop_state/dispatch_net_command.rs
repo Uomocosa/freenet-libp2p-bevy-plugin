@@ -111,13 +111,13 @@ mod tests {
 
     use super::dispatch_net_command;
     use crate::testing;
-    use freenet_libp2p_bevy_core::identity;
     use freenet_libp2p_bevy_core::p2p;
+    use vocabulary;
 
     #[tokio::test]
     async fn test_usage() {
         let (mut state, _rx) = testing::loop_state::<u32>().expect("swarm loop state");
-        let topic = identity::Topic::from("global/topic");
+        let topic = vocabulary::Topic::from("global/topic");
         dispatch_net_command(
             &mut state,
             p2p::NetCommand::Subscribe {

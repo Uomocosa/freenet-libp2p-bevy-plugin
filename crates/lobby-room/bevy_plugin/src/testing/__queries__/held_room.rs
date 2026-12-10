@@ -13,14 +13,14 @@ pub fn held_room(
 
 #[cfg(test)]
 mod tests {
-    use crate::identity;
     use crate::testing;
+    use vocabulary;
 
     use super::held_room;
 
     #[test]
     fn test_usage() {
-        let state = testing::DiscoveryStateBuilder::new(identity::PeerId::from("me"))
+        let state = testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from("me"))
             .with_held_rooms(testing::held_rooms_by_room(&[("alpha", 20)]))
             .build();
         assert_eq!(

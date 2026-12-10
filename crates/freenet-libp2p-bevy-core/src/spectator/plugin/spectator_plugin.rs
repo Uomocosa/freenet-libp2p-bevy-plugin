@@ -4,20 +4,20 @@ use atomic_delegate_macros::atomic_delegates;
 use bevy::prelude::*;
 use lele_bevy_state_machine::Now;
 
-use crate::identity;
 use crate::p2p;
 use crate::replica_sync;
 use crate::spectator;
 use crate::time;
+use vocabulary;
 
 pub struct SpectatorPlugin<S: replica_sync::traits::ReplicatedState> {
-    pub game: identity::GameId,
+    pub game: vocabulary::GameId,
     pub marker: PhantomData<S>,
 }
 
 impl<S: replica_sync::traits::ReplicatedState> SpectatorPlugin<S> {
     #[must_use]
-    pub const fn new(game: identity::GameId) -> Self {
+    pub const fn new(game: vocabulary::GameId) -> Self {
         Self {
             game,
             marker: PhantomData,
@@ -75,17 +75,17 @@ impl<S: replica_sync::traits::ReplicatedState> SpectatorPlugin<S> {}
 #[cfg(test)]
 mod tests {
     use super::SpectatorPlugin;
-    use crate::identity;
     use crate::p2p;
     use crate::spectator;
     use crate::testing;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
         let mut app = testing::TestApp::new()
-            .with_plugin(p2p::NetPlugin::<u8>::new(identity::GameId::from("test")));
+            .with_plugin(p2p::NetPlugin::<u8>::new(vocabulary::GameId::from("test")));
         app.add_plugins(SpectatorPlugin::<testing::FakeReplica<u8, u8>>::new(
-            identity::GameId::from("test"),
+            vocabulary::GameId::from("test"),
         ));
         app.update();
         assert!(

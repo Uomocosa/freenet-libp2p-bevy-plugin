@@ -20,13 +20,13 @@ pub fn tick_sessions<Op: Clone>(
 #[cfg(test)]
 mod tests {
     use super::tick_sessions;
-    use crate::identity;
     use crate::spectator;
     use crate::time;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
-        let mut machine = spectator::Machine::<u8>::new(identity::GameId::from("game"));
+        let mut machine = spectator::Machine::<u8>::new(vocabulary::GameId::from("game"));
         assert_eq!(
             tick_sessions(&mut machine, time::UnixTime::EPOCH),
             Vec::new()

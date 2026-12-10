@@ -1,6 +1,6 @@
-use crate::identity;
 use crate::spectator;
 use crate::testing;
+use vocabulary;
 
 #[must_use]
 pub fn spectated_zone(
@@ -10,7 +10,7 @@ pub fn spectated_zone(
 ) -> spectator::Spectated<testing::FakeReplica<u8, u8>> {
     spectator::Spectated {
         slot,
-        zone: identity::ZoneName::from(zone),
+        zone: vocabulary::ZoneName::from(zone),
         state: testing::FakeReplica::default(),
         freshness,
     }
@@ -18,8 +18,8 @@ pub fn spectated_zone(
 
 #[cfg(test)]
 mod tests {
-    use crate::identity;
     use crate::spectator;
+    use vocabulary;
 
     use super::spectated_zone;
 
@@ -31,7 +31,7 @@ mod tests {
             spectator::SpectateFreshness::Live,
         );
         assert_eq!(spectated.slot, spectator::SpectateSlot::Stream);
-        assert_eq!(spectated.zone, identity::ZoneName::from("beta"));
+        assert_eq!(spectated.zone, vocabulary::ZoneName::from("beta"));
         assert_eq!(spectated.freshness, spectator::SpectateFreshness::Live);
     }
 }

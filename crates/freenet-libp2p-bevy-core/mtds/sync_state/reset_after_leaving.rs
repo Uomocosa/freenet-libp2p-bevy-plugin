@@ -20,14 +20,14 @@ pub fn reset_after_leaving<Op>(state: &mut replica_sync::bevy_systems::SyncState
 #[cfg(test)]
 mod tests {
     use super::reset_after_leaving;
-    use crate::identity;
     use crate::replica_sync;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
         let mut state = replica_sync::bevy_systems::SyncState::<u8>(
             replica_sync::state_machine::ReplicaState {
-                zone: Some(identity::ZoneName::from("zone")),
+                zone: Some(vocabulary::ZoneName::from("zone")),
                 kademlia_history: replica_sync::state_machine::KademliaHistoryState {
                     is_enabled: true,
                     ..Default::default()

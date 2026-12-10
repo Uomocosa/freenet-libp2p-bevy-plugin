@@ -5,10 +5,6 @@ edition.workspace = true
 description = "Core of freenet-libp2p-bevy-plugin: generic P2PBevyPlugin (libp2p Kademlia history); the Freenet lobby kit is a separate crate"
 license.workspace = true
 
-[[bin]]
-name = "new-game-id"
-path = "src/bin/new_game_id.rs"
-
 [lints.rust]
 non_snake_case = "allow"
 

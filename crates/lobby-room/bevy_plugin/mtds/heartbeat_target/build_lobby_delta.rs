@@ -1,17 +1,17 @@
 use std::collections::BTreeMap;
 
 use crate::discovery;
-use crate::identity;
 use crate::time;
+use vocabulary;
 
 pub fn build_lobby_delta(
     target: &discovery::state_machine::HeartbeatTarget,
-    me: &identity::PeerId,
+    me: &vocabulary::PeerId,
     room_size: discovery::RoomSize,
     now: time::UnixTime,
 ) -> discovery::Lobby {
     let room_member = discovery::RoomMember {
-        peer: identity::Peer {
+        peer: vocabulary::Peer {
             id: me.clone(),
             addrs: target.addrs.clone(),
         },
@@ -36,19 +36,19 @@ mod tests {
 
     use super::build_lobby_delta;
     use crate::discovery;
-    use crate::identity;
     use crate::time;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
         let target = discovery::state_machine::HeartbeatTarget {
             room: discovery::RoomName::from("room-a"),
             created_at: time::UnixTime::from_secs(10),
-            addrs: vec![identity::PeerAddr::from("/ip4/127.0.0.1/tcp/9000")],
-            display_name: identity::Username("alice".to_owned()),
+            addrs: vec![vocabulary::PeerAddr::from("/ip4/127.0.0.1/tcp/9000")],
+            display_name: vocabulary::Username("alice".to_owned()),
             membership: discovery::RoomMembership::Occupant,
         };
-        let me = identity::PeerId::from("me");
+        let me = vocabulary::PeerId::from("me");
         let lobby = build_lobby_delta(
             &target,
             &me,
@@ -61,14 +61,14 @@ mod tests {
                 room_size: discovery::RoomSize::DEFAULT,
                 created_at: time::UnixTime::from_secs(10),
                 members: BTreeMap::from([(
-                    identity::PeerId::from("me"),
+                    vocabulary::PeerId::from("me"),
                     discovery::RoomMember {
-                        peer: identity::Peer {
-                            id: identity::PeerId::from("me"),
-                            addrs: vec![identity::PeerAddr::from("/ip4/127.0.0.1/tcp/9000")],
+                        peer: vocabulary::Peer {
+                            id: vocabulary::PeerId::from("me"),
+                            addrs: vec![vocabulary::PeerAddr::from("/ip4/127.0.0.1/tcp/9000")],
                         },
                         updated_at: time::UnixTime::from_secs(99),
-                        display_name: Some(identity::Username("alice".to_owned())),
+                        display_name: Some(vocabulary::Username("alice".to_owned())),
                         membership: discovery::RoomMembership::Occupant,
                     },
                 )]),

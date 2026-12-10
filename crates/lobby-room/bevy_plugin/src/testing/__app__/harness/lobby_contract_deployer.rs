@@ -45,17 +45,17 @@ impl LobbyContractDeployer {
 #[cfg(test)]
 mod tests {
     use super::LobbyContractDeployer;
-    use crate::identity;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
         let deployer = LobbyContractDeployer::new(None);
         assert!(deployer.is_none());
-        let params = identity::GameId::from("lobby-e2e/ensured").contract_params();
+        let params = vocabulary::GameId::from("lobby-e2e/ensured").contract_params();
         let first = LobbyContractDeployer::lobby_key(&params);
         assert_eq!(first, LobbyContractDeployer::lobby_key(&params));
         let other =
-            LobbyContractDeployer::lobby_key(&identity::GameId::from("other").contract_params());
+            LobbyContractDeployer::lobby_key(&vocabulary::GameId::from("other").contract_params());
         assert_ne!(first, other);
         let _ = LobbyContractDeployer::ensure_exists;
         let _ = LobbyContractDeployer::ensure_exists_with_absence_budget;

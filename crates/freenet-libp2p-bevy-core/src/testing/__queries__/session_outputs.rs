@@ -15,8 +15,8 @@ pub fn session_outputs<Op>(
 
 #[cfg(test)]
 mod tests {
-    use crate::identity;
     use crate::spectator;
+    use vocabulary;
 
     use super::session_outputs;
 
@@ -26,7 +26,7 @@ mod tests {
             spectator::MachineOutput::Session {
                 slot: spectator::SpectateSlot::Preview,
                 output: spectator::state_machine::SpectateOutput::<u8, Vec<u8>>::WatchZone(
-                    identity::ZoneName::from("zone"),
+                    vocabulary::ZoneName::from("zone"),
                 ),
             },
             spectator::MachineOutput::SpectatorCountChanged(3),

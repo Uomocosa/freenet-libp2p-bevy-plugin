@@ -18,7 +18,8 @@ pub fn publish_heartbeat(
 mod tests {
     use super::publish_heartbeat;
     use crate::time;
-    use crate::{discovery, identity, testing};
+    use crate::{discovery, testing};
+    use vocabulary;
 
     #[test]
     fn test_usage() {
@@ -32,7 +33,7 @@ mod tests {
                 room_size: discovery::RoomSize::DEFAULT,
                 created_at: time::UnixTime::EPOCH,
                 members: std::collections::BTreeMap::from([(
-                    identity::PeerId::from("me"),
+                    vocabulary::PeerId::from("me"),
                     testing::room_member("me", None, discovery::RoomMembership::Occupant, &[]),
                 )]),
             },

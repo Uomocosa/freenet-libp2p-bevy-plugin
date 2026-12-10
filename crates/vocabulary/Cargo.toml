@@ -3,6 +3,10 @@ name = "vocabulary"
 version.workspace = true
 edition.workspace = true
 
+[[bin]]
+name = "new-game-id"
+path = "src/bin/new_game_id.rs"
+
 [features]
 bevy = ["dep:bevy_reflect", "dep:bevy_ecs", "dep:lele-bevy-state-machine"]
 

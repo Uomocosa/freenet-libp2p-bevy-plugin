@@ -10,8 +10,8 @@ pub fn join_phase(
 #[cfg(test)]
 mod tests {
     use crate::discovery;
-    use crate::identity;
     use crate::testing;
+    use vocabulary;
 
     use super::join_phase;
 
@@ -20,7 +20,9 @@ mod tests {
         let state = testing::ready_state("me", "alpha", None, Vec::new(), &[]);
         assert_eq!(join_phase(&state), Some(discovery::JoinPhase::Ready));
         assert_eq!(
-            join_phase(&testing::DiscoveryStateBuilder::new(identity::PeerId::from("me")).build()),
+            join_phase(
+                &testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from("me")).build()
+            ),
             None
         );
     }

@@ -1,10 +1,10 @@
 use crate::discovery;
-use crate::identity;
 use crate::testing;
+use vocabulary;
 
 #[must_use]
 pub fn lobby_state(me: &str) -> discovery::state_machine::DiscoveryState {
-    testing::DiscoveryStateBuilder::new(identity::PeerId::from(me))
+    testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from(me))
         .lobby_fetched()
         .build()
 }
@@ -12,7 +12,7 @@ pub fn lobby_state(me: &str) -> discovery::state_machine::DiscoveryState {
 #[cfg(test)]
 mod tests {
     use crate::discovery;
-    use crate::identity;
+    use vocabulary;
 
     use super::lobby_state;
 
@@ -20,7 +20,7 @@ mod tests {
     fn test_usage() {
         let state = lobby_state("me");
         assert!(state.is_lobby_fetched);
-        assert_eq!(state.me.id, identity::PeerId::from("me"));
+        assert_eq!(state.me.id, vocabulary::PeerId::from("me"));
         assert_eq!(state.lobby, discovery::Lobby::default());
     }
 }

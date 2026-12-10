@@ -1,12 +1,12 @@
-use crate::identity;
 use crate::replica_sync;
 use crate::spectator;
 use crate::time;
+use vocabulary;
 
 pub fn handle_remote_slice_content_hashes<Op, Snap>(
     state: &mut spectator::state_machine::SpectatorState<Op, Snap>,
-    from: &identity::PeerId,
-    zone: &identity::ZoneName,
+    from: &vocabulary::PeerId,
+    zone: &vocabulary::ZoneName,
     local: &replica_sync::ReplicaSliceContentHashes,
     remote: &replica_sync::ReplicaSliceContentHashes,
     now: time::UnixTime,
@@ -48,11 +48,11 @@ pub fn handle_remote_slice_content_hashes<Op, Snap>(
 #[cfg(test)]
 mod tests {
     use super::handle_remote_slice_content_hashes;
-    use crate::identity;
     use crate::replica_sync;
     use crate::spectator;
     use crate::testing;
     use crate::time;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
@@ -60,8 +60,8 @@ mod tests {
             testing::spectator_state(Some("zone"), spectator::state_machine::SpectatePhase::Live);
         let outputs = handle_remote_slice_content_hashes(
             &mut state,
-            &identity::PeerId::from("holder"),
-            &identity::ZoneName::from("zone"),
+            &vocabulary::PeerId::from("holder"),
+            &vocabulary::ZoneName::from("zone"),
             &testing::hashes(&[(0, 1)]),
             &testing::hashes(&[(0, 1), (1, 2)]),
             time::UnixTime::from_secs(1),
@@ -70,7 +70,7 @@ mod tests {
         assert_eq!(
             outputs[0],
             spectator::state_machine::SpectateOutput::RequestSlice {
-                from: identity::PeerId::from("holder"),
+                from: vocabulary::PeerId::from("holder"),
                 index: replica_sync::ReplicaSliceIndex(1),
             }
         );
@@ -86,11 +86,11 @@ mod tests {
     fn a_slice_is_never_requested_from_a_zone_player() {
         let mut state =
             testing::spectator_state(Some("zone"), spectator::state_machine::SpectatePhase::Live);
-        state.players.insert(identity::PeerId::from("player"));
+        state.players.insert(vocabulary::PeerId::from("player"));
         let outputs = handle_remote_slice_content_hashes(
             &mut state,
-            &identity::PeerId::from("player"),
-            &identity::ZoneName::from("zone"),
+            &vocabulary::PeerId::from("player"),
+            &vocabulary::ZoneName::from("zone"),
             &testing::hashes(&[(0, 1)]),
             &testing::hashes(&[(0, 9)]),
             time::UnixTime::from_secs(1),
@@ -102,8 +102,8 @@ mod tests {
     fn requests_to_one_peer_are_rate_limited() {
         let mut state =
             testing::spectator_state(Some("zone"), spectator::state_machine::SpectatePhase::Live);
-        let peer = identity::PeerId::from("holder");
-        let zone = identity::ZoneName::from("zone");
+        let peer = vocabulary::PeerId::from("holder");
+        let zone = vocabulary::ZoneName::from("zone");
         let local = testing::hashes(&[(0, 1)]);
         let remote = testing::hashes(&[(0, 9)]);
         handle_remote_slice_content_hashes(
@@ -141,8 +141,8 @@ mod tests {
         state.phase = spectator::state_machine::SpectatePhase::FetchingSnapshot;
         let outputs = handle_remote_slice_content_hashes(
             &mut state,
-            &identity::PeerId::from("holder"),
-            &identity::ZoneName::from("zone"),
+            &vocabulary::PeerId::from("holder"),
+            &vocabulary::ZoneName::from("zone"),
             &testing::hashes(&[]),
             &testing::hashes(&[(0, 9)]),
             time::UnixTime::from_secs(1),
@@ -157,8 +157,8 @@ mod tests {
         let remote = testing::hashes(&[(0, 1), (1, 1), (2, 1), (3, 1), (4, 1), (5, 1)]);
         let outputs = handle_remote_slice_content_hashes(
             &mut state,
-            &identity::PeerId::from("holder"),
-            &identity::ZoneName::from("zone"),
+            &vocabulary::PeerId::from("holder"),
+            &vocabulary::ZoneName::from("zone"),
             &testing::hashes(&[]),
             &remote,
             time::UnixTime::from_secs(1),

@@ -1,7 +1,7 @@
 use crate::discovery;
-use crate::identity;
 use discovery::state_machine::DiscoveryState;
 use std::collections::BTreeSet;
+use vocabulary;
 
 pub fn room_roster(state: &DiscoveryState, is_swarm_ready: bool) -> discovery::RoomRoster {
     let Some(room) = state.room.as_ref() else {
@@ -15,7 +15,7 @@ pub fn room_roster(state: &DiscoveryState, is_swarm_ready: bool) -> discovery::R
         discovery::JoinPhase::Ready => discovery::OwnRoomStatus::Connected,
     };
     let lobby_record = state.lobby.get(&room.name);
-    let mut present_ids: BTreeSet<identity::PeerId> = state.occupants().into_iter().collect();
+    let mut present_ids: BTreeSet<vocabulary::PeerId> = state.occupants().into_iter().collect();
     if let Some(record) = lobby_record {
         for (peer, member) in &record.members {
             if member.membership == discovery::RoomMembership::Occupant {
@@ -42,7 +42,7 @@ pub fn room_roster(state: &DiscoveryState, is_swarm_ready: bool) -> discovery::R
             let name = display_name
                 .filter(|username| !username.is_empty())
                 .map_or_else(
-                    || identity::ShortPeerId::from(id).to_string(),
+                    || vocabulary::ShortPeerId::from(id).to_string(),
                     ToString::to_string,
                 );
             let status = if is_me {
@@ -85,8 +85,8 @@ pub fn room_roster(state: &DiscoveryState, is_swarm_ready: bool) -> discovery::R
 mod tests {
     use super::room_roster;
     use crate::discovery;
-    use crate::identity;
     use crate::testing;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
@@ -108,7 +108,7 @@ mod tests {
 
     #[test]
     fn without_a_room_the_roster_is_disconnected_and_empty() {
-        let state = testing::DiscoveryStateBuilder::new(identity::PeerId::from("me")).build();
+        let state = testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from("me")).build();
         let roster = room_roster(&state, true);
         assert_eq!(roster.own, discovery::OwnRoomStatus::Disconnected);
         assert_eq!(roster.entries, Vec::new());
@@ -195,7 +195,7 @@ mod tests {
         );
         if let Some(room) = state.room.as_mut() {
             room.members.insert(
-                identity::PeerId::from("anon"),
+                vocabulary::PeerId::from("anon"),
                 testing::room_member("anon", None, discovery::RoomMembership::Occupant, &[]),
             );
         }
@@ -203,7 +203,7 @@ mod tests {
         let anon = roster
             .entries
             .iter()
-            .find(|entry| entry.id == identity::PeerId::from("anon"))
+            .find(|entry| entry.id == vocabulary::PeerId::from("anon"))
             .expect("anon");
         assert_eq!(anon.name, "anon");
         assert_eq!(anon.status, discovery::MemberRoomStatus::Connecting);
@@ -236,7 +236,7 @@ mod tests {
             ),
         )]);
         let roster = room_roster(&state, true);
-        let ids: Vec<identity::PeerId> = roster
+        let ids: Vec<vocabulary::PeerId> = roster
             .entries
             .iter()
             .map(|entry| entry.id.clone())
@@ -244,29 +244,29 @@ mod tests {
         assert_eq!(
             ids,
             vec![
-                identity::PeerId::from("far"),
-                identity::PeerId::from("me"),
-                identity::PeerId::from("other"),
+                vocabulary::PeerId::from("far"),
+                vocabulary::PeerId::from("me"),
+                vocabulary::PeerId::from("other"),
             ]
         );
         let far = roster
             .entries
             .iter()
-            .find(|entry| entry.id == identity::PeerId::from("far"))
+            .find(|entry| entry.id == vocabulary::PeerId::from("far"))
             .expect("far");
         assert_eq!(far.name, "Far");
         assert_eq!(far.status, discovery::MemberRoomStatus::Connecting);
         let other = roster
             .entries
             .iter()
-            .find(|entry| entry.id == identity::PeerId::from("other"))
+            .find(|entry| entry.id == vocabulary::PeerId::from("other"))
             .expect("other");
         assert_eq!(other.status, discovery::MemberRoomStatus::Connected);
         assert_eq!(other.name, "Other");
         let me = roster
             .entries
             .iter()
-            .find(|entry| entry.id == identity::PeerId::from("me"))
+            .find(|entry| entry.id == vocabulary::PeerId::from("me"))
             .expect("me");
         assert_eq!(me.status, discovery::MemberRoomStatus::Connected);
         assert_eq!(roster.count, 3);
@@ -298,7 +298,7 @@ mod tests {
             ),
         )]);
         let roster = room_roster(&state, true);
-        let ids: Vec<identity::PeerId> = roster
+        let ids: Vec<vocabulary::PeerId> = roster
             .entries
             .iter()
             .map(|entry| entry.id.clone())
@@ -306,8 +306,8 @@ mod tests {
         assert_eq!(
             ids,
             vec![
-                identity::PeerId::from("me"),
-                identity::PeerId::from("other"),
+                vocabulary::PeerId::from("me"),
+                vocabulary::PeerId::from("other"),
             ]
         );
         assert_eq!(roster.count, 2);

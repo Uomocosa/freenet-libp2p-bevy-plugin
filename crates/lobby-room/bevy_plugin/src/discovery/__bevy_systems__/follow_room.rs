@@ -1,8 +1,8 @@
 use bevy::prelude::*;
 
 use crate::discovery;
-use crate::identity;
 use crate::p2p;
+use vocabulary;
 
 pub fn follow_room(
     mut events: MessageReader<discovery::Event>,
@@ -12,12 +12,12 @@ pub fn follow_room(
         match event {
             discovery::Event::Joined(room) => {
                 commands.write(p2p::NetCommand::SubscribeZone {
-                    zone: identity::ZoneName::clone(room),
+                    zone: vocabulary::ZoneName::clone(room),
                 });
             }
             discovery::Event::Left(room) => {
                 commands.write(p2p::NetCommand::UnsubscribeZone {
-                    zone: identity::ZoneName::clone(room),
+                    zone: vocabulary::ZoneName::clone(room),
                 });
             }
             _ => {}

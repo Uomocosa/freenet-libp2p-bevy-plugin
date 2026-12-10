@@ -35,14 +35,14 @@ mod tests {
 
     use super::drop_lobby_members_whose_lease_lapsed;
     use crate::discovery;
-    use crate::identity;
     use crate::time;
     use discovery::state_machine::{DiscoveryState, Output};
+    use vocabulary;
 
     #[test]
     fn test_usage() {
-        let mut state = DiscoveryState::new(identity::Peer {
-            id: identity::PeerId::from("me"),
+        let mut state = DiscoveryState::new(vocabulary::Peer {
+            id: vocabulary::PeerId::from("me"),
             addrs: Vec::new(),
         });
         let outputs =
@@ -52,8 +52,8 @@ mod tests {
 
     #[test]
     fn dropped_holder_does_not_resurrect_when_the_same_raw_lobby_arrives_again() {
-        let mut state = DiscoveryState::new(identity::Peer {
-            id: identity::PeerId::from("me"),
+        let mut state = DiscoveryState::new(vocabulary::Peer {
+            id: vocabulary::PeerId::from("me"),
             addrs: Vec::new(),
         });
         state.lease_limits = discovery::LobbyLeaseLimits {
@@ -68,10 +68,10 @@ mod tests {
                     room_size: discovery::RoomSize::DEFAULT,
                     created_at: time::UnixTime::EPOCH,
                     members: BTreeMap::from([(
-                        identity::PeerId::from("holder"),
+                        vocabulary::PeerId::from("holder"),
                         discovery::RoomMember {
-                            peer: identity::Peer {
-                                id: identity::PeerId::from("holder"),
+                            peer: vocabulary::Peer {
+                                id: vocabulary::PeerId::from("holder"),
                                 addrs: Vec::new(),
                             },
                             updated_at: seen_at,
@@ -97,8 +97,8 @@ mod tests {
 
     #[test]
     fn tick_with_no_new_lobby_drops_a_stalled_holder_and_emits_lobby_changed() {
-        let mut state = DiscoveryState::new(identity::Peer {
-            id: identity::PeerId::from("me"),
+        let mut state = DiscoveryState::new(vocabulary::Peer {
+            id: vocabulary::PeerId::from("me"),
             addrs: Vec::new(),
         });
         state.lease_limits = discovery::LobbyLeaseLimits {
@@ -106,7 +106,7 @@ mod tests {
             remote_clock_skew_margin: Duration::from_secs(600),
         };
         let room = discovery::RoomName::from("r");
-        let holder = identity::PeerId::from("holder");
+        let holder = vocabulary::PeerId::from("holder");
         let remote_updated_at = time::UnixTime::from_secs(100);
         state.lobby = discovery::Lobby::from([(
             room.clone(),
@@ -116,7 +116,7 @@ mod tests {
                 members: BTreeMap::from([(
                     holder.clone(),
                     discovery::RoomMember {
-                        peer: identity::Peer {
+                        peer: vocabulary::Peer {
                             id: holder.clone(),
                             addrs: Vec::new(),
                         },

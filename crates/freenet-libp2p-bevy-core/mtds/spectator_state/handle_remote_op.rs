@@ -1,10 +1,10 @@
-use crate::identity;
 use crate::replica_sync;
 use crate::spectator;
+use vocabulary;
 
 pub fn handle_remote_op<Op, Snap>(
     state: &mut spectator::state_machine::SpectatorState<Op, Snap>,
-    zone: &identity::ZoneName,
+    zone: &vocabulary::ZoneName,
     meta: replica_sync::OpMeta,
     op: Op,
 ) -> Vec<spectator::state_machine::SpectateOutput<Op, Snap>> {
@@ -27,9 +27,9 @@ pub fn handle_remote_op<Op, Snap>(
 #[cfg(test)]
 mod tests {
     use super::handle_remote_op;
-    use crate::identity;
     use crate::spectator;
     use crate::testing;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
@@ -38,7 +38,7 @@ mod tests {
         state.phase = spectator::state_machine::SpectatePhase::Live;
         let outputs = handle_remote_op(
             &mut state,
-            &identity::ZoneName::from("zone"),
+            &vocabulary::ZoneName::from("zone"),
             testing::meta(1, 1),
             7_u8,
         );
@@ -56,7 +56,7 @@ mod tests {
         let mut state =
             testing::spectator_state(Some("zone"), spectator::state_machine::SpectatePhase::Idle);
         state.phase = spectator::state_machine::SpectatePhase::FetchingSnapshot;
-        let zone = identity::ZoneName::from("zone");
+        let zone = vocabulary::ZoneName::from("zone");
         assert_eq!(
             handle_remote_op(&mut state, &zone, testing::meta(2, 1), 2_u8),
             Vec::new()
@@ -70,7 +70,7 @@ mod tests {
         let mut state =
             testing::spectator_state(Some("zone"), spectator::state_machine::SpectatePhase::Idle);
         state.phase = spectator::state_machine::SpectatePhase::Live;
-        let zone = identity::ZoneName::from("zone");
+        let zone = vocabulary::ZoneName::from("zone");
         handle_remote_op(&mut state, &zone, testing::meta(1, 1), 2_u8);
         assert_eq!(
             handle_remote_op(&mut state, &zone, testing::meta(1, 1), 2_u8),
@@ -87,7 +87,7 @@ mod tests {
         assert_eq!(
             handle_remote_op(
                 &mut state,
-                &identity::ZoneName::from("other"),
+                &vocabulary::ZoneName::from("other"),
                 testing::meta(1, 1),
                 2_u8,
             ),

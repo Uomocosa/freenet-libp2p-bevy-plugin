@@ -1,7 +1,7 @@
-use crate::identity;
 use crate::p2p;
 use crate::spectator;
 use crate::time;
+use vocabulary;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum SpectateSlot {
@@ -29,10 +29,10 @@ pub enum BootstrapOutcome {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum InZoneInput {
-    MyZone(Option<identity::ZoneName>),
+    MyZone(Option<vocabulary::ZoneName>),
     Lease {
-        zone: identity::ZoneName,
-        spectator: identity::PeerId,
+        zone: vocabulary::ZoneName,
+        spectator: vocabulary::PeerId,
         until: time::UnixTime,
     },
     Tick,
@@ -47,10 +47,10 @@ pub enum InZoneOutput {
 pub enum MachineInput<Op, Snap> {
     Command(spectator::state_machine::SpectateCommand),
     Session(spectator::state_machine::SpectateInput<Op, Snap>),
-    MyZone(Option<identity::ZoneName>),
+    MyZone(Option<vocabulary::ZoneName>),
     Lease {
-        zone: identity::ZoneName,
-        spectator: identity::PeerId,
+        zone: vocabulary::ZoneName,
+        spectator: vocabulary::PeerId,
         until: time::UnixTime,
     },
 }

@@ -87,8 +87,8 @@ mod tests {
     use super::behaviour;
     use crate::plugin;
     use crate::swarm;
-    use freenet_libp2p_bevy_core::identity;
     use freenet_libp2p_bevy_core::testing as core_testing;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
@@ -96,7 +96,7 @@ mod tests {
         let config = swarm::RunnerConfig {
             mode: plugin::TransportMode::Both,
             mdns: plugin::MdnsMode::Disabled,
-            game: identity::GameId::from("test"),
+            game: vocabulary::GameId::from("test"),
             gossipsub: plugin::GossipsubConfig::default(),
             ready_debounce: std::time::Duration::from_millis(250),
         };
@@ -192,7 +192,7 @@ mod tests {
         server.listen().with_memory_addr_external().await;
         client.connect(&mut server).await;
 
-        let zone = identity::ZoneName::from("zone");
+        let zone = vocabulary::ZoneName::from("zone");
         let page_data: Vec<u8> = (0..p2p::REPLICA_PAGE_BYTES)
             .map(|index| u8::try_from(index % 251).expect("byte"))
             .collect();

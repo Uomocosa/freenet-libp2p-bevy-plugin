@@ -53,7 +53,7 @@ mod tests {
             build: |app: &mut App| {
                 app.insert_resource(freenet_libp2p_bevy_core::direct_dial::OwnShareAddress(
                     Some(freenet_libp2p_bevy_core::direct_dial::OwnAddress {
-                        id: freenet_libp2p_bevy_core::identity::PeerId::from(
+                        id: vocabulary::PeerId::from(
                             "12D3KooWG6RuxbaapnwtPga2GDrawEZ9wWUsHGYt78dZ6Lrj99RC",
                         ),
                         short: String::from("12D3Koo...99RC"),

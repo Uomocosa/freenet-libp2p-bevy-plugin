@@ -28,14 +28,14 @@ pub fn watch(
 mod tests {
     use super::watch;
     use crate::discovery;
-    use crate::identity;
     use crate::p2p;
     use crate::testing;
     use crate::time;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
-        let mut state = testing::DiscoveryStateBuilder::new(identity::PeerId::from("me"))
+        let mut state = testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from("me"))
             .with_lobby(testing::lobby_with(vec![(
                 "alpha",
                 testing::room(discovery::RoomSize::DEFAULT, 10, Vec::new()),
@@ -58,7 +58,7 @@ mod tests {
 
     #[test]
     fn watching_again_refreshes_only_left_at() {
-        let mut state = testing::DiscoveryStateBuilder::new(identity::PeerId::from("me"))
+        let mut state = testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from("me"))
             .with_lobby(testing::lobby_with(vec![(
                 "alpha",
                 testing::room(discovery::RoomSize::DEFAULT, 10, Vec::new()),
@@ -75,7 +75,7 @@ mod tests {
 
     #[test]
     fn watching_while_in_a_room_does_nothing() {
-        let mut state = testing::DiscoveryStateBuilder::new(identity::PeerId::from("me"))
+        let mut state = testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from("me"))
             .with_lobby(testing::lobby_with(vec![(
                 "alpha",
                 testing::room(discovery::RoomSize::DEFAULT, 10, Vec::new()),
@@ -97,7 +97,7 @@ mod tests {
 
     #[test]
     fn watching_an_unlisted_room_does_nothing() {
-        let mut state = testing::DiscoveryStateBuilder::new(identity::PeerId::from("me"))
+        let mut state = testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from("me"))
             .with_lobby(testing::lobby_with(vec![(
                 "alpha",
                 testing::room(discovery::RoomSize::DEFAULT, 10, Vec::new()),
@@ -113,7 +113,7 @@ mod tests {
 
     #[test]
     fn watching_over_the_held_room_limit_is_evicted_oldest_watched_first() {
-        let mut state = testing::DiscoveryStateBuilder::new(identity::PeerId::from("me"))
+        let mut state = testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from("me"))
             .with_lobby(testing::lobby_with(vec![
                 (
                     "a",

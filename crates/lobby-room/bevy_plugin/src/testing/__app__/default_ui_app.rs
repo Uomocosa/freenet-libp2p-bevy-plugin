@@ -7,13 +7,13 @@ use bevy::time::TimeUpdateStrategy;
 
 use crate::direct_dial as core_direct_dial;
 use crate::discovery;
-use crate::identity;
 use crate::plugin;
 use crate::testing;
 use crate::ui;
+use vocabulary;
 
 pub fn default_ui_app(network: &testing::NetworkArgs) -> App {
-    let game = identity::GameId::from("ui-flow");
+    let game = vocabulary::GameId::from("ui-flow");
     let mut app = App::new();
     app.add_plugins(MinimalPlugins);
     app.add_plugins(StatesPlugin);
@@ -31,12 +31,12 @@ pub fn default_ui_app(network: &testing::NetworkArgs) -> App {
         core_direct_dial::Config::from(None),
     ));
     app.add_plugins(discovery::Plugin::new(discovery::Config {
-        display_name: identity::Username::from("tester"),
+        display_name: vocabulary::Username::from("tester"),
         game,
         ..discovery::Config::default()
     }));
     app.world_mut().insert_resource(
-        testing::DiscoveryStateBuilder::new(identity::PeerId::from("ui-flow"))
+        testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from("ui-flow"))
             .in_room(testing::joined_room(
                 "ui-room",
                 0,

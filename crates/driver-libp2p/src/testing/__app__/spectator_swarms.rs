@@ -1,11 +1,11 @@
 use crate::plugin;
 use crate::testing;
-use freenet_libp2p_bevy_core::identity;
 use freenet_libp2p_bevy_core::p2p;
 use freenet_libp2p_bevy_core::peers;
 use freenet_libp2p_bevy_core::replica_sync;
 use freenet_libp2p_bevy_core::spectator;
 use freenet_libp2p_bevy_core::testing as core_testing;
+use vocabulary;
 
 pub fn spectator_swarms<Payload: p2p::traits::Message>(
     mode: plugin::TransportMode,
@@ -13,7 +13,7 @@ pub fn spectator_swarms<Payload: p2p::traits::Message>(
     history_owners: &[usize],
     dials: &[(usize, usize)],
 ) -> Result<testing::Swarms<Payload>, String> {
-    let game = identity::GameId::from("game-spectator");
+    let game = vocabulary::GameId::from("game-spectator");
     let mut swarms = testing::Swarms::<Payload>::new(&game, count, mode, |index, app| {
         app.add_plugins(
             replica_sync::SyncPlugin::<core_testing::KeyValueMap>::new(game.clone())

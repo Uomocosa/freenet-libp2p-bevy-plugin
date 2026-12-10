@@ -86,12 +86,12 @@ mod tests {
 
     use super::update;
     use crate::commit_reveal;
-    use crate::identity;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
-        let a = identity::PeerId::from("a");
-        let b = identity::PeerId::from("b");
+        let a = vocabulary::PeerId::from("a");
+        let b = vocabulary::PeerId::from("b");
         let mut participants = BTreeSet::new();
         participants.insert(a.clone());
         participants.insert(b.clone());
@@ -153,9 +153,9 @@ mod tests {
 
     #[test]
     fn three_participants_happy_path() {
-        let a = identity::PeerId::from("a");
-        let b = identity::PeerId::from("b");
-        let c = identity::PeerId::from("c");
+        let a = vocabulary::PeerId::from("a");
+        let b = vocabulary::PeerId::from("b");
+        let c = vocabulary::PeerId::from("c");
         let mut participants = BTreeSet::new();
         participants.insert(a.clone());
         participants.insert(b.clone());
@@ -239,8 +239,8 @@ mod tests {
 
     #[test]
     fn reveal_before_all_commits_is_rejected() {
-        let a = identity::PeerId::from("a");
-        let b = identity::PeerId::from("b");
+        let a = vocabulary::PeerId::from("a");
+        let b = vocabulary::PeerId::from("b");
         let mut participants = BTreeSet::new();
         participants.insert(a.clone());
         participants.insert(b);
@@ -276,7 +276,7 @@ mod tests {
 
     #[test]
     fn wrong_nonce_is_rejected() {
-        let a = identity::PeerId::from("a");
+        let a = vocabulary::PeerId::from("a");
         let mut participants = BTreeSet::new();
         participants.insert(a.clone());
         let mut state = commit_reveal::JointSeed::new(participants);
@@ -311,8 +311,8 @@ mod tests {
 
     #[test]
     fn non_participant_is_rejected() {
-        let a = identity::PeerId::from("a");
-        let outsider = identity::PeerId::from("outsider");
+        let a = vocabulary::PeerId::from("a");
+        let outsider = vocabulary::PeerId::from("outsider");
         let mut participants = BTreeSet::new();
         participants.insert(a);
         let mut state = commit_reveal::JointSeed::new(participants);
@@ -336,8 +336,8 @@ mod tests {
 
     #[test]
     fn duplicate_commit_is_rejected() {
-        let a = identity::PeerId::from("a");
-        let b = identity::PeerId::from("b");
+        let a = vocabulary::PeerId::from("a");
+        let b = vocabulary::PeerId::from("b");
         let mut participants = BTreeSet::new();
         participants.insert(a.clone());
         participants.insert(b);
@@ -373,9 +373,9 @@ mod tests {
 
     #[test]
     fn same_messages_in_same_order_produce_same_seed() {
-        let a = identity::PeerId::from("a");
-        let b = identity::PeerId::from("b");
-        let c = identity::PeerId::from("c");
+        let a = vocabulary::PeerId::from("a");
+        let b = vocabulary::PeerId::from("b");
+        let c = vocabulary::PeerId::from("c");
         let mut participants = BTreeSet::new();
         participants.insert(a.clone());
         participants.insert(b.clone());
@@ -396,7 +396,7 @@ mod tests {
                 commitment: commit_reveal::ShareCommitment::from_share(&share_b, &nonce_b),
             },
             commit_reveal::CommitRevealMessage::Commit {
-                from: identity::PeerId::from("c"),
+                from: vocabulary::PeerId::from("c"),
                 commitment: commit_reveal::ShareCommitment::from_share(&share_c, &nonce_c),
             },
             commit_reveal::CommitRevealMessage::Reveal {
@@ -410,7 +410,7 @@ mod tests {
                 nonce: nonce_b,
             },
             commit_reveal::CommitRevealMessage::Reveal {
-                from: identity::PeerId::from("c"),
+                from: vocabulary::PeerId::from("c"),
                 share: share_c,
                 nonce: nonce_c,
             },

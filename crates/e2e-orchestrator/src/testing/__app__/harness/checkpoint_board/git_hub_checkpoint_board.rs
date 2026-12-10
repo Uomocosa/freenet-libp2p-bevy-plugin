@@ -2,7 +2,7 @@ use async_trait::async_trait;
 use atomic_delegate_macros::atomic_delegates;
 
 use crate::testing;
-use freenet_libp2p_bevy_core::identity;
+use vocabulary;
 
 pub struct GitHubCheckpointBoard {
     pub(crate) client: reqwest::Client,
@@ -53,12 +53,12 @@ impl testing::traits::CheckpointBoard for GitHubCheckpointBoard {
         ))
     }
 
-    async fn publish_peer(&self, name: &str, peer: &identity::Peer) -> Result<(), String> {
+    async fn publish_peer(&self, name: &str, peer: &vocabulary::Peer) -> Result<(), String> {
         let descriptions = Self::peer_descriptions(peer);
         self.post_peer_descriptions(name, &descriptions).await
     }
 
-    async fn find_peer(&self, name: &str) -> Result<Option<identity::Peer>, String> {
+    async fn find_peer(&self, name: &str) -> Result<Option<vocabulary::Peer>, String> {
         let statuses = self.listed_statuses().await?;
         Ok(Self::peer_from_statuses(name, &self.prefix, &statuses))
     }
@@ -72,7 +72,7 @@ impl GitHubCheckpointBoard {
 }
 
 impl GitHubCheckpointBoard {
-    pub(crate) fn peer_descriptions(peer: &identity::Peer) -> Vec<String> {
+    pub(crate) fn peer_descriptions(peer: &vocabulary::Peer) -> Vec<String> {
         if peer.addrs.is_empty() {
             return vec![format!("peer-id:{}", peer.id)];
         }
@@ -99,7 +99,7 @@ impl GitHubCheckpointBoard {
         name: &str,
         prefix: &str,
         statuses: &[testing::harness::BoardStatus],
-    ) -> Option<identity::Peer> {
+    ) -> Option<vocabulary::Peer> {
     }
     pub(crate) async fn listed_statuses(
         &self,
@@ -119,7 +119,7 @@ impl GitHubCheckpointBoard {
 mod tests {
     use super::GitHubCheckpointBoard;
     use crate::testing;
-    use freenet_libp2p_bevy_core::identity;
+    use vocabulary;
 
     const DESCRIPTION_LIMIT: usize = 140;
 
@@ -207,8 +207,8 @@ mod tests {
     #[test]
     fn id_only_peers_resolve_their_name() {
         let prefix = "run-1";
-        let id_only = identity::Peer {
-            id: identity::PeerId::from(testing::long_peer_id()),
+        let id_only = vocabulary::Peer {
+            id: vocabulary::PeerId::from(testing::long_peer_id()),
             addrs: Vec::new(),
         };
         let descriptions = GitHubCheckpointBoard::peer_descriptions(&id_only);
@@ -250,8 +250,8 @@ mod tests {
         {
             assert!(description.len() <= DESCRIPTION_LIMIT, "{description}");
         }
-        let id_only = identity::Peer {
-            id: identity::PeerId::from(testing::long_peer_id()),
+        let id_only = vocabulary::Peer {
+            id: vocabulary::PeerId::from(testing::long_peer_id()),
             addrs: Vec::new(),
         };
         for description in GitHubCheckpointBoard::peer_descriptions(&id_only) {

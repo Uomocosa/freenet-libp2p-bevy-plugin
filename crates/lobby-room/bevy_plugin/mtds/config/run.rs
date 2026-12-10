@@ -1,11 +1,11 @@
 use crate::discovery;
 use crate::freenet;
-use crate::identity;
+use vocabulary;
 
 pub async fn run(
     config: &discovery::Config,
     endpoint: discovery::FreenetPort,
-    ready: tokio::sync::oneshot::Receiver<identity::Peer>,
+    ready: tokio::sync::oneshot::Receiver<vocabulary::Peer>,
     target_rx: tokio::sync::watch::Receiver<Vec<discovery::state_machine::HeartbeatTarget>>,
     lobby_tx: tokio::sync::mpsc::UnboundedSender<discovery::Lobby>,
     peers_tx: tokio::sync::mpsc::UnboundedSender<Vec<freenet::FreenetPeer>>,

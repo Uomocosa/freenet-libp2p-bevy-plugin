@@ -20,9 +20,9 @@ pub fn room(
 #[cfg(test)]
 mod tests {
     use crate::discovery;
-    use crate::identity;
     use crate::testing;
     use crate::time;
+    use vocabulary;
 
     use super::room;
 
@@ -41,6 +41,6 @@ mod tests {
         assert_eq!(fixture.room_size, discovery::RoomSize::DEFAULT);
         assert_eq!(fixture.created_at, time::UnixTime::from_secs(7));
         assert_eq!(fixture.members.len(), 1);
-        assert!(fixture.members.contains_key(&identity::PeerId::from("a")));
+        assert!(fixture.members.contains_key(&vocabulary::PeerId::from("a")));
     }
 }

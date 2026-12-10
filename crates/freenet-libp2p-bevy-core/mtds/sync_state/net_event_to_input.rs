@@ -1,12 +1,12 @@
-use crate::identity;
 use crate::p2p;
 use crate::replica_sync;
+use vocabulary;
 
 pub fn net_event_to_input<Replica: replica_sync::traits::ReplicatedState>(
     event: &p2p::NetEvent,
     state: &replica_sync::bevy_systems::SyncState<Replica::Op>,
     clock: &mut replica_sync::LamportClock,
-    game: &identity::GameId,
+    game: &vocabulary::GameId,
     replica: &Replica,
 ) -> Option<replica_sync::state_machine::Input<Replica::Op>> {
     match event {
@@ -14,7 +14,7 @@ pub fn net_event_to_input<Replica: replica_sync::traits::ReplicatedState>(
             let expected = state
                 .zone
                 .as_ref()
-                .map(|zone| identity::Topic::from_replica_sync(game, zone));
+                .map(|zone| vocabulary::Topic::from_replica_sync(game, zone));
             if expected.as_ref() != Some(topic) {
                 return None;
             }
@@ -90,14 +90,14 @@ pub fn net_event_to_input<Replica: replica_sync::traits::ReplicatedState>(
 #[cfg(test)]
 mod tests {
     use super::net_event_to_input;
-    use crate::identity;
     use crate::p2p;
     use crate::replica_sync;
     use crate::testing;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
-        let zone = identity::ZoneName::from("zone");
+        let zone = vocabulary::ZoneName::from("zone");
         let state = replica_sync::bevy_systems::SyncState::<u32>(
             replica_sync::state_machine::ReplicaState {
                 zone: Some(zone.clone()),
@@ -105,10 +105,10 @@ mod tests {
             },
         );
         let mut clock = replica_sync::LamportClock::default();
-        let game = identity::GameId::from("game");
+        let game = vocabulary::GameId::from("game");
         let replica = testing::FakeReplica::<u32, u32>::default();
         let missing = p2p::NetEvent::SnapshotMissing {
-            from: identity::PeerId::from("peer"),
+            from: vocabulary::PeerId::from("peer"),
             zone,
         };
         assert!(matches!(

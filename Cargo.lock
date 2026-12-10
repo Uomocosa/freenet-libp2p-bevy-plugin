@@ -4317,6 +4317,7 @@ dependencies = [
  "freenet-libp2p-bevy-lobby-room",
  "leyline-e2e-orchestrator",
  "leyline-freenet",
+ "vocabulary",
 ]
 
 [[package]]
@@ -6189,6 +6190,7 @@ dependencies = [
  "tokio",
  "tracing",
  "tracing-subscriber",
+ "vocabulary",
 ]
 
 [[package]]

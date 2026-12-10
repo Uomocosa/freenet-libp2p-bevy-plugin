@@ -33,6 +33,7 @@ freenet-libp2p-bevy-core.workspace = true
 freenet-libp2p-bevy-lobby-room = { workspace = true, optional = true }
 leyline-e2e-orchestrator = { workspace = true, optional = true }
 leyline-freenet = { workspace = true, optional = true }
+vocabulary.workspace = true
 
 [features]
 default = ["lobby-room", "embedded-node", "ui"]

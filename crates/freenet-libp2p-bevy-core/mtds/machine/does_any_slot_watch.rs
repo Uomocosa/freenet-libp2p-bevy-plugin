@@ -1,9 +1,9 @@
-use crate::identity;
 use crate::spectator;
+use vocabulary;
 
 pub fn does_any_slot_watch<Op: Clone>(
     machine: &spectator::Machine<Op>,
-    zone: &identity::ZoneName,
+    zone: &vocabulary::ZoneName,
 ) -> bool {
     machine
         .sessions
@@ -14,22 +14,22 @@ pub fn does_any_slot_watch<Op: Clone>(
 #[cfg(test)]
 mod tests {
     use super::does_any_slot_watch;
-    use crate::identity;
     use crate::p2p;
     use crate::spectator;
     use crate::time;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
-        let mut machine = spectator::Machine::<u8>::new(identity::GameId::from("game"));
+        let mut machine = spectator::Machine::<u8>::new(vocabulary::GameId::from("game"));
         assert!(!does_any_slot_watch(
             &machine,
-            &identity::ZoneName::from("shared")
+            &vocabulary::ZoneName::from("shared")
         ));
         let mut session =
-            spectator::state_machine::SpectatorState::new(identity::GameId::from("game"));
+            spectator::state_machine::SpectatorState::new(vocabulary::GameId::from("game"));
         session.start_spectating(
-            &identity::ZoneName::from("shared"),
+            &vocabulary::ZoneName::from("shared"),
             p2p::HistoryKeyPrefix::from("prefix"),
             time::UnixTime::EPOCH,
             spectator::state_machine::MIN_LEASE_INTERVAL,
@@ -39,7 +39,7 @@ mod tests {
             .insert(spectator::SpectateSlot::Preview, session);
         assert!(does_any_slot_watch(
             &machine,
-            &identity::ZoneName::from("shared")
+            &vocabulary::ZoneName::from("shared")
         ));
     }
 }

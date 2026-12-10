@@ -1,14 +1,14 @@
 use bevy::prelude::Message;
 
-use crate::identity;
 use crate::p2p;
 use crate::spectator;
+use vocabulary;
 
 #[derive(Message, Debug, Clone, PartialEq, Eq)]
 pub enum SpectateCommand {
     Start {
         slot: spectator::SpectateSlot,
-        zone: identity::ZoneName,
+        zone: vocabulary::ZoneName,
         history_prefix: p2p::HistoryKeyPrefix,
     },
     Stop {

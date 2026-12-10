@@ -1,7 +1,7 @@
 use crate::swarm;
-use freenet_libp2p_bevy_core::identity;
 use freenet_libp2p_bevy_core::p2p;
 use libp2p::request_response;
+use vocabulary;
 
 pub fn handle_replica_sync<Payload: p2p::traits::Message>(
     state: &mut swarm::LoopState<Payload>,
@@ -13,7 +13,7 @@ pub fn handle_replica_sync<Payload: p2p::traits::Message>(
             request, channel, ..
         } => {
             tracing::debug!(target: "p2p", peer = %peer, request = ?request, "p2p replica request received");
-            let from = identity::PeerId(peer.to_string());
+            let from = vocabulary::PeerId(peer.to_string());
             match request {
                 swarm::ReplicaWireRequest::Replica { zone, page } if page > 0 => {
                     let response = state.outbound_replica_pages.serve_page(&from, &zone, page);
@@ -61,7 +61,7 @@ pub fn handle_replica_sync<Payload: p2p::traits::Message>(
                 return;
             };
             tracing::debug!(target: "p2p", peer = %peer, "snapshot response received");
-            let from = identity::PeerId(peer.to_string());
+            let from = vocabulary::PeerId(peer.to_string());
             match response {
                 swarm::ReplicaWireResponse::Page {
                     zone,
@@ -103,14 +103,14 @@ mod tests {
     use super::handle_replica_sync;
     use crate::swarm;
     use crate::testing;
-    use freenet_libp2p_bevy_core::identity;
     use freenet_libp2p_bevy_core::p2p;
+    use vocabulary;
 
     #[tokio::test]
     async fn test_usage() {
         let (mut state, mut rx) = testing::loop_state::<u32>().expect("swarm loop state");
         let peer = libp2p::PeerId::random();
-        let zone = identity::ZoneName::from("zone-1");
+        let zone = vocabulary::ZoneName::from("zone-1");
         let request_id = state.swarm.behaviour_mut().replica_sync.send_request(
             &peer,
             swarm::ReplicaWireRequest::Replica {
@@ -143,8 +143,8 @@ mod tests {
     #[test]
     fn later_page_request_is_served_from_cache_without_an_engine_event() {
         let (mut state, mut rx) = testing::loop_state::<u32>().expect("swarm loop state");
-        let from = identity::PeerId::from("peer-a");
-        let zone = identity::ZoneName::from("zone-1");
+        let from = vocabulary::PeerId::from("peer-a");
+        let zone = vocabulary::ZoneName::from("zone-1");
         let data = vec![7u8; 120 * 1024];
         let id = p2p::ReplyId(7);
         state
@@ -169,8 +169,8 @@ mod tests {
     async fn last_page_of_an_incoming_replica_emits_one_joined_replica() {
         let (mut state, mut rx) = testing::loop_state::<u32>().expect("swarm loop state");
         let peer = libp2p::PeerId::random();
-        let from = identity::PeerId(peer.to_string());
-        let zone = identity::ZoneName::from("zone-1");
+        let from = vocabulary::PeerId(peer.to_string());
+        let zone = vocabulary::ZoneName::from("zone-1");
         let data: Vec<u8> = (0..120 * 1024)
             .map(|index| u8::try_from(index % 251).expect("byte"))
             .collect();

@@ -23,11 +23,11 @@ pub fn handle_snapshot<Op, Snap>(
 #[cfg(test)]
 mod tests {
     use super::handle_snapshot;
-    use crate::identity;
     use crate::replica_sync;
     use crate::spectator;
     use crate::testing;
     use crate::time;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
@@ -83,7 +83,7 @@ mod tests {
             Some("zone"),
             spectator::state_machine::SpectatePhase::FetchingSnapshot,
         );
-        let zone = identity::ZoneName::from("zone");
+        let zone = vocabulary::ZoneName::from("zone");
         state.update(
             spectator::state_machine::SpectateInput::Topic(
                 replica_sync::ReplicaSyncTopicMessage::ApplyThisOp {

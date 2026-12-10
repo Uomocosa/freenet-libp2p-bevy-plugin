@@ -22,18 +22,18 @@ pub fn tick(state: &mut DiscoveryState, now: time::UnixTime) -> Vec<Output> {
 mod tests {
     use super::tick;
     use crate::discovery;
-    use crate::identity;
     use crate::p2p;
     use crate::time;
     use discovery::state_machine::DiscoveryState;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
-        let mut state = DiscoveryState::new(identity::Peer {
-            id: identity::PeerId::from("me"),
+        let mut state = DiscoveryState::new(vocabulary::Peer {
+            id: vocabulary::PeerId::from("me"),
             addrs: Vec::new(),
         });
-        state.connected.insert(identity::PeerId::from("a"));
+        state.connected.insert(vocabulary::PeerId::from("a"));
         state.room = Some(discovery::JoinedRoom {
             name: discovery::RoomName::from("r"),
             created_at: time::UnixTime::EPOCH,

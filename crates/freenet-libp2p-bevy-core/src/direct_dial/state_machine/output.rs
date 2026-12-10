@@ -15,18 +15,18 @@ impl From<&direct_dial::state_machine::Output> for Option<p2p::NetCommand> {
 #[cfg(test)]
 mod tests {
     use crate::direct_dial;
-    use crate::identity;
     use crate::p2p;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
-        let dial = direct_dial::state_machine::Output::Dial(identity::Peer {
-            id: identity::PeerId::from("alice"),
-            addrs: vec![identity::PeerAddr::from("/ip4/127.0.0.1/tcp/4001")],
+        let dial = direct_dial::state_machine::Output::Dial(vocabulary::Peer {
+            id: vocabulary::PeerId::from("alice"),
+            addrs: vec![vocabulary::PeerAddr::from("/ip4/127.0.0.1/tcp/4001")],
         });
         assert!(matches!(
             Option::<p2p::NetCommand>::from(&dial),
-            Some(p2p::NetCommand::Dial(peer)) if peer.id == identity::PeerId::from("alice")
+            Some(p2p::NetCommand::Dial(peer)) if peer.id == vocabulary::PeerId::from("alice")
         ));
         let save =
             direct_dial::state_machine::Output::SavePeerBook(direct_dial::PeerBook::default());

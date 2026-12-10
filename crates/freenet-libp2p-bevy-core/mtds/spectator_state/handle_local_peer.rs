@@ -1,10 +1,10 @@
-use crate::identity;
 use crate::spectator;
 use crate::time;
+use vocabulary;
 
 pub fn handle_local_peer<Op, Snap>(
     state: &mut spectator::state_machine::SpectatorState<Op, Snap>,
-    peer: Option<identity::PeerId>,
+    peer: Option<vocabulary::PeerId>,
     now: time::UnixTime,
     lease_interval: std::time::Duration,
 ) -> Vec<spectator::state_machine::SpectateOutput<Op, Snap>> {
@@ -22,10 +22,10 @@ pub fn handle_local_peer<Op, Snap>(
 #[cfg(test)]
 mod tests {
     use super::handle_local_peer;
-    use crate::identity;
     use crate::spectator;
     use crate::testing;
     use crate::time;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
@@ -33,11 +33,11 @@ mod tests {
             testing::spectator_state(None, spectator::state_machine::SpectatePhase::Idle);
         let outputs = handle_local_peer(
             &mut state,
-            Some(identity::PeerId::from("me")),
+            Some(vocabulary::PeerId::from("me")),
             time::UnixTime::from_secs(10),
             spectator::state_machine::MIN_LEASE_INTERVAL,
         );
-        assert_eq!(state.me, Some(identity::PeerId::from("me")));
+        assert_eq!(state.me, Some(vocabulary::PeerId::from("me")));
         assert_eq!(outputs, Vec::new());
     }
 
@@ -51,15 +51,15 @@ mod tests {
         let now = time::UnixTime::from_secs(20);
         let outputs = handle_local_peer(
             &mut state,
-            Some(identity::PeerId::from("me")),
+            Some(vocabulary::PeerId::from("me")),
             now,
             spectator::state_machine::MIN_LEASE_INTERVAL,
         );
         assert_eq!(
             outputs,
             vec![spectator::state_machine::SpectateOutput::PublishLease {
-                zone: identity::ZoneName::from("zone"),
-                spectator: identity::PeerId::from("me"),
+                zone: vocabulary::ZoneName::from("zone"),
+                spectator: vocabulary::PeerId::from("me"),
                 until: now.saturating_add(
                     spectator::state_machine::MIN_LEASE_INTERVAL
                         .saturating_mul(spectator::state_machine::LEASE_TTL_MULTIPLIER)
@@ -77,14 +77,14 @@ mod tests {
         );
         handle_local_peer(
             &mut state,
-            Some(identity::PeerId::from("me")),
+            Some(vocabulary::PeerId::from("me")),
             time::UnixTime::from_secs(20),
             spectator::state_machine::MIN_LEASE_INTERVAL,
         );
         assert_eq!(
             handle_local_peer(
                 &mut state,
-                Some(identity::PeerId::from("me")),
+                Some(vocabulary::PeerId::from("me")),
                 time::UnixTime::from_secs(30),
                 spectator::state_machine::MIN_LEASE_INTERVAL,
             ),

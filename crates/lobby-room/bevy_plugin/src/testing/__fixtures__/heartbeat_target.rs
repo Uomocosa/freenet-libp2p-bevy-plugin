@@ -1,6 +1,6 @@
 use crate::discovery;
-use crate::identity;
 use crate::time;
+use vocabulary;
 
 #[must_use]
 pub fn heartbeat_target(
@@ -11,8 +11,8 @@ pub fn heartbeat_target(
     discovery::state_machine::HeartbeatTarget {
         room: discovery::RoomName::from(room),
         created_at: time::UnixTime::from_secs(created_at),
-        addrs: vec![identity::PeerAddr::from("/ip4/1/tcp/4001")],
-        display_name: identity::Username::from("someone"),
+        addrs: vec![vocabulary::PeerAddr::from("/ip4/1/tcp/4001")],
+        display_name: vocabulary::Username::from("someone"),
         membership,
     }
 }

@@ -134,13 +134,13 @@ mod build_plugin_tests {
     use bevy::prelude::*;
 
     use crate::discovery;
-    use crate::identity;
     use crate::p2p;
     use crate::peers;
     use crate::presence;
     use crate::replica_sync;
     use crate::testing;
     use crate::time;
+    use vocabulary;
 
     #[tokio::test]
     async fn test_usage() {
@@ -171,9 +171,9 @@ mod build_plugin_tests {
             Err(tokio::sync::oneshot::error::TryRecvError::Empty)
         ));
 
-        let peer = identity::Peer {
-            id: identity::PeerId::from("me"),
-            addrs: vec![identity::PeerAddr::from("/ip4/1.2.3.4/tcp/4001")],
+        let peer = vocabulary::Peer {
+            id: vocabulary::PeerId::from("me"),
+            addrs: vec![vocabulary::PeerAddr::from("/ip4/1.2.3.4/tcp/4001")],
         };
         *app.world_mut().resource_mut::<p2p::LocalPeer>() = p2p::LocalPeer(Some(peer.clone()));
         app.update();
@@ -186,9 +186,9 @@ mod build_plugin_tests {
         let link = freenet_libp2p_bevy_core::testing::CaptureLink::<u8>::default();
         let mut link_handle = link.clone();
         app.insert_resource(p2p::Link::<u8>(Box::new(link)));
-        let peer = identity::Peer {
-            id: identity::PeerId::from("me"),
-            addrs: vec![identity::PeerAddr::from("/ip4/1.2.3.4/tcp/4001")],
+        let peer = vocabulary::Peer {
+            id: vocabulary::PeerId::from("me"),
+            addrs: vec![vocabulary::PeerAddr::from("/ip4/1.2.3.4/tcp/4001")],
         };
         *app.world_mut().resource_mut::<p2p::LocalPeer>() = p2p::LocalPeer(Some(peer));
         app.update();
@@ -232,9 +232,9 @@ mod build_plugin_tests {
                 .get_resource::<discovery::state_machine::DiscoveryState>()
                 .is_none()
         );
-        let peer = identity::Peer {
-            id: identity::PeerId::from("me"),
-            addrs: vec![identity::PeerAddr::from("/ip4/1.2.3.4/tcp/4001")],
+        let peer = vocabulary::Peer {
+            id: vocabulary::PeerId::from("me"),
+            addrs: vec![vocabulary::PeerAddr::from("/ip4/1.2.3.4/tcp/4001")],
         };
         *app.world_mut().resource_mut::<p2p::LocalPeer>() = p2p::LocalPeer(Some(peer));
         app.update();
@@ -248,9 +248,9 @@ mod build_plugin_tests {
     #[test]
     fn a_history_store_measurement_reaches_the_sender_exactly_once() {
         let mut app = testing::discovery_app_with_swarm();
-        let peer = identity::Peer {
-            id: identity::PeerId::from("me"),
-            addrs: vec![identity::PeerAddr::from("/ip4/1.2.3.4/tcp/4001")],
+        let peer = vocabulary::Peer {
+            id: vocabulary::PeerId::from("me"),
+            addrs: vec![vocabulary::PeerAddr::from("/ip4/1.2.3.4/tcp/4001")],
         };
         *app.world_mut().resource_mut::<p2p::LocalPeer>() = p2p::LocalPeer(Some(peer));
         app.update();
@@ -283,9 +283,9 @@ mod build_plugin_tests {
     #[test]
     fn quit_on_app_exit_produces_departed_heartbeat_and_leave_handshake() {
         let mut app = testing::discovery_app_with_swarm();
-        let peer = identity::Peer {
-            id: identity::PeerId::from("me"),
-            addrs: vec![identity::PeerAddr::from("/ip4/1.2.3.4/tcp/4001")],
+        let peer = vocabulary::Peer {
+            id: vocabulary::PeerId::from("me"),
+            addrs: vec![vocabulary::PeerAddr::from("/ip4/1.2.3.4/tcp/4001")],
         };
         *app.world_mut().resource_mut::<p2p::LocalPeer>() = p2p::LocalPeer(Some(peer));
         app.update();
@@ -303,7 +303,7 @@ mod build_plugin_tests {
                 .room
                 .is_some()
         );
-        let alice = identity::PeerId::from("alice");
+        let alice = vocabulary::PeerId::from("alice");
         app.world_mut()
             .resource_mut::<discovery::state_machine::DiscoveryState>()
             .connected
@@ -345,7 +345,7 @@ mod build_plugin_tests {
     fn an_occupant_is_published_with_its_room_and_display_name() {
         let mut app = testing::discovery_app_with_swarm();
         let room = discovery::RoomName::from("room-7");
-        let peer = identity::PeerId::from("bob");
+        let peer = vocabulary::PeerId::from("bob");
         let mut lobby = discovery::Lobby::default();
         lobby.insert(
             room.clone(),
@@ -355,11 +355,11 @@ mod build_plugin_tests {
                 members: std::collections::BTreeMap::from([(
                     peer.clone(),
                     discovery::RoomMember {
-                        peer: identity::Peer {
+                        peer: vocabulary::Peer {
                             id: peer.clone(),
                             addrs: Vec::new(),
                         },
-                        display_name: Some(identity::Username::from("Bob")),
+                        display_name: Some(vocabulary::Username::from("Bob")),
                         updated_at: time::UnixTime::EPOCH,
                         membership: discovery::RoomMembership::Occupant,
                     },
@@ -367,7 +367,7 @@ mod build_plugin_tests {
             },
         );
         app.insert_resource(
-            testing::DiscoveryStateBuilder::new(identity::PeerId::from("me"))
+            testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from("me"))
                 .with_lobby(lobby)
                 .build(),
         );
@@ -375,8 +375,8 @@ mod build_plugin_tests {
         assert_eq!(
             app.world().resource::<presence::PeerPresence>().get(&peer),
             Some(&presence::Whereabouts {
-                zone: identity::Zone::Restricted(identity::ZoneName::clone(&room)),
-                display_name: Some(identity::Username::from("Bob")),
+                zone: vocabulary::Zone::Restricted(vocabulary::ZoneName::clone(&room)),
+                display_name: Some(vocabulary::Username::from("Bob")),
             })
         );
     }
@@ -391,13 +391,13 @@ mod build_plugin_tests {
                 room_size: discovery::RoomSize::DEFAULT,
                 created_at: time::UnixTime::EPOCH,
                 members: std::collections::BTreeMap::from([(
-                    identity::PeerId::from("bob"),
+                    vocabulary::PeerId::from("bob"),
                     discovery::RoomMember {
-                        peer: identity::Peer {
-                            id: identity::PeerId::from("bob"),
+                        peer: vocabulary::Peer {
+                            id: vocabulary::PeerId::from("bob"),
                             addrs: Vec::new(),
                         },
-                        display_name: Some(identity::Username::from("Bob")),
+                        display_name: Some(vocabulary::Username::from("Bob")),
                         updated_at: time::UnixTime::EPOCH,
                         membership: discovery::RoomMembership::HistoryHolder,
                     },
@@ -405,7 +405,7 @@ mod build_plugin_tests {
             },
         );
         app.insert_resource(
-            testing::DiscoveryStateBuilder::new(identity::PeerId::from("me"))
+            testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from("me"))
                 .with_lobby(lobby)
                 .build(),
         );
@@ -416,7 +416,7 @@ mod build_plugin_tests {
     #[test]
     fn a_peer_in_two_rooms_takes_the_first_room_by_name() {
         let mut app = testing::discovery_app_with_swarm();
-        let peer = identity::PeerId::from("bob");
+        let peer = vocabulary::PeerId::from("bob");
         let mut lobby = discovery::Lobby::default();
         for room in ["room-b", "room-a"] {
             lobby.insert(
@@ -427,11 +427,11 @@ mod build_plugin_tests {
                     members: std::collections::BTreeMap::from([(
                         peer.clone(),
                         discovery::RoomMember {
-                            peer: identity::Peer {
+                            peer: vocabulary::Peer {
                                 id: peer.clone(),
                                 addrs: Vec::new(),
                             },
-                            display_name: Some(identity::Username::from("Bob")),
+                            display_name: Some(vocabulary::Username::from("Bob")),
                             updated_at: time::UnixTime::EPOCH,
                             membership: discovery::RoomMembership::Occupant,
                         },
@@ -440,7 +440,7 @@ mod build_plugin_tests {
             );
         }
         app.insert_resource(
-            testing::DiscoveryStateBuilder::new(identity::PeerId::from("me"))
+            testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from("me"))
                 .with_lobby(lobby)
                 .build(),
         );
@@ -452,7 +452,7 @@ mod build_plugin_tests {
             .map(|whereabouts| whereabouts.zone.clone());
         assert_eq!(
             zone,
-            Some(identity::Zone::Restricted(identity::ZoneName::from(
+            Some(vocabulary::Zone::Restricted(vocabulary::ZoneName::from(
                 "room-a"
             )))
         );
@@ -464,7 +464,7 @@ mod build_plugin_tests {
         app.add_plugins(MinimalPlugins);
         app.add_message::<AppExit>();
         app.add_plugins(discovery::Plugin::new(discovery::Config::default()));
-        let game = identity::GameId::from("test");
+        let game = vocabulary::GameId::from("test");
         app.insert_resource(replica_sync::SyncGame(game.clone()));
         let room = discovery::RoomName::from("room-a");
         let mut lobby = discovery::Lobby::default();
@@ -474,10 +474,10 @@ mod build_plugin_tests {
                 room_size: discovery::RoomSize::DEFAULT,
                 created_at: time::UnixTime::from_secs(10),
                 members: std::collections::BTreeMap::from([(
-                    identity::PeerId::from("alice"),
+                    vocabulary::PeerId::from("alice"),
                     discovery::RoomMember {
-                        peer: identity::Peer {
-                            id: identity::PeerId::from("alice"),
+                        peer: vocabulary::Peer {
+                            id: vocabulary::PeerId::from("alice"),
                             addrs: Vec::new(),
                         },
                         display_name: None,
@@ -487,7 +487,7 @@ mod build_plugin_tests {
                 )]),
             },
         );
-        let state = testing::DiscoveryStateBuilder::new(identity::PeerId::from("me"))
+        let state = testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from("me"))
             .with_lobby(lobby)
             .build();
         let (expected_prefix, expected_liveness) =
@@ -498,7 +498,7 @@ mod build_plugin_tests {
             );
         app.insert_resource(state);
         app.update();
-        let mut rooms = app.world_mut().query::<(Entity, &identity::ZoneName)>();
+        let mut rooms = app.world_mut().query::<(Entity, &vocabulary::ZoneName)>();
         let room_entity = rooms
             .iter(app.world())
             .find(|(_, name)| **name == *room)
@@ -518,7 +518,7 @@ mod build_plugin_tests {
     #[test]
     fn a_stale_room_entity_is_not_reused() {
         let mut app = testing::discovery_app_with_swarm();
-        app.insert_resource(replica_sync::SyncGame(identity::GameId::from("game")));
+        app.insert_resource(replica_sync::SyncGame(vocabulary::GameId::from("game")));
         let room = discovery::RoomName::from("room-a");
         let mut lobby = discovery::Lobby::default();
         lobby.insert(
@@ -527,10 +527,10 @@ mod build_plugin_tests {
                 room_size: discovery::RoomSize::DEFAULT,
                 created_at: time::UnixTime::from_secs(10),
                 members: std::collections::BTreeMap::from([(
-                    identity::PeerId::from("alice"),
+                    vocabulary::PeerId::from("alice"),
                     discovery::RoomMember {
-                        peer: identity::Peer {
-                            id: identity::PeerId::from("alice"),
+                        peer: vocabulary::Peer {
+                            id: vocabulary::PeerId::from("alice"),
                             addrs: Vec::new(),
                         },
                         display_name: None,
@@ -541,13 +541,13 @@ mod build_plugin_tests {
             },
         );
         app.insert_resource(
-            testing::DiscoveryStateBuilder::new(identity::PeerId::from("me"))
+            testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from("me"))
                 .with_lobby(lobby)
                 .build(),
         );
         app.update();
         let old = {
-            let mut rooms = app.world_mut().query::<(Entity, &identity::ZoneName)>();
+            let mut rooms = app.world_mut().query::<(Entity, &vocabulary::ZoneName)>();
             rooms
                 .iter(app.world())
                 .find(|(_, name)| **name == *room)
@@ -557,7 +557,7 @@ mod build_plugin_tests {
         app.world_mut().despawn(old);
         app.update();
         let fresh = {
-            let mut rooms = app.world_mut().query::<(Entity, &identity::ZoneName)>();
+            let mut rooms = app.world_mut().query::<(Entity, &vocabulary::ZoneName)>();
             rooms
                 .iter(app.world())
                 .find(|(_, name)| **name == *room)
@@ -571,9 +571,9 @@ mod build_plugin_tests {
     #[test]
     fn a_stale_peer_entity_is_not_reused() {
         let mut app = testing::discovery_app_with_swarm();
-        app.insert_resource(replica_sync::SyncGame(identity::GameId::from("game")));
+        app.insert_resource(replica_sync::SyncGame(vocabulary::GameId::from("game")));
         let room = discovery::RoomName::from("room-a");
-        let alice = identity::PeerId::from("alice");
+        let alice = vocabulary::PeerId::from("alice");
         let mut lobby = discovery::Lobby::default();
         lobby.insert(
             room,
@@ -583,7 +583,7 @@ mod build_plugin_tests {
                 members: std::collections::BTreeMap::from([(
                     alice.clone(),
                     discovery::RoomMember {
-                        peer: identity::Peer {
+                        peer: vocabulary::Peer {
                             id: alice.clone(),
                             addrs: Vec::new(),
                         },
@@ -595,7 +595,7 @@ mod build_plugin_tests {
             },
         );
         app.insert_resource(
-            testing::DiscoveryStateBuilder::new(identity::PeerId::from("me"))
+            testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from("me"))
                 .with_lobby(lobby)
                 .build(),
         );
@@ -625,8 +625,8 @@ mod build_plugin_tests {
     #[test]
     fn a_holder_of_two_rooms_links_both_without_churn() {
         let mut app = testing::discovery_app_with_swarm();
-        app.insert_resource(replica_sync::SyncGame(identity::GameId::from("game")));
-        let alice = identity::PeerId::from("alice");
+        app.insert_resource(replica_sync::SyncGame(vocabulary::GameId::from("game")));
+        let alice = vocabulary::PeerId::from("alice");
         let mut lobby = discovery::Lobby::default();
         for room in ["room-a", "room-b"] {
             lobby.insert(
@@ -637,7 +637,7 @@ mod build_plugin_tests {
                     members: std::collections::BTreeMap::from([(
                         alice.clone(),
                         discovery::RoomMember {
-                            peer: identity::Peer {
+                            peer: vocabulary::Peer {
                                 id: alice.clone(),
                                 addrs: Vec::new(),
                             },
@@ -650,7 +650,7 @@ mod build_plugin_tests {
             );
         }
         app.insert_resource(
-            testing::DiscoveryStateBuilder::new(identity::PeerId::from("me"))
+            testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from("me"))
                 .with_lobby(lobby)
                 .build(),
         );
@@ -678,7 +678,7 @@ mod build_plugin_tests {
             2
         );
         let room_entities: Vec<Entity> = {
-            let mut rooms = app.world_mut().query::<(Entity, &identity::ZoneName)>();
+            let mut rooms = app.world_mut().query::<(Entity, &vocabulary::ZoneName)>();
             rooms.iter(app.world()).map(|(entity, _)| entity).collect()
         };
         assert_eq!(room_entities.len(), 2);
@@ -699,9 +699,9 @@ mod build_plugin_tests {
     fn a_departed_holder_frees_its_links_and_the_room_is_swept() {
         let mut app = testing::discovery_app_with_swarm();
         app.add_plugins(peers::TrackingPlugin);
-        app.insert_resource(replica_sync::SyncGame(identity::GameId::from("game")));
+        app.insert_resource(replica_sync::SyncGame(vocabulary::GameId::from("game")));
         let room = discovery::RoomName::from("room-a");
-        let alice = identity::PeerId::from("alice");
+        let alice = vocabulary::PeerId::from("alice");
         let mut lobby = discovery::Lobby::default();
         lobby.insert(
             room.clone(),
@@ -711,7 +711,7 @@ mod build_plugin_tests {
                 members: std::collections::BTreeMap::from([(
                     alice.clone(),
                     discovery::RoomMember {
-                        peer: identity::Peer {
+                        peer: vocabulary::Peer {
                             id: alice.clone(),
                             addrs: Vec::new(),
                         },
@@ -723,7 +723,7 @@ mod build_plugin_tests {
             },
         );
         app.insert_resource(
-            testing::DiscoveryStateBuilder::new(identity::PeerId::from("me"))
+            testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from("me"))
                 .with_lobby(lobby)
                 .build(),
         );
@@ -736,7 +736,7 @@ mod build_plugin_tests {
         };
         assert_eq!(hold_link_count(&mut app), 1);
         let room_entity = {
-            let mut rooms = app.world_mut().query::<(Entity, &identity::ZoneName)>();
+            let mut rooms = app.world_mut().query::<(Entity, &vocabulary::ZoneName)>();
             rooms
                 .iter(app.world())
                 .find(|(_, name)| **name == *room)
@@ -762,7 +762,7 @@ mod build_plugin_tests {
         app.update();
         assert_eq!(hold_link_count(&mut app), 0);
         assert!(app.world().get_entity(room_entity).is_err());
-        let mut rooms = app.world_mut().query::<(Entity, &identity::ZoneName)>();
+        let mut rooms = app.world_mut().query::<(Entity, &vocabulary::ZoneName)>();
         assert_eq!(rooms.iter(app.world()).count(), 0);
     }
 }

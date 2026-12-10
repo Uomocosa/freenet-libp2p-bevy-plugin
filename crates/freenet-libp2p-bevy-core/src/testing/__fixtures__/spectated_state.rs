@@ -1,11 +1,11 @@
-use crate::identity;
 use crate::spectator;
+use vocabulary;
 
 #[must_use]
 pub fn spectated_state<S>(state: S) -> spectator::Spectated<S> {
     spectator::Spectated {
         slot: spectator::SpectateSlot::Preview,
-        zone: identity::ZoneName::from("zone"),
+        zone: vocabulary::ZoneName::from("zone"),
         state,
         freshness: spectator::SpectateFreshness::Bootstrapping,
     }

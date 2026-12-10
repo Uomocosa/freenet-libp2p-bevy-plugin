@@ -36,9 +36,9 @@ pub fn draw_remote_cursors(
 #[cfg(test)]
 mod tests {
     use bevy::prelude::*;
-    use freenet_libp2p_bevy_plugin::identity;
     use freenet_libp2p_bevy_plugin::lobby_room::discovery;
     use freenet_libp2p_bevy_plugin::time;
+    use freenet_libp2p_bevy_plugin::vocabulary;
 
     use super::draw_remote_cursors;
     use crate::starboard;
@@ -47,10 +47,10 @@ mod tests {
         let mut members = discovery::Members::new();
         for peer in peers {
             members.insert(
-                identity::PeerId::from(*peer),
+                vocabulary::PeerId::from(*peer),
                 discovery::RoomMember {
-                    peer: identity::Peer {
-                        id: identity::PeerId::from(*peer),
+                    peer: vocabulary::Peer {
+                        id: vocabulary::PeerId::from(*peer),
                         addrs: Vec::new(),
                     },
                     updated_at: time::UnixTime::EPOCH,
@@ -81,7 +81,7 @@ mod tests {
         let members = members(&["peer-a", "peer-b"]);
         app.insert_resource(room_brushes(&members));
         app.insert_resource(starboard::room::RemoteCursors(
-            std::iter::once((identity::PeerId::from("peer-a"), cursor(300))).collect(),
+            std::iter::once((vocabulary::PeerId::from("peer-a"), cursor(300))).collect(),
         ));
         app.init_resource::<starboard::render::CanvasView>()
             .init_resource::<starboard::input::OwnBrush>()
@@ -100,7 +100,7 @@ mod tests {
     fn two_cursors(world: &mut World) {
         world
             .resource_mut::<starboard::room::RemoteCursors>()
-            .insert(identity::PeerId::from("peer-b"), cursor(700));
+            .insert(vocabulary::PeerId::from("peer-b"), cursor(700));
     }
 
     fn config() -> lele_bevy_preview::preview::Config {
@@ -144,7 +144,7 @@ mod tests {
             ImagePlugin::default_nearest(),
         ));
         let members = members(&["peer-a"]);
-        let peer_a = identity::PeerId::from("peer-a");
+        let peer_a = vocabulary::PeerId::from("peer-a");
         app.insert_resource(room_brushes(&members));
         app.init_resource::<starboard::room::RemoteCursors>();
         app.insert_resource(starboard::render::CanvasView::fit(Vec2::splat(1024.0)));
@@ -235,7 +235,7 @@ mod tests {
 
         app.world_mut()
             .resource_mut::<starboard::room::RemoteCursors>()
-            .insert(identity::PeerId::from("peer-a"), cursor(300));
+            .insert(vocabulary::PeerId::from("peer-a"), cursor(300));
         app.update();
         let mut sprites = app
             .world_mut()

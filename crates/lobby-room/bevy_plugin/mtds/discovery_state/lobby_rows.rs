@@ -1,10 +1,10 @@
 use crate::discovery;
-use crate::identity;
 use discovery::state_machine::DiscoveryState;
+use vocabulary;
 
 pub fn lobby_rows(
     state: &DiscoveryState,
-    friend_ids: &[identity::PeerId],
+    friend_ids: &[vocabulary::PeerId],
 ) -> Vec<discovery::LobbyRow> {
     let mut rows: Vec<discovery::LobbyRow> = state
         .lobby
@@ -59,18 +59,18 @@ pub fn lobby_rows(
 mod tests {
     use super::lobby_rows;
     use crate::discovery;
-    use crate::identity;
     use crate::testing;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
-        let state = testing::DiscoveryStateBuilder::new(identity::PeerId::from("me")).build();
+        let state = testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from("me")).build();
         assert_eq!(lobby_rows(&state, &[]), Vec::new());
     }
 
     #[test]
     fn occupants_count_only_occupant_members() {
-        let state = testing::DiscoveryStateBuilder::new(identity::PeerId::from("me"))
+        let state = testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from("me"))
             .with_lobby(testing::lobby_with(vec![(
                 "alpha",
                 testing::room(
@@ -97,7 +97,7 @@ mod tests {
 
     #[test]
     fn occupancy_kinds() {
-        let state = testing::DiscoveryStateBuilder::new(identity::PeerId::from("me"))
+        let state = testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from("me"))
             .with_lobby(testing::lobby_with(vec![
                 (
                     "empty",
@@ -138,8 +138,8 @@ mod tests {
 
     #[test]
     fn friends_are_counted_per_room() {
-        let friends = [identity::PeerId::from("a"), identity::PeerId::from("c")];
-        let state = testing::DiscoveryStateBuilder::new(identity::PeerId::from("me"))
+        let friends = [vocabulary::PeerId::from("a"), vocabulary::PeerId::from("c")];
+        let state = testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from("me"))
             .with_lobby(testing::lobby_with(vec![
                 (
                     "alpha",
@@ -189,11 +189,11 @@ mod tests {
     #[test]
     fn rooms_with_friends_come_first_then_space_then_empty_then_full() {
         let friends = [
-            identity::PeerId::from("a"),
-            identity::PeerId::from("b"),
-            identity::PeerId::from("c"),
+            vocabulary::PeerId::from("a"),
+            vocabulary::PeerId::from("b"),
+            vocabulary::PeerId::from("c"),
         ];
-        let state = testing::DiscoveryStateBuilder::new(identity::PeerId::from("me"))
+        let state = testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from("me"))
             .with_lobby(testing::lobby_with(vec![
                 (
                     "zeta-empty",

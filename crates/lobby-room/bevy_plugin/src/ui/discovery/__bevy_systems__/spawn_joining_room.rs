@@ -36,8 +36,8 @@ mod tests {
     use crate::discovery as core_discovery;
     use crate::testing;
     use bevy::prelude::*;
-    use freenet_libp2p_bevy_core::identity;
     use freenet_libp2p_bevy_core::time;
+    use vocabulary;
 
     #[test]
     fn spawn_joining_room_ui_png_preview() {
@@ -47,7 +47,7 @@ mod tests {
             kind: lele_bevy_preview::scene::Kind::System,
             build: |app: &mut App| {
                 app.insert_resource(
-                    testing::DiscoveryStateBuilder::new(identity::PeerId::from("me"))
+                    testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from("me"))
                         .in_room(core_discovery::JoinedRoom {
                             name: core_discovery::RoomName::from("alpha"),
                             created_at: time::UnixTime::EPOCH,

@@ -1,7 +1,7 @@
 use bevy::prelude::Component;
 use derive_more::{Deref, DerefMut};
 
-use freenet_libp2p_bevy_core::identity;
+use vocabulary;
 
 #[derive(Component, Debug, Default, Clone, Copy)]
 pub struct FriendsDrawer;
@@ -37,10 +37,10 @@ pub struct FriendAddressInput;
 pub struct AddFriendButton;
 
 #[derive(Component, Debug, Clone, PartialEq, Eq, Deref)]
-pub struct FriendRow(pub identity::PeerId);
+pub struct FriendRow(pub vocabulary::PeerId);
 
 #[derive(Component, Debug, Clone, PartialEq, Eq, Deref)]
-pub struct FriendRemoveButton(pub identity::PeerId);
+pub struct FriendRemoveButton(pub vocabulary::PeerId);
 
 #[derive(Component, Debug, Default, Clone, Copy)]
 pub struct FriendList;

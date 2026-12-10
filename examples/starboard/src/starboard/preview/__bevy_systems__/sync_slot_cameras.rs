@@ -50,8 +50,8 @@ mod tests {
     use bevy::camera::visibility::RenderLayers;
     use bevy::prelude::*;
     use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
-    use freenet_libp2p_bevy_plugin::identity;
     use freenet_libp2p_bevy_plugin::lobby_room::{peek, spectator};
+    use freenet_libp2p_bevy_plugin::vocabulary;
 
     use super::sync_slot_cameras;
     use crate::starboard;
@@ -102,14 +102,14 @@ mod tests {
 
     fn start_preview(app: &mut App, image: Handle<Image>) {
         app.insert_resource(peek::RoomPreviewTarget {
-            zone: identity::ZoneName::from("alpha"),
+            zone: vocabulary::ZoneName::from("alpha"),
             image,
         });
     }
 
     fn start_stream(app: &mut App, image: Handle<Image>) {
         app.insert_resource(peek::RoomStreamTarget {
-            zone: identity::ZoneName::from("beta"),
+            zone: vocabulary::ZoneName::from("beta"),
             image,
         });
     }

@@ -37,11 +37,11 @@ pub fn route_topic<Op: Clone>(
 #[cfg(test)]
 mod tests {
     use super::route_topic;
-    use crate::identity;
     use crate::replica_sync;
     use crate::spectator;
     use crate::testing;
     use crate::time;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
@@ -50,7 +50,7 @@ mod tests {
             route_topic(
                 &mut machine,
                 replica_sync::ReplicaSyncTopicMessage::ApplyThisOp {
-                    zone: identity::ZoneName::from("zone"),
+                    zone: vocabulary::ZoneName::from("zone"),
                     meta: replica_sync::OpMeta {
                         lamport: 1,
                         author: 1,
@@ -66,12 +66,12 @@ mod tests {
     #[test]
     fn a_lease_counts_in_the_zone_only_when_it_is_our_zone() {
         let mut machine = testing::machine();
-        machine.in_zone.my_zone = Some(identity::ZoneName::from("home"));
+        machine.in_zone.my_zone = Some(vocabulary::ZoneName::from("home"));
         let outputs = route_topic(
             &mut machine,
             replica_sync::ReplicaSyncTopicMessage::SpectatorLease {
-                zone: identity::ZoneName::from("home"),
-                spectator: identity::PeerId::from("watcher"),
+                zone: vocabulary::ZoneName::from("home"),
+                spectator: vocabulary::PeerId::from("watcher"),
                 until: time::UnixTime::from_secs(10),
             },
             time::UnixTime::from_secs(1),

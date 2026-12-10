@@ -48,8 +48,8 @@ pub fn starboard_preview_status(
 mod tests {
     use bevy::prelude::*;
     use bevy::remote::{RemoteMethods, RemotePlugin};
-    use freenet_libp2p_bevy_plugin::identity;
     use freenet_libp2p_bevy_plugin::lobby_room::{peek, spectator, ui};
+    use freenet_libp2p_bevy_plugin::vocabulary;
 
     use crate::e2e_starboard::PreviewStatus;
 
@@ -90,7 +90,7 @@ mod tests {
         let mut app = App::new();
         app.add_plugins(MinimalPlugins);
         app.init_resource::<Assets<Image>>();
-        let zone = identity::ZoneName::from("alpha");
+        let zone = vocabulary::ZoneName::from("alpha");
         let image = app
             .world_mut()
             .resource_mut::<Assets<Image>>()

@@ -1,11 +1,11 @@
 use chacha20poly1305::aead::{Aead, KeyInit};
 use serde::Serialize;
 
-use crate::identity;
 use crate::sealing::{SealError, Sealed};
+use vocabulary;
 
 pub fn try_from_recipient_value<T>(
-    recipient: &identity::PeerId,
+    recipient: &vocabulary::PeerId,
     value: &T,
     rng: &mut dyn rand_core::RngCore,
 ) -> Result<Sealed<T>, SealError>
@@ -49,8 +49,8 @@ where
 
 #[cfg(test)]
 mod tests {
-    use crate::identity;
     use crate::sealing::Sealed;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
@@ -87,7 +87,7 @@ mod tests {
         impl rand_core::CryptoRng for TestRng {}
 
         let keypair = libp2p_identity::Keypair::generate_ed25519();
-        let recipient_id = identity::PeerId::from(keypair.public().to_peer_id().to_string());
+        let recipient_id = vocabulary::PeerId::from(keypair.public().to_peer_id().to_string());
         let sealed =
             Sealed::try_from_recipient_value(&recipient_id, &1_u32, &mut TestRng(9)).expect("seal");
         assert_eq!(sealed.recipient, recipient_id);

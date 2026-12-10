@@ -3,13 +3,13 @@ use std::marker::PhantomData;
 use atomic_delegate_macros::atomic_delegates;
 use serde::{Deserialize, Serialize};
 
-use crate::identity;
 use crate::sealing::{Revealed, SealError};
+use vocabulary;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(bound(serialize = "T: Serialize", deserialize = "T: Deserialize<'de>"))]
 pub struct Sealed<T> {
-    pub recipient: identity::PeerId,
+    pub recipient: vocabulary::PeerId,
     pub ephemeral_public: [u8; 32],
     pub nonce: [u8; 12],
     pub ciphertext: Vec<u8>,
@@ -24,7 +24,7 @@ where
     T: Serialize + for<'de> Deserialize<'de>,
 {
     pub fn try_from_recipient_value(
-        recipient: &identity::PeerId,
+        recipient: &vocabulary::PeerId,
         value: &T,
         rng: &mut dyn rand_core::RngCore,
     ) -> Result<Self, SealError> {
@@ -46,7 +46,7 @@ where
 #[atomic_delegates]
 impl Sealed<()> {
     pub(crate) fn x25519_public_from_peer_id(
-        peer_id: &identity::PeerId,
+        peer_id: &vocabulary::PeerId,
     ) -> Result<x25519_dalek::PublicKey, SealError> {
     }
 
@@ -61,8 +61,8 @@ impl Sealed<()> {
 #[cfg(test)]
 mod tests {
     use super::Sealed;
-    use crate::identity;
     use crate::sealing::{Revealed, SealError};
+    use vocabulary;
 
     #[test]
     fn test_usage() {
@@ -101,8 +101,8 @@ mod tests {
         fn keypair() -> libp2p_identity::Keypair {
             libp2p_identity::Keypair::generate_ed25519()
         }
-        fn peer_id_of(keypair: &libp2p_identity::Keypair) -> identity::PeerId {
-            identity::PeerId::from(keypair.public().to_peer_id().to_string())
+        fn peer_id_of(keypair: &libp2p_identity::Keypair) -> vocabulary::PeerId {
+            vocabulary::PeerId::from(keypair.public().to_peer_id().to_string())
         }
 
         let recipient = keypair();

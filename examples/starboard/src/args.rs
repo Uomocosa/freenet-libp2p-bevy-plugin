@@ -5,7 +5,7 @@ use bevy::prelude::*;
 use clap::Parser;
 use freenet_libp2p_bevy_plugin::lobby_room::discovery;
 use freenet_libp2p_bevy_plugin::plugin::{self, TransportMode};
-use freenet_libp2p_bevy_plugin::{identity, replica_sync};
+use freenet_libp2p_bevy_plugin::{replica_sync, vocabulary};
 use starboard::starboard;
 
 #[derive(Debug, Parser)]
@@ -27,7 +27,7 @@ pub struct Args {
 }
 
 impl Args {
-    pub(crate) fn run_starboard(&self, ws_port: u16, game: &identity::GameId) -> AppExit {
+    pub(crate) fn run_starboard(&self, ws_port: u16, game: &vocabulary::GameId) -> AppExit {
         let keypair = match self.identity_file.as_deref().map(Self::load_keypair) {
             Some(Ok(saved)) => Some(saved),
             Some(Err(error)) => {
@@ -37,7 +37,7 @@ impl Args {
             None => None,
         };
         let game_app = starboard::app::StarboardApp {
-            username: identity::Username::from(self.username.clone()),
+            username: vocabulary::Username::from(self.username.clone()),
             game: game.clone(),
             transport: self.transport,
             keypair,

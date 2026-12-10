@@ -26,16 +26,16 @@ pub fn publish_lease<Op, Snap>(
 #[cfg(test)]
 mod tests {
     use super::publish_lease;
-    use crate::identity;
     use crate::spectator;
     use crate::testing;
     use crate::time;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
         let mut state =
             testing::spectator_state(Some("zone"), spectator::state_machine::SpectatePhase::Idle);
-        state.me = Some(identity::PeerId::from("me"));
+        state.me = Some(vocabulary::PeerId::from("me"));
         let now = time::UnixTime::from_secs(100);
         let outputs = publish_lease(
             &mut state,
@@ -45,8 +45,8 @@ mod tests {
         assert_eq!(
             outputs,
             vec![spectator::state_machine::SpectateOutput::PublishLease {
-                zone: identity::ZoneName::from("zone"),
-                spectator: identity::PeerId::from("me"),
+                zone: vocabulary::ZoneName::from("zone"),
+                spectator: vocabulary::PeerId::from("me"),
                 until: now.saturating_add(
                     spectator::state_machine::MIN_LEASE_INTERVAL
                         .saturating_mul(spectator::state_machine::LEASE_TTL_MULTIPLIER)
@@ -67,7 +67,7 @@ mod tests {
     fn an_idle_state_publishes_no_lease() {
         let mut state =
             testing::spectator_state(None, spectator::state_machine::SpectatePhase::Idle);
-        state.me = Some(identity::PeerId::from("me"));
+        state.me = Some(vocabulary::PeerId::from("me"));
         assert_eq!(
             publish_lease(
                 &mut state,

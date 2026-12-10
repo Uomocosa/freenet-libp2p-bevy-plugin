@@ -43,10 +43,10 @@ pub fn carry_out_state_output<S: replica_sync::traits::ReplicatedState>(
 #[cfg(test)]
 mod tests {
     use super::carry_out_state_output;
-    use crate::identity;
     use crate::replica_sync;
     use crate::spectator;
     use crate::testing;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
@@ -65,7 +65,7 @@ mod tests {
         let mut target = testing::spectated_state(testing::FakeMachineState::default());
         carry_out_state_output::<testing::FakeMachineState>(
             &spectator::state_machine::SpectateOutput::RequestSlice {
-                from: identity::PeerId::from("holder"),
+                from: vocabulary::PeerId::from("holder"),
                 index: replica_sync::ReplicaSliceIndex(0),
             },
             Some(&mut target),

@@ -4,14 +4,14 @@ use atomic_delegate_macros::atomic_delegates;
 use bevy::prelude::App;
 
 use crate::plugin;
-use freenet_libp2p_bevy_core::identity;
 use freenet_libp2p_bevy_core::p2p;
 use freenet_libp2p_bevy_core::testing as core_testing;
+use vocabulary;
 
 pub struct Swarms<Payload: p2p::traits::Message = core_testing::DummyMessage> {
     pub apps: Vec<core_testing::TestApp>,
-    pub game: identity::GameId,
-    pub peers: Vec<Option<identity::Peer>>,
+    pub game: vocabulary::GameId,
+    pub peers: Vec<Option<vocabulary::Peer>>,
     pub keypairs: Vec<libp2p::identity::Keypair>,
     pub marker: PhantomData<Payload>,
 }
@@ -19,7 +19,7 @@ pub struct Swarms<Payload: p2p::traits::Message = core_testing::DummyMessage> {
 impl<Payload: p2p::traits::Message> Swarms<Payload> {
     #[must_use]
     pub fn new(
-        game: &identity::GameId,
+        game: &vocabulary::GameId,
         count: usize,
         mode: plugin::TransportMode,
         mut extra: impl FnMut(usize, &mut App),
@@ -70,7 +70,7 @@ impl<Payload: p2p::traits::Message> Swarms<Payload> {
     pub fn ready(&mut self) -> Result<&mut Self, String> {}
     pub fn dial(&mut self, from: usize, to: usize) -> Result<&mut Self, String> {}
     pub fn full_mesh(&mut self) -> Result<&mut Self, String> {}
-    pub fn join_all(&mut self, zone: &identity::ZoneName) -> p2p::HistoryKeyPrefix {}
+    pub fn join_all(&mut self, zone: &vocabulary::ZoneName) -> p2p::HistoryKeyPrefix {}
     pub fn update_all(&mut self) {}
     pub fn run_until(
         &mut self,
@@ -81,7 +81,7 @@ impl<Payload: p2p::traits::Message> Swarms<Payload> {
     }
     pub fn app(&self, index: usize) -> Result<&App, String> {}
     pub fn app_mut(&mut self, index: usize) -> Result<&mut App, String> {}
-    pub fn peer(&self, index: usize) -> Result<&identity::Peer, String> {}
+    pub fn peer(&self, index: usize) -> Result<&vocabulary::Peer, String> {}
     pub fn keypair(&self, index: usize) -> Result<&libp2p::identity::Keypair, String> {}
     pub fn block(&mut self, a: usize, b: usize) -> Result<&mut Self, String> {}
     pub fn heal(&mut self, a: usize, b: usize) -> Result<&mut Self, String> {}
@@ -90,14 +90,14 @@ impl<Payload: p2p::traits::Message> Swarms<Payload> {
 #[cfg(test)]
 mod tests {
     use crate::plugin;
-    use freenet_libp2p_bevy_core::identity;
     use freenet_libp2p_bevy_core::testing as core_testing;
+    use vocabulary;
 
     use super::Swarms;
 
     #[test]
     fn test_usage() {
-        let game = identity::GameId::from("game");
+        let game = vocabulary::GameId::from("game");
         let swarms = Swarms::<core_testing::DummyMessage>::new(
             &game,
             0,

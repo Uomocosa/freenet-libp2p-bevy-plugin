@@ -3,30 +3,30 @@ use std::collections::BTreeMap;
 use bevy::prelude::Message;
 use serde::{Deserialize, Serialize};
 
-use crate::identity;
 use crate::p2p;
 use crate::replica_sync;
+use vocabulary;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Message)]
 pub enum NetEvent {
-    Ready(identity::Peer),
-    ObservedAddr(identity::PeerAddr),
-    PeerConnected(identity::PeerId),
-    PeerDisconnected(identity::PeerId),
+    Ready(vocabulary::Peer),
+    ObservedAddr(vocabulary::PeerAddr),
+    PeerConnected(vocabulary::PeerId),
+    PeerDisconnected(vocabulary::PeerId),
     PeerListenAddrs {
-        peer_id: identity::PeerId,
-        addrs: Vec<identity::PeerAddr>,
+        peer_id: vocabulary::PeerId,
+        addrs: Vec<vocabulary::PeerAddr>,
     },
     ConnectionEstablished {
-        peer_id: identity::PeerId,
+        peer_id: vocabulary::PeerId,
         kind: p2p::ConnectionKind,
     },
     DialFailed {
-        peer_id: identity::PeerId,
+        peer_id: vocabulary::PeerId,
         reason: String,
     },
     RelayReserved {
-        relay_peer_id: identity::PeerId,
+        relay_peer_id: vocabulary::PeerId,
     },
     HistoryRecordStored {
         id: p2p::ZoneHistoryRecordKind,
@@ -46,41 +46,41 @@ pub enum NetEvent {
         bytes_by_prefix: BTreeMap<p2p::HistoryKeyPrefix, p2p::HistoryByteCount>,
     },
     Gossip {
-        topic: identity::Topic,
-        from: identity::PeerId,
+        topic: vocabulary::Topic,
+        from: vocabulary::PeerId,
         data: Vec<u8>,
     },
     PeerExchange {
-        from: identity::PeerId,
+        from: vocabulary::PeerId,
         data: Vec<u8>,
     },
     ReplicaRequest {
         id: p2p::ReplyId,
-        from: identity::PeerId,
-        zone: identity::ZoneName,
+        from: vocabulary::PeerId,
+        zone: vocabulary::ZoneName,
     },
     Replica {
-        from: identity::PeerId,
-        zone: identity::ZoneName,
+        from: vocabulary::PeerId,
+        zone: vocabulary::ZoneName,
         data: Vec<u8>,
     },
     SnapshotMissing {
-        from: identity::PeerId,
-        zone: identity::ZoneName,
+        from: vocabulary::PeerId,
+        zone: vocabulary::ZoneName,
     },
     ReplicaSyncRequestFailed {
-        from: identity::PeerId,
+        from: vocabulary::PeerId,
         request: p2p::ReplicaRequest,
     },
     ReplicaSliceRequest {
         id: p2p::ReplyId,
-        from: identity::PeerId,
-        zone: identity::ZoneName,
+        from: vocabulary::PeerId,
+        zone: vocabulary::ZoneName,
         index: replica_sync::ReplicaSliceIndex,
     },
     ReplicaSlice {
-        from: identity::PeerId,
-        zone: identity::ZoneName,
+        from: vocabulary::PeerId,
+        zone: vocabulary::ZoneName,
         index: replica_sync::ReplicaSliceIndex,
         data: Vec<u8>,
     },

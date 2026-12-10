@@ -1,14 +1,14 @@
 use bevy::prelude::{MessageReader, Query, ResMut, With};
 
-use crate::identity;
 use crate::peers;
 use crate::replica_sync;
 use crate::spectator;
+use vocabulary;
 
 pub fn route_spectate_commands<S: replica_sync::traits::ReplicatedState>(
     mut commands: MessageReader<spectator::SpectateCommand>,
     me_zones: Query<&peers::InZone, With<peers::Me>>,
-    zone_names: Query<&identity::ZoneName>,
+    zone_names: Query<&vocabulary::ZoneName>,
     mut inputs: ResMut<spectator::SpectatorInputs<S::Op, Vec<u8>>>,
 ) {
     let my_zone = me_zones

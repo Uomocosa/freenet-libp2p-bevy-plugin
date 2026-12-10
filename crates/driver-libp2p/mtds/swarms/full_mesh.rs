@@ -4,8 +4,8 @@ use bevy::ecs::message::MessageCursor;
 use bevy::prelude::Messages;
 
 use crate::testing;
-use freenet_libp2p_bevy_core::identity;
 use freenet_libp2p_bevy_core::p2p;
+use vocabulary;
 
 const CONNECT_ROUNDS: usize = 800;
 const SETTLE: Duration = Duration::from_millis(5);
@@ -14,7 +14,7 @@ pub fn full_mesh<Payload: p2p::traits::Message>(
     swarms: &mut testing::Swarms<Payload>,
 ) -> Result<&mut testing::Swarms<Payload>, String> {
     let peer_count = swarms.apps.len();
-    let mut peers: Vec<identity::Peer> = Vec::with_capacity(peer_count);
+    let mut peers: Vec<vocabulary::Peer> = Vec::with_capacity(peer_count);
     for peer_index in 0..peer_count {
         peers.push(swarms.peer(peer_index)?.clone());
     }

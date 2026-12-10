@@ -1,10 +1,10 @@
 use std::time::Duration;
 
-use crate::identity;
 use crate::p2p;
 use crate::spectator;
 use crate::testing;
 use crate::time;
+use vocabulary;
 
 #[must_use]
 pub fn spectating_machine(
@@ -17,7 +17,7 @@ pub fn spectating_machine(
     for slot in slots {
         let mut session = spectator::state_machine::SpectatorState::new(machine.game.clone());
         session.start_spectating(
-            &identity::ZoneName::from(zone),
+            &vocabulary::ZoneName::from(zone),
             p2p::HistoryKeyPrefix::from(prefix),
             time::UnixTime::EPOCH,
             lease_interval,
@@ -31,8 +31,8 @@ pub fn spectating_machine(
 mod tests {
     use std::time::Duration;
 
-    use crate::identity;
     use crate::spectator;
+    use vocabulary;
 
     use super::spectating_machine;
 
@@ -50,7 +50,7 @@ mod tests {
         assert_eq!(machine.sessions.len(), 2);
         assert_eq!(
             machine.zone_of(spectator::SpectateSlot::Stream),
-            Some(&identity::ZoneName::from("shared"))
+            Some(&vocabulary::ZoneName::from("shared"))
         );
     }
 }

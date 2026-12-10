@@ -2,13 +2,13 @@ use std::marker::PhantomData;
 use std::time::Duration;
 
 use crate::plugin;
-use freenet_libp2p_bevy_core::identity;
 use freenet_libp2p_bevy_core::p2p;
+use vocabulary;
 
 pub struct Config<Payload: p2p::traits::Message> {
     pub mode: plugin::TransportMode,
     pub mdns: plugin::MdnsMode,
-    pub game: identity::GameId,
+    pub game: vocabulary::GameId,
     pub gossipsub: plugin::GossipsubConfig,
     pub ready_debounce: Duration,
     pub keypair: Option<plugin::SavedKeypair>,
@@ -21,7 +21,7 @@ impl<Payload: p2p::traits::Message> Config<Payload> {
         Self {
             mode,
             mdns,
-            game: identity::GameId::from("test"),
+            game: vocabulary::GameId::from("test"),
             gossipsub: plugin::GossipsubConfig::default(),
             ready_debounce: Duration::from_millis(250),
             keypair: None,
@@ -30,7 +30,7 @@ impl<Payload: p2p::traits::Message> Config<Payload> {
     }
 
     #[must_use]
-    pub fn with_game(mut self, game: identity::GameId) -> Self {
+    pub fn with_game(mut self, game: vocabulary::GameId) -> Self {
         self.game = game;
         self
     }
@@ -61,7 +61,7 @@ impl<Payload: p2p::traits::Message> Config<Payload> {
 
 #[cfg(test)]
 mod tests {
-    use freenet_libp2p_bevy_core::identity;
+    use vocabulary;
 
     use freenet_libp2p_bevy_core::testing as core_testing;
 
@@ -74,7 +74,7 @@ mod tests {
             plugin::TransportMode::Both,
             plugin::MdnsMode::Disabled,
         )
-        .with_game(identity::GameId::from("test"));
+        .with_game(vocabulary::GameId::from("test"));
         assert!(config.keypair.is_none());
         let unset_peer_id = config.runner_keypair().public().to_peer_id();
         let dir = tempfile::tempdir().expect("tempdir");

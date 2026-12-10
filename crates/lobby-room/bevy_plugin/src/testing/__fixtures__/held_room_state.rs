@@ -1,16 +1,16 @@
 use std::collections::BTreeMap;
 
 use crate::discovery;
-use crate::identity;
 use crate::p2p;
 use crate::testing;
+use vocabulary;
 
 #[must_use]
 pub fn held_room_state(
     room: &str,
     per_process_bytes: u64,
 ) -> discovery::state_machine::DiscoveryState {
-    let mut state = testing::DiscoveryStateBuilder::new(identity::PeerId::from("me"))
+    let mut state = testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from("me"))
         .with_held_rooms(BTreeMap::from([(
             discovery::RoomName::from(room),
             testing::held_room_history(1, 2),

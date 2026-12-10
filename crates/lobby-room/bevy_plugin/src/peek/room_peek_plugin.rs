@@ -2,21 +2,21 @@ use std::marker::PhantomData;
 
 use bevy::prelude::*;
 
-use crate::identity;
 use crate::peek;
 use crate::replica_sync;
 use crate::spectator;
 #[cfg(feature = "ui")]
 use crate::ui;
+use vocabulary;
 
 pub struct RoomPeekPlugin<S: replica_sync::traits::ReplicatedState> {
-    pub game: identity::GameId,
+    pub game: vocabulary::GameId,
     pub marker: PhantomData<S>,
 }
 
 impl<S: replica_sync::traits::ReplicatedState> RoomPeekPlugin<S> {
     #[must_use]
-    pub const fn new(game: identity::GameId) -> Self {
+    pub const fn new(game: vocabulary::GameId) -> Self {
         Self {
             game,
             marker: PhantomData,
@@ -60,13 +60,13 @@ mod tests {
 
     use super::RoomPeekPlugin;
     use crate::discovery;
-    use crate::identity;
     use crate::p2p;
     use crate::peek;
     use crate::spectator;
     use crate::testing;
     #[cfg(feature = "ui")]
     use crate::ui;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
@@ -149,7 +149,7 @@ mod tests {
             ))
             .id();
         app.insert_resource(peek::RoomPreviewTarget {
-            zone: identity::ZoneName::from("alpha"),
+            zone: vocabulary::ZoneName::from("alpha"),
             image: bevy::asset::Handle::default(),
         });
         let spectated = app
@@ -211,7 +211,7 @@ mod tests {
             ))
             .id();
         app.insert_resource(peek::RoomStreamTarget {
-            zone: identity::ZoneName::from("alpha"),
+            zone: vocabulary::ZoneName::from("alpha"),
             image: bevy::asset::Handle::default(),
         });
         let spectated = app
@@ -629,11 +629,11 @@ mod tests {
         app.update();
         assert_eq!(
             app.world().resource::<peek::RoomPreviewTarget>().zone,
-            identity::ZoneName::from("alpha")
+            vocabulary::ZoneName::from("alpha")
         );
         assert_eq!(
             app.world().resource::<peek::RoomStreamTarget>().zone,
-            identity::ZoneName::from("alpha")
+            vocabulary::ZoneName::from("alpha")
         );
         assert_eq!(app.world().resource::<Assets<Image>>().len(), 2);
     }
@@ -706,10 +706,10 @@ mod tests {
         ));
         app.update();
         let preview = app.world().resource::<peek::RoomPreviewTarget>();
-        assert_eq!(preview.zone, identity::ZoneName::from("beta"));
+        assert_eq!(preview.zone, vocabulary::ZoneName::from("beta"));
         assert_eq!(preview.image, preview_image);
         let stream_target = app.world().resource::<peek::RoomStreamTarget>();
-        assert_eq!(stream_target.zone, identity::ZoneName::from("beta"));
+        assert_eq!(stream_target.zone, vocabulary::ZoneName::from("beta"));
         assert_eq!(stream_target.image, stream_image);
         assert_eq!(app.world().resource::<Assets<Image>>().len(), 2);
     }

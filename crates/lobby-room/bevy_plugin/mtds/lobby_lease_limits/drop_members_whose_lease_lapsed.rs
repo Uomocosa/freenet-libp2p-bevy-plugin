@@ -1,14 +1,14 @@
 use std::collections::BTreeMap;
 
 use crate::discovery;
-use crate::identity;
 use crate::time;
+use vocabulary;
 
 pub fn drop_members_whose_lease_lapsed(
     limits: &discovery::LobbyLeaseLimits,
     lobby: &mut discovery::Lobby,
     observed: &BTreeMap<
-        (discovery::RoomName, identity::PeerId),
+        (discovery::RoomName, vocabulary::PeerId),
         discovery::state_machine::ObservedLobbyHeartbeat,
     >,
     now: time::UnixTime,
@@ -43,9 +43,9 @@ mod tests {
 
     use super::drop_members_whose_lease_lapsed;
     use crate::discovery;
-    use crate::identity;
     use crate::testing;
     use crate::time;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
@@ -71,7 +71,10 @@ mod tests {
         let remote_updated_at = time::UnixTime::from_secs(1000);
         let first_seen = time::UnixTime::from_secs(700);
         let observed = BTreeMap::from([(
-            (discovery::RoomName::from("r"), identity::PeerId::from("p")),
+            (
+                discovery::RoomName::from("r"),
+                vocabulary::PeerId::from("p"),
+            ),
             discovery::state_machine::ObservedLobbyHeartbeat {
                 remote_updated_at,
                 first_seen_locally_at: first_seen,
@@ -106,7 +109,10 @@ mod tests {
         let now = time::UnixTime::from_secs(1000);
         let remote_updated_at = time::UnixTime::from_secs(700);
         let observed = BTreeMap::from([(
-            (discovery::RoomName::from("r"), identity::PeerId::from("p")),
+            (
+                discovery::RoomName::from("r"),
+                vocabulary::PeerId::from("p"),
+            ),
             discovery::state_machine::ObservedLobbyHeartbeat {
                 remote_updated_at,
                 first_seen_locally_at: now,

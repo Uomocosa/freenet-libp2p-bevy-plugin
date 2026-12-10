@@ -1,10 +1,10 @@
 use crate::testing;
-use freenet_libp2p_bevy_core::identity;
+use vocabulary;
 
 pub async fn read_peer_file(
     board: &testing::harness::LocalCheckpointBoard,
     name: &str,
-) -> Result<Option<identity::Peer>, String> {
+) -> Result<Option<vocabulary::Peer>, String> {
     let path = board.peer_path(name);
     if !path.exists() {
         return Ok(None);
@@ -21,7 +21,7 @@ mod tests {
     use super::read_peer_file;
     use crate::testing;
     use crate::testing::traits::CheckpointBoard;
-    use freenet_libp2p_bevy_core::identity;
+    use vocabulary;
 
     #[tokio::test]
     async fn test_usage() {
@@ -34,9 +34,9 @@ mod tests {
                 .expect("find")
                 .is_none()
         );
-        let peer = identity::Peer {
-            id: identity::PeerId::from("peer-1"),
-            addrs: vec![identity::PeerAddr::from("/ip4/127.0.0.1/tcp/5001")],
+        let peer = vocabulary::Peer {
+            id: vocabulary::PeerId::from("peer-1"),
+            addrs: vec![vocabulary::PeerAddr::from("/ip4/127.0.0.1/tcp/5001")],
         };
         board.publish_peer("alice", &peer).await.expect("publish");
         assert_eq!(

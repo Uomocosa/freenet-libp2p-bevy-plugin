@@ -1,12 +1,12 @@
 use bevy::prelude::{Has, MessageWriter, Query, Res, ResMut};
 use lele_bevy_state_machine::Now;
 
-use crate::identity;
 use crate::p2p;
 use crate::peers;
 use crate::replica_sync;
 use crate::spectator;
 use crate::time;
+use vocabulary;
 
 pub fn drive<S: replica_sync::traits::ReplicatedState>(
     game: Res<spectator::SpectatorGame>,
@@ -21,7 +21,7 @@ pub fn drive<S: replica_sync::traits::ReplicatedState>(
 ) {
     let game = game.into_inner();
     let now = **now.into_inner();
-    let players: Vec<identity::PeerId> = players
+    let players: Vec<vocabulary::PeerId> = players
         .iter()
         .filter(|(_, is_in_zone, is_me)| *is_in_zone && !*is_me)
         .map(|(peer, _, _)| (**peer).clone())

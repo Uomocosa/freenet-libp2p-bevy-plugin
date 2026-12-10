@@ -5,14 +5,14 @@ use atomic_delegate_macros::atomic_delegates;
 use bevy::prelude::Resource;
 
 use crate::direct_dial;
-use crate::identity;
 use crate::time;
+use vocabulary;
 
 #[derive(Resource, Debug, Default, Clone)]
 pub struct DialState {
     pub entries: Vec<direct_dial::state_machine::DialKnownPeer>,
-    pub connected: BTreeSet<identity::PeerId>,
-    pub dial_in_flight: BTreeSet<identity::PeerId>,
+    pub connected: BTreeSet<vocabulary::PeerId>,
+    pub dial_in_flight: BTreeSet<vocabulary::PeerId>,
 }
 
 #[atomic_delegates]
@@ -51,7 +51,7 @@ impl lele_bevy_state_machine::traits::PeriodicStateMachine for DialState {
 #[atomic_delegates]
 impl DialState {
     #[must_use]
-    pub fn is_friend(&self, id: &identity::PeerId) -> bool {}
+    pub fn is_friend(&self, id: &vocabulary::PeerId) -> bool {}
 }
 
 impl DialState {
@@ -77,35 +77,35 @@ impl DialState {
     }
     pub(crate) fn handle_friend_added(
         &mut self,
-        peer: identity::Peer,
+        peer: vocabulary::Peer,
         now: time::UnixTime,
     ) -> Vec<direct_dial::state_machine::Output> {
     }
     pub(crate) fn handle_friend_removed(
         &mut self,
-        id: &identity::PeerId,
+        id: &vocabulary::PeerId,
     ) -> Vec<direct_dial::state_machine::Output> {
     }
     pub(crate) fn handle_peer_connected(
         &mut self,
-        id: &identity::PeerId,
+        id: &vocabulary::PeerId,
     ) -> Vec<direct_dial::state_machine::Output> {
     }
     pub(crate) fn handle_peer_disconnected(
         &mut self,
-        id: &identity::PeerId,
+        id: &vocabulary::PeerId,
         now: time::UnixTime,
     ) -> Vec<direct_dial::state_machine::Output> {
     }
     pub(crate) fn handle_dial_failed(
         &mut self,
-        id: &identity::PeerId,
+        id: &vocabulary::PeerId,
         now: time::UnixTime,
     ) -> Vec<direct_dial::state_machine::Output> {
     }
     pub(crate) fn handle_peer_listen_addrs(
         &mut self,
-        peer: &identity::Peer,
+        peer: &vocabulary::Peer,
         now: time::UnixTime,
     ) -> Vec<direct_dial::state_machine::Output> {
     }
@@ -123,9 +123,9 @@ mod tests {
 
     use super::DialState;
     use crate::direct_dial;
-    use crate::identity;
     use crate::testing;
     use crate::time;
+    use vocabulary;
 
     const FRIEND_ADDR: &str = "/ip4/127.0.0.1/tcp/4001";
 
@@ -187,14 +187,14 @@ mod tests {
     fn known_peer_dropped_after_limit_with_save() {
         let mut state = DialState::default();
         let mut now = time::UnixTime::from_secs(10);
-        let id = identity::PeerId::from("bob");
+        let id = vocabulary::PeerId::from("bob");
         let _ = state.update(
             direct_dial::state_machine::Input::PeerConnected(id.clone()),
             now,
         );
-        let peer = identity::Peer {
+        let peer = vocabulary::Peer {
             id: id.clone(),
-            addrs: vec![identity::PeerAddr::from("/ip4/127.0.0.1/tcp/4002")],
+            addrs: vec![vocabulary::PeerAddr::from("/ip4/127.0.0.1/tcp/4002")],
         };
         let _ = state.update(
             direct_dial::state_machine::Input::PeerListenAddrs(peer),
@@ -363,7 +363,7 @@ mod tests {
         assert!(matches!(
             outputs.first(),
             Some(direct_dial::state_machine::Output::Dial(dialed))
-                if dialed.id == identity::PeerId::from("alice")
+                if dialed.id == vocabulary::PeerId::from("alice")
         ));
     }
 
@@ -400,7 +400,7 @@ mod tests {
             now,
         );
         let outputs = state.update(
-            direct_dial::state_machine::Input::FriendRemoved(identity::PeerId::from("alice")),
+            direct_dial::state_machine::Input::FriendRemoved(vocabulary::PeerId::from("alice")),
             now,
         );
         assert!(
@@ -416,16 +416,16 @@ mod tests {
     fn is_friend_reports_friends_only() {
         let mut state = DialState::default();
         let now = time::UnixTime::from_secs(10);
-        assert!(!state.is_friend(&identity::PeerId::from("alice")));
+        assert!(!state.is_friend(&vocabulary::PeerId::from("alice")));
         let _ = state.update(
             direct_dial::state_machine::Input::FriendAdded(testing::peer("alice", &[FRIEND_ADDR])),
             now,
         );
-        assert!(state.is_friend(&identity::PeerId::from("alice")));
+        assert!(state.is_friend(&vocabulary::PeerId::from("alice")));
         let _ = state.update(
-            direct_dial::state_machine::Input::FriendRemoved(identity::PeerId::from("alice")),
+            direct_dial::state_machine::Input::FriendRemoved(vocabulary::PeerId::from("alice")),
             now,
         );
-        assert!(!state.is_friend(&identity::PeerId::from("alice")));
+        assert!(!state.is_friend(&vocabulary::PeerId::from("alice")));
     }
 }

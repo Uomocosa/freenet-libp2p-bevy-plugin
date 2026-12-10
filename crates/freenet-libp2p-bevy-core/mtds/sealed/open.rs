@@ -27,8 +27,8 @@ where
 
 #[cfg(test)]
 mod tests {
-    use crate::identity;
     use crate::sealing::Sealed;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
@@ -65,7 +65,7 @@ mod tests {
         impl rand_core::CryptoRng for TestRng {}
 
         let keypair = libp2p_identity::Keypair::generate_ed25519();
-        let recipient_id = identity::PeerId::from(keypair.public().to_peer_id().to_string());
+        let recipient_id = vocabulary::PeerId::from(keypair.public().to_peer_id().to_string());
         let sealed = Sealed::try_from_recipient_value(&recipient_id, &3_u32, &mut TestRng(11))
             .expect("seal");
         assert_eq!(sealed.open(&keypair).expect("open"), 3_u32);

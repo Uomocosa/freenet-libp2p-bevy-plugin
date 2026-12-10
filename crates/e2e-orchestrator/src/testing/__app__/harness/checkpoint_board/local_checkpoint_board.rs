@@ -5,7 +5,7 @@ use atomic_delegate_macros::atomic_delegates;
 use derive_more::Deref;
 
 use crate::testing;
-use freenet_libp2p_bevy_core::identity;
+use vocabulary;
 
 #[derive(Deref)]
 pub struct LocalCheckpointBoard(pub PathBuf);
@@ -30,7 +30,7 @@ impl testing::traits::CheckpointBoard for LocalCheckpointBoard {
         Ok(self.checkpoint_path(checkpoint).exists())
     }
 
-    async fn publish_peer(&self, name: &str, peer: &identity::Peer) -> Result<(), String> {
+    async fn publish_peer(&self, name: &str, peer: &vocabulary::Peer) -> Result<(), String> {
         self.ensure_dir()?;
         let text =
             serde_json::to_string(peer).map_err(|error| format!("encode peer {name}: {error}"))?;
@@ -38,7 +38,7 @@ impl testing::traits::CheckpointBoard for LocalCheckpointBoard {
             .map_err(|error| format!("publish peer {name}: {error}"))
     }
 
-    async fn find_peer(&self, name: &str) -> Result<Option<identity::Peer>, String> {
+    async fn find_peer(&self, name: &str) -> Result<Option<vocabulary::Peer>, String> {
         self.ensure_dir()?;
         self.read_peer_file(name).await
     }
@@ -61,7 +61,7 @@ impl LocalCheckpointBoard {
     pub(crate) async fn read_peer_file(
         &self,
         name: &str,
-    ) -> Result<Option<identity::Peer>, String> {
+    ) -> Result<Option<vocabulary::Peer>, String> {
     }
 }
 

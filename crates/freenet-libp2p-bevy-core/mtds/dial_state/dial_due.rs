@@ -1,12 +1,12 @@
 use crate::direct_dial;
-use crate::identity;
 use crate::time;
+use vocabulary;
 
 pub fn dial_due(
     state: &mut direct_dial::state_machine::DialState,
     now: time::UnixTime,
 ) -> Vec<direct_dial::state_machine::Output> {
-    let mut due_ids: Vec<identity::PeerId> = Vec::new();
+    let mut due_ids: Vec<vocabulary::PeerId> = Vec::new();
     for entry in &state.entries {
         let is_connected = state.connected.contains(&entry.peer.id);
         let is_in_flight = state.dial_in_flight.contains(&entry.peer.id);
@@ -29,9 +29,9 @@ pub fn dial_due(
 #[cfg(test)]
 mod tests {
     use super::dial_due;
-    use crate::identity;
     use crate::testing;
     use crate::time;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
@@ -42,7 +42,7 @@ mod tests {
         assert!(
             state
                 .dial_in_flight
-                .contains(&identity::PeerId::from("alice"))
+                .contains(&vocabulary::PeerId::from("alice"))
         );
     }
 }

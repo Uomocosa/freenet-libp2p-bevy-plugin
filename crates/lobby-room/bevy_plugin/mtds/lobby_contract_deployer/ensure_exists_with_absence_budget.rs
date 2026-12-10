@@ -1,7 +1,7 @@
 use std::time::{Duration, Instant};
 
-use freenet_libp2p_bevy_core::identity;
 use leyline_freenet as freenet_node;
+use vocabulary;
 
 use crate::discovery;
 use crate::freenet;
@@ -22,7 +22,7 @@ pub async fn ensure_exists_with_absence_budget(
 ) -> Result<Vec<freenet_node::NodeDir>, testing::harness::LobbySetupError> {
     let gateway = deployer.as_ref().cloned();
     let started = Instant::now();
-    let params = identity::GameId::from(token.as_str()).contract_params();
+    let params = vocabulary::GameId::from(token.as_str()).contract_params();
     let instance_id = *testing::harness::LobbyContractDeployer::lobby_key(&params).id();
     let checker = freenet_node::EmbeddedNode::try_from_node_dir_and_gateway(None, gateway.clone())
         .await

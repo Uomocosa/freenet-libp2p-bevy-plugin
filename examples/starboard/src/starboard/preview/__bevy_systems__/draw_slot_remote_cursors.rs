@@ -61,21 +61,21 @@ pub fn draw_slot_remote_cursors(
 mod tests {
     use bevy::prelude::*;
     use discovery::state_machine::DiscoveryState;
-    use freenet_libp2p_bevy_plugin::identity;
     use freenet_libp2p_bevy_plugin::lobby_room::{discovery, spectator};
     use freenet_libp2p_bevy_plugin::time;
+    use freenet_libp2p_bevy_plugin::vocabulary;
 
     use super::draw_slot_remote_cursors;
     use crate::starboard;
 
     fn member(peer: &str, name: &str) -> discovery::RoomMember {
         discovery::RoomMember {
-            peer: identity::Peer {
-                id: identity::PeerId::from(peer),
+            peer: vocabulary::Peer {
+                id: vocabulary::PeerId::from(peer),
                 addrs: Vec::new(),
             },
             updated_at: time::UnixTime::EPOCH,
-            display_name: Some(identity::Username::from(name)),
+            display_name: Some(vocabulary::Username::from(name)),
             membership: discovery::RoomMembership::Occupant,
         }
     }
@@ -88,7 +88,7 @@ mod tests {
                     room_size: discovery::RoomSize::DEFAULT,
                     created_at: time::UnixTime::EPOCH,
                     members: discovery::Members::from([(
-                        identity::PeerId::from("peer-a"),
+                        vocabulary::PeerId::from("peer-a"),
                         member("peer-a", "preview-ada"),
                     )]),
                 },
@@ -99,14 +99,14 @@ mod tests {
                     room_size: discovery::RoomSize::DEFAULT,
                     created_at: time::UnixTime::EPOCH,
                     members: discovery::Members::from([(
-                        identity::PeerId::from("peer-a"),
+                        vocabulary::PeerId::from("peer-a"),
                         member("peer-a", "stream-ada"),
                     )]),
                 },
             ),
         ]);
         freenet_libp2p_bevy_plugin::lobby_room::testing::DiscoveryStateBuilder::new(
-            identity::PeerId::from("me"),
+            vocabulary::PeerId::from("me"),
         )
         .with_lobby(lobby)
         .build()
@@ -143,14 +143,14 @@ mod tests {
     fn spectate(app: &mut App, slot: spectator::SpectateSlot, zone: &str) {
         app.world_mut().spawn(spectator::Spectated {
             slot,
-            zone: identity::ZoneName::from(zone),
+            zone: vocabulary::ZoneName::from(zone),
             state: starboard::canvas::Canvas::default(),
             freshness: spectator::SpectateFreshness::Live,
         });
     }
 
     fn show_cursor(app: &mut App, slot: spectator::SpectateSlot) {
-        let peer = identity::PeerId::from("peer-a");
+        let peer = vocabulary::PeerId::from("peer-a");
         app.world_mut()
             .resource_mut::<starboard::preview::SlotCursors>()
             .entry(slot)

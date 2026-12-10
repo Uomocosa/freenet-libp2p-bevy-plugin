@@ -3,12 +3,12 @@ use std::marker::PhantomData;
 use atomic_delegate_macros::atomic_delegates;
 use bevy::prelude::*;
 
-use crate::identity;
 use crate::p2p;
 use crate::replica_sync;
+use vocabulary;
 
 pub struct SyncPlugin<Replica: replica_sync::traits::ReplicatedState> {
-    pub game: identity::GameId,
+    pub game: vocabulary::GameId,
     pub anti_entropy: Option<replica_sync::AntiEntropyConfig>,
     pub history: Option<replica_sync::HistoryConfig>,
     pub marker: PhantomData<Replica>,
@@ -16,7 +16,7 @@ pub struct SyncPlugin<Replica: replica_sync::traits::ReplicatedState> {
 
 impl<Replica: replica_sync::traits::ReplicatedState> SyncPlugin<Replica> {
     #[must_use]
-    pub fn new(game: identity::GameId) -> Self {
+    pub fn new(game: vocabulary::GameId) -> Self {
         Self {
             game,
             anti_entropy: Some(replica_sync::AntiEntropyConfig::default()),
@@ -117,19 +117,19 @@ impl<Replica: replica_sync::traits::ReplicatedState> SyncPlugin<Replica> {}
 mod build_plugin_tests {
     use bevy::prelude::*;
 
-    use crate::identity;
     use crate::p2p;
     use crate::peers;
     use crate::replica_sync;
     use crate::testing;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
         let mut app = App::new();
         app.add_plugins(MinimalPlugins);
-        app.add_plugins(p2p::NetPlugin::<u8>::new(identity::GameId::from("test")));
+        app.add_plugins(p2p::NetPlugin::<u8>::new(vocabulary::GameId::from("test")));
         app.add_plugins(
-            replica_sync::SyncPlugin::<testing::KeyValueReplica>::new(identity::GameId::from(
+            replica_sync::SyncPlugin::<testing::KeyValueReplica>::new(vocabulary::GameId::from(
                 "test",
             ))
             .with_history_config(Some(replica_sync::HistoryConfig::default())),
@@ -163,7 +163,7 @@ mod build_plugin_tests {
         let mut app = App::new();
         app.add_plugins(MinimalPlugins);
         app.add_plugins(replica_sync::SyncPlugin::<testing::KeyValueReplica>::new(
-            identity::GameId::from("game"),
+            vocabulary::GameId::from("game"),
         ));
         assert!(
             app.world()
@@ -180,14 +180,14 @@ mod build_plugin_tests {
 
     #[test]
     fn drive_reads_net_event_messages() {
-        let game = identity::GameId::from("game");
+        let game = vocabulary::GameId::from("game");
         let mut app = App::new();
         app.add_plugins(MinimalPlugins);
         app.add_message::<p2p::NetCommand>();
         app.add_plugins(replica_sync::SyncPlugin::<testing::KeyValueReplica>::new(
             game,
         ));
-        let zone = identity::ZoneName::from("alpha");
+        let zone = vocabulary::ZoneName::from("alpha");
         let prefix = p2p::HistoryKeyPrefix::from("prefix");
         let liveness = replica_sync::state_machine::ZoneLiveness {
             is_zone_still_listed: true,
@@ -198,7 +198,7 @@ mod build_plugin_tests {
             .spawn((zone.clone(), prefix.clone(), liveness))
             .id();
         app.world_mut().spawn((
-            peers::Peer::from(identity::PeerId::from("me")),
+            peers::Peer::from(vocabulary::PeerId::from("me")),
             peers::Me,
             peers::InZone(zone_entity),
         ));
@@ -210,10 +210,10 @@ mod build_plugin_tests {
             state.phase = replica_sync::state_machine::Phase::FetchingSnapshotFromZoneMember;
             state.kademlia_history.prefix = Some(prefix);
             state.kademlia_history.liveness = liveness;
-            state.member_snapshot.current_source = Some(identity::PeerId::from("peer"));
+            state.member_snapshot.current_source = Some(vocabulary::PeerId::from("peer"));
         }
         app.world_mut().write_message(p2p::NetEvent::Replica {
-            from: identity::PeerId::from("peer"),
+            from: vocabulary::PeerId::from("peer"),
             zone,
             data: vec![1, 2, 3],
         });
@@ -226,7 +226,7 @@ mod build_plugin_tests {
 
     #[test]
     fn write_ops_applies_pending_ops_to_the_replica() {
-        let game = identity::GameId::from("game");
+        let game = vocabulary::GameId::from("game");
         let mut app = App::new();
         app.add_plugins(MinimalPlugins);
         app.add_message::<p2p::NetCommand>();
@@ -235,14 +235,14 @@ mod build_plugin_tests {
         ));
         let zone_entity = app
             .world_mut()
-            .spawn(identity::ZoneName::from("alpha"))
+            .spawn(vocabulary::ZoneName::from("alpha"))
             .id();
-        app.insert_resource(p2p::LocalPeer(Some(identity::Peer {
-            id: identity::PeerId::from("me"),
+        app.insert_resource(p2p::LocalPeer(Some(vocabulary::Peer {
+            id: vocabulary::PeerId::from("me"),
             addrs: Vec::new(),
         })));
         app.world_mut().spawn((
-            peers::Peer::from(identity::PeerId::from("me")),
+            peers::Peer::from(vocabulary::PeerId::from("me")),
             peers::Me,
             peers::InZone(zone_entity),
         ));

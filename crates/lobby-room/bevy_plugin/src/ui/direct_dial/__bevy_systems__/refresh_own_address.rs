@@ -26,7 +26,7 @@ mod tests {
 
     use super::refresh_own_address;
     use freenet_libp2p_bevy_core::direct_dial as core_direct_dial;
-    use freenet_libp2p_bevy_core::identity;
+    use vocabulary;
 
     #[test]
     fn refresh_own_address_ui_png_preview() {
@@ -58,7 +58,7 @@ mod tests {
                     apply: |world: &mut World| {
                         **world.resource_mut::<core_direct_dial::OwnShareAddress>() =
                             Some(core_direct_dial::OwnAddress {
-                                id: identity::PeerId::from("me"),
+                                id: vocabulary::PeerId::from("me"),
                                 short: String::from("12D3Koo...99RC"),
                                 full: Some(String::from("/ip4/127.0.0.1/tcp/4001/p2p/me")),
                             });

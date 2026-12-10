@@ -1,6 +1,6 @@
 use bevy::prelude::Image;
-use freenet_libp2p_bevy_plugin::identity;
 use freenet_libp2p_bevy_plugin::time;
+use freenet_libp2p_bevy_plugin::vocabulary;
 use serde::{Deserialize, Serialize};
 
 use crate::starboard;
@@ -14,7 +14,7 @@ pub struct DailyBrush {
 impl DailyBrush {
     #[must_use]
     pub fn from_peer(
-        peer_id: &identity::PeerId,
+        peer_id: &vocabulary::PeerId,
         created_at: time::UnixTime,
         now: time::UnixTime,
     ) -> Self {
@@ -52,8 +52,8 @@ impl DailyBrush {
 mod tests {
     use std::collections::BTreeSet;
 
-    use freenet_libp2p_bevy_plugin::identity::PeerId;
     use freenet_libp2p_bevy_plugin::time::UnixTime;
+    use freenet_libp2p_bevy_plugin::vocabulary::PeerId;
 
     use super::DailyBrush;
     use crate::starboard;

@@ -23,9 +23,9 @@ pub fn joined_room(
 #[cfg(test)]
 mod tests {
     use crate::discovery;
-    use crate::identity;
     use crate::testing;
     use crate::time;
+    use vocabulary;
 
     use super::joined_room;
 
@@ -46,6 +46,6 @@ mod tests {
         assert_eq!(fixture.created_at, time::UnixTime::from_secs(3));
         assert_eq!(fixture.phase, discovery::JoinPhase::Ready);
         assert_eq!(fixture.how_entered, discovery::HowRoomWasEntered::Created);
-        assert!(fixture.members.contains_key(&identity::PeerId::from("a")));
+        assert!(fixture.members.contains_key(&vocabulary::PeerId::from("a")));
     }
 }

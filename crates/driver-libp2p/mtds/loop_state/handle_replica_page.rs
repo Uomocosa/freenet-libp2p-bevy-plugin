@@ -1,12 +1,12 @@
 use crate::swarm;
-use freenet_libp2p_bevy_core::identity;
 use freenet_libp2p_bevy_core::p2p;
+use vocabulary;
 
 pub fn handle_replica_page<Payload: p2p::traits::Message>(
     state: &mut swarm::LoopState<Payload>,
-    from: &identity::PeerId,
+    from: &vocabulary::PeerId,
     request: &swarm::ReplicaWireRequest,
-    zone: identity::ZoneName,
+    zone: vocabulary::ZoneName,
     page: u32,
     total: u32,
     data: Vec<u8>,
@@ -51,14 +51,14 @@ mod tests {
     use super::handle_replica_page;
     use crate::swarm;
     use crate::testing;
-    use freenet_libp2p_bevy_core::identity;
     use freenet_libp2p_bevy_core::p2p;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
         let (mut state, mut rx) = testing::loop_state::<u32>().expect("swarm loop state");
-        let from = identity::PeerId::from("peer-a");
-        let zone = identity::ZoneName::from("zone-1");
+        let from = vocabulary::PeerId::from("peer-a");
+        let zone = vocabulary::ZoneName::from("zone-1");
         let request = swarm::ReplicaWireRequest::Replica {
             zone: zone.clone(),
             page: 0,

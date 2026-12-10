@@ -1,7 +1,7 @@
 use crate::discovery;
-use crate::identity;
 use crate::p2p;
 use discovery::state_machine::{DiscoveryState, Output};
+use vocabulary;
 
 #[must_use]
 pub fn collect_room_peers_from_lobby(state: &mut DiscoveryState) -> Vec<Output> {
@@ -24,7 +24,7 @@ pub fn collect_room_peers_from_lobby(state: &mut DiscoveryState) -> Vec<Output> 
     let mut outputs = Vec::new();
     for (peer, room_member) in seeds {
         outputs.push(Output::NetCommand(p2p::NetCommand::AddReachablePeer(
-            identity::Peer {
+            vocabulary::Peer {
                 id: peer.clone(),
                 addrs: room_member.peer.addrs.clone(),
             },
@@ -54,15 +54,15 @@ mod tests {
 
     use super::collect_room_peers_from_lobby;
     use crate::discovery;
-    use crate::identity;
     use crate::p2p;
     use crate::time;
     use discovery::state_machine::{DiscoveryState, Output};
+    use vocabulary;
 
     #[test]
     fn test_usage() {
-        let mut state = DiscoveryState::new(identity::Peer {
-            id: identity::PeerId::from("me"),
+        let mut state = DiscoveryState::new(vocabulary::Peer {
+            id: vocabulary::PeerId::from("me"),
             addrs: Vec::new(),
         });
         let room = discovery::RoomName::from("r");
@@ -74,27 +74,27 @@ mod tests {
             how_entered: discovery::HowRoomWasEntered::Created,
         });
         let in_room = discovery::RoomMember {
-            peer: identity::Peer {
-                id: identity::PeerId::from("me"),
-                addrs: vec![identity::PeerAddr::from("/ip4/1")],
+            peer: vocabulary::Peer {
+                id: vocabulary::PeerId::from("me"),
+                addrs: vec![vocabulary::PeerAddr::from("/ip4/1")],
             },
             updated_at: time::UnixTime::from_secs(5),
             display_name: None,
             membership: discovery::RoomMembership::Occupant,
         };
         let holder = discovery::RoomMember {
-            peer: identity::Peer {
-                id: identity::PeerId::from("holder"),
-                addrs: vec![identity::PeerAddr::from("/ip4/2")],
+            peer: vocabulary::Peer {
+                id: vocabulary::PeerId::from("holder"),
+                addrs: vec![vocabulary::PeerAddr::from("/ip4/2")],
             },
             updated_at: time::UnixTime::from_secs(5),
             display_name: None,
             membership: discovery::RoomMembership::HistoryHolder,
         };
         let members = BTreeMap::from([
-            (identity::PeerId::from("me"), in_room.clone()),
-            (identity::PeerId::from("a"), in_room),
-            (identity::PeerId::from("holder"), holder),
+            (vocabulary::PeerId::from("me"), in_room.clone()),
+            (vocabulary::PeerId::from("a"), in_room),
+            (vocabulary::PeerId::from("holder"), holder),
         ]);
         state.lobby.insert(
             room,
@@ -106,17 +106,17 @@ mod tests {
         );
         let outputs = collect_room_peers_from_lobby(&mut state);
         let seeded: Vec<_> = state.candidates.keys().cloned().collect();
-        assert_eq!(seeded, vec![identity::PeerId::from("a")]);
+        assert_eq!(seeded, vec![vocabulary::PeerId::from("a")]);
         assert_eq!(
             outputs,
             vec![
-                Output::NetCommand(p2p::NetCommand::AddReachablePeer(identity::Peer {
-                    id: identity::PeerId::from("a"),
-                    addrs: vec![identity::PeerAddr::from("/ip4/1")],
+                Output::NetCommand(p2p::NetCommand::AddReachablePeer(vocabulary::Peer {
+                    id: vocabulary::PeerId::from("a"),
+                    addrs: vec![vocabulary::PeerAddr::from("/ip4/1")],
                 })),
-                Output::NetCommand(p2p::NetCommand::AddReachablePeer(identity::Peer {
-                    id: identity::PeerId::from("holder"),
-                    addrs: vec![identity::PeerAddr::from("/ip4/2")],
+                Output::NetCommand(p2p::NetCommand::AddReachablePeer(vocabulary::Peer {
+                    id: vocabulary::PeerId::from("holder"),
+                    addrs: vec![vocabulary::PeerAddr::from("/ip4/2")],
                 })),
             ]
         );

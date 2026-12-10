@@ -3,9 +3,9 @@ use std::collections::BTreeMap;
 use atomic_delegate_macros::atomic_delegates;
 use bevy::prelude::Resource;
 
-use crate::identity;
 use crate::p2p;
 use crate::replica_sync;
+use vocabulary;
 
 #[derive(Resource)]
 pub struct OpLog<A>
@@ -77,7 +77,7 @@ impl<A> OpLog<A>
 where
     A: Clone + Send + Sync + 'static,
 {
-    pub fn author(&mut self, me: &identity::PeerId, action: A) -> replica_sync::LogEntry<A> {
+    pub fn author(&mut self, me: &vocabulary::PeerId, action: A) -> replica_sync::LogEntry<A> {
         let seq = self.next_seq;
         self.next_seq = self.next_seq.saturating_add(1);
         replica_sync::LogEntry {
@@ -132,16 +132,16 @@ where
 
 #[cfg(test)]
 mod tests {
-    use crate::identity;
     use crate::replica_sync;
     use crate::replica_sync::traits::ReplicatedState;
+    use vocabulary;
 
     use super::OpLog;
 
     #[test]
     fn test_usage() {
         let mut log = OpLog::<u32>::default();
-        let author = identity::PeerId::from("a");
+        let author = vocabulary::PeerId::from("a");
         let entry = log.author(&author, 7);
         log.apply(
             replica_sync::OpMeta {
@@ -158,7 +158,7 @@ mod tests {
     #[test]
     fn applying_the_same_log_entry_twice_keeps_one_entry_and_revision_stable() {
         let mut log = OpLog::<u32>::default();
-        let author = identity::PeerId::from("a");
+        let author = vocabulary::PeerId::from("a");
         let entry = log.author(&author, 9);
         let meta = replica_sync::OpMeta {
             lamport: 3,
@@ -176,8 +176,8 @@ mod tests {
 
     #[test]
     fn slice_hashes_are_deterministic_regardless_of_insertion_order() {
-        let a = identity::PeerId::from("a");
-        let b = identity::PeerId::from("b");
+        let a = vocabulary::PeerId::from("a");
+        let b = vocabulary::PeerId::from("b");
         let mut left = OpLog::<u32>::default();
         let mut right = OpLog::<u32>::default();
         let left_a = left.author(&a, 10);
@@ -234,8 +234,8 @@ mod tests {
 
     #[test]
     fn head_hash_is_equal_for_same_entries_inserted_in_different_orders() {
-        let a = identity::PeerId::from("a");
-        let b = identity::PeerId::from("b");
+        let a = vocabulary::PeerId::from("a");
+        let b = vocabulary::PeerId::from("b");
         let mut left = OpLog::<u32>::default();
         let mut right = OpLog::<u32>::default();
         let left_a = left.author(&a, 10);

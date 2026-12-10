@@ -1,15 +1,15 @@
 use serde::{Deserialize, Serialize};
 
 use crate::discovery;
-use crate::identity;
 use crate::time;
+use vocabulary;
 
 #[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
 pub struct Handshake {
     pub room: Option<discovery::RoomName>,
-    pub addrs: Vec<identity::PeerAddr>,
-    pub peers: Vec<identity::Peer>,
-    pub display_name: identity::Username,
+    pub addrs: Vec<vocabulary::PeerAddr>,
+    pub peers: Vec<vocabulary::Peer>,
+    pub display_name: vocabulary::Username,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -26,6 +26,6 @@ pub struct ObservedLobbyHeartbeat {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Candidate {
-    pub addrs: Vec<identity::PeerAddr>,
+    pub addrs: Vec<vocabulary::PeerAddr>,
     pub seen_at: time::UnixTime,
 }

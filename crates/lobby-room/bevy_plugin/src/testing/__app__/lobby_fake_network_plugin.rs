@@ -2,12 +2,12 @@ use bevy::prelude::{App, IntoScheduleConfigs, Plugin, Update};
 use lele_bevy_state_machine::StateMachineSystems;
 
 use crate::discovery;
-use crate::identity;
 use crate::testing;
+use vocabulary;
 
 pub struct LobbyFakeNetworkPlugin {
     pub(crate) network: testing::Network,
-    pub(crate) peer: identity::Peer,
+    pub(crate) peer: vocabulary::Peer,
 }
 
 impl LobbyFakeNetworkPlugin {

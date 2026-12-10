@@ -2,10 +2,10 @@ use std::time::Duration;
 
 use crate::plugin;
 use crate::testing;
-use freenet_libp2p_bevy_core::identity;
 use freenet_libp2p_bevy_core::p2p;
 use freenet_libp2p_bevy_core::replica_sync;
 use freenet_libp2p_bevy_core::testing as core_testing;
+use vocabulary;
 
 const SYNC_ROUNDS: usize = 800;
 
@@ -13,8 +13,8 @@ pub fn log_players<A: p2p::traits::Message>(
     count: usize,
     mode: plugin::TransportMode,
 ) -> Result<testing::Swarms, String> {
-    let game = identity::GameId::from("game-log");
-    let zone = identity::ZoneName::from("zone-log");
+    let game = vocabulary::GameId::from("game-log");
+    let zone = vocabulary::ZoneName::from("zone-log");
     let mut swarms =
         testing::Swarms::<core_testing::DummyMessage>::new(&game, count, mode, |_, app| {
             app.add_plugins(

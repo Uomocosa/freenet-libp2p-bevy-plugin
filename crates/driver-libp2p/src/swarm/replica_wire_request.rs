@@ -1,17 +1,17 @@
 use serde::{Deserialize, Serialize};
 
-use freenet_libp2p_bevy_core::identity;
 use freenet_libp2p_bevy_core::p2p;
 use freenet_libp2p_bevy_core::replica_sync;
+use vocabulary;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ReplicaWireRequest {
     Replica {
-        zone: identity::ZoneName,
+        zone: vocabulary::ZoneName,
         page: u32,
     },
     Slice {
-        zone: identity::ZoneName,
+        zone: vocabulary::ZoneName,
         index: replica_sync::ReplicaSliceIndex,
     },
 }
@@ -32,13 +32,13 @@ impl ReplicaWireRequest {
 #[cfg(test)]
 mod tests {
     use crate::swarm;
-    use freenet_libp2p_bevy_core::identity;
     use freenet_libp2p_bevy_core::p2p;
     use freenet_libp2p_bevy_core::replica_sync;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
-        let zone = identity::ZoneName::from("zone");
+        let zone = vocabulary::ZoneName::from("zone");
         let paged = swarm::ReplicaWireRequest::Replica {
             zone: zone.clone(),
             page: 2,

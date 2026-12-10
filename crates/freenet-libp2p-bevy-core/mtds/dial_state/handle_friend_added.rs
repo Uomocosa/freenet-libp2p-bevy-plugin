@@ -1,10 +1,10 @@
 use crate::direct_dial;
-use crate::identity;
 use crate::time;
+use vocabulary;
 
 pub fn handle_friend_added(
     state: &mut direct_dial::state_machine::DialState,
-    peer: identity::Peer,
+    peer: vocabulary::Peer,
     now: time::UnixTime,
 ) -> Vec<direct_dial::state_machine::Output> {
     let mut book_changed = false;
@@ -49,8 +49,8 @@ pub fn handle_friend_added(
 mod tests {
     use super::handle_friend_added;
     use crate::direct_dial;
-    use crate::identity;
     use crate::time;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
@@ -58,9 +58,9 @@ mod tests {
         let mut state = direct_dial::state_machine::DialState::default();
         let outputs = handle_friend_added(
             &mut state,
-            identity::Peer {
-                id: identity::PeerId::from("alice"),
-                addrs: vec![identity::PeerAddr::from("/ip4/127.0.0.1/tcp/4001")],
+            vocabulary::Peer {
+                id: vocabulary::PeerId::from("alice"),
+                addrs: vec![vocabulary::PeerAddr::from("/ip4/127.0.0.1/tcp/4001")],
             },
             now,
         );
@@ -74,9 +74,9 @@ mod tests {
         let mut state = direct_dial::state_machine::DialState::default();
         let outputs = handle_friend_added(
             &mut state,
-            identity::Peer {
-                id: identity::PeerId::from("alice"),
-                addrs: vec![identity::PeerAddr::from("/ip4/127.0.0.1/tcp/4001")],
+            vocabulary::Peer {
+                id: vocabulary::PeerId::from("alice"),
+                addrs: vec![vocabulary::PeerAddr::from("/ip4/127.0.0.1/tcp/4001")],
             },
             now,
         );

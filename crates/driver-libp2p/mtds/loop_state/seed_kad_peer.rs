@@ -1,12 +1,12 @@
 use crate::swarm;
-use freenet_libp2p_bevy_core::identity;
 use freenet_libp2p_bevy_core::p2p;
 use libp2p::kad;
+use vocabulary;
 
 pub fn seed_kad_peer<Payload: p2p::traits::Message>(
     state: &mut swarm::LoopState<Payload>,
-    peer_id: &identity::PeerId,
-    addrs: &[identity::PeerAddr],
+    peer_id: &vocabulary::PeerId,
+    addrs: &[vocabulary::PeerAddr],
 ) {
     let Ok(libp2p_id) = peer_id.parse::<libp2p::PeerId>() else {
         return;
@@ -34,17 +34,17 @@ mod tests {
     use super::seed_kad_peer;
 
     use crate::testing;
-    use freenet_libp2p_bevy_core::identity;
+    use vocabulary;
 
     #[tokio::test]
     async fn test_usage() {
         let (mut state, _rx) = testing::loop_state::<u32>().expect("swarm loop state");
         let peer = libp2p::PeerId::random();
         let addrs = vec![
-            identity::PeerAddr::from("/ip4/10.0.0.2/tcp/4001"),
-            identity::PeerAddr::from("not-an-addr"),
+            vocabulary::PeerAddr::from("/ip4/10.0.0.2/tcp/4001"),
+            vocabulary::PeerAddr::from("not-an-addr"),
         ];
-        seed_kad_peer(&mut state, &identity::PeerId(peer.to_string()), &addrs);
+        seed_kad_peer(&mut state, &vocabulary::PeerId(peer.to_string()), &addrs);
         let known = state
             .swarm
             .behaviour_mut()

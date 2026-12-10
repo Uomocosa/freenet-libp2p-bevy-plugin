@@ -1,7 +1,7 @@
-use freenet_libp2p_bevy_core::identity;
+use vocabulary;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum TestCommand {
-    Block(identity::PeerId),
-    Unblock(identity::PeerId),
+    Block(vocabulary::PeerId),
+    Unblock(vocabulary::PeerId),
 }

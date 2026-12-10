@@ -1,10 +1,10 @@
-use crate::identity;
 use crate::p2p;
 use crate::replica_sync;
+use vocabulary;
 
 pub fn handle_members<Op>(
     state: &mut replica_sync::state_machine::ReplicaState<Op>,
-    members: Vec<identity::PeerId>,
+    members: Vec<vocabulary::PeerId>,
     prefix: p2p::HistoryKeyPrefix,
     liveness: replica_sync::state_machine::ZoneLiveness,
 ) -> Vec<replica_sync::state_machine::Output<Op>> {
@@ -62,18 +62,18 @@ mod tests {
     use std::collections::BTreeMap;
 
     use super::handle_members;
-    use crate::identity;
     use crate::p2p;
     use crate::replica_sync::state_machine::{
         Output, PendingHistoryFetch, Phase, ReplicaState, ZoneLiveness,
     };
+    use vocabulary;
 
     #[test]
     fn test_usage() {
         let mut state = ReplicaState::<u8>::default();
         let outputs = handle_members(
             &mut state,
-            vec![identity::PeerId::from("peer")],
+            vec![vocabulary::PeerId::from("peer")],
             p2p::HistoryKeyPrefix::from("prefix"),
             ZoneLiveness::default(),
         );
@@ -84,9 +84,9 @@ mod tests {
     #[test]
     fn a_member_connecting_during_the_kademlia_fetch_is_asked_for_the_board() {
         let mut state = ReplicaState::<u8>::default();
-        let zone = identity::ZoneName::from("r");
+        let zone = vocabulary::ZoneName::from("r");
         let prefix = p2p::HistoryKeyPrefix::from("prefix");
-        let painter = identity::PeerId::from("painter");
+        let painter = vocabulary::PeerId::from("painter");
         state.zone = Some(zone.clone());
         state.phase = Phase::FetchingHistoryFromKademlia;
         state.kademlia_history.is_enabled = true;
@@ -121,7 +121,7 @@ mod tests {
     #[test]
     fn a_ready_joiner_alone_sees_the_zone_as_gone() {
         let mut state = ReplicaState::<u8>::default();
-        let zone = identity::ZoneName::from("r");
+        let zone = vocabulary::ZoneName::from("r");
         state.zone = Some(zone.clone());
         state.phase = Phase::Ready;
         let outputs = handle_members(

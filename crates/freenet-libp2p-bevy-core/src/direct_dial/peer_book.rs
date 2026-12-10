@@ -3,7 +3,7 @@ use derive_more::{Deref, DerefMut};
 use serde::{Deserialize, Serialize};
 
 use crate::direct_dial;
-use crate::identity;
+use vocabulary;
 
 #[derive(Debug, Default, Clone, PartialEq, Eq, Serialize, Deserialize, Deref, DerefMut)]
 pub struct PeerBook(pub Vec<direct_dial::KnownPeer>);
@@ -24,11 +24,11 @@ impl TryFrom<&std::path::Path> for PeerBook {
 impl PeerBook {
     pub fn save_to_file(&self, path: &std::path::Path) -> Result<(), direct_dial::PeerBookError> {}
     pub fn quarantine_corrupt_file(path: &std::path::Path) -> Option<std::path::PathBuf> {}
-    pub fn update_peer_addrs(&mut self, peer: &identity::Peer) -> bool {}
+    pub fn update_peer_addrs(&mut self, peer: &vocabulary::Peer) -> bool {}
 }
 
 impl PeerBook {
-    pub fn add_friend(&mut self, peer: identity::Peer) -> bool {
+    pub fn add_friend(&mut self, peer: vocabulary::Peer) -> bool {
         if self.iter().any(|entry| entry.peer.id == peer.id) {
             return false;
         }
@@ -38,7 +38,7 @@ impl PeerBook {
         });
         true
     }
-    pub fn remove_friend(&mut self, id: &identity::PeerId) -> bool {
+    pub fn remove_friend(&mut self, id: &vocabulary::PeerId) -> bool {
         let before = self.len();
         self.retain(|entry| entry.peer.id != *id);
         self.len() != before
@@ -49,8 +49,8 @@ impl PeerBook {
 mod tests {
     use super::PeerBook;
     use crate::direct_dial;
-    use crate::identity;
     use crate::testing;
+    use vocabulary;
 
     const FRIEND_ADDR: &str = "/ip4/127.0.0.1/tcp/4001";
 
@@ -59,8 +59,8 @@ mod tests {
         let mut book = PeerBook::default();
         assert!(book.add_friend(testing::peer("alice", &[FRIEND_ADDR])));
         assert!(!book.add_friend(testing::peer("alice", &[FRIEND_ADDR])));
-        assert!(book.remove_friend(&identity::PeerId::from("alice")));
-        assert!(!book.remove_friend(&identity::PeerId::from("alice")));
+        assert!(book.remove_friend(&vocabulary::PeerId::from("alice")));
+        assert!(!book.remove_friend(&vocabulary::PeerId::from("alice")));
     }
 
     #[test]
@@ -75,9 +75,9 @@ mod tests {
     fn new_addresses_replace_the_old_ones() {
         let mut book = PeerBook::default();
         assert!(book.add_friend(testing::peer("alice", &[FRIEND_ADDR])));
-        let refreshed = identity::Peer {
-            id: identity::PeerId::from("alice"),
-            addrs: vec![identity::PeerAddr::from("/ip4/127.0.0.1/tcp/5001")],
+        let refreshed = vocabulary::Peer {
+            id: vocabulary::PeerId::from("alice"),
+            addrs: vec![vocabulary::PeerAddr::from("/ip4/127.0.0.1/tcp/5001")],
         };
         assert!(book.update_peer_addrs(&refreshed));
         assert_eq!(book[0].peer.addrs, refreshed.addrs);

@@ -64,14 +64,14 @@ mod tests {
     use super::connect_retry;
 
     use crate::discovery;
-    use crate::identity;
+    use vocabulary;
 
     #[tokio::test(start_paused = true)]
     async fn test_usage() {
         let config = discovery::LobbyTaskConfig {
             host: "127.0.0.1".to_string(),
             port: 0,
-            me: identity::PeerId::from("me"),
+            me: vocabulary::PeerId::from("me"),
             params: Vec::new(),
             discovery: discovery::Config::default(),
         };

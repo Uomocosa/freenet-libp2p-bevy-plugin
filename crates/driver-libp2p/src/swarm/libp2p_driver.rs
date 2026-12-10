@@ -5,8 +5,8 @@ use bevy::prelude::App;
 use crate::swarm;
 #[cfg(feature = "testing")]
 use crate::testing;
-use freenet_libp2p_bevy_core::identity;
 use freenet_libp2p_bevy_core::p2p;
+use vocabulary;
 
 pub struct Libp2pDriver {
     pub config: swarm::RunnerConfig,
@@ -14,7 +14,7 @@ pub struct Libp2pDriver {
 }
 
 impl<Payload: p2p::traits::Message> p2p::traits::SwarmDriver<Payload> for Libp2pDriver {
-    fn start(self: Box<Self>, _game: identity::GameId, app: &mut App) {
+    fn start(self: Box<Self>, _game: vocabulary::GameId, app: &mut App) {
         let Self { config, keypair } = *self;
         let ((commands, command_rx), (event_tx, event_rx)) = (
             tokio::sync::mpsc::unbounded_channel::<p2p::Command<Payload>>(),
@@ -44,9 +44,9 @@ impl<Payload: p2p::traits::Message> p2p::traits::SwarmDriver<Payload> for Libp2p
 
 #[cfg(test)]
 mod tests {
-    use freenet_libp2p_bevy_core::identity;
     use freenet_libp2p_bevy_core::p2p;
     use freenet_libp2p_bevy_core::testing;
+    use vocabulary;
 
     use crate::plugin;
     use crate::swarm;
@@ -63,7 +63,7 @@ mod tests {
             config: swarm::RunnerConfig {
                 mode: plugin::TransportMode::Both,
                 mdns: plugin::MdnsMode::Disabled,
-                game: identity::GameId::from("test"),
+                game: vocabulary::GameId::from("test"),
                 gossipsub: plugin::GossipsubConfig::default(),
                 ready_debounce: std::time::Duration::from_millis(250),
             },

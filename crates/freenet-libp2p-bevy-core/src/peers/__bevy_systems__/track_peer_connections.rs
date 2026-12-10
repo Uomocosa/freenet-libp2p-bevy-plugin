@@ -2,16 +2,16 @@ use std::collections::HashMap;
 
 use bevy::prelude::*;
 
-use crate::identity;
 use crate::p2p;
 use crate::peers;
+use vocabulary;
 
 pub fn track_peer_connections(
     mut commands: Commands,
     mut events: MessageReader<p2p::NetEvent>,
     found_peers: Query<(Entity, &peers::Peer)>,
 ) {
-    let mut peer_entity_by_id: HashMap<identity::PeerId, Entity> = HashMap::new();
+    let mut peer_entity_by_id: HashMap<vocabulary::PeerId, Entity> = HashMap::new();
     for (entity, peer) in &found_peers {
         peer_entity_by_id.insert((**peer).clone(), entity);
     }

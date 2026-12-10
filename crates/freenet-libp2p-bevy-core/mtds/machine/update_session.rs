@@ -18,13 +18,13 @@ pub fn update_session<Op: Clone>(
 #[cfg(test)]
 mod tests {
     use super::update_session;
-    use crate::identity;
     use crate::spectator;
     use crate::time;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
-        let mut machine = spectator::Machine::<u8>::new(identity::GameId::from("game"));
+        let mut machine = spectator::Machine::<u8>::new(vocabulary::GameId::from("game"));
         assert_eq!(
             update_session(
                 &mut machine,

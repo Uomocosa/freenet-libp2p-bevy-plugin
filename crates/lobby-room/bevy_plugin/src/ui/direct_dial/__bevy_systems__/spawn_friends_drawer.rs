@@ -66,7 +66,7 @@ mod tests {
 
     use super::spawn_friends_drawer;
     use freenet_libp2p_bevy_core::direct_dial as core_direct_dial;
-    use freenet_libp2p_bevy_core::identity;
+    use vocabulary;
 
     #[test]
     fn spawn_friends_drawer_ui_png_preview() {
@@ -77,7 +77,7 @@ mod tests {
             build: |app: &mut App| {
                 app.insert_resource(core_direct_dial::OwnShareAddress(Some(
                     core_direct_dial::OwnAddress {
-                        id: identity::PeerId::from(
+                        id: vocabulary::PeerId::from(
                             "12D3KooWG6RuxbaapnwtPga2GDrawEZ9wWUsHGYt78dZ6Lrj99RC",
                         ),
                         short: String::from("12D3Koo...99RC"),

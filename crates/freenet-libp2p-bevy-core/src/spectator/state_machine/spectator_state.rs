@@ -4,30 +4,30 @@ use std::time::Duration;
 
 use atomic_delegate_macros::atomic_delegates;
 
-use crate::identity;
 use crate::p2p;
 use crate::replica_sync;
 use crate::spectator;
 use crate::time;
+use vocabulary;
 
 pub struct SpectatorState<Op, Snap> {
-    pub game: identity::GameId,
-    pub me: Option<identity::PeerId>,
-    pub zone: Option<identity::ZoneName>,
+    pub game: vocabulary::GameId,
+    pub me: Option<vocabulary::PeerId>,
+    pub zone: Option<vocabulary::ZoneName>,
     pub history_prefix: Option<p2p::HistoryKeyPrefix>,
     pub phase: spectator::state_machine::SpectatePhase,
     pub buffered_ops: Vec<(replica_sync::OpMeta, Op)>,
     pub applied_metas: Vec<replica_sync::OpMeta>,
-    pub players: BTreeSet<identity::PeerId>,
+    pub players: BTreeSet<vocabulary::PeerId>,
     pub next_lease_at: time::UnixTime,
-    pub last_slice_request_at: BTreeMap<identity::PeerId, time::UnixTime>,
+    pub last_slice_request_at: BTreeMap<vocabulary::PeerId, time::UnixTime>,
     pub pending_slice_requests: BTreeMap<replica_sync::ReplicaSliceIndex, time::UnixTime>,
     pub _snap: PhantomData<Snap>,
 }
 
 impl<Op, Snap> SpectatorState<Op, Snap> {
     #[must_use]
-    pub const fn new(game: identity::GameId) -> Self {
+    pub const fn new(game: vocabulary::GameId) -> Self {
         Self {
             game,
             me: None,
@@ -78,7 +78,7 @@ impl<Op, Snap> SpectatorState<Op, Snap> {
 
     pub(crate) fn handle_players(
         &mut self,
-        players: Vec<identity::PeerId>,
+        players: Vec<vocabulary::PeerId>,
     ) -> Vec<spectator::state_machine::SpectateOutput<Op, Snap>> {
         self.players = players.into_iter().collect();
         Vec::new()
@@ -121,14 +121,14 @@ impl<Op, Snap> SpectatorState<Op, Snap> {
     }
     pub(crate) fn handle_local_peer(
         &mut self,
-        peer: Option<identity::PeerId>,
+        peer: Option<vocabulary::PeerId>,
         now: time::UnixTime,
         lease_interval: Duration,
     ) -> Vec<spectator::state_machine::SpectateOutput<Op, Snap>> {
     }
     pub(crate) fn handle_remote_op(
         &mut self,
-        zone: &identity::ZoneName,
+        zone: &vocabulary::ZoneName,
         meta: replica_sync::OpMeta,
         op: Op,
     ) -> Vec<spectator::state_machine::SpectateOutput<Op, Snap>> {
@@ -141,8 +141,8 @@ impl<Op, Snap> SpectatorState<Op, Snap> {
     }
     pub(crate) fn handle_remote_slice_content_hashes(
         &mut self,
-        from: &identity::PeerId,
-        zone: &identity::ZoneName,
+        from: &vocabulary::PeerId,
+        zone: &vocabulary::ZoneName,
         local: &replica_sync::ReplicaSliceContentHashes,
         remote: &replica_sync::ReplicaSliceContentHashes,
         now: time::UnixTime,
@@ -161,7 +161,7 @@ impl<Op, Snap> SpectatorState<Op, Snap> {
     }
     pub(crate) fn start_spectating(
         &mut self,
-        zone: &identity::ZoneName,
+        zone: &vocabulary::ZoneName,
         history_prefix: p2p::HistoryKeyPrefix,
         now: time::UnixTime,
         lease_interval: Duration,
@@ -176,16 +176,16 @@ impl<Op, Snap> SpectatorState<Op, Snap> {
 
 #[cfg(test)]
 mod tests {
-    use crate::identity;
     use crate::replica_sync;
     use crate::spectator;
     use crate::testing;
     use crate::time;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
         let mut state = spectator::state_machine::SpectatorState::<u8, Vec<u8>>::new(
-            identity::GameId::from("game"),
+            vocabulary::GameId::from("game"),
         );
         let outputs = state.update(
             spectator::state_machine::SpectateInput::Tick,
@@ -249,7 +249,7 @@ mod tests {
             .insert(index, time::UnixTime::EPOCH);
         state.update(
             spectator::state_machine::SpectateInput::SliceReceived {
-                zone: identity::ZoneName::from("zone"),
+                zone: vocabulary::ZoneName::from("zone"),
                 index,
                 snapshot: Vec::new(),
             },

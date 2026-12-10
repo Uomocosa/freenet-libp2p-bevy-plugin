@@ -1,10 +1,10 @@
-use crate::identity;
 use crate::spectator;
 use crate::time;
+use vocabulary;
 
 pub fn update_local_peer<Op: Clone>(
     machine: &mut spectator::Machine<Op>,
-    peer: Option<identity::PeerId>,
+    peer: Option<vocabulary::PeerId>,
     now: time::UnixTime,
 ) -> Vec<spectator::MachineOutput<Op, Vec<u8>>> {
     let slots: Vec<spectator::SpectateSlot> = machine.sessions.keys().copied().collect();
@@ -30,26 +30,26 @@ pub fn update_local_peer<Op: Clone>(
 #[cfg(test)]
 mod tests {
     use super::update_local_peer;
-    use crate::identity;
     use crate::spectator;
     use crate::time;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
-        let mut machine = spectator::Machine::<u8>::new(identity::GameId::from("game"));
+        let mut machine = spectator::Machine::<u8>::new(vocabulary::GameId::from("game"));
         for slot in [
             spectator::SpectateSlot::Preview,
             spectator::SpectateSlot::Stream,
         ] {
             machine.sessions.insert(
                 slot,
-                spectator::state_machine::SpectatorState::new(identity::GameId::from("game")),
+                spectator::state_machine::SpectatorState::new(vocabulary::GameId::from("game")),
             );
         }
         assert_eq!(
             update_local_peer(
                 &mut machine,
-                Some(identity::PeerId::from("me")),
+                Some(vocabulary::PeerId::from("me")),
                 time::UnixTime::EPOCH
             ),
             Vec::new()
@@ -58,7 +58,7 @@ mod tests {
             machine
                 .sessions
                 .values()
-                .all(|session| session.me == Some(identity::PeerId::from("me")))
+                .all(|session| session.me == Some(vocabulary::PeerId::from("me")))
         );
     }
 }

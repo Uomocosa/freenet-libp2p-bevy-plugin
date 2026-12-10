@@ -15,16 +15,16 @@ pub fn save_to_file(
 mod tests {
     use super::save_to_file;
     use crate::direct_dial;
-    use crate::identity;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
         let dir = tempfile::tempdir().expect("tempdir");
         let path = dir.path().join("book.json");
         let mut book = direct_dial::PeerBook::default();
-        assert!(book.add_friend(identity::Peer {
-            id: identity::PeerId::from("alice"),
-            addrs: vec![identity::PeerAddr::from("/ip4/127.0.0.1/tcp/4001")],
+        assert!(book.add_friend(vocabulary::Peer {
+            id: vocabulary::PeerId::from("alice"),
+            addrs: vec![vocabulary::PeerAddr::from("/ip4/127.0.0.1/tcp/4001")],
         }));
         save_to_file(&book, path.as_path()).expect("save");
         assert!(path.exists());

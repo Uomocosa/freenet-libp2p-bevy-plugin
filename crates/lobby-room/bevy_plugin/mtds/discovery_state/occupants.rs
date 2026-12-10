@@ -1,9 +1,9 @@
 use crate::discovery;
-use crate::identity;
 use discovery::state_machine::DiscoveryState;
 use std::collections::BTreeSet;
+use vocabulary;
 
-pub fn occupants(state: &DiscoveryState) -> Vec<identity::PeerId> {
+pub fn occupants(state: &DiscoveryState) -> Vec<vocabulary::PeerId> {
     let Some(room) = state.room.as_ref() else {
         return Vec::new();
     };
@@ -21,13 +21,13 @@ pub fn occupants(state: &DiscoveryState) -> Vec<identity::PeerId> {
 mod tests {
     use super::occupants;
     use crate::discovery;
-    use crate::identity;
     use crate::testing;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
-        let state = testing::DiscoveryStateBuilder::new(identity::PeerId::from("me")).build();
-        assert_eq!(occupants(&state), Vec::<identity::PeerId>::new());
+        let state = testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from("me")).build();
+        assert_eq!(occupants(&state), Vec::<vocabulary::PeerId>::new());
     }
 
     #[test]
@@ -46,8 +46,8 @@ mod tests {
         assert_eq!(
             occupants(&state),
             vec![
-                identity::PeerId::from("me"),
-                identity::PeerId::from("occupant"),
+                vocabulary::PeerId::from("me"),
+                vocabulary::PeerId::from("occupant"),
             ]
         );
     }
@@ -67,8 +67,8 @@ mod tests {
         assert_eq!(
             occupants(&state),
             vec![
-                identity::PeerId::from("me"),
-                identity::PeerId::from("other"),
+                vocabulary::PeerId::from("me"),
+                vocabulary::PeerId::from("other"),
             ]
         );
     }

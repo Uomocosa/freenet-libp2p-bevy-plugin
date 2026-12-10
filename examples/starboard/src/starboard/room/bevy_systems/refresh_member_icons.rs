@@ -27,7 +27,7 @@ mod tests {
     use discovery::state_machine::DiscoveryState;
     use freenet_libp2p_bevy_plugin::lobby_room::discovery;
     use freenet_libp2p_bevy_plugin::lobby_room::ui;
-    use freenet_libp2p_bevy_plugin::{identity, time};
+    use freenet_libp2p_bevy_plugin::{time, vocabulary};
 
     use super::refresh_member_icons;
     use crate::starboard;
@@ -36,20 +36,20 @@ mod tests {
         let mut members = discovery::Members::new();
         for index in 0..peers {
             members.insert(
-                identity::PeerId::from(format!("peer-{index}").as_str()),
+                vocabulary::PeerId::from(format!("peer-{index}").as_str()),
                 discovery::RoomMember {
-                    peer: identity::Peer {
-                        id: identity::PeerId::from(format!("peer-{index}").as_str()),
+                    peer: vocabulary::Peer {
+                        id: vocabulary::PeerId::from(format!("peer-{index}").as_str()),
                         addrs: Vec::new(),
                     },
                     updated_at: time::UnixTime::EPOCH,
-                    display_name: Some(identity::Username::from(format!("user{index}").as_str())),
+                    display_name: Some(vocabulary::Username::from(format!("user{index}").as_str())),
                     membership: discovery::RoomMembership::Occupant,
                 },
             );
         }
         freenet_libp2p_bevy_plugin::lobby_room::testing::DiscoveryStateBuilder::new(
-            identity::PeerId::from("me"),
+            vocabulary::PeerId::from("me"),
         )
         .in_room(discovery::JoinedRoom {
             name: discovery::RoomName::from("alpha"),
@@ -147,7 +147,7 @@ mod tests {
         .into_iter()
         .chain(std::iter::once(("me", "me-name")))
         .map(|(id, name)| discovery::RoomRosterEntry {
-            id: identity::PeerId::from(id),
+            id: vocabulary::PeerId::from(id),
             name: String::from(name),
             status: discovery::MemberRoomStatus::Connected,
             is_me: id == "me",

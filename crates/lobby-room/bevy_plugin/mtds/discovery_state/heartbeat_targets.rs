@@ -44,15 +44,15 @@ pub fn heartbeat_targets(state: &DiscoveryState) -> Vec<HeartbeatTarget> {
 mod tests {
     use super::heartbeat_targets;
     use crate::discovery;
-    use crate::identity;
     use crate::time;
     use discovery::state_machine::DiscoveryState;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
-        let mut state = DiscoveryState::new(identity::Peer {
-            id: identity::PeerId::from("me"),
-            addrs: vec![identity::PeerAddr::from("/ip4/9")],
+        let mut state = DiscoveryState::new(vocabulary::Peer {
+            id: vocabulary::PeerId::from("me"),
+            addrs: vec![vocabulary::PeerAddr::from("/ip4/9")],
         });
         assert_eq!(heartbeat_targets(&state), Vec::new());
         state.room = Some(discovery::JoinedRoom {

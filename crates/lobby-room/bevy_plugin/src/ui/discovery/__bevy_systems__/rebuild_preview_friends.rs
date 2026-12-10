@@ -1,7 +1,7 @@
 use crate::discovery as core_discovery;
-use crate::identity;
 use crate::ui;
 use bevy::prelude::*;
+use vocabulary;
 
 use ui::discovery::{
     BUTTON_LABEL_COLOR, HoveredOccupancyPill, PREVIEW_FRIENDS_MAX, PREVIEW_MEMBER_FONT_SIZE,
@@ -10,7 +10,7 @@ use ui::discovery::{
 
 type ShownFriends = Option<(
     Entity,
-    Option<(core_discovery::RoomName, Vec<identity::Username>)>,
+    Option<(core_discovery::RoomName, Vec<vocabulary::Username>)>,
 )>;
 
 pub fn rebuild_preview_friends(
@@ -93,10 +93,10 @@ pub fn rebuild_preview_friends(
 mod tests {
     use super::rebuild_preview_friends;
     use crate::discovery as core_discovery;
-    use crate::identity;
     use crate::ui;
     use bevy::prelude::*;
     use std::collections::BTreeMap;
+    use vocabulary;
 
     #[test]
     fn rebuild_preview_friends_ui_png_preview() {
@@ -146,8 +146,8 @@ mod tests {
                         world.insert_resource(core_discovery::RoomFriendNames(BTreeMap::from([(
                             core_discovery::RoomName::from("alpha"),
                             vec![
-                                identity::Username::from("alice"),
-                                identity::Username::from("bob"),
+                                vocabulary::Username::from("alice"),
+                                vocabulary::Username::from("bob"),
                             ],
                         )])));
                     },

@@ -41,9 +41,9 @@ mod tests {
 
     use super::check;
     use crate::game_session;
-    use crate::identity;
     use crate::replica_sync;
     use crate::replica_sync::traits::ReplicatedState;
+    use vocabulary;
     #[test]
     fn test_usage() {
         let gate = game_session::SessionGate::new(game_session::SessionVersion(String::from("v1")));
@@ -61,8 +61,8 @@ mod tests {
 
     #[test]
     fn ready_when_first_entry_is_matching_header() {
-        let a = identity::PeerId::from("a");
-        let b = identity::PeerId::from("b");
+        let a = vocabulary::PeerId::from("a");
+        let b = vocabulary::PeerId::from("b");
         let mut participants = BTreeSet::new();
         participants.insert(a.clone());
         participants.insert(b);
@@ -94,7 +94,7 @@ mod tests {
 
     #[test]
     fn version_mismatch_when_header_version_differs() {
-        let a = identity::PeerId::from("a");
+        let a = vocabulary::PeerId::from("a");
         let mut participants = BTreeSet::new();
         participants.insert(a.clone());
         let mut log = replica_sync::OpLog::<game_session::SessionEntry<u32>>::default();
@@ -128,7 +128,7 @@ mod tests {
 
     #[test]
     fn multiple_headers_when_second_header_exists() {
-        let a = identity::PeerId::from("a");
+        let a = vocabulary::PeerId::from("a");
         let mut participants = BTreeSet::new();
         participants.insert(a.clone());
         let mut log = replica_sync::OpLog::<game_session::SessionEntry<u32>>::default();
@@ -175,7 +175,7 @@ mod tests {
 
     #[test]
     fn action_before_header_when_first_entry_is_action() {
-        let a = identity::PeerId::from("a");
+        let a = vocabulary::PeerId::from("a");
         let mut log = replica_sync::OpLog::<game_session::SessionEntry<u32>>::default();
         let key = replica_sync::LogEntryKey {
             lamport: 1,

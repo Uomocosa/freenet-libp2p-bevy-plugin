@@ -46,8 +46,8 @@ mod tests {
     use bevy::prelude::*;
     use bevy::remote::{RemoteMethods, RemotePlugin};
     use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
-    use freenet_libp2p_bevy_plugin::identity;
     use freenet_libp2p_bevy_plugin::lobby_room::{peek, spectator, ui};
+    use freenet_libp2p_bevy_plugin::vocabulary;
 
     use crate::e2e_starboard::StreamStatus;
 
@@ -88,7 +88,7 @@ mod tests {
         let mut app = App::new();
         app.add_plugins(MinimalPlugins);
         app.init_resource::<Assets<Image>>();
-        let zone = identity::ZoneName::from("alpha");
+        let zone = vocabulary::ZoneName::from("alpha");
         let image = app
             .world_mut()
             .resource_mut::<Assets<Image>>()
@@ -121,7 +121,7 @@ mod tests {
             freshness: spectator::SpectateFreshness::Live,
         });
         app.insert_resource(peek::RoomStreamTarget {
-            zone: identity::ZoneName::from("alpha"),
+            zone: vocabulary::ZoneName::from("alpha"),
             image: image.clone(),
         });
         app.world_mut()

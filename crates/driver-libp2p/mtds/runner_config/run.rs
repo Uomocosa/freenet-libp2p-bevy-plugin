@@ -8,8 +8,8 @@ use crate::plugin;
 use crate::swarm;
 #[cfg(feature = "testing")]
 use crate::testing;
-use freenet_libp2p_bevy_core::identity;
 use freenet_libp2p_bevy_core::p2p;
+use vocabulary;
 
 #[rustfmt::skip]
 pub async fn run<Payload: p2p::traits::Message>(
@@ -47,7 +47,7 @@ pub async fn run<Payload: p2p::traits::Message>(
         #[cfg(feature = "testing")]
         plugin::TransportMode::Memory => { if let Ok(addr) = "/memory/0".parse() { let _ = state.swarm.listen_on(addr); } }
     }
-    let own_peer_id = identity::PeerId(state.swarm.local_peer_id().to_string());
+    let own_peer_id = vocabulary::PeerId(state.swarm.local_peer_id().to_string());
     let mut mesh_deadline = tokio::time::Instant::now().checked_add(Duration::from_secs(30));
     loop {
         let now = tokio::time::Instant::now();
@@ -59,7 +59,7 @@ pub async fn run<Payload: p2p::traits::Message>(
         tokio::select! {
             () = &mut ready_sleep, if state.ready_deadline.is_some() => {
                 let addrs = std::mem::take(&mut state.listen_addrs);
-                let me = identity::Peer { id: own_peer_id.clone(), addrs };
+                let me = vocabulary::Peer { id: own_peer_id.clone(), addrs };
                 state.event_tx.send(p2p::Event::Net(p2p::NetEvent::Ready(me))).ok();
                 state.ready_deadline = None;
             }

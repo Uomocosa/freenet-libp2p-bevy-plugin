@@ -1,10 +1,10 @@
 use crate::discovery;
-use crate::identity;
 use crate::time;
+use vocabulary;
 
 #[must_use]
 pub fn seed_lobby_for_deploy(
-    me: &identity::PeerId,
+    me: &vocabulary::PeerId,
     room_size: discovery::RoomSize,
     target: Option<&discovery::state_machine::HeartbeatTarget>,
 ) -> discovery::Lobby {
@@ -12,7 +12,7 @@ pub fn seed_lobby_for_deploy(
         return discovery::Lobby::default();
     };
     let room_member = discovery::RoomMember {
-        peer: identity::Peer {
+        peer: vocabulary::Peer {
             id: me.clone(),
             addrs: target.addrs.clone(),
         },
@@ -34,18 +34,18 @@ pub fn seed_lobby_for_deploy(
 mod tests {
     use super::seed_lobby_for_deploy;
     use crate::discovery;
-    use crate::identity;
     use crate::time;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
-        let me = identity::PeerId::from("me");
+        let me = vocabulary::PeerId::from("me");
         let empty = seed_lobby_for_deploy(&me, discovery::RoomSize::DEFAULT, None);
         assert_eq!(empty.len(), 0);
         let target = discovery::state_machine::HeartbeatTarget {
             room: discovery::RoomName::from("r"),
             addrs: Vec::new(),
-            display_name: identity::Username::from("me"),
+            display_name: vocabulary::Username::from("me"),
             membership: discovery::RoomMembership::Occupant,
             created_at: time::UnixTime::from_secs(1),
         };

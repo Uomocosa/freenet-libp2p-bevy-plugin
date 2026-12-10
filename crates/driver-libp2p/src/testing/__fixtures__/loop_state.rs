@@ -2,8 +2,8 @@ use libp2p::identity::Keypair;
 
 use crate::plugin;
 use crate::swarm;
-use freenet_libp2p_bevy_core::identity;
 use freenet_libp2p_bevy_core::p2p;
+use vocabulary;
 
 pub fn loop_state<Payload: p2p::traits::Message>() -> Result<
     (
@@ -16,7 +16,7 @@ pub fn loop_state<Payload: p2p::traits::Message>() -> Result<
     let config = swarm::RunnerConfig {
         mode: plugin::TransportMode::Both,
         mdns: plugin::MdnsMode::Disabled,
-        game: identity::GameId::from("test"),
+        game: vocabulary::GameId::from("test"),
         gossipsub: plugin::GossipsubConfig::default(),
         ready_debounce: std::time::Duration::from_millis(250),
     };
@@ -34,7 +34,7 @@ pub fn loop_state<Payload: p2p::traits::Message>() -> Result<
 
 #[cfg(test)]
 mod tests {
-    use freenet_libp2p_bevy_core::identity;
+    use vocabulary;
 
     use super::loop_state;
     use crate::plugin;
@@ -42,7 +42,7 @@ mod tests {
     #[test]
     fn test_usage() {
         let (state, _rx) = loop_state::<u32>().expect("swarm loop state");
-        assert_eq!(state.subscriptions.game, identity::GameId::from("test"));
+        assert_eq!(state.subscriptions.game, vocabulary::GameId::from("test"));
         assert_eq!(state.mode, plugin::TransportMode::Both);
     }
 }

@@ -1,12 +1,12 @@
 use crate::plugin;
 use crate::swarm;
-use freenet_libp2p_bevy_core::identity;
 use freenet_libp2p_bevy_core::p2p;
+use vocabulary;
 
 pub fn publish_zone<Payload: p2p::traits::Message>(
     state: &mut swarm::LoopState<Payload>,
     config: &plugin::GossipsubConfig,
-    zone: &identity::ZoneName,
+    zone: &vocabulary::ZoneName,
     payload: &Payload,
 ) {
     let Ok(data) = bincode::serialize(payload) else {
@@ -32,7 +32,7 @@ pub fn publish_zone<Payload: p2p::traits::Message>(
         return;
     }
     let topic = libp2p::gossipsub::IdentTopic::new(
-        identity::Topic::from_zone(&state.subscriptions.game, zone).as_str(),
+        vocabulary::Topic::from_zone(&state.subscriptions.game, zone).as_str(),
     );
     if let Err(error) = state.swarm.behaviour_mut().gossipsub.publish(topic, data) {
         state
@@ -50,14 +50,14 @@ mod tests {
     use super::publish_zone;
     use crate::plugin;
     use crate::testing;
-    use freenet_libp2p_bevy_core::identity;
     use freenet_libp2p_bevy_core::p2p;
+    use vocabulary;
 
     #[tokio::test]
     async fn test_usage() {
         let (mut state, mut rx) = testing::loop_state::<Vec<u8>>().expect("swarm loop state");
         let config = plugin::GossipsubConfig::default();
-        let zone = identity::ZoneName::from("zone-a");
+        let zone = vocabulary::ZoneName::from("zone-a");
         let published = {
             publish_zone(&mut state, &config, &zone, &vec![0; 70_000]);
             rx.try_recv()

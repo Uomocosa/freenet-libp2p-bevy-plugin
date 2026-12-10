@@ -41,17 +41,17 @@ mod tests {
 
     use bevy::prelude::*;
     use discovery::state_machine::DiscoveryState;
-    use freenet_libp2p_bevy_plugin::identity;
     use freenet_libp2p_bevy_plugin::lobby_room::discovery;
     use freenet_libp2p_bevy_plugin::time;
+    use freenet_libp2p_bevy_plugin::vocabulary;
 
     use super::refresh_room_brushes;
     use crate::starboard;
 
     fn member(peer: &str) -> discovery::RoomMember {
         discovery::RoomMember {
-            peer: identity::Peer {
-                id: identity::PeerId::from(peer),
+            peer: vocabulary::Peer {
+                id: vocabulary::PeerId::from(peer),
                 addrs: Vec::new(),
             },
             updated_at: time::UnixTime::EPOCH,
@@ -63,11 +63,11 @@ mod tests {
     fn ready_room(me: &str, member_names: &[&str]) -> DiscoveryState {
         let mut room_members = discovery::Members::new();
         for name in member_names {
-            let peer = identity::PeerId::from(*name);
+            let peer = vocabulary::PeerId::from(*name);
             room_members.insert(peer.clone(), member(name));
         }
-        let mut state = DiscoveryState::new(identity::Peer {
-            id: identity::PeerId::from(me),
+        let mut state = DiscoveryState::new(vocabulary::Peer {
+            id: vocabulary::PeerId::from(me),
             addrs: Vec::new(),
         });
         state.room = Some(discovery::JoinedRoom {
@@ -108,7 +108,7 @@ mod tests {
 
         let brushes = app.world().resource::<starboard::room::RoomBrushes>();
         assert_eq!(brushes.len(), 3);
-        let me = identity::PeerId::from("me");
+        let me = vocabulary::PeerId::from("me");
         let mine = brushes
             .get(&me)
             .copied()
@@ -120,8 +120,8 @@ mod tests {
 
     #[test]
     fn test_usage_1() {
-        let peer_a = identity::PeerId::from("peer-a");
-        let peer_b = identity::PeerId::from("peer-b");
+        let peer_a = vocabulary::PeerId::from("peer-a");
+        let peer_b = vocabulary::PeerId::from("peer-b");
         let mut app_a = app_with(ready_room(peer_a.as_str(), &[peer_b.as_str()]));
         let mut app_b = app_with(ready_room(peer_b.as_str(), &[peer_a.as_str()]));
         run_one_refresh(&mut app_a);

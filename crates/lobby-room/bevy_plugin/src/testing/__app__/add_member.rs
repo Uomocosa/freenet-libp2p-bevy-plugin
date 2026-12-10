@@ -16,8 +16,8 @@ pub fn add_member(app: &mut App, room: &str, member: &discovery::RoomMember) {
 #[cfg(test)]
 mod tests {
     use crate::discovery;
-    use crate::identity;
     use crate::testing;
+    use vocabulary;
 
     use super::add_member;
 
@@ -34,6 +34,6 @@ mod tests {
             .get(&discovery::RoomName::from("alpha"))
             .expect("alpha");
         assert_eq!(joined.members.len(), 1);
-        assert_eq!(joined.members[&identity::PeerId::from("member")], member);
+        assert_eq!(joined.members[&vocabulary::PeerId::from("member")], member);
     }
 }

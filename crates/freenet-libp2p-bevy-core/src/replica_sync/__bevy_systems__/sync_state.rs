@@ -8,10 +8,10 @@ use bevy::prelude::Resource;
 use bevy::prelude::With;
 use derive_more::{Deref, DerefMut};
 
-use crate::identity;
 use crate::p2p;
 use crate::peers;
 use crate::replica_sync;
+use vocabulary;
 
 #[derive(Resource, Deref, DerefMut)]
 pub struct SyncState<Op>(pub replica_sync::state_machine::ReplicaState<Op>);
@@ -26,7 +26,7 @@ impl<Op> Default for SyncState<Op> {
 impl<Op> SyncState<Op> {
     pub(crate) fn zone_inputs_from_entities(
         state: &mut Self,
-        game: &identity::GameId,
+        game: &vocabulary::GameId,
         me_zones: &Query<&peers::InZone, With<peers::Me>>,
         zone_details: &Query<replica_sync::ZoneDetails<'_>>,
         member_peers: &Query<(&peers::Peer, Has<peers::Connected>, Has<peers::Me>)>,
@@ -43,7 +43,7 @@ impl<Op> SyncState<Op> {
         record_ttl: Duration,
         pending: &mut Vec<p2p::NetCommand>,
         failures: &mut Option<MessageWriter<replica_sync::JoinFailure>>,
-        game: &identity::GameId,
+        game: &vocabulary::GameId,
     ) {
     }
     pub(crate) fn reset_after_leaving(&mut self) {}
@@ -51,13 +51,13 @@ impl<Op> SyncState<Op> {
         event: &p2p::NetEvent,
         state: &SyncState<Replica::Op>,
         clock: &mut replica_sync::LamportClock,
-        game: &identity::GameId,
+        game: &vocabulary::GameId,
         replica: &Replica,
     ) -> Option<replica_sync::state_machine::Input<Replica::Op>> {
     }
     pub(crate) fn topic_message_to_input<Replica: replica_sync::traits::ReplicatedState>(
         message: replica_sync::ReplicaSyncTopicMessage<Replica::Op>,
-        from: &identity::PeerId,
+        from: &vocabulary::PeerId,
         clock: &mut replica_sync::LamportClock,
         replica: &Replica,
     ) -> Option<replica_sync::state_machine::Input<Replica::Op>> {
@@ -67,7 +67,7 @@ impl<Op> SyncState<Op> {
 impl<Op> SyncState<Op> {
     pub(crate) fn replica_frame<Replica: replica_sync::traits::ReplicatedState>(
         zone: &Replica,
-        zone_name: identity::ZoneName,
+        zone_name: vocabulary::ZoneName,
     ) -> p2p::ReplicaResponse {
         match bincode::serialize(&zone.snapshot()) {
             Ok(data) => p2p::ReplicaResponse::Replica {

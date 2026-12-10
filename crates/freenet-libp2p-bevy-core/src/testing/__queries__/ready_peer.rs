@@ -1,10 +1,10 @@
 use bevy::prelude::App;
 
-use crate::identity;
 use crate::p2p;
+use vocabulary;
 
 #[must_use]
-pub fn ready_peer(app: &App) -> Option<identity::Peer> {
+pub fn ready_peer(app: &App) -> Option<vocabulary::Peer> {
     app.world()
         .get_resource::<p2p::LocalPeer>()
         .and_then(|local| local.as_ref().cloned())

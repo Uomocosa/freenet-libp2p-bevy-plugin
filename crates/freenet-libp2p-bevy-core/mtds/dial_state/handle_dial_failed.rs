@@ -1,10 +1,10 @@
 use crate::direct_dial;
-use crate::identity;
 use crate::time;
+use vocabulary;
 
 pub fn handle_dial_failed(
     state: &mut direct_dial::state_machine::DialState,
-    id: &identity::PeerId,
+    id: &vocabulary::PeerId,
     now: time::UnixTime,
 ) -> Vec<direct_dial::state_machine::Output> {
     state.dial_in_flight.remove(id);
@@ -42,16 +42,16 @@ pub fn handle_dial_failed(
 mod tests {
     use super::handle_dial_failed;
     use crate::direct_dial;
-    use crate::identity;
     use crate::time;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
         let now = time::UnixTime::from_secs(5);
         let mut state = direct_dial::state_machine::DialState::default();
-        let peer = identity::Peer {
-            id: identity::PeerId::from("alice"),
-            addrs: vec![identity::PeerAddr::from("/ip4/127.0.0.1/tcp/4001")],
+        let peer = vocabulary::Peer {
+            id: vocabulary::PeerId::from("alice"),
+            addrs: vec![vocabulary::PeerAddr::from("/ip4/127.0.0.1/tcp/4001")],
         };
         let _ = state.handle_friend_added(peer.clone(), now);
         state.dial_in_flight.insert(peer.id.clone());
@@ -64,7 +64,7 @@ mod tests {
     fn unknown_id_logs_and_returns_no_output() {
         let now = time::UnixTime::from_secs(5);
         let mut state = direct_dial::state_machine::DialState::default();
-        let outputs = handle_dial_failed(&mut state, &identity::PeerId::from("ghost"), now);
+        let outputs = handle_dial_failed(&mut state, &vocabulary::PeerId::from("ghost"), now);
         assert_eq!(outputs, Vec::new());
     }
 }

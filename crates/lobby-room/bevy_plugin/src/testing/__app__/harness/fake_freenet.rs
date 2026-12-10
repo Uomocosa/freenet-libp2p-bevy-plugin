@@ -6,8 +6,8 @@ use tokio::sync::Mutex;
 use tokio::task::JoinHandle;
 
 use crate::discovery;
-use crate::identity;
 use crate::testing;
+use vocabulary;
 
 #[derive(Clone, Debug)]
 pub struct FakeFreenet {
@@ -39,7 +39,7 @@ impl FakeFreenet {
     pub async fn pause(&self) {}
     pub async fn resume(&self) {}
     pub async fn drop_room(&self, room: &discovery::RoomName) {}
-    pub async fn forget_member(&self, room: &discovery::RoomName, peer: &identity::PeerId) {}
+    pub async fn forget_member(&self, room: &discovery::RoomName, peer: &vocabulary::PeerId) {}
     pub async fn pump(&self) -> Result<(), String> {}
     pub async fn merge_delta(
         &self,
@@ -56,9 +56,9 @@ impl FakeFreenet {
 mod tests {
     use super::FakeFreenet;
     use crate::discovery;
-    use crate::identity;
     use crate::time;
     use std::collections::BTreeMap;
+    use vocabulary;
 
     #[tokio::test]
     async fn test_usage() {
@@ -69,14 +69,14 @@ mod tests {
                     room_size: discovery::RoomSize::DEFAULT,
                     created_at: time::UnixTime::from_secs(10),
                     members: BTreeMap::from([(
-                        identity::PeerId::from(peer),
+                        vocabulary::PeerId::from(peer),
                         discovery::RoomMember {
-                            peer: identity::Peer {
-                                id: identity::PeerId::from(peer),
+                            peer: vocabulary::Peer {
+                                id: vocabulary::PeerId::from(peer),
                                 addrs: Vec::new(),
                             },
                             updated_at: time::UnixTime::from_secs(20),
-                            display_name: Some(identity::Username(peer.to_owned())),
+                            display_name: Some(vocabulary::Username(peer.to_owned())),
                             membership: discovery::RoomMembership::Occupant,
                         },
                     )]),
@@ -91,7 +91,13 @@ mod tests {
         let room = merged
             .get(&discovery::RoomName::from("room-a"))
             .expect("room present");
-        assert!(room.members.contains_key(&identity::PeerId::from("peer-a")));
-        assert!(room.members.contains_key(&identity::PeerId::from("peer-b")));
+        assert!(
+            room.members
+                .contains_key(&vocabulary::PeerId::from("peer-a"))
+        );
+        assert!(
+            room.members
+                .contains_key(&vocabulary::PeerId::from("peer-b"))
+        );
     }
 }

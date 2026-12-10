@@ -9,7 +9,7 @@ mod tests {
     use bevy::prelude::*;
     use bevy::ui::Pressed;
     use freenet_libp2p_bevy_plugin::lobby_room::{discovery, ui};
-    use freenet_libp2p_bevy_plugin::{direct_dial, identity, p2p};
+    use freenet_libp2p_bevy_plugin::{direct_dial, p2p, vocabulary};
 
     use lobby_room::local_user;
 
@@ -27,14 +27,14 @@ mod tests {
         ));
         app.insert_resource(discovery::FreenetPort(0));
         app.add_message::<discovery::Command>();
-        app.insert_resource(local_user::LocalUser(identity::Username::from("alice")));
+        app.insert_resource(local_user::LocalUser(vocabulary::Username::from("alice")));
         app.init_resource::<ButtonInput<KeyCode>>();
         app.init_resource::<discovery::LobbyRows>();
         app.init_resource::<discovery::RoomRoster>();
         app.insert_resource(in_room_state());
-        app.insert_resource(p2p::LocalPeer(Some(identity::Peer {
-            id: identity::PeerId::from(PEER_ID),
-            addrs: vec![identity::PeerAddr::from(format!(
+        app.insert_resource(p2p::LocalPeer(Some(vocabulary::Peer {
+            id: vocabulary::PeerId::from(PEER_ID),
+            addrs: vec![vocabulary::PeerAddr::from(format!(
                 "/ip4/127.0.0.1/tcp/4001/p2p/{PEER_ID}"
             ))],
         })));
@@ -62,7 +62,7 @@ mod tests {
     /// the same backdrop the drawer slides over in a real room.
     fn in_room_state() -> discovery::state_machine::DiscoveryState {
         freenet_libp2p_bevy_plugin::lobby_room::testing::DiscoveryStateBuilder::new(
-            identity::PeerId::from("me"),
+            vocabulary::PeerId::from("me"),
         )
         .in_room(discovery::JoinedRoom {
             name: discovery::RoomName::from("gamma"),

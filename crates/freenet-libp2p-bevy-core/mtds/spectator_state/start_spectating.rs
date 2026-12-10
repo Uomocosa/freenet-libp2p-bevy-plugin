@@ -1,11 +1,11 @@
-use crate::identity;
 use crate::p2p;
 use crate::spectator;
 use crate::time;
+use vocabulary;
 
 pub fn start_spectating<Op, Snap>(
     state: &mut spectator::state_machine::SpectatorState<Op, Snap>,
-    zone: &identity::ZoneName,
+    zone: &vocabulary::ZoneName,
     history_prefix: p2p::HistoryKeyPrefix,
     now: time::UnixTime,
     lease_interval: std::time::Duration,
@@ -23,7 +23,7 @@ pub fn start_spectating<Op, Snap>(
     state.last_slice_request_at.clear();
     state.pending_slice_requests.clear();
     outputs.push(spectator::state_machine::SpectateOutput::Subscribe(
-        identity::Topic::from_replica_sync(&state.game, zone),
+        vocabulary::Topic::from_replica_sync(&state.game, zone),
     ));
     outputs.push(spectator::state_machine::SpectateOutput::WatchZone(
         zone.clone(),
@@ -38,18 +38,18 @@ pub fn start_spectating<Op, Snap>(
 #[cfg(test)]
 mod tests {
     use super::start_spectating;
-    use crate::identity;
     use crate::p2p;
     use crate::spectator;
     use crate::testing;
     use crate::time;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
         let mut state =
             testing::spectator_state(None, spectator::state_machine::SpectatePhase::Idle);
-        state.me = Some(identity::PeerId::from("me"));
-        let zone = identity::ZoneName::from("zone");
+        state.me = Some(vocabulary::PeerId::from("me"));
+        let zone = vocabulary::ZoneName::from("zone");
         let now = time::UnixTime::from_secs(100);
         let outputs = start_spectating(
             &mut state,
@@ -67,7 +67,7 @@ mod tests {
                     p2p::ZoneHistoryRecordKind::Manifest(_)
                 ),
                 spectator::state_machine::SpectateOutput::PublishLease { .. },
-            ] if *replica_sync_topic == identity::Topic::from_replica_sync(&identity::GameId::from("game"), &zone)
+            ] if *replica_sync_topic == vocabulary::Topic::from_replica_sync(&vocabulary::GameId::from("game"), &zone)
                 && *watched == zone
         ));
         assert_eq!(
@@ -85,7 +85,7 @@ mod tests {
     fn starting_without_a_known_id_subscribes_but_publishes_no_lease() {
         let mut state =
             testing::spectator_state(None, spectator::state_machine::SpectatePhase::Idle);
-        let zone = identity::ZoneName::from("zone");
+        let zone = vocabulary::ZoneName::from("zone");
         let outputs = start_spectating(
             &mut state,
             &zone,
@@ -111,8 +111,8 @@ mod tests {
     fn starting_another_zone_leaves_the_previous_one_first() {
         let mut state =
             testing::spectator_state(None, spectator::state_machine::SpectatePhase::Idle);
-        state.me = Some(identity::PeerId::from("me"));
-        let first = identity::ZoneName::from("first");
+        state.me = Some(vocabulary::PeerId::from("me"));
+        let first = vocabulary::ZoneName::from("first");
         start_spectating(
             &mut state,
             &first,
@@ -122,16 +122,16 @@ mod tests {
         );
         let outputs = start_spectating(
             &mut state,
-            &identity::ZoneName::from("second"),
+            &vocabulary::ZoneName::from("second"),
             p2p::HistoryKeyPrefix::from("prefix"),
             time::UnixTime::from_secs(20),
             spectator::state_machine::MIN_LEASE_INTERVAL,
         );
         let unsubscribe = spectator::state_machine::SpectateOutput::Unsubscribe(
-            identity::Topic::from_replica_sync(&identity::GameId::from("game"), &first),
+            vocabulary::Topic::from_replica_sync(&vocabulary::GameId::from("game"), &first),
         );
         assert!(outputs.contains(&unsubscribe));
-        assert_eq!(state.zone, Some(identity::ZoneName::from("second")));
+        assert_eq!(state.zone, Some(vocabulary::ZoneName::from("second")));
         assert_eq!(
             state.phase,
             spectator::state_machine::SpectatePhase::FetchingSnapshot

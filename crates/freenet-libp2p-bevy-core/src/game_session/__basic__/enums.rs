@@ -3,7 +3,7 @@ use std::collections::BTreeSet;
 use serde::{Deserialize, Serialize};
 
 use crate::game_session;
-use crate::identity;
+use vocabulary;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum SessionEntry<A> {
@@ -15,7 +15,7 @@ pub enum SessionEntry<A> {
 pub enum SessionStatus {
     NoHeaderYet,
     Ready {
-        participants: BTreeSet<identity::PeerId>,
+        participants: BTreeSet<vocabulary::PeerId>,
     },
     VersionMismatch {
         theirs: game_session::SessionVersion,

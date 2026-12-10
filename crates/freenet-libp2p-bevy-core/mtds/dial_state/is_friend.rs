@@ -1,7 +1,7 @@
 use crate::direct_dial;
-use crate::identity;
+use vocabulary;
 
-pub fn is_friend(state: &direct_dial::state_machine::DialState, id: &identity::PeerId) -> bool {
+pub fn is_friend(state: &direct_dial::state_machine::DialState, id: &vocabulary::PeerId) -> bool {
     state
         .entries
         .iter()
@@ -12,15 +12,15 @@ pub fn is_friend(state: &direct_dial::state_machine::DialState, id: &identity::P
 mod tests {
     use super::is_friend;
     use crate::direct_dial;
-    use crate::identity;
     use crate::time;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
-        let alice = identity::PeerId::from("alice");
+        let alice = vocabulary::PeerId::from("alice");
         let mut book = direct_dial::PeerBook::default();
         book.push(direct_dial::KnownPeer {
-            peer: identity::Peer {
+            peer: vocabulary::Peer {
                 id: alice.clone(),
                 addrs: Vec::new(),
             },
@@ -29,6 +29,6 @@ mod tests {
         let state =
             direct_dial::state_machine::DialState::from_peer_book(&book, time::UnixTime::EPOCH);
         assert!(is_friend(&state, &alice));
-        assert!(!is_friend(&state, &identity::PeerId::from("mallory")));
+        assert!(!is_friend(&state, &vocabulary::PeerId::from("mallory")));
     }
 }

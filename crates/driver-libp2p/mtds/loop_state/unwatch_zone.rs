@@ -1,11 +1,11 @@
 use crate::swarm;
-use freenet_libp2p_bevy_core::identity;
 use freenet_libp2p_bevy_core::p2p;
 use libp2p::gossipsub;
+use vocabulary;
 
 pub fn unwatch_zone<Payload: p2p::traits::Message>(
     state: &mut swarm::LoopState<Payload>,
-    zone: &identity::ZoneName,
+    zone: &vocabulary::ZoneName,
 ) {
     let topic = state.subscriptions.zone_topic(zone);
     match state
@@ -37,12 +37,12 @@ mod tests {
     use super::unwatch_zone;
 
     use crate::testing;
-    use freenet_libp2p_bevy_core::identity;
+    use vocabulary;
 
     #[tokio::test]
     async fn test_usage() {
         let (mut state, _rx) = testing::loop_state::<u32>().expect("swarm loop state");
-        let zone = identity::ZoneName::from("zone-a");
+        let zone = vocabulary::ZoneName::from("zone-a");
         state.watch_zone(zone.clone());
         unwatch_zone(&mut state, &zone);
         let topic = state.subscriptions.zone_topic(&zone);
@@ -52,7 +52,7 @@ mod tests {
     #[tokio::test]
     async fn a_second_watcher_keeps_the_zone_topic() {
         let (mut state, _rx) = testing::loop_state::<u32>().expect("swarm loop state");
-        let zone = identity::ZoneName::from("zone-a");
+        let zone = vocabulary::ZoneName::from("zone-a");
         let topic = state.subscriptions.zone_topic(&zone);
         state.watch_zone(zone.clone());
         state.watch_zone(zone.clone());
@@ -65,7 +65,7 @@ mod tests {
     #[tokio::test]
     async fn unwatching_an_unknown_zone_keeps_the_topic_gone() {
         let (mut state, _rx) = testing::loop_state::<u32>().expect("swarm loop state");
-        let zone = identity::ZoneName::from("zone-a");
+        let zone = vocabulary::ZoneName::from("zone-a");
         let topic = state.subscriptions.zone_topic(&zone);
         unwatch_zone(&mut state, &zone);
         assert_eq!(state.subscriptions.zone(&topic), None);

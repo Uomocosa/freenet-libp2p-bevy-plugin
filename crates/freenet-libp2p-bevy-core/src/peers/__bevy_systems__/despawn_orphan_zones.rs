@@ -2,14 +2,14 @@ use std::collections::HashSet;
 
 use bevy::prelude::*;
 
-use crate::identity;
 use crate::peers;
+use vocabulary;
 
 pub fn despawn_orphan_zones(
     mut commands: Commands,
     found_zones: Query<(
         Entity,
-        &identity::ZoneName,
+        &vocabulary::ZoneName,
         Option<&peers::ZoneMembers>,
         Option<&peers::HistoryHolders>,
     )>,

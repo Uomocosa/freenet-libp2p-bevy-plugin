@@ -123,9 +123,9 @@ mod tests {
     #[cfg(feature = "testing")]
     #[tokio::test]
     async fn a_replica_page_one_byte_over_page_size_crosses_the_wire_intact() {
-        use freenet_libp2p_bevy_core::identity;
         use libp2p::request_response;
         use libp2p_swarm_test::SwarmExt;
+        use vocabulary;
 
         use crate::swarm;
         use crate::swarm::behaviour::BehaviourEvent;
@@ -142,7 +142,7 @@ mod tests {
         server.listen().with_memory_addr_external().await;
         client.connect(&mut server).await;
 
-        let zone = identity::ZoneName::from("zone");
+        let zone = vocabulary::ZoneName::from("zone");
         let page_data: Vec<u8> = (0..=p2p::REPLICA_PAGE_BYTES)
             .map(|index| u8::try_from(index % 251).expect("byte"))
             .collect();

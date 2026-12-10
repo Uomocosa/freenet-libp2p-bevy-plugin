@@ -87,11 +87,11 @@ mod tests {
     use bevy::picking::pointer::{Location, PointerId, PointerLocation};
     use bevy::prelude::*;
     use bevy::window::PrimaryWindow;
-    use freenet_libp2p_bevy_plugin::identity;
     use freenet_libp2p_bevy_plugin::lobby_room::discovery;
     use freenet_libp2p_bevy_plugin::replica_sync::{OpMeta, PendingOps, traits::ReplicatedState};
     use freenet_libp2p_bevy_plugin::testing::Swarms;
     use freenet_libp2p_bevy_plugin::time;
+    use freenet_libp2p_bevy_plugin::vocabulary;
 
     use rstest::rstest;
 
@@ -99,7 +99,7 @@ mod tests {
     use crate::starboard::app::test_harness;
     use discovery::state_machine::DiscoveryState;
 
-    fn ready_status(me: &identity::PeerId) -> DiscoveryState {
+    fn ready_status(me: &vocabulary::PeerId) -> DiscoveryState {
         freenet_libp2p_bevy_plugin::lobby_room::testing::DiscoveryStateBuilder::new(me.clone())
             .in_room(discovery::JoinedRoom {
                 name: discovery::RoomName::from("alpha"),
@@ -129,7 +129,7 @@ mod tests {
     struct CaseBrush(starboard::identity::DailyBrush);
 
     fn preview_build(app: &mut App, brush: starboard::identity::DailyBrush) {
-        let me = identity::PeerId::from("preview-me");
+        let me = vocabulary::PeerId::from("preview-me");
         app.insert_resource(ready_status(&me));
         app.insert_resource(starboard::room::RoomBrushes(
             std::collections::BTreeMap::from([(me, brush)]),
@@ -544,7 +544,7 @@ mod tests {
     const CONVERGE_ROUNDS: usize = 2000;
 
     fn make_swarms(
-        game: &identity::GameId,
+        game: &vocabulary::GameId,
         room: &discovery::RoomName,
     ) -> Swarms<starboard::room::CursorUpdate> {
         let game_for_app = game.clone();
@@ -562,7 +562,7 @@ mod tests {
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn two_apps_converge_on_the_painted_canvas_over_memory() {
-        let game = identity::GameId::from("game");
+        let game = vocabulary::GameId::from("game");
         let room = discovery::RoomName::from("room-ae");
         let mut swarms = make_swarms(&game, &room);
         swarms.ready().expect("ready");
@@ -601,7 +601,7 @@ mod tests {
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn two_apps_painting_the_same_cells_right_after_joining_converge_over_memory() {
-        let game = identity::GameId::from("game");
+        let game = vocabulary::GameId::from("game");
         let room = discovery::RoomName::from("room-ae");
         let mut swarms = make_swarms(&game, &room);
         swarms.ready().expect("ready");
@@ -642,7 +642,7 @@ mod tests {
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn a_joiner_learns_the_creators_room_subscription_and_both_converge_over_memory() {
-        let game = identity::GameId::from("game");
+        let game = vocabulary::GameId::from("game");
         let room = discovery::RoomName::from("room-ae");
         let mut swarms = make_swarms(&game, &room);
         swarms.ready().expect("ready");
@@ -805,7 +805,7 @@ mod tests {
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn a_held_stroke_is_on_the_drawers_canvas_and_board_before_release_over_memory() {
-        let game = identity::GameId::from("game");
+        let game = vocabulary::GameId::from("game");
         let room = discovery::RoomName::from("room-live");
         let mut swarms = make_swarms(&game, &room);
         swarms.ready().expect("ready");
@@ -841,7 +841,7 @@ mod tests {
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn a_held_stroke_shows_on_the_other_peer_before_release_and_its_extension_too_over_memory()
      {
-        let game = identity::GameId::from("game");
+        let game = vocabulary::GameId::from("game");
         let room = discovery::RoomName::from("room-live");
         let mut swarms = make_swarms(&game, &room);
         swarms.ready().expect("ready");

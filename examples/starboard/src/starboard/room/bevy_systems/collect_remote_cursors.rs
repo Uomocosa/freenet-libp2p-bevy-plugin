@@ -3,7 +3,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use bevy::prelude::*;
 use discovery::state_machine::DiscoveryState;
 use freenet_libp2p_bevy_plugin::lobby_room::{discovery, spectator};
-use freenet_libp2p_bevy_plugin::{identity, p2p};
+use freenet_libp2p_bevy_plugin::{p2p, vocabulary};
 
 use crate::starboard;
 
@@ -14,15 +14,15 @@ pub fn collect_remote_cursors(
     spectated: Query<&spectator::Spectated<starboard::canvas::Canvas>>,
     mut cursors: ResMut<starboard::room::RemoteCursors>,
     mut slot_cursors: ResMut<starboard::preview::SlotCursors>,
-    mut shown_zones: Local<BTreeMap<spectator::SpectateSlot, identity::ZoneName>>,
+    mut shown_zones: Local<BTreeMap<spectator::SpectateSlot, vocabulary::ZoneName>>,
 ) {
     let status = status.map(Res::into_inner);
     let own = local_peer.and_then(|local_peer| (**local_peer).clone().map(|peer| peer.id));
     let own_zone = status
         .as_ref()
         .and_then(|status| status.room.as_ref())
-        .map(|room| identity::ZoneName::clone(&room.name));
-    let zones: BTreeMap<spectator::SpectateSlot, identity::ZoneName> = spectated
+        .map(|room| vocabulary::ZoneName::clone(&room.name));
+    let zones: BTreeMap<spectator::SpectateSlot, vocabulary::ZoneName> = spectated
         .iter()
         .map(|spectated| (spectated.slot, spectated.zone.clone()))
         .collect();
@@ -62,13 +62,13 @@ pub fn collect_remote_cursors(
             }
         }
     }
-    let members: BTreeSet<&identity::PeerId> = status
+    let members: BTreeSet<&vocabulary::PeerId> = status
         .as_ref()
         .and_then(|status| status.room.as_ref())
         .map_or_else(BTreeSet::new, |room| room.members.keys().collect());
     cursors.retain(|peer, _| members.contains(peer));
     for (slot, zone) in &zones {
-        let room_members: BTreeSet<&identity::PeerId> = status
+        let room_members: BTreeSet<&vocabulary::PeerId> = status
             .as_ref()
             .and_then(|status| status.lobby.get(&discovery::RoomName::from(zone.clone())))
             .map_or_else(BTreeSet::new, |room| room.members.keys().collect());
@@ -86,15 +86,15 @@ mod tests {
     use discovery::state_machine::DiscoveryState;
     use freenet_libp2p_bevy_plugin::lobby_room::{discovery, spectator};
     use freenet_libp2p_bevy_plugin::time;
-    use freenet_libp2p_bevy_plugin::{identity, p2p};
+    use freenet_libp2p_bevy_plugin::{p2p, vocabulary};
 
     use super::collect_remote_cursors;
     use crate::starboard;
 
     fn member(peer: &str) -> discovery::RoomMember {
         discovery::RoomMember {
-            peer: identity::Peer {
-                id: identity::PeerId::from(peer),
+            peer: vocabulary::Peer {
+                id: vocabulary::PeerId::from(peer),
                 addrs: Vec::new(),
             },
             updated_at: time::UnixTime::EPOCH,
@@ -106,14 +106,14 @@ mod tests {
     fn members(peers: &[&str]) -> discovery::Members {
         let mut members = discovery::Members::new();
         for peer in peers {
-            members.insert(identity::PeerId::from(*peer), member(peer));
+            members.insert(vocabulary::PeerId::from(*peer), member(peer));
         }
         members
     }
 
     fn joined_status(peers: &[&str]) -> DiscoveryState {
         freenet_libp2p_bevy_plugin::lobby_room::testing::DiscoveryStateBuilder::new(
-            identity::PeerId::from("me"),
+            vocabulary::PeerId::from("me"),
         )
         .in_room(discovery::JoinedRoom {
             name: discovery::RoomName::from("alpha"),
@@ -133,7 +133,7 @@ mod tests {
                 created_at: time::UnixTime::EPOCH,
                 members: peers
                     .iter()
-                    .map(|peer| (identity::PeerId::from(*peer), member(peer)))
+                    .map(|peer| (vocabulary::PeerId::from(*peer), member(peer)))
                     .collect::<BTreeMap<_, _>>(),
             },
         )
@@ -146,7 +146,7 @@ mod tests {
             lobby.insert(name, record);
         }
         freenet_libp2p_bevy_plugin::lobby_room::testing::DiscoveryStateBuilder::new(
-            identity::PeerId::from("me"),
+            vocabulary::PeerId::from("me"),
         )
         .with_lobby(lobby)
         .build()
@@ -163,8 +163,8 @@ mod tests {
         let mut app = App::new();
         app.add_plugins(MinimalPlugins);
         app.insert_resource(status);
-        app.insert_resource(p2p::LocalPeer(Some(identity::Peer {
-            id: identity::PeerId::from("peer-a"),
+        app.insert_resource(p2p::LocalPeer(Some(vocabulary::Peer {
+            id: vocabulary::PeerId::from("peer-a"),
             addrs: Vec::new(),
         })));
         app.init_resource::<p2p::PendingEvents<starboard::room::CursorUpdate>>();
@@ -178,8 +178,8 @@ mod tests {
         app.world_mut()
             .resource_mut::<p2p::PendingEvents<starboard::room::CursorUpdate>>()
             .push(p2p::Event::ZoneMessage {
-                zone: identity::ZoneName::from(zone),
-                from: identity::PeerId::from(from),
+                zone: vocabulary::ZoneName::from(zone),
+                from: vocabulary::PeerId::from(from),
                 payload: cursor(x),
             });
     }
@@ -187,7 +187,7 @@ mod tests {
     fn spectate(app: &mut App, slot: spectator::SpectateSlot, zone: &str) {
         app.world_mut().spawn(spectator::Spectated {
             slot,
-            zone: identity::ZoneName::from(zone),
+            zone: vocabulary::ZoneName::from(zone),
             state: starboard::canvas::Canvas::default(),
             freshness: spectator::SpectateFreshness::Live,
         });
@@ -196,7 +196,7 @@ mod tests {
     fn slot_cursors(
         app: &App,
         slot: spectator::SpectateSlot,
-    ) -> Option<&BTreeMap<identity::PeerId, starboard::room::CursorUpdate>> {
+    ) -> Option<&BTreeMap<vocabulary::PeerId, starboard::room::CursorUpdate>> {
         app.world()
             .resource::<starboard::preview::SlotCursors>()
             .get(&slot)
@@ -211,7 +211,7 @@ mod tests {
 
         let cursors = app.world().resource::<starboard::room::RemoteCursors>();
         assert_eq!(cursors.len(), 1);
-        assert!(cursors.contains_key(&identity::PeerId::from("peer-b")));
+        assert!(cursors.contains_key(&vocabulary::PeerId::from("peer-b")));
 
         *app.world_mut().resource_mut::<DiscoveryState>() = joined_status(&["peer-a"]);
         app.update();
@@ -252,7 +252,7 @@ mod tests {
         );
         assert_eq!(
             slot_cursors(&app, spectator::SpectateSlot::Stream)
-                .and_then(|cursors| cursors.get(&identity::PeerId::from("peer-b")))
+                .and_then(|cursors| cursors.get(&vocabulary::PeerId::from("peer-b")))
                 .map(|cursor| cursor.cell.x),
             Some(7)
         );
@@ -273,13 +273,13 @@ mod tests {
 
         assert_eq!(
             slot_cursors(&app, spectator::SpectateSlot::Stream)
-                .and_then(|cursors| cursors.get(&identity::PeerId::from("peer-b")))
+                .and_then(|cursors| cursors.get(&vocabulary::PeerId::from("peer-b")))
                 .map(|cursor| cursor.cell.x),
             Some(7)
         );
         assert_eq!(
             slot_cursors(&app, spectator::SpectateSlot::Preview)
-                .and_then(|cursors| cursors.get(&identity::PeerId::from("peer-c")))
+                .and_then(|cursors| cursors.get(&vocabulary::PeerId::from("peer-c")))
                 .map(|cursor| cursor.cell.x),
             Some(9)
         );
@@ -299,7 +299,7 @@ mod tests {
         ] {
             assert_eq!(
                 slot_cursors(&app, slot)
-                    .and_then(|cursors| cursors.get(&identity::PeerId::from("peer-b")))
+                    .and_then(|cursors| cursors.get(&vocabulary::PeerId::from("peer-b")))
                     .map(|cursor| cursor.cell.x),
                 Some(7),
                 "{slot:?} missed the shared-zone cursor"

@@ -1,7 +1,7 @@
 use crate::swarm;
-use freenet_libp2p_bevy_core::identity;
 use freenet_libp2p_bevy_core::p2p;
 use libp2p::request_response;
+use vocabulary;
 
 pub fn handle_peer_exchange<Payload: p2p::traits::Message>(
     state: &mut swarm::LoopState<Payload>,
@@ -15,7 +15,7 @@ pub fn handle_peer_exchange<Payload: p2p::traits::Message>(
         state
             .event_tx
             .send(p2p::Event::Net(p2p::NetEvent::PeerExchange {
-                from: identity::PeerId(peer.to_string()),
+                from: vocabulary::PeerId(peer.to_string()),
                 data: request,
             }))
             .ok();

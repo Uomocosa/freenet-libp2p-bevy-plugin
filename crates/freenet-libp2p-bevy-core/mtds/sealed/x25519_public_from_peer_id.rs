@@ -1,8 +1,8 @@
-use crate::identity;
 use crate::sealing::{SealError, Sealed};
+use vocabulary;
 
 pub fn x25519_public_from_peer_id(
-    peer_id: &identity::PeerId,
+    peer_id: &vocabulary::PeerId,
 ) -> Result<x25519_dalek::PublicKey, SealError> {
     let libp2p_peer_id: libp2p_identity::PeerId = peer_id
         .as_str()
@@ -24,13 +24,13 @@ pub fn x25519_public_from_peer_id(
 
 #[cfg(test)]
 mod tests {
-    use crate::identity;
     use crate::sealing::Sealed;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
         let keypair = libp2p_identity::Keypair::generate_ed25519();
-        let peer_id = identity::PeerId::from(keypair.public().to_peer_id().to_string());
+        let peer_id = vocabulary::PeerId::from(keypair.public().to_peer_id().to_string());
         let public = Sealed::x25519_public_from_peer_id(&peer_id).expect("x25519 public");
         assert_eq!(public.as_bytes().len(), 32);
     }

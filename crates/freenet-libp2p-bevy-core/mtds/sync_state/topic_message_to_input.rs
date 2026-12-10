@@ -1,9 +1,9 @@
-use crate::identity;
 use crate::replica_sync;
+use vocabulary;
 
 pub fn topic_message_to_input<Replica: replica_sync::traits::ReplicatedState>(
     message: replica_sync::ReplicaSyncTopicMessage<Replica::Op>,
-    from: &identity::PeerId,
+    from: &vocabulary::PeerId,
     clock: &mut replica_sync::LamportClock,
     replica: &Replica,
 ) -> Option<replica_sync::state_machine::Input<Replica::Op>> {
@@ -29,24 +29,24 @@ pub fn topic_message_to_input<Replica: replica_sync::traits::ReplicatedState>(
 #[cfg(test)]
 mod tests {
     use super::topic_message_to_input;
-    use crate::identity;
     use crate::replica_sync;
     use crate::testing;
     use crate::time;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
         let mut clock = replica_sync::LamportClock::default();
         let replica = testing::FakeReplica::<u8, u8>::default();
         let message = replica_sync::ReplicaSyncTopicMessage::SpectatorLease {
-            zone: identity::ZoneName::from("zone"),
-            spectator: identity::PeerId::from("spectator"),
+            zone: vocabulary::ZoneName::from("zone"),
+            spectator: vocabulary::PeerId::from("spectator"),
             until: time::UnixTime::from_secs(5),
         };
         assert_eq!(
             topic_message_to_input(
                 message,
-                &identity::PeerId::from("peer"),
+                &vocabulary::PeerId::from("peer"),
                 &mut clock,
                 &replica
             ),

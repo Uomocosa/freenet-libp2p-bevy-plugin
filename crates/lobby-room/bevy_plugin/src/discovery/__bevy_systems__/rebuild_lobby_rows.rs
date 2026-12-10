@@ -2,7 +2,7 @@ use bevy::prelude::*;
 
 use crate::direct_dial;
 use crate::discovery;
-use crate::identity;
+use vocabulary;
 
 pub fn rebuild_lobby_rows(
     state: Option<Res<discovery::state_machine::DiscoveryState>>,
@@ -10,7 +10,7 @@ pub fn rebuild_lobby_rows(
     mut rows: ResMut<discovery::LobbyRows>,
     mut friend_names: ResMut<discovery::RoomFriendNames>,
 ) {
-    let friend_ids: Vec<identity::PeerId> = dial
+    let friend_ids: Vec<vocabulary::PeerId> = dial
         .map(|dial| {
             dial.entries
                 .iter()

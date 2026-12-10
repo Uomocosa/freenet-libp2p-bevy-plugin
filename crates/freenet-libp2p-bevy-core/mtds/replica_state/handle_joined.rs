@@ -1,12 +1,12 @@
-use crate::identity;
 use crate::p2p;
 use crate::replica_sync;
+use vocabulary;
 
 pub fn handle_joined<Op>(
     state: &mut replica_sync::state_machine::ReplicaState<Op>,
-    zone: identity::ZoneName,
+    zone: vocabulary::ZoneName,
     prefix: p2p::HistoryKeyPrefix,
-    members: Vec<identity::PeerId>,
+    members: Vec<vocabulary::PeerId>,
     liveness: replica_sync::state_machine::ZoneLiveness,
 ) -> Vec<replica_sync::state_machine::Output<Op>> {
     state.zone = Some(zone);
@@ -50,19 +50,19 @@ pub fn handle_joined<Op>(
 #[cfg(test)]
 mod tests {
     use super::handle_joined;
-    use crate::identity;
     use crate::p2p;
     use crate::replica_sync;
     use crate::replica_sync::state_machine::{ReplicaState, ZoneLiveness};
+    use vocabulary;
 
     #[test]
     fn test_usage() {
         let mut state = ReplicaState::<u8>::default();
         let outputs = handle_joined(
             &mut state,
-            identity::ZoneName::from("zone"),
+            vocabulary::ZoneName::from("zone"),
             p2p::HistoryKeyPrefix::from("prefix"),
-            vec![identity::PeerId::from("peer")],
+            vec![vocabulary::PeerId::from("peer")],
             ZoneLiveness::default(),
         );
         assert_eq!(outputs.len(), 1);
@@ -75,7 +75,7 @@ mod tests {
     #[test]
     fn a_lone_zone_creator_without_history_becomes_ready() {
         let mut state = ReplicaState::<u8>::default();
-        let zone = identity::ZoneName::from("zone");
+        let zone = vocabulary::ZoneName::from("zone");
         let outputs = handle_joined(
             &mut state,
             zone.clone(),

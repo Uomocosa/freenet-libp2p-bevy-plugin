@@ -105,18 +105,18 @@ mod tests {
     use discovery::state_machine::DiscoveryState;
 
     use freenet_libp2p_bevy_plugin::lobby_room::discovery;
-    use freenet_libp2p_bevy_plugin::{identity, time};
+    use freenet_libp2p_bevy_plugin::{time, vocabulary};
 
     use super::{Overlay, RoomBar, display_for};
 
     fn preview_build(app: &mut App) {
         app.insert_resource(
             freenet_libp2p_bevy_plugin::lobby_room::testing::DiscoveryStateBuilder::new(
-                identity::PeerId::from("me"),
+                vocabulary::PeerId::from("me"),
             )
             .build(),
         );
-        app.insert_resource(crate::local_user::LocalUser(identity::Username::from(
+        app.insert_resource(crate::local_user::LocalUser(vocabulary::Username::from(
             "alice",
         )));
         app.add_plugins(Overlay);
@@ -179,11 +179,11 @@ mod tests {
         let mut app = App::new();
         app.insert_resource(
             freenet_libp2p_bevy_plugin::lobby_room::testing::DiscoveryStateBuilder::new(
-                identity::PeerId::from("me"),
+                vocabulary::PeerId::from("me"),
             )
             .build(),
         );
-        app.insert_resource(crate::local_user::LocalUser(identity::Username::from(
+        app.insert_resource(crate::local_user::LocalUser(vocabulary::Username::from(
             "alice",
         )));
         app.add_plugins(Overlay);

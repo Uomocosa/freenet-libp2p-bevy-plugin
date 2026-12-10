@@ -3,23 +3,23 @@ use std::collections::BTreeSet;
 
 use crate::discovery;
 use crate::freenet;
-use crate::identity;
 use discovery::state_machine::DiscoveryState;
+use vocabulary;
 
 pub struct DiscoveryStateBuilder {
-    me: identity::PeerId,
+    me: vocabulary::PeerId,
     room: Option<discovery::JoinedRoom>,
     lobby: discovery::Lobby,
-    connected: BTreeSet<identity::PeerId>,
+    connected: BTreeSet<vocabulary::PeerId>,
     freenet_peers: Vec<freenet::FreenetPeer>,
     is_lobby_fetched: bool,
-    display_name: identity::Username,
+    display_name: vocabulary::Username,
     held_rooms: BTreeMap<discovery::RoomName, discovery::state_machine::HeldRoomHistory>,
 }
 
 impl DiscoveryStateBuilder {
     #[must_use]
-    pub fn new(me: identity::PeerId) -> Self {
+    pub fn new(me: vocabulary::PeerId) -> Self {
         Self {
             me,
             room: None,
@@ -27,7 +27,7 @@ impl DiscoveryStateBuilder {
             connected: BTreeSet::new(),
             freenet_peers: Vec::new(),
             is_lobby_fetched: false,
-            display_name: identity::Username::from(""),
+            display_name: vocabulary::Username::from(""),
             held_rooms: BTreeMap::new(),
         }
     }
@@ -45,7 +45,7 @@ impl DiscoveryStateBuilder {
         self
     }
     #[must_use]
-    pub fn with_connected(mut self, connected: Vec<identity::PeerId>) -> Self {
+    pub fn with_connected(mut self, connected: Vec<vocabulary::PeerId>) -> Self {
         self.connected = connected.into_iter().collect();
         self
     }
@@ -60,7 +60,7 @@ impl DiscoveryStateBuilder {
         self
     }
     #[must_use]
-    pub fn with_display_name(mut self, display_name: identity::Username) -> Self {
+    pub fn with_display_name(mut self, display_name: vocabulary::Username) -> Self {
         self.display_name = display_name;
         self
     }
@@ -74,7 +74,7 @@ impl DiscoveryStateBuilder {
     }
     #[must_use]
     pub fn build(self) -> DiscoveryState {
-        let mut state = DiscoveryState::new(identity::Peer {
+        let mut state = DiscoveryState::new(vocabulary::Peer {
             id: self.me,
             addrs: Vec::new(),
         });
@@ -102,15 +102,15 @@ impl DiscoveryStateBuilder {
 #[cfg(test)]
 mod tests {
     use super::DiscoveryStateBuilder;
-    use crate::identity;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
-        let state = DiscoveryStateBuilder::new(identity::PeerId::from("me"))
+        let state = DiscoveryStateBuilder::new(vocabulary::PeerId::from("me"))
             .lobby_fetched()
             .build();
         assert!(state.is_lobby_fetched);
-        assert_eq!(state.me.id, identity::PeerId::from("me"));
+        assert_eq!(state.me.id, vocabulary::PeerId::from("me"));
         assert!(state.room.is_none());
     }
 }

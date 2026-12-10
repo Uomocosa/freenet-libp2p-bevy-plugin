@@ -1,11 +1,11 @@
-use crate::identity;
 use crate::replica_sync;
 use crate::testing;
+use vocabulary;
 
 #[must_use]
 pub fn other_zone_remote_input<Op>(op: Op) -> replica_sync::state_machine::Input<Op> {
     replica_sync::state_machine::Input::Remote {
-        zone: identity::ZoneName::from("other"),
+        zone: vocabulary::ZoneName::from("other"),
         meta: testing::meta(1, 1),
         op,
     }
@@ -13,8 +13,8 @@ pub fn other_zone_remote_input<Op>(op: Op) -> replica_sync::state_machine::Input
 
 #[cfg(test)]
 mod tests {
-    use crate::identity;
     use crate::replica_sync;
+    use vocabulary;
 
     use super::other_zone_remote_input;
 
@@ -24,7 +24,7 @@ mod tests {
         let replica_sync::state_machine::Input::Remote { zone, meta, op } = input else {
             panic!("expected a remote input");
         };
-        assert_eq!(zone, identity::ZoneName::from("other"));
+        assert_eq!(zone, vocabulary::ZoneName::from("other"));
         assert_eq!(meta.lamport, 1);
         assert_eq!(op, 9u8);
     }

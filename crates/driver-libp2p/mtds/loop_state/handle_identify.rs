@@ -1,8 +1,8 @@
 use libp2p::identify;
 
 use crate::swarm;
-use freenet_libp2p_bevy_core::identity;
 use freenet_libp2p_bevy_core::p2p;
+use vocabulary;
 
 pub fn handle_identify<Payload: p2p::traits::Message>(
     state: &swarm::LoopState<Payload>,
@@ -12,18 +12,18 @@ pub fn handle_identify<Payload: p2p::traits::Message>(
     if state
         .event_tx
         .send(p2p::Event::Net(p2p::NetEvent::ObservedAddr(
-            identity::PeerAddr(info.observed_addr.to_string()),
+            vocabulary::PeerAddr(info.observed_addr.to_string()),
         )))
         .is_err()
     {
         tracing::debug!(target: "p2p", peer = %peer_id, dropped = "observed address", "p2p event channel closed");
     }
-    let reported: Vec<identity::PeerAddr> = info
+    let reported: Vec<vocabulary::PeerAddr> = info
         .listen_addrs
         .iter()
-        .map(|addr| identity::PeerAddr::from(addr.to_string()))
+        .map(|addr| vocabulary::PeerAddr::from(addr.to_string()))
         .collect();
-    let dialable = identity::PeerAddr::dialable(reported);
+    let dialable = vocabulary::PeerAddr::dialable(reported);
     tracing::debug!(target: "p2p", peer = %peer_id, reported = info.listen_addrs.len(), dialable = dialable.len(), "p2p identify addresses evaluated");
     if dialable.is_empty() {
         return;
@@ -31,7 +31,7 @@ pub fn handle_identify<Payload: p2p::traits::Message>(
     if state
         .event_tx
         .send(p2p::Event::Net(p2p::NetEvent::PeerListenAddrs {
-            peer_id: identity::PeerId::from(peer_id.to_string()),
+            peer_id: vocabulary::PeerId::from(peer_id.to_string()),
             addrs: dialable,
         }))
         .is_err()
@@ -46,8 +46,8 @@ mod tests {
 
     use super::handle_identify;
     use crate::testing;
-    use freenet_libp2p_bevy_core::identity;
     use freenet_libp2p_bevy_core::p2p;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
@@ -69,7 +69,7 @@ mod tests {
         assert!(matches!(
             observed,
             Ok(p2p::Event::Net(p2p::NetEvent::ObservedAddr(addr)))
-                if addr == identity::PeerAddr::from("/ip4/1.2.3.4/tcp/4001")
+                if addr == vocabulary::PeerAddr::from("/ip4/1.2.3.4/tcp/4001")
         ));
     }
 }

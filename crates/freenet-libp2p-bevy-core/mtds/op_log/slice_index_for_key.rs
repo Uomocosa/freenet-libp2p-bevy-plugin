@@ -21,8 +21,8 @@ pub fn slice_index_for_key(key: &replica_sync::LogEntryKey) -> replica_sync::Rep
 
 #[cfg(test)]
 mod tests {
-    use crate::identity;
     use crate::replica_sync;
+    use vocabulary;
 
     use super::slice_index_for_key;
 
@@ -30,7 +30,7 @@ mod tests {
     fn test_usage() {
         let key = replica_sync::LogEntryKey {
             lamport: 1,
-            author: identity::PeerId::from("a"),
+            author: vocabulary::PeerId::from("a"),
             seq: 0,
         };
         let index = slice_index_for_key(&key);

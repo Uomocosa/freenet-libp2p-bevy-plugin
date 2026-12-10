@@ -1,8 +1,8 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use bevy::prelude::*;
-use freenet_libp2p_bevy_plugin::identity;
 use freenet_libp2p_bevy_plugin::lobby_room::spectator;
+use freenet_libp2p_bevy_plugin::vocabulary;
 
 use crate::starboard;
 
@@ -10,7 +10,7 @@ pub fn paint_slot_board(
     mut spectated: Query<&mut spectator::Spectated<starboard::canvas::Canvas>>,
     boards: Query<(&starboard::preview::SlotBoardSprite, &Sprite)>,
     mut images: ResMut<Assets<Image>>,
-    mut shown_zones: Local<BTreeMap<spectator::SpectateSlot, identity::ZoneName>>,
+    mut shown_zones: Local<BTreeMap<spectator::SpectateSlot, vocabulary::ZoneName>>,
 ) {
     let live_slots: BTreeSet<spectator::SpectateSlot> =
         boards.iter().map(|(board, _)| **board).collect();
@@ -50,8 +50,8 @@ pub fn paint_slot_board(
 #[cfg(test)]
 mod tests {
     use bevy::prelude::*;
-    use freenet_libp2p_bevy_plugin::identity;
     use freenet_libp2p_bevy_plugin::lobby_room::{peek, spectator};
+    use freenet_libp2p_bevy_plugin::vocabulary;
 
     use super::paint_slot_board;
     use crate::starboard;
@@ -126,20 +126,20 @@ mod tests {
         match slot {
             spectator::SpectateSlot::Preview => {
                 app.insert_resource(peek::RoomPreviewTarget {
-                    zone: identity::ZoneName::from(zone),
+                    zone: vocabulary::ZoneName::from(zone),
                     image,
                 });
             }
             spectator::SpectateSlot::Stream => {
                 app.insert_resource(peek::RoomStreamTarget {
-                    zone: identity::ZoneName::from(zone),
+                    zone: vocabulary::ZoneName::from(zone),
                     image,
                 });
             }
         }
         app.world_mut().spawn(spectator::Spectated {
             slot,
-            zone: identity::ZoneName::from(zone),
+            zone: vocabulary::ZoneName::from(zone),
             state: canvas,
             freshness: spectator::SpectateFreshness::Live,
         });

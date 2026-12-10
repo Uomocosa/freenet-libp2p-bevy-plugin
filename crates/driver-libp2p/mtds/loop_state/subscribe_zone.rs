@@ -1,11 +1,11 @@
 use crate::swarm;
-use freenet_libp2p_bevy_core::identity;
 use freenet_libp2p_bevy_core::p2p;
 use libp2p::gossipsub;
+use vocabulary;
 
 pub fn subscribe_zone<Payload: p2p::traits::Message>(
     state: &mut swarm::LoopState<Payload>,
-    zone: identity::ZoneName,
+    zone: vocabulary::ZoneName,
 ) {
     let held_zone = zone;
     match state
@@ -57,12 +57,12 @@ mod tests {
     use super::subscribe_zone;
 
     use crate::testing;
-    use freenet_libp2p_bevy_core::identity;
+    use vocabulary;
 
     #[tokio::test]
     async fn test_usage() {
         let (mut state, _rx) = testing::loop_state::<u32>().expect("swarm loop state");
-        subscribe_zone(&mut state, identity::ZoneName::from("zone-a"));
+        subscribe_zone(&mut state, vocabulary::ZoneName::from("zone-a"));
         assert!(state.subscriptions.joined().next().is_some());
     }
 }

@@ -1,13 +1,13 @@
-use crate::identity;
+use vocabulary;
 
 #[must_use]
-pub fn peer(id: &str, addrs: &[&str]) -> identity::Peer {
-    identity::Peer {
-        id: identity::PeerId::from(id),
+pub fn peer(id: &str, addrs: &[&str]) -> vocabulary::Peer {
+    vocabulary::Peer {
+        id: vocabulary::PeerId::from(id),
         addrs: addrs
             .iter()
             .copied()
-            .map(identity::PeerAddr::from)
+            .map(vocabulary::PeerAddr::from)
             .collect(),
     }
 }

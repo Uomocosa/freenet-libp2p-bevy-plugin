@@ -5,7 +5,7 @@ mod journey;
 use bevy::prelude::*;
 use clap::Parser;
 use freenet_libp2p_bevy_plugin::freenet_node;
-use freenet_libp2p_bevy_plugin::identity;
+use freenet_libp2p_bevy_plugin::vocabulary;
 use lobby_room::app::LobbyRoomApp;
 use lobby_room::ring;
 
@@ -40,10 +40,10 @@ fn run_lobby(args: &args::Args, ws_port: u16) -> bevy::app::AppExit {
     app.insert_resource(ring);
     let game = args.token.clone().map_or_else(
         || freenet_libp2p_bevy_plugin::game_id!(),
-        identity::GameId::from,
+        vocabulary::GameId::from,
     );
     app.add_plugins(LobbyRoomApp {
-        username: identity::Username::from(args.username.clone()),
+        username: vocabulary::Username::from(args.username.clone()),
         game,
         transport: args.transport,
         peer_book_file: args.peer_book_file.clone(),

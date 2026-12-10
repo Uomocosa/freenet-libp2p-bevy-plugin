@@ -1,8 +1,8 @@
 use crate::swarm;
 use crate::swarm::traits::ConnectionKindOf;
-use freenet_libp2p_bevy_core::identity;
 use freenet_libp2p_bevy_core::p2p;
 use libp2p::swarm::SwarmEvent;
+use vocabulary;
 
 pub fn note_connection<Payload: p2p::traits::Message>(
     state: &swarm::LoopState<Payload>,
@@ -18,7 +18,7 @@ pub fn note_connection<Payload: p2p::traits::Message>(
         } => {
             swarm::LoopState::<Payload>::log_established(&peer_id, connection_id, &endpoint);
             let kind = endpoint.get_remote_address().connection_kind_of();
-            let peer = identity::PeerId(peer_id.to_string());
+            let peer = vocabulary::PeerId(peer_id.to_string());
             if state
                 .event_tx
                 .send(p2p::Event::Net(p2p::NetEvent::ConnectionEstablished {
@@ -75,7 +75,7 @@ pub fn note_connection<Payload: p2p::traits::Message>(
                 if state
                     .event_tx
                     .send(p2p::Event::Net(p2p::NetEvent::PeerDisconnected(
-                        identity::PeerId(peer_id.to_string()),
+                        vocabulary::PeerId(peer_id.to_string()),
                     )))
                     .is_err()
                 {

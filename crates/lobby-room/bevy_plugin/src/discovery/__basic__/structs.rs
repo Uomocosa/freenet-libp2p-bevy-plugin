@@ -4,8 +4,8 @@ use tokio::sync::watch::Receiver;
 
 use crate::discovery;
 use crate::freenet;
-use crate::identity;
 use crate::time;
+use vocabulary;
 
 #[derive(Debug, Clone, PartialEq, Eq, Reflect)]
 pub struct JoinedRoom {
@@ -27,13 +27,13 @@ pub struct LobbyRow {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RoomFriend {
-    pub peer: identity::PeerId,
-    pub name: identity::Username,
+    pub peer: vocabulary::PeerId,
+    pub name: vocabulary::Username,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Reflect)]
 pub struct RoomRosterEntry {
-    pub id: identity::PeerId,
+    pub id: vocabulary::PeerId,
     pub name: String,
     pub status: discovery::MemberRoomStatus,
     pub is_me: bool,

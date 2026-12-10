@@ -1,8 +1,8 @@
 use bevy::prelude::*;
 
 use crate::direct_dial;
-use crate::identity;
 use crate::p2p;
+use vocabulary;
 
 pub fn translate_net_events_to_dial_inputs(
     mut events: MessageReader<p2p::NetEvent>,
@@ -25,7 +25,7 @@ pub fn translate_net_events_to_dial_inputs(
             }
             p2p::NetEvent::PeerListenAddrs { peer_id, addrs } => {
                 inputs.write(direct_dial::state_machine::Input::PeerListenAddrs(
-                    identity::Peer {
+                    vocabulary::Peer {
                         id: peer_id.clone(),
                         addrs: addrs.clone(),
                     },

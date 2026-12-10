@@ -3,19 +3,19 @@ use std::collections::{BTreeMap, BTreeSet};
 use atomic_delegate_macros::atomic_delegates;
 
 use crate::commit_reveal;
-use crate::identity;
+use vocabulary;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct JointSeed {
-    pub(crate) participants: BTreeSet<identity::PeerId>,
+    pub(crate) participants: BTreeSet<vocabulary::PeerId>,
     pub(crate) phase: commit_reveal::JointSeedPhase,
-    pub(crate) commitments: BTreeMap<identity::PeerId, commit_reveal::ShareCommitment>,
-    pub(crate) shares: BTreeMap<identity::PeerId, commit_reveal::SeedShare>,
+    pub(crate) commitments: BTreeMap<vocabulary::PeerId, commit_reveal::ShareCommitment>,
+    pub(crate) shares: BTreeMap<vocabulary::PeerId, commit_reveal::SeedShare>,
 }
 
 impl JointSeed {
     #[must_use]
-    pub const fn new(participants: BTreeSet<identity::PeerId>) -> Self {
+    pub const fn new(participants: BTreeSet<vocabulary::PeerId>) -> Self {
         Self {
             participants,
             phase: commit_reveal::JointSeedPhase::CollectingCommits,
@@ -28,7 +28,7 @@ impl JointSeed {
 #[atomic_delegates]
 impl JointSeed {
     #[must_use]
-    pub fn missing(&self) -> Vec<identity::PeerId> {}
+    pub fn missing(&self) -> Vec<vocabulary::PeerId> {}
 
     pub fn update(
         &mut self,
@@ -43,15 +43,15 @@ mod tests {
 
     use super::JointSeed;
     use crate::commit_reveal;
-    use crate::identity;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
         let mut participants = BTreeSet::new();
-        participants.insert(identity::PeerId::from("a"));
+        participants.insert(vocabulary::PeerId::from("a"));
         let mut state = JointSeed::new(participants);
         let outputs = state.update(commit_reveal::CommitRevealMessage::Commit {
-            from: identity::PeerId::from("b"),
+            from: vocabulary::PeerId::from("b"),
             commitment: commit_reveal::ShareCommitment::from_share(
                 &commit_reveal::SeedShare([1_u8; 32]),
                 &commit_reveal::RevealNonce([2_u8; 32]),

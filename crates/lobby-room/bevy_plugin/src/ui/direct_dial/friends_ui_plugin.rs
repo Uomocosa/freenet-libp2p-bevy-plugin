@@ -55,7 +55,7 @@ mod tests {
     use bevy::ui::Pressed;
 
     use freenet_libp2p_bevy_core::direct_dial as core_direct_dial;
-    use freenet_libp2p_bevy_core::identity;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
@@ -81,7 +81,7 @@ mod tests {
                 app.add_message::<core_direct_dial::state_machine::Input>();
                 app.insert_resource(core_direct_dial::OwnShareAddress(Some(
                     core_direct_dial::OwnAddress {
-                        id: identity::PeerId::from(
+                        id: vocabulary::PeerId::from(
                             "12D3KooWG6RuxbaapnwtPga2GDrawEZ9wWUsHGYt78dZ6Lrj99RC",
                         ),
                         short: String::from("12D3Koo...99RC"),
@@ -254,7 +254,7 @@ mod tests {
         );
         app.insert_resource(core_direct_dial::OwnShareAddress(Some(
             core_direct_dial::OwnAddress {
-                id: identity::PeerId::from("me"),
+                id: vocabulary::PeerId::from("me"),
                 short: String::from("12D3Koo...99RC"),
                 full: None,
             },
@@ -276,19 +276,19 @@ mod tests {
         *app.world_mut()
             .resource_mut::<core_direct_dial::FriendsView>() = core_direct_dial::FriendsView(vec![
             core_direct_dial::FriendView {
-                id: identity::PeerId::from("alice"),
+                id: vocabulary::PeerId::from("alice"),
                 name: String::from("alice"),
                 presence: core_direct_dial::FriendPresence::Offline,
             },
             core_direct_dial::FriendView {
-                id: identity::PeerId::from("bob"),
+                id: vocabulary::PeerId::from("bob"),
                 name: String::from("bob"),
                 presence: core_direct_dial::FriendPresence::Online,
             },
             core_direct_dial::FriendView {
-                id: identity::PeerId::from("carol"),
+                id: vocabulary::PeerId::from("carol"),
                 name: String::from("carol"),
-                presence: core_direct_dial::FriendPresence::InZone(identity::ZoneName::from(
+                presence: core_direct_dial::FriendPresence::InZone(vocabulary::ZoneName::from(
                     "room-7",
                 )),
             },
@@ -312,7 +312,7 @@ mod tests {
         *app.world_mut()
             .resource_mut::<core_direct_dial::FriendsView>() =
             core_direct_dial::FriendsView(vec![core_direct_dial::FriendView {
-                id: identity::PeerId::from("alice"),
+                id: vocabulary::PeerId::from("alice"),
                 name: String::from("alice"),
                 presence: core_direct_dial::FriendPresence::Offline,
             }]);
@@ -345,19 +345,19 @@ mod tests {
         );
         app.insert_resource(core_direct_dial::FriendsView(vec![
             core_direct_dial::FriendView {
-                id: identity::PeerId::from("alice"),
+                id: vocabulary::PeerId::from("alice"),
                 name: String::from("alice"),
                 presence: core_direct_dial::FriendPresence::Offline,
             },
             core_direct_dial::FriendView {
-                id: identity::PeerId::from("bob"),
+                id: vocabulary::PeerId::from("bob"),
                 name: String::from("bob"),
                 presence: core_direct_dial::FriendPresence::Online,
             },
             core_direct_dial::FriendView {
-                id: identity::PeerId::from("carol"),
+                id: vocabulary::PeerId::from("carol"),
                 name: String::from("carol"),
-                presence: core_direct_dial::FriendPresence::InZone(identity::ZoneName::from(
+                presence: core_direct_dial::FriendPresence::InZone(vocabulary::ZoneName::from(
                     "room-7",
                 )),
             },
@@ -374,7 +374,7 @@ mod tests {
         let mut app = testing::friends_ui_app();
         app.insert_resource(core_direct_dial::OwnShareAddress(Some(
             core_direct_dial::OwnAddress {
-                id: identity::PeerId::from("me"),
+                id: vocabulary::PeerId::from("me"),
                 short: String::from("12D3Koo...99RC"),
                 full: Some(String::from("/ip4/127.0.0.1/tcp/4001/p2p/me")),
             },
@@ -396,7 +396,7 @@ mod tests {
             .world_mut()
             .resource_mut::<core_direct_dial::OwnShareAddress>() =
             Some(core_direct_dial::OwnAddress {
-                id: identity::PeerId::from("me"),
+                id: vocabulary::PeerId::from("me"),
                 short: String::from("12D3Koo...99RC"),
                 full: None,
             });
@@ -417,8 +417,8 @@ mod build_plugin_tests {
     use lele_bevy_state_machine::traits::StateMachine;
 
     use freenet_libp2p_bevy_core::direct_dial as core_direct_dial;
-    use freenet_libp2p_bevy_core::identity;
     use freenet_libp2p_bevy_core::time;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
@@ -469,7 +469,7 @@ mod build_plugin_tests {
             .collect();
         assert_eq!(submitted.len(), 1);
         assert_eq!(**submitted[0], text);
-        let peer = identity::Peer::try_from(text.as_str()).expect("peer");
+        let peer = vocabulary::Peer::try_from(text.as_str()).expect("peer");
         app.world_mut()
             .resource_mut::<core_direct_dial::state_machine::DialState>()
             .update(
@@ -494,7 +494,7 @@ mod build_plugin_tests {
             .world_mut()
             .resource_mut::<core_direct_dial::OwnShareAddress>() =
             Some(core_direct_dial::OwnAddress {
-                id: identity::PeerId::from("me"),
+                id: vocabulary::PeerId::from("me"),
                 short: String::from("12D3Koo...99RC"),
                 full: Some(String::from("/ip4/127.0.0.1/tcp/4001/p2p/me")),
             });

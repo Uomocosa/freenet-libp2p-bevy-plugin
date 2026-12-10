@@ -23,15 +23,15 @@ impl<Payload: p2p::traits::Message> PendingCommands<Payload> {
 #[cfg(test)]
 mod tests {
     use super::PendingCommands;
-    use crate::identity;
     use crate::p2p;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
         let mut c = PendingCommands::<()>::default();
         assert!(c.is_empty());
-        c.push(p2p::Command::Net(p2p::NetCommand::Dial(identity::Peer {
-            id: identity::PeerId::from("p"),
+        c.push(p2p::Command::Net(p2p::NetCommand::Dial(vocabulary::Peer {
+            id: vocabulary::PeerId::from("p"),
             addrs: vec![],
         })));
         assert_eq!(c.take_all().len(), 1);

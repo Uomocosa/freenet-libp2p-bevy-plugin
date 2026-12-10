@@ -15,8 +15,8 @@ pub fn fetched_replica_slice_indices<Op>(
 
 #[cfg(test)]
 mod tests {
-    use crate::identity;
     use crate::replica_sync;
+    use vocabulary;
 
     use super::fetched_replica_slice_indices;
 
@@ -24,8 +24,8 @@ mod tests {
     fn test_usage() {
         let outputs = vec![
             replica_sync::state_machine::Output::<u8>::FetchReplicaSlice {
-                peer: identity::PeerId::from("a"),
-                zone: identity::ZoneName::from("r"),
+                peer: vocabulary::PeerId::from("a"),
+                zone: vocabulary::ZoneName::from("r"),
                 index: replica_sync::ReplicaSliceIndex(3),
             },
             replica_sync::state_machine::Output::Merge { bytes: vec![1] },

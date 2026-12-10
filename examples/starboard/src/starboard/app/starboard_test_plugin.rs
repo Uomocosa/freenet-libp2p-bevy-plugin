@@ -39,13 +39,13 @@ mod tests {
     use bevy::time::TimeUpdateStrategy;
     use discovery::state_machine::DiscoveryState;
     use freenet_libp2p_bevy_plugin::lobby_room::discovery;
-    use freenet_libp2p_bevy_plugin::{identity, time};
+    use freenet_libp2p_bevy_plugin::{time, vocabulary};
 
     use super::StarboardTestPlugin;
     use crate::starboard;
     use crate::starboard::app::WallClockSystem;
 
-    fn ready_status(me: &identity::PeerId) -> DiscoveryState {
+    fn ready_status(me: &vocabulary::PeerId) -> DiscoveryState {
         freenet_libp2p_bevy_plugin::lobby_room::testing::DiscoveryStateBuilder::new(me.clone())
             .in_room(discovery::JoinedRoom {
                 name: discovery::RoomName::from("alpha"),
@@ -69,7 +69,7 @@ mod tests {
         app.insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_millis(
             500,
         )));
-        app.insert_resource(ready_status(&identity::PeerId::from("me")));
+        app.insert_resource(ready_status(&vocabulary::PeerId::from("me")));
         app.add_plugins(plugin);
         app
     }
@@ -79,7 +79,7 @@ mod tests {
         starboard::identity::DailyBrush,
         starboard::identity::DailyBrush,
     ) {
-        let me = identity::PeerId::from("me");
+        let me = vocabulary::PeerId::from("me");
         let status = ready_status(&me);
         let brushes = starboard::identity::room_brushes(
             status.occupants().as_slice(),
@@ -102,7 +102,7 @@ mod tests {
     }
 
     fn plant(app: &mut App, brush: starboard::identity::DailyBrush) {
-        let me = identity::PeerId::from("me");
+        let me = vocabulary::PeerId::from("me");
         app.insert_resource(starboard::input::OwnBrush {
             shape: brush.shape,
             color: brush.color,
@@ -141,7 +141,7 @@ mod tests {
         assert_eq!(own.shape, planted.shape);
         assert_eq!(own.color, planted.color);
         let brushes = &app.world().resource::<starboard::room::RoomBrushes>().0;
-        assert_eq!(brushes.get(&identity::PeerId::from("me")), Some(&planted));
+        assert_eq!(brushes.get(&vocabulary::PeerId::from("me")), Some(&planted));
     }
 
     #[test]
@@ -152,7 +152,10 @@ mod tests {
         run_past_refresh_interval(&mut app);
 
         let brushes = &app.world().resource::<starboard::room::RoomBrushes>().0;
-        assert_eq!(brushes.get(&identity::PeerId::from("me")), Some(&expected));
+        assert_eq!(
+            brushes.get(&vocabulary::PeerId::from("me")),
+            Some(&expected)
+        );
         let own = *app.world().resource::<starboard::input::OwnBrush>();
         assert_eq!(own.shape, expected.shape);
         assert_eq!(own.color, expected.color);

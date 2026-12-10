@@ -1,8 +1,8 @@
 use crate::plugin;
 use crate::testing;
-use freenet_libp2p_bevy_core::identity;
 use freenet_libp2p_bevy_core::replica_sync;
 use freenet_libp2p_bevy_core::testing as core_testing;
+use vocabulary;
 
 const SYNC_ROUNDS: usize = 400;
 const PARTITION_ROUNDS: usize = 100;
@@ -13,8 +13,8 @@ const RECOVER_ROUNDS: usize = 2000;
 pub fn a_partitioned_player_catches_up_after_heal(
     mode: plugin::TransportMode,
 ) -> Result<(), String> {
-    let game = identity::GameId::from("game-sync");
-    let zone = identity::ZoneName::from("zone-sync");
+    let game = vocabulary::GameId::from("game-sync");
+    let zone = vocabulary::ZoneName::from("zone-sync");
     let mut swarms = testing::Swarms::<core_testing::DummyMessage>::new(&game, 2, mode, |_, app| {
         app.add_plugins(
             replica_sync::SyncPlugin::<core_testing::KeyValueMap>::new(game.clone())

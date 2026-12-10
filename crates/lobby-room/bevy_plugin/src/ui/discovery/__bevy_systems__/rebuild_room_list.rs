@@ -59,7 +59,7 @@ mod tests {
 
     use bevy::prelude::*;
     use freenet_libp2p_bevy_core::direct_dial as core_direct_dial;
-    use freenet_libp2p_bevy_core::identity;
+    use vocabulary;
 
     use super::rebuild_room_list;
 
@@ -79,10 +79,10 @@ mod tests {
             build: |app: &mut App| {
                 let member = |peer: &str| {
                     (
-                        identity::PeerId::from(peer),
+                        vocabulary::PeerId::from(peer),
                         core_discovery::RoomMember {
-                            peer: identity::Peer {
-                                id: identity::PeerId::from(peer),
+                            peer: vocabulary::Peer {
+                                id: vocabulary::PeerId::from(peer),
                                 addrs: Vec::new(),
                             },
                             display_name: None,
@@ -109,13 +109,13 @@ mod tests {
                 }
                 let mut book = core_direct_dial::PeerBook::default();
                 for friend in ["alice", "bob"] {
-                    assert!(book.add_friend(identity::Peer {
-                        id: identity::PeerId::from(friend),
+                    assert!(book.add_friend(vocabulary::Peer {
+                        id: vocabulary::PeerId::from(friend),
                         addrs: Vec::new(),
                     }));
                 }
                 app.insert_resource(
-                    testing::DiscoveryStateBuilder::new(identity::PeerId::from("me"))
+                    testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from("me"))
                         .with_lobby(lobby)
                         .build(),
                 );

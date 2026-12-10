@@ -1,8 +1,8 @@
 use bevy::prelude::*;
 
 use crate::discovery;
-use crate::identity;
 use crate::p2p;
+use vocabulary;
 
 pub fn own_addrs_to_discovery_inputs(
     observed_addr: Res<p2p::ObservedAddr>,
@@ -16,6 +16,6 @@ pub fn own_addrs_to_discovery_inputs(
         return;
     };
     inputs.write(discovery::state_machine::Input::OwnAddrsChanged(
-        identity::PeerAddr::dialable(vec![addr]),
+        vocabulary::PeerAddr::dialable(vec![addr]),
     ));
 }

@@ -35,8 +35,8 @@ mod tests {
     use super::spawn_runner;
     use crate::plugin;
     use crate::swarm;
-    use freenet_libp2p_bevy_core::identity;
     use freenet_libp2p_bevy_core::p2p;
+    use vocabulary;
 
     #[tokio::test]
     async fn test_usage() {
@@ -46,7 +46,7 @@ mod tests {
         let config = swarm::RunnerConfig {
             mode: plugin::TransportMode::Both,
             mdns: plugin::MdnsMode::Disabled,
-            game: identity::GameId::from("test"),
+            game: vocabulary::GameId::from("test"),
             gossipsub: plugin::GossipsubConfig::default(),
             ready_debounce: std::time::Duration::from_millis(250),
         };

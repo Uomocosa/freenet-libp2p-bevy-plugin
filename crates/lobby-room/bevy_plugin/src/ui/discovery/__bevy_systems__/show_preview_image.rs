@@ -77,11 +77,11 @@ mod tests {
 
     use super::show_preview_image;
     use crate::discovery as core_discovery;
-    use crate::identity;
     use crate::peek;
     use crate::replica_sync;
     use crate::spectator;
     use crate::ui;
+    use vocabulary;
 
     #[test]
     fn show_preview_image_ui_png_preview() {
@@ -154,7 +154,7 @@ mod tests {
                             bevy::render::render_resource::TextureFormat::Rgba8UnormSrgb,
                             bevy::asset::RenderAssetUsages::default(),
                         ));
-                        let zone = identity::ZoneName::from("alpha");
+                        let zone = vocabulary::ZoneName::from("alpha");
                         world.insert_resource(peek::RoomPreviewTarget {
                             zone: zone.clone(),
                             image,

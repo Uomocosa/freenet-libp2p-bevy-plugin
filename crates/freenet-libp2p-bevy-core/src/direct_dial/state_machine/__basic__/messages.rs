@@ -1,20 +1,20 @@
 use bevy::prelude::Message;
 
 use crate::direct_dial;
-use crate::identity;
+use vocabulary;
 
 #[derive(Message, Debug, Clone, PartialEq, Eq)]
 pub enum Input {
-    FriendAdded(identity::Peer),
-    FriendRemoved(identity::PeerId),
-    PeerConnected(identity::PeerId),
-    PeerDisconnected(identity::PeerId),
-    DialFailed(identity::PeerId),
-    PeerListenAddrs(identity::Peer),
+    FriendAdded(vocabulary::Peer),
+    FriendRemoved(vocabulary::PeerId),
+    PeerConnected(vocabulary::PeerId),
+    PeerDisconnected(vocabulary::PeerId),
+    DialFailed(vocabulary::PeerId),
+    PeerListenAddrs(vocabulary::Peer),
 }
 
 #[derive(Message, Debug, Clone, PartialEq, Eq)]
 pub enum Output {
-    Dial(identity::Peer),
+    Dial(vocabulary::Peer),
     SavePeerBook(direct_dial::PeerBook),
 }

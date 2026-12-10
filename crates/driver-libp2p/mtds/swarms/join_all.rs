@@ -1,12 +1,12 @@
 use crate::testing;
-use freenet_libp2p_bevy_core::identity;
 use freenet_libp2p_bevy_core::p2p;
 use freenet_libp2p_bevy_core::testing as core_testing;
 use freenet_libp2p_bevy_core::time;
+use vocabulary;
 
 pub fn join_all<Payload: p2p::traits::Message>(
     swarms: &mut testing::Swarms<Payload>,
-    zone: &identity::ZoneName,
+    zone: &vocabulary::ZoneName,
 ) -> p2p::HistoryKeyPrefix {
     let prefix = p2p::HistoryKeyPrefix::new(&swarms.game, zone, time::UnixTime::now());
     for app in &mut swarms.apps {

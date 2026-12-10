@@ -1,9 +1,9 @@
 use bevy::prelude::{MessageReader, MessageWriter, Query, Res, ResMut};
 
-use crate::identity;
 use crate::p2p;
 use crate::replica_sync;
 use crate::spectator;
+use vocabulary;
 
 pub fn route_topic_messages<S: replica_sync::traits::ReplicatedState>(
     game: Res<spectator::SpectatorGame>,
@@ -35,7 +35,7 @@ pub fn route_topic_messages<S: replica_sync::traits::ReplicatedState>(
                     }
                     | replica_sync::ReplicaSyncTopicMessage::SpectatorLease { zone, .. } => zone,
                 };
-                if identity::Topic::from_replica_sync(game, zone) != topic {
+                if vocabulary::Topic::from_replica_sync(game, zone) != topic {
                     continue;
                 }
                 match message {

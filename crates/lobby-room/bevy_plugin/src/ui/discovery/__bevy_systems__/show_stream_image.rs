@@ -56,12 +56,12 @@ pub fn show_stream_image<S: replica_sync::traits::ReplicatedState>(
 mod png_tests {
     use super::show_stream_image;
     use crate::discovery as core_discovery;
-    use crate::identity;
     use crate::peek;
     use crate::replica_sync;
     use crate::spectator;
     use crate::ui;
     use bevy::prelude::*;
+    use vocabulary;
 
     #[test]
     fn show_stream_image_ui_png_preview() {
@@ -138,7 +138,7 @@ mod png_tests {
                             bevy::render::render_resource::TextureFormat::Rgba8UnormSrgb,
                             bevy::asset::RenderAssetUsages::default(),
                         ));
-                        let zone = identity::ZoneName::from("alpha");
+                        let zone = vocabulary::ZoneName::from("alpha");
                         world.insert_resource(peek::RoomStreamTarget {
                             zone: zone.clone(),
                             image,

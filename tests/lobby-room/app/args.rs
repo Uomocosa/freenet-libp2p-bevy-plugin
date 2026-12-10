@@ -5,12 +5,12 @@ use bevy::window::{PresentMode, WindowPosition};
 use bevy::winit::{UpdateMode, WinitSettings};
 use clap::Parser;
 use freenet_libp2p_bevy_plugin::freenet_node;
-use freenet_libp2p_bevy_plugin::identity;
 use freenet_libp2p_bevy_plugin::lobby_room::testing::{LobbyE2EMethods, LobbyFakeNetworkPlugin};
 use freenet_libp2p_bevy_plugin::plugin::TransportMode;
 use freenet_libp2p_bevy_plugin::testing;
 use freenet_libp2p_bevy_plugin::testing::DirectDialE2EMethods;
 use freenet_libp2p_bevy_plugin::testing::harness::WindowOrigin;
+use freenet_libp2p_bevy_plugin::vocabulary;
 use lobby_room::app::{LobbyRoomApp, UiChoice};
 use lobby_room::ping::PingPayload;
 
@@ -54,7 +54,7 @@ impl Args {
             .init();
     }
 
-    pub fn run(&self, ws_port: u16, game: &identity::GameId) -> AppExit {
+    pub fn run(&self, ws_port: u16, game: &vocabulary::GameId) -> AppExit {
         let mut window = LobbyRoomApp::primary_window(&self.username);
         window.present_mode = PresentMode::AutoNoVsync;
         if let Some(origin) = self.window_position {
@@ -82,7 +82,7 @@ impl Args {
         let lobby = LobbyFakeNetworkPlugin::new(&fake);
         app.add_plugins((fake, lobby));
         app.add_plugins(LobbyRoomApp {
-            username: identity::Username::from(self.username.clone()),
+            username: vocabulary::Username::from(self.username.clone()),
             game: game.clone(),
             transport: self.transport,
             peer_book_file: self.peer_book_file.clone(),

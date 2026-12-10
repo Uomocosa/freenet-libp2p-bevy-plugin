@@ -1,8 +1,8 @@
-use crate::identity;
 use crate::testing;
+use vocabulary;
 
 #[must_use]
-pub fn long_two_addr_peer() -> identity::Peer {
+pub fn long_two_addr_peer() -> vocabulary::Peer {
     testing::peer(
         &testing::long_peer_id(),
         &[

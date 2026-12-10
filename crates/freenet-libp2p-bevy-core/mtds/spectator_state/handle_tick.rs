@@ -16,14 +16,14 @@ pub fn handle_tick<Op, Snap>(
 #[cfg(test)]
 mod tests {
     use super::handle_tick;
-    use crate::identity;
     use crate::spectator;
     use crate::time;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
         let mut state = spectator::state_machine::SpectatorState::<u8, Vec<u8>>::new(
-            identity::GameId::from("game"),
+            vocabulary::GameId::from("game"),
         );
         assert_eq!(
             handle_tick(

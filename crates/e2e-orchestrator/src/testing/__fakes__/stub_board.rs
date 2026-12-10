@@ -2,10 +2,10 @@ use async_trait::async_trait;
 use derive_more::Deref;
 
 use crate::testing;
-use freenet_libp2p_bevy_core::identity;
+use vocabulary;
 
 #[derive(Deref)]
-pub struct StubBoard(pub Option<identity::Peer>);
+pub struct StubBoard(pub Option<vocabulary::Peer>);
 
 #[async_trait]
 #[rustfmt::skip]
@@ -18,11 +18,11 @@ impl testing::traits::CheckpointBoard for StubBoard {
         Ok(true)
     }
 
-    async fn publish_peer(&self, _name: &str, _peer: &identity::Peer) -> Result<(), String> {
+    async fn publish_peer(&self, _name: &str, _peer: &vocabulary::Peer) -> Result<(), String> {
         Ok(())
     }
 
-    async fn find_peer(&self, _name: &str) -> Result<Option<identity::Peer>, String> {
+    async fn find_peer(&self, _name: &str) -> Result<Option<vocabulary::Peer>, String> {
         Ok((*self).clone())
     }
 }

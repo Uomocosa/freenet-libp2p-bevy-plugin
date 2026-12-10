@@ -1,8 +1,8 @@
 use atomic_delegate_macros::atomic_delegates;
 use serde::{Deserialize, Serialize};
+use thiserror::Error;
 
 use crate::PeerAddr;
-use crate::PeerError;
 use crate::PeerId;
 
 /// A network peer: its identity and the addresses it can be reached at.
@@ -11,6 +11,17 @@ use crate::PeerId;
 pub struct Peer {
     pub id: PeerId,
     pub addrs: Vec<PeerAddr>,
+}
+
+/// An error while turning text into a peer.
+#[derive(Error, Debug)]
+pub enum PeerError {
+    #[error("peer address is empty")]
+    Empty,
+    #[error("peer address is not a multiaddr")]
+    InvalidMultiaddr(#[from] multiaddr::Error),
+    #[error("peer address is missing a peer id")]
+    MissingPeerId,
 }
 
 #[atomic_delegates]
@@ -23,7 +34,7 @@ impl TryFrom<&str> for Peer {
 #[cfg(test)]
 mod tests {
     use super::Peer;
-    use crate::PeerError;
+    use super::PeerError;
     use crate::PeerId;
     use crate::testing;
 

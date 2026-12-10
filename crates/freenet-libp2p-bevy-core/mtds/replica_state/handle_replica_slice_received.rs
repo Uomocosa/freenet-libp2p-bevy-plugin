@@ -1,10 +1,10 @@
-use crate::identity;
 use crate::replica_sync;
+use vocabulary;
 
 pub fn handle_replica_slice_received<Op>(
     state: &mut replica_sync::state_machine::ReplicaState<Op>,
-    from: &identity::PeerId,
-    zone: &identity::ZoneName,
+    from: &vocabulary::PeerId,
+    zone: &vocabulary::ZoneName,
     index: replica_sync::ReplicaSliceIndex,
     data: Vec<u8>,
 ) -> Vec<replica_sync::state_machine::Output<Op>> {
@@ -26,17 +26,17 @@ pub fn handle_replica_slice_received<Op>(
 #[cfg(test)]
 mod tests {
     use super::handle_replica_slice_received;
-    use crate::identity;
     use crate::replica_sync;
     use crate::replica_sync::state_machine::ReplicaState;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
         let mut state = ReplicaState::<u8>::default();
         let outputs = handle_replica_slice_received(
             &mut state,
-            &identity::PeerId::from("peer"),
-            &identity::ZoneName::from("zone"),
+            &vocabulary::PeerId::from("peer"),
+            &vocabulary::ZoneName::from("zone"),
             replica_sync::ReplicaSliceIndex(0),
             Vec::new(),
         );

@@ -1,12 +1,12 @@
-use crate::identity;
 use crate::p2p;
 use crate::spectator;
 use crate::time;
+use vocabulary;
 
 pub fn start_slot<Op: Clone>(
     machine: &mut spectator::Machine<Op>,
     slot: spectator::SpectateSlot,
-    zone: &identity::ZoneName,
+    zone: &vocabulary::ZoneName,
     history_prefix: p2p::HistoryKeyPrefix,
     now: time::UnixTime,
 ) -> Vec<spectator::MachineOutput<Op, Vec<u8>>> {
@@ -23,20 +23,20 @@ pub fn start_slot<Op: Clone>(
 #[cfg(test)]
 mod tests {
     use super::start_slot;
-    use crate::identity;
     use crate::p2p;
     use crate::spectator;
     use crate::testing;
     use crate::time;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
         let mut machine = testing::machine();
-        machine.me = Some(identity::PeerId::from("me"));
+        machine.me = Some(vocabulary::PeerId::from("me"));
         let outputs = start_slot(
             &mut machine,
             spectator::SpectateSlot::Preview,
-            &identity::ZoneName::from("zone"),
+            &vocabulary::ZoneName::from("zone"),
             p2p::HistoryKeyPrefix::from("prefix"),
             time::UnixTime::from_secs(10),
         );
@@ -51,37 +51,37 @@ mod tests {
     #[test]
     fn starting_two_slots_on_different_zones_keeps_both_sessions() {
         let mut machine = testing::machine();
-        machine.me = Some(identity::PeerId::from("me"));
+        machine.me = Some(vocabulary::PeerId::from("me"));
         start_slot(
             &mut machine,
             spectator::SpectateSlot::Stream,
-            &identity::ZoneName::from("stream-zone"),
+            &vocabulary::ZoneName::from("stream-zone"),
             p2p::HistoryKeyPrefix::from("prefix"),
             time::UnixTime::from_secs(10),
         );
         start_slot(
             &mut machine,
             spectator::SpectateSlot::Preview,
-            &identity::ZoneName::from("preview-zone"),
+            &vocabulary::ZoneName::from("preview-zone"),
             p2p::HistoryKeyPrefix::from("prefix"),
             time::UnixTime::from_secs(11),
         );
         assert_eq!(machine.sessions.len(), 2);
         assert_eq!(
             machine.zone_of(spectator::SpectateSlot::Stream),
-            Some(&identity::ZoneName::from("stream-zone"))
+            Some(&vocabulary::ZoneName::from("stream-zone"))
         );
         assert_eq!(
             machine.zone_of(spectator::SpectateSlot::Preview),
-            Some(&identity::ZoneName::from("preview-zone"))
+            Some(&vocabulary::ZoneName::from("preview-zone"))
         );
     }
 
     #[test]
     fn both_slots_on_the_same_zone_publish_one_lease_and_one_subscription() {
         let mut machine = testing::machine();
-        machine.me = Some(identity::PeerId::from("me"));
-        let zone = identity::ZoneName::from("shared");
+        machine.me = Some(vocabulary::PeerId::from("me"));
+        let zone = vocabulary::ZoneName::from("shared");
         let first = start_slot(
             &mut machine,
             spectator::SpectateSlot::Preview,
@@ -129,25 +129,25 @@ mod tests {
     #[test]
     fn replacing_a_slot_zone_leaves_the_old_zone_and_keeps_the_other_slot() {
         let mut machine = testing::machine();
-        machine.me = Some(identity::PeerId::from("me"));
+        machine.me = Some(vocabulary::PeerId::from("me"));
         start_slot(
             &mut machine,
             spectator::SpectateSlot::Stream,
-            &identity::ZoneName::from("stream-zone"),
+            &vocabulary::ZoneName::from("stream-zone"),
             p2p::HistoryKeyPrefix::from("stream-prefix"),
             time::UnixTime::from_secs(10),
         );
         start_slot(
             &mut machine,
             spectator::SpectateSlot::Preview,
-            &identity::ZoneName::from("preview-zone"),
+            &vocabulary::ZoneName::from("preview-zone"),
             p2p::HistoryKeyPrefix::from("prefix"),
             time::UnixTime::from_secs(11),
         );
         let outputs = start_slot(
             &mut machine,
             spectator::SpectateSlot::Preview,
-            &identity::ZoneName::from("other-zone"),
+            &vocabulary::ZoneName::from("other-zone"),
             p2p::HistoryKeyPrefix::from("prefix"),
             time::UnixTime::from_secs(12),
         );
@@ -157,16 +157,16 @@ mod tests {
                 .any(|output| matches!(
                     output,
                     spectator::state_machine::SpectateOutput::UnwatchZone(zone)
-                        if *zone == identity::ZoneName::from("preview-zone")
+                        if *zone == vocabulary::ZoneName::from("preview-zone")
                 ))
         );
         assert_eq!(
             machine.zone_of(spectator::SpectateSlot::Preview),
-            Some(&identity::ZoneName::from("other-zone"))
+            Some(&vocabulary::ZoneName::from("other-zone"))
         );
         assert_eq!(
             machine.zone_of(spectator::SpectateSlot::Stream),
-            Some(&identity::ZoneName::from("stream-zone"))
+            Some(&vocabulary::ZoneName::from("stream-zone"))
         );
     }
 }

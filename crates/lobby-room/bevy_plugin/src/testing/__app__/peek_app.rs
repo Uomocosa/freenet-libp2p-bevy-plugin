@@ -3,11 +3,11 @@ use std::time::Duration;
 use bevy::prelude::{Assets, Image};
 
 use crate::discovery;
-use crate::identity;
 use crate::p2p;
 use crate::peek;
 use crate::testing;
 use crate::ui;
+use vocabulary;
 
 #[must_use]
 pub fn peek_app(me: &str, rooms: &[(&str, u64)]) -> testing::TestApp {
@@ -22,7 +22,7 @@ pub fn peek_app(me: &str, rooms: &[(&str, u64)]) -> testing::TestApp {
             })
             .collect(),
     );
-    let state = testing::DiscoveryStateBuilder::new(identity::PeerId::from(me))
+    let state = testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from(me))
         .with_lobby(lobby)
         .build();
     let mut app = testing::TestApp::new().with_frame(Duration::from_millis(50));

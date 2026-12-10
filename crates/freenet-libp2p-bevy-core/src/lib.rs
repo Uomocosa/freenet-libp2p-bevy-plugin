@@ -2,7 +2,6 @@ pub mod commit_reveal;
 pub mod direct_dial;
 pub mod game_session;
 
-pub mod identity;
 #[path = "../mtds/mod.rs"]
 mod mtds;
 pub mod p2p;

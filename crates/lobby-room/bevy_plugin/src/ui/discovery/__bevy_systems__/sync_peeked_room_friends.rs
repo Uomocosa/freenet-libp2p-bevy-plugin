@@ -1,9 +1,9 @@
 use crate::direct_dial;
 use crate::discovery as core_discovery;
-use crate::identity;
 use crate::peek;
 use crate::ui;
 use bevy::prelude::*;
+use vocabulary;
 
 pub fn sync_peeked_room_friends(
     hovered_pill: Res<ui::discovery::HoveredOccupancyPill>,
@@ -18,7 +18,7 @@ pub fn sync_peeked_room_friends(
             .clone()
             .filter(|room| preview.zone == **room)
             .map_or_else(Vec::new, |room| {
-                let ids: Vec<identity::PeerId> =
+                let ids: Vec<vocabulary::PeerId> =
                     state.lobby.get(&room).map_or_else(Vec::new, |record| {
                         record
                             .members

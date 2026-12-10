@@ -1,9 +1,9 @@
-use crate::identity;
 use crate::replica_sync;
+use vocabulary;
 
 pub fn handle_remote<Op>(
     state: &mut replica_sync::state_machine::ReplicaState<Op>,
-    zone: &identity::ZoneName,
+    zone: &vocabulary::ZoneName,
     meta: replica_sync::OpMeta,
     op: Op,
 ) -> Vec<replica_sync::state_machine::Output<Op>> {
@@ -21,16 +21,16 @@ pub fn handle_remote<Op>(
 #[cfg(test)]
 mod tests {
     use super::handle_remote;
-    use crate::identity;
     use crate::replica_sync;
     use crate::replica_sync::state_machine::ReplicaState;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
         let mut state = ReplicaState::<u8>::default();
         let outputs = handle_remote(
             &mut state,
-            &identity::ZoneName::from("zone"),
+            &vocabulary::ZoneName::from("zone"),
             replica_sync::OpMeta {
                 lamport: 1,
                 author: 2,

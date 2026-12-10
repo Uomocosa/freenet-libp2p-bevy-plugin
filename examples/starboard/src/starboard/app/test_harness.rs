@@ -3,13 +3,13 @@ use bevy::prelude::*;
 use discovery::state_machine::DiscoveryState;
 use freenet_libp2p_bevy_plugin::lobby_room::discovery;
 use freenet_libp2p_bevy_plugin::time;
-use freenet_libp2p_bevy_plugin::{identity, p2p, replica_sync};
+use freenet_libp2p_bevy_plugin::{p2p, replica_sync, vocabulary};
 
 use crate::starboard;
 
 pub fn add_starboard_plugins(
     app: &mut App,
-    game: &identity::GameId,
+    game: &vocabulary::GameId,
     history: Option<replica_sync::HistoryConfig>,
     room: &discovery::RoomName,
 ) {
@@ -18,7 +18,7 @@ pub fn add_starboard_plugins(
         replica_sync::SyncPlugin::<starboard::canvas::Canvas>::new(game.clone())
             .with_history_config(history),
     );
-    let placeholder = identity::PeerId::from("placeholder");
+    let placeholder = vocabulary::PeerId::from("placeholder");
     app.insert_resource(room_status(&placeholder, room, Vec::new()));
     app.init_resource::<ButtonInput<MouseButton>>();
     app.init_resource::<AccumulatedMouseScroll>();
@@ -27,9 +27,9 @@ pub fn add_starboard_plugins(
 }
 
 pub fn room_status(
-    me: &identity::PeerId,
+    me: &vocabulary::PeerId,
     room: &discovery::RoomName,
-    members: Vec<identity::PeerId>,
+    members: Vec<vocabulary::PeerId>,
 ) -> DiscoveryState {
     let connected = members.clone();
     let mut room_members = discovery::Members::new();
@@ -37,7 +37,7 @@ pub fn room_status(
         room_members.insert(
             peer.clone(),
             discovery::RoomMember {
-                peer: identity::Peer {
+                peer: vocabulary::Peer {
                     id: peer,
                     addrs: Vec::new(),
                 },
@@ -59,15 +59,15 @@ pub fn room_status(
         .build()
 }
 
-pub fn join(app: &mut App, room: &discovery::RoomName, members: Vec<identity::PeerId>) {
-    let me = ready(app).map_or_else(|| identity::PeerId::from("me"), |peer| peer.id);
+pub fn join(app: &mut App, room: &discovery::RoomName, members: Vec<vocabulary::PeerId>) {
+    let me = ready(app).map_or_else(|| vocabulary::PeerId::from("me"), |peer| peer.id);
     app.insert_resource(room_status(&me, room, members));
     app.world_mut()
         .resource_mut::<Messages<discovery::Event>>()
         .write(discovery::Event::Joined(room.clone()));
 }
 
-pub fn ready(app: &App) -> Option<identity::Peer> {
+pub fn ready(app: &App) -> Option<vocabulary::Peer> {
     (**app.world().resource::<p2p::LocalPeer>()).clone()
 }
 

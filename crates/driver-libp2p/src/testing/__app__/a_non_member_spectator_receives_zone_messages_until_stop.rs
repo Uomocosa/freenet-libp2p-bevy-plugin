@@ -1,9 +1,9 @@
 use crate::plugin;
 use crate::testing;
-use freenet_libp2p_bevy_core::identity;
 use freenet_libp2p_bevy_core::p2p;
 use freenet_libp2p_bevy_core::spectator;
 use freenet_libp2p_bevy_core::testing as core_testing;
+use vocabulary;
 
 const MAX_ROUNDS: usize = 800;
 const NEGATIVE_ROUNDS: usize = 40;
@@ -14,7 +14,7 @@ pub fn a_non_member_spectator_receives_zone_messages_until_stop(
     mode: plugin::TransportMode,
 ) -> Result<(), String> {
     let (mut swarms, zone, prefix) = testing::spectator_pair::<u8>(mode)?;
-    let topic = identity::Topic::from_zone(&swarms.game, &zone);
+    let topic = vocabulary::Topic::from_zone(&swarms.game, &zone);
     let data =
         bincode::serialize(&42u8).map_err(|error| format!("zone message encode: {error}"))?;
     testing::wait_for_player_history(&mut swarms, &[(0, &prefix)], MAX_ROUNDS)?;

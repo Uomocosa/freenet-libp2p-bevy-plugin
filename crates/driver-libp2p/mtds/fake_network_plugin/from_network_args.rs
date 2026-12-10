@@ -1,8 +1,8 @@
 use std::sync::atomic::{AtomicU32, Ordering};
 
 use crate::testing;
-use freenet_libp2p_bevy_core::identity;
 use freenet_libp2p_bevy_core::testing as core_testing;
+use vocabulary;
 
 pub fn from_network_args<Payload>(
     args: &core_testing::NetworkArgs,
@@ -10,9 +10,9 @@ pub fn from_network_args<Payload>(
     static PEER_COUNTER: AtomicU32 = AtomicU32::new(0);
     let index = PEER_COUNTER.fetch_add(1, Ordering::Relaxed);
     let process = std::process::id();
-    let peer = identity::Peer {
-        id: identity::PeerId::from(format!("fake-peer-{process}-{index}")),
-        addrs: vec![identity::PeerAddr::from("/ip4/127.0.0.1/tcp/4001")],
+    let peer = vocabulary::Peer {
+        id: vocabulary::PeerId::from(format!("fake-peer-{process}-{index}")),
+        addrs: vec![vocabulary::PeerAddr::from("/ip4/127.0.0.1/tcp/4001")],
     };
     let &core_testing::NetworkArgs(network) = args;
     testing::FakeNetworkPlugin {

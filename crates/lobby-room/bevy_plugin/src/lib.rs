@@ -1,6 +1,6 @@
 pub use driver_libp2p::plugin;
 pub use freenet_libp2p_bevy_core::{
-    direct_dial, identity, p2p, peers, presence, replica_sync, spectator, time,
+    direct_dial, p2p, peers, presence, replica_sync, spectator, time,
 };
 
 pub mod discovery;

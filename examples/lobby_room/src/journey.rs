@@ -14,7 +14,7 @@ mod tests {
 
     use freenet_libp2p_bevy_plugin::lobby_room::{discovery, ui};
     use freenet_libp2p_bevy_plugin::time;
-    use freenet_libp2p_bevy_plugin::{identity, p2p};
+    use freenet_libp2p_bevy_plugin::{p2p, vocabulary};
 
     use lobby_room::local_user;
     use lobby_room::overlay;
@@ -51,17 +51,17 @@ mod tests {
         app.add_message::<discovery::Command>();
         app.insert_resource(
             freenet_libp2p_bevy_plugin::lobby_room::testing::DiscoveryStateBuilder::new(
-                identity::PeerId::from("me"),
+                vocabulary::PeerId::from("me"),
             )
             .build(),
         );
-        app.insert_resource(local_user::LocalUser(identity::Username::from("alice")));
+        app.insert_resource(local_user::LocalUser(vocabulary::Username::from("alice")));
         app.init_resource::<ButtonInput<KeyCode>>();
         app.init_resource::<discovery::LobbyRows>();
         app.init_resource::<discovery::RoomFriendNames>();
         app.init_resource::<discovery::RoomRoster>();
-        app.insert_resource(p2p::LocalPeer(Some(identity::Peer {
-            id: identity::PeerId::from("me"),
+        app.insert_resource(p2p::LocalPeer(Some(vocabulary::Peer {
+            id: vocabulary::PeerId::from("me"),
             addrs: Vec::new(),
         })));
         app.add_plugins((
@@ -255,14 +255,14 @@ mod tests {
             return;
         };
         room.members.insert(
-            identity::PeerId::from(*peer),
+            vocabulary::PeerId::from(*peer),
             discovery::RoomMember {
-                peer: identity::Peer {
-                    id: identity::PeerId::from(*peer),
+                peer: vocabulary::Peer {
+                    id: vocabulary::PeerId::from(*peer),
                     addrs: Vec::new(),
                 },
                 updated_at: time::UnixTime::EPOCH,
-                display_name: Some(identity::Username::from(*name)),
+                display_name: Some(vocabulary::Username::from(*name)),
                 membership: discovery::RoomMembership::Occupant,
             },
         );

@@ -1,14 +1,14 @@
 use crate::plugin;
 use crate::testing;
-use freenet_libp2p_bevy_core::identity;
 use freenet_libp2p_bevy_core::p2p;
 use freenet_libp2p_bevy_core::testing as core_testing;
 use freenet_libp2p_bevy_core::time;
+use vocabulary;
 
 pub fn spectator_trio(
     mode: plugin::TransportMode,
-) -> Result<(testing::Swarms, identity::ZoneName, p2p::HistoryKeyPrefix), String> {
-    let zone = identity::ZoneName::from("zone-spectator");
+) -> Result<(testing::Swarms, vocabulary::ZoneName, p2p::HistoryKeyPrefix), String> {
+    let zone = vocabulary::ZoneName::from("zone-spectator");
     let mut swarms = testing::spectator_swarms(mode, 3, &[0], &[(1, 0), (2, 0)])?;
     let prefix = p2p::HistoryKeyPrefix::new(&swarms.game, &zone, time::UnixTime::now());
     core_testing::join_player(swarms.app_mut(0)?, &zone, &prefix);

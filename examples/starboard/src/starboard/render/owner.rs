@@ -1,10 +1,10 @@
 use bevy::prelude::Component;
-use freenet_libp2p_bevy_plugin::identity;
+use freenet_libp2p_bevy_plugin::vocabulary;
 
 #[derive(Component, Debug, Clone, PartialEq, Eq)]
 pub enum Owner {
     Me,
-    Peer(identity::PeerId),
+    Peer(vocabulary::PeerId),
 }
 
 #[rustfmt::skip]
@@ -15,13 +15,13 @@ impl Owner {
 
 #[cfg(test)]
 mod tests {
-    use freenet_libp2p_bevy_plugin::identity;
+    use freenet_libp2p_bevy_plugin::vocabulary;
 
     use super::Owner;
 
     #[test]
     fn test_usage() {
         assert!(Owner::Me.is_me());
-        assert!(!Owner::Peer(identity::PeerId::from("peer-a")).is_me());
+        assert!(!Owner::Peer(vocabulary::PeerId::from("peer-a")).is_me());
     }
 }

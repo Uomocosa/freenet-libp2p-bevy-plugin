@@ -1,16 +1,16 @@
 use serde::{Deserialize, Serialize};
 
 use crate::commit_reveal;
-use crate::identity;
+use vocabulary;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum CommitRevealMessage {
     Commit {
-        from: identity::PeerId,
+        from: vocabulary::PeerId,
         commitment: commit_reveal::ShareCommitment,
     },
     Reveal {
-        from: identity::PeerId,
+        from: vocabulary::PeerId,
         share: commit_reveal::SeedShare,
         nonce: commit_reveal::RevealNonce,
     },
@@ -20,7 +20,7 @@ pub enum CommitRevealMessage {
 pub enum JointSeedOutput {
     SeedReady([u8; 32]),
     Rejected {
-        from: identity::PeerId,
+        from: vocabulary::PeerId,
         reason: JointSeedRejectionReason,
     },
 }

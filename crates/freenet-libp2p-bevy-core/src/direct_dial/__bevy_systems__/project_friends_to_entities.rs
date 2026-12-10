@@ -3,8 +3,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use bevy::prelude::*;
 
 use crate::direct_dial;
-use crate::identity;
 use crate::peers;
+use vocabulary;
 
 pub fn project_friends_to_entities(
     mut commands: Commands,
@@ -15,17 +15,17 @@ pub fn project_friends_to_entities(
     let Some(state) = state.map(Res::into_inner) else {
         return;
     };
-    let friend_ids: BTreeSet<identity::PeerId> = state
+    let friend_ids: BTreeSet<vocabulary::PeerId> = state
         .entries
         .iter()
         .filter(|entry| entry.kind == direct_dial::KnownPeerKind::Friend)
         .map(|entry| entry.peer.id.clone())
         .collect();
-    let mut peer_entity_by_id: BTreeMap<identity::PeerId, Entity> = BTreeMap::new();
+    let mut peer_entity_by_id: BTreeMap<vocabulary::PeerId, Entity> = BTreeMap::new();
     for (entity, peer) in &found_peers {
         peer_entity_by_id.insert((**peer).clone(), entity);
     }
-    let mut current: BTreeMap<identity::PeerId, (Entity, bool)> = BTreeMap::new();
+    let mut current: BTreeMap<vocabulary::PeerId, (Entity, bool)> = BTreeMap::new();
     for (entity, peer, has_keep_alive) in &friends {
         current.insert((**peer).clone(), (entity, has_keep_alive));
     }

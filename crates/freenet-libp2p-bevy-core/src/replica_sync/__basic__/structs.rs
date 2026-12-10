@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-use crate::identity;
+use vocabulary;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct OpMeta {
@@ -11,7 +11,7 @@ pub struct OpMeta {
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub struct LogEntryKey {
     pub lamport: u32,
-    pub author: identity::PeerId,
+    pub author: vocabulary::PeerId,
     pub seq: u64,
 }
 

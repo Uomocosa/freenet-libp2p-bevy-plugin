@@ -4,9 +4,9 @@ use serde_json::Value;
 
 use crate::testing;
 use freenet_libp2p_bevy_core::direct_dial;
-use freenet_libp2p_bevy_core::identity;
 use freenet_libp2p_bevy_core::p2p;
 use freenet_libp2p_bevy_core::peers;
+use vocabulary;
 
 pub fn direct_dial_status(
     In(_params): In<Option<Value>>,
@@ -14,7 +14,7 @@ pub fn direct_dial_status(
     dial: Option<Res<direct_dial::state_machine::DialState>>,
     connected: Query<&peers::Peer, With<peers::Connected>>,
 ) -> BrpResult {
-    let own: Option<identity::Peer> = local_peer.and_then(|peer| (**peer).clone());
+    let own: Option<vocabulary::Peer> = local_peer.and_then(|peer| (**peer).clone());
     let peer_id = own
         .as_ref()
         .map(|peer| peer.id.to_string())
@@ -22,7 +22,7 @@ pub fn direct_dial_status(
     let listen_addrs: Vec<String> = own
         .as_ref()
         .map(|peer| {
-            identity::PeerAddr::dialable(peer.addrs.clone())
+            vocabulary::PeerAddr::dialable(peer.addrs.clone())
                 .iter()
                 .map(|addr| format!("{addr}/p2p/{}", peer.id))
                 .collect()

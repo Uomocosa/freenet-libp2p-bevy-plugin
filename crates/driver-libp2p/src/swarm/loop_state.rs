@@ -13,8 +13,8 @@ use crate::plugin;
 use crate::swarm;
 #[cfg(feature = "testing")]
 use crate::testing;
-use freenet_libp2p_bevy_core::identity;
 use freenet_libp2p_bevy_core::p2p;
+use vocabulary;
 
 pub struct LoopState<Payload: p2p::traits::Message> {
     pub(crate) swarm: libp2p::Swarm<swarm::Behaviour<Payload>>,
@@ -24,12 +24,12 @@ pub struct LoopState<Payload: p2p::traits::Message> {
     pub(crate) snapshot_replies: swarm::swarm_loop::PendingSnapshotReplies,
     pub(crate) outbound_replica_pages: swarm::swarm_loop::OutboundReplicaPages,
     pub(crate) inbound_replica_pages: std::collections::HashMap<
-        (identity::PeerId, identity::ZoneName),
+        (vocabulary::PeerId, vocabulary::ZoneName),
         swarm::swarm_loop::ReplicaPages,
     >,
     pub(crate) replica_sync_requests_in_flight:
         BTreeMap<request_response::OutboundRequestId, swarm::ReplicaWireRequest>,
-    pub(crate) listen_addrs: Vec<identity::PeerAddr>,
+    pub(crate) listen_addrs: Vec<vocabulary::PeerAddr>,
     pub(crate) ready_deadline: Option<tokio::time::Instant>,
     pub(crate) ready_debounce: Duration,
     pub(crate) mode: plugin::TransportMode,
@@ -66,8 +66,8 @@ impl<Payload: p2p::traits::Message> LoopState<Payload> {
 impl<Payload: p2p::traits::Message> LoopState<Payload> {
     pub fn dial_peer(
         &mut self,
-        peer_id: &identity::PeerId,
-        addrs: &[identity::PeerAddr],
+        peer_id: &vocabulary::PeerId,
+        addrs: &[vocabulary::PeerAddr],
         condition: PeerCondition,
     ) {
     }
@@ -86,7 +86,7 @@ impl<Payload: p2p::traits::Message> LoopState<Payload> {
     pub fn publish_zone(
         &mut self,
         config: &plugin::GossipsubConfig,
-        zone: &identity::ZoneName,
+        zone: &vocabulary::ZoneName,
         payload: &Payload,
     ) {
     }
@@ -98,21 +98,21 @@ impl<Payload: p2p::traits::Message> LoopState<Payload> {
     ) {
     }
     pub fn remove_history_records(&mut self, prefix: &p2p::HistoryKeyPrefix) {}
-    pub fn seed_kad_peer(&mut self, peer_id: &identity::PeerId, addrs: &[identity::PeerAddr]) {}
+    pub fn seed_kad_peer(&mut self, peer_id: &vocabulary::PeerId, addrs: &[vocabulary::PeerAddr]) {}
     pub fn send_replica_sync_request(
         &mut self,
-        peer_id: &identity::PeerId,
+        peer_id: &vocabulary::PeerId,
         request: swarm::ReplicaWireRequest,
     ) {
     }
-    pub fn subscribe_zone(&mut self, zone: identity::ZoneName) {}
-    pub fn unsubscribe_zone(&mut self, zone: &identity::ZoneName) {}
-    pub fn watch_zone(&mut self, zone: identity::ZoneName) {}
-    pub fn unwatch_zone(&mut self, zone: &identity::ZoneName) {}
+    pub fn subscribe_zone(&mut self, zone: vocabulary::ZoneName) {}
+    pub fn unsubscribe_zone(&mut self, zone: &vocabulary::ZoneName) {}
+    pub fn watch_zone(&mut self, zone: vocabulary::ZoneName) {}
+    pub fn unwatch_zone(&mut self, zone: &vocabulary::ZoneName) {}
     pub fn dial_mdns_peers(&mut self, peers: Vec<(libp2p::PeerId, libp2p::Multiaddr)>) {}
     pub fn dispatch_net_command(&mut self, command: p2p::NetCommand) {}
-    pub fn subscribe_gossip(&mut self, topic: &identity::Topic) {}
-    pub fn unsubscribe_gossip(&mut self, topic: &identity::Topic) {}
+    pub fn subscribe_gossip(&mut self, topic: &vocabulary::Topic) {}
+    pub fn unsubscribe_gossip(&mut self, topic: &vocabulary::Topic) {}
     pub fn handle_gossipsub(&mut self, gossip_event: gossipsub::Event) {}
     pub fn handle_message(
         &mut self,
@@ -134,9 +134,9 @@ impl<Payload: p2p::traits::Message> LoopState<Payload> {
     }
     pub fn handle_replica_page(
         &mut self,
-        from: &identity::PeerId,
+        from: &vocabulary::PeerId,
         request: &swarm::ReplicaWireRequest,
-        zone: identity::ZoneName,
+        zone: vocabulary::ZoneName,
         page: u32,
         total: u32,
         data: Vec<u8>,
@@ -168,7 +168,7 @@ impl<Payload: p2p::traits::Message> LoopState<Payload> {
         if self
             .event_tx
             .send(p2p::Event::Net(p2p::NetEvent::DialFailed {
-                peer_id: identity::PeerId(peer_id.to_string()),
+                peer_id: vocabulary::PeerId(peer_id.to_string()),
                 reason: error.to_string(),
             }))
             .is_err()
@@ -227,14 +227,14 @@ impl<Payload: p2p::traits::Message> LoopState<Payload> {
         propagation_source: libp2p::PeerId,
         message: gossipsub::Message,
     ) {
-        let from = identity::PeerId(message.source.unwrap_or(propagation_source).to_string());
+        let from = vocabulary::PeerId(message.source.unwrap_or(propagation_source).to_string());
         let Some(zone) = self
             .subscriptions
-            .zone(&identity::Topic::from(message.topic.as_str()))
+            .zone(&vocabulary::Topic::from(message.topic.as_str()))
         else {
             self.event_tx
                 .send(p2p::Event::Net(p2p::NetEvent::Gossip {
-                    topic: identity::Topic(message.topic.to_string()),
+                    topic: vocabulary::Topic(message.topic.to_string()),
                     from,
                     data: message.data,
                 }))
@@ -299,7 +299,7 @@ impl<Payload: p2p::traits::Message> LoopState<Payload> {
 impl<Payload: p2p::traits::Message> LoopState<Payload> {
     pub(crate) fn history_event(result: kad::QueryResult) -> Option<p2p::NetEvent> {}
     pub(crate) fn handle_identify(&self, peer_id: &libp2p::PeerId, info: &libp2p::identify::Info) {}
-    pub(crate) fn publish_gossip(&mut self, topic: &identity::Topic, data: Vec<u8>) {}
+    pub(crate) fn publish_gossip(&mut self, topic: &vocabulary::Topic, data: Vec<u8>) {}
     pub(crate) fn log_established(
         peer_id: &libp2p::PeerId,
         connection_id: libp2p::swarm::ConnectionId,
@@ -316,7 +316,7 @@ impl<Payload: p2p::traits::Message> LoopState<Payload> {
             testing::TestCommand::Unblock(peer_id) => self.unblock_peer_for_test(&peer_id),
         }
     }
-    pub(crate) fn block_peer_for_test(&mut self, peer_id: &identity::PeerId) {
+    pub(crate) fn block_peer_for_test(&mut self, peer_id: &vocabulary::PeerId) {
         if let Ok(libp2p_peer_id) = peer_id.parse::<libp2p::PeerId>() {
             let _ = (
                 self.swarm
@@ -327,7 +327,7 @@ impl<Payload: p2p::traits::Message> LoopState<Payload> {
             );
         }
     }
-    pub(crate) fn unblock_peer_for_test(&mut self, peer_id: &identity::PeerId) {
+    pub(crate) fn unblock_peer_for_test(&mut self, peer_id: &vocabulary::PeerId) {
         let Ok(libp2p_peer_id) = peer_id.parse::<libp2p::PeerId>() else {
             return;
         };
@@ -344,16 +344,16 @@ mod tests {
 
     use crate::plugin;
     use crate::testing;
-    use freenet_libp2p_bevy_core::identity;
     use freenet_libp2p_bevy_core::p2p;
     use freenet_libp2p_bevy_core::replica_sync;
     use libp2p::gossipsub;
     use libp2p::gossipsub::IdentTopic;
     use libp2p::swarm::DialError;
+    use vocabulary;
     #[tokio::test]
     async fn test_usage() {
         let (mut state, _rx) = testing::loop_state::<u32>().expect("swarm loop state");
-        let topic = identity::Topic::from("global/topic");
+        let topic = vocabulary::Topic::from("global/topic");
         state.dispatch_net_command(p2p::NetCommand::Subscribe {
             topic: topic.clone(),
         });
@@ -371,7 +371,7 @@ mod tests {
     #[tokio::test]
     async fn zone_subscribe_and_unsubscribe_track_the_map() {
         let (mut state, _rx) = testing::loop_state::<u32>().expect("swarm loop state");
-        let zone = identity::ZoneName::from("zone-a");
+        let zone = vocabulary::ZoneName::from("zone-a");
         let topic = state.subscriptions.zone_topic(&zone);
         let hash = gossipsub::IdentTopic::new(topic.as_str()).hash();
         state.dispatch_net_command(p2p::NetCommand::SubscribeZone { zone: zone.clone() });
@@ -399,7 +399,7 @@ mod tests {
     #[tokio::test]
     async fn unsubscribe_leaves_the_swarm_only_after_the_last_hold() {
         let (mut state, _rx) = testing::loop_state::<u32>().expect("swarm loop state");
-        let topic = identity::Topic::from("global/topic");
+        let topic = vocabulary::Topic::from("global/topic");
         let hash = IdentTopic::new(topic.as_str()).hash();
         state.dispatch_net_command(p2p::NetCommand::Subscribe {
             topic: topic.clone(),
@@ -451,7 +451,7 @@ mod tests {
     #[test]
     fn registered_zone_topic_becomes_a_zone_message() {
         let (mut state, mut rx) = testing::loop_state::<u32>().expect("swarm loop state");
-        let zone = identity::ZoneName::from("zone-a");
+        let zone = vocabulary::ZoneName::from("zone-a");
         let topic = state.subscriptions.zone_topic(&zone);
         state
             .subscriptions
@@ -475,7 +475,7 @@ mod tests {
     #[test]
     fn undecodable_zone_payload_is_an_error() {
         let (mut state, mut rx) = testing::loop_state::<u32>().expect("swarm loop state");
-        let zone = identity::ZoneName::from("zone-a");
+        let zone = vocabulary::ZoneName::from("zone-a");
         let topic = state.subscriptions.zone_topic(&zone);
         state.subscriptions.hold(zone, p2p::ZoneHolder::Member);
         state.handle_gossipsub(testing::gossipsub_message_event(
@@ -512,8 +512,8 @@ mod tests {
     #[test]
     fn invalid_fetch_snapshot_sends_replica_sync_failure() {
         let (mut state, mut rx) = testing::loop_state::<u32>().expect("swarm loop state");
-        let peer = identity::PeerId::from("not-a-peer-id");
-        let zone = identity::ZoneName::from("r");
+        let peer = vocabulary::PeerId::from("not-a-peer-id");
+        let zone = vocabulary::ZoneName::from("r");
         state.dispatch_net_command(p2p::NetCommand::FetchReplica {
             peer_id: peer.clone(),
             zone: zone.clone(),
@@ -530,8 +530,8 @@ mod tests {
     #[test]
     fn invalid_fetch_slice_sends_replica_sync_failure() {
         let (mut state, mut rx) = testing::loop_state::<u32>().expect("swarm loop state");
-        let peer = identity::PeerId::from("not-a-peer-id");
-        let zone = identity::ZoneName::from("r");
+        let peer = vocabulary::PeerId::from("not-a-peer-id");
+        let zone = vocabulary::ZoneName::from("r");
         let index = replica_sync::ReplicaSliceIndex(2);
         state.dispatch_net_command(p2p::NetCommand::FetchReplicaSlice {
             peer_id: peer.clone(),

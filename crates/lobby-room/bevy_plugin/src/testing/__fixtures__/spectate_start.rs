@@ -25,11 +25,11 @@ pub fn spectate_start(
 #[cfg(test)]
 mod tests {
     use crate::discovery;
-    use crate::identity;
     use crate::p2p;
     use crate::spectator;
     use crate::testing;
     use crate::time;
+    use vocabulary;
 
     use super::spectate_start;
 
@@ -40,7 +40,7 @@ mod tests {
             command,
             spectator::SpectateCommand::Start {
                 slot: spectator::SpectateSlot::Preview,
-                zone: identity::ZoneName::from("alpha"),
+                zone: vocabulary::ZoneName::from("alpha"),
                 history_prefix: p2p::HistoryKeyPrefix::new(
                     &testing::peek_game(),
                     &discovery::RoomName::from("alpha"),

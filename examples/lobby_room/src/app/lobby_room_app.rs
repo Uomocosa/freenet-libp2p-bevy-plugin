@@ -5,14 +5,14 @@ use bevy::prelude::*;
 use bevy::window::Window;
 use freenet_libp2p_bevy_plugin::lobby_room::{LobbyRoomPlugins, discovery, ui as plugin_ui};
 use freenet_libp2p_bevy_plugin::plugin::{MdnsMode, TransportMode};
-use freenet_libp2p_bevy_plugin::{direct_dial, identity, plugin};
+use freenet_libp2p_bevy_plugin::{direct_dial, plugin, vocabulary};
 
 use crate::app::UiChoice;
 use crate::{overlay, ping, ui};
 
 pub struct LobbyRoomApp {
-    pub username: identity::Username,
-    pub game: identity::GameId,
+    pub username: vocabulary::Username,
+    pub game: vocabulary::GameId,
     pub transport: TransportMode,
     pub peer_book_file: Option<PathBuf>,
     pub freenet_port: u16,

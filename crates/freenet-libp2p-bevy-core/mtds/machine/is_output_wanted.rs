@@ -27,16 +27,18 @@ pub fn is_output_wanted<Op: Clone>(
 #[cfg(test)]
 mod tests {
     use super::is_output_wanted;
-    use crate::identity;
     use crate::spectator;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
-        let mut machine = spectator::Machine::<u8>::new(identity::GameId::from("game"));
+        let mut machine = spectator::Machine::<u8>::new(vocabulary::GameId::from("game"));
         assert!(is_output_wanted(
             &mut machine,
             spectator::SpectateSlot::Preview,
-            &spectator::state_machine::SpectateOutput::WatchZone(identity::ZoneName::from("zone")),
+            &spectator::state_machine::SpectateOutput::WatchZone(vocabulary::ZoneName::from(
+                "zone"
+            )),
             false,
         ));
     }

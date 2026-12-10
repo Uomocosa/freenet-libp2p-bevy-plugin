@@ -1,8 +1,8 @@
 use bevy::prelude::*;
 
 use crate::discovery;
-use crate::identity;
 use crate::presence;
+use vocabulary;
 
 pub fn publish_peer_presence(
     state: Option<Res<discovery::state_machine::DiscoveryState>>,
@@ -20,7 +20,7 @@ pub fn publish_peer_presence(
                 }
                 next.entry(peer_id.clone())
                     .or_insert_with(|| presence::Whereabouts {
-                        zone: identity::Zone::Restricted(identity::ZoneName::clone(room_name)),
+                        zone: vocabulary::Zone::Restricted(vocabulary::ZoneName::clone(room_name)),
                         display_name: member.display_name.clone(),
                     });
             }

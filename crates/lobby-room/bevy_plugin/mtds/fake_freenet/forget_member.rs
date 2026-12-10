@@ -1,13 +1,13 @@
 use tracing::debug;
 
 use crate::discovery;
-use crate::identity;
 use crate::testing;
+use vocabulary;
 
 pub async fn forget_member(
     fake: &testing::harness::FakeFreenet,
     room: &discovery::RoomName,
-    peer: &identity::PeerId,
+    peer: &vocabulary::PeerId,
 ) {
     let mut state = fake.state.lock().await;
     for merged_state in state.merged_states.values_mut() {

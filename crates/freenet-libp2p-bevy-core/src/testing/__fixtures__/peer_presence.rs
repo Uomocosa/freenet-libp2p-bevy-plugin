@@ -1,36 +1,36 @@
 use std::collections::BTreeMap;
 
-use crate::identity;
 use crate::presence;
+use vocabulary;
 
 #[must_use]
 pub fn peer_presence(
     id: &str,
     display_name: Option<&str>,
-    zone: identity::Zone,
+    zone: vocabulary::Zone,
 ) -> presence::PeerPresence {
     presence::PeerPresence(BTreeMap::from([(
-        identity::PeerId::from(id),
+        vocabulary::PeerId::from(id),
         presence::Whereabouts {
             zone,
-            display_name: display_name.map(identity::Username::from),
+            display_name: display_name.map(vocabulary::Username::from),
         },
     )]))
 }
 
 #[cfg(test)]
 mod tests {
-    use crate::identity;
+    use vocabulary;
 
     use super::peer_presence;
 
     #[test]
     fn test_usage() {
-        let observed = peer_presence("bob", Some("Bob"), identity::Zone::Global);
+        let observed = peer_presence("bob", Some("Bob"), vocabulary::Zone::Global);
         let bob = observed
-            .get(&identity::PeerId::from("bob"))
+            .get(&vocabulary::PeerId::from("bob"))
             .expect("bob is present");
-        assert_eq!(bob.zone, identity::Zone::Global);
+        assert_eq!(bob.zone, vocabulary::Zone::Global);
         assert_eq!(
             bob.display_name
                 .as_ref()

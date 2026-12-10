@@ -1,11 +1,11 @@
 use crate::testing;
-use freenet_libp2p_bevy_core::identity;
+use vocabulary;
 
 pub fn peer_from_statuses(
     name: &str,
     prefix: &str,
     statuses: &[testing::harness::BoardStatus],
-) -> Option<identity::Peer> {
+) -> Option<vocabulary::Peer> {
     let mut indexed: Vec<(usize, &testing::harness::BoardStatus)> = statuses
         .iter()
         .filter_map(|status| {
@@ -18,11 +18,11 @@ pub fn peer_from_statuses(
         })
         .collect();
     indexed.sort_by_key(|(index, _)| *index);
-    let mut id: Option<identity::PeerId> = None;
-    let mut addrs: Vec<identity::PeerAddr> = Vec::new();
+    let mut id: Option<vocabulary::PeerId> = None;
+    let mut addrs: Vec<vocabulary::PeerAddr> = Vec::new();
     for (_, status) in indexed {
         let description = status.description.as_deref().unwrap_or("");
-        if let Ok(peer) = identity::Peer::try_from(description) {
+        if let Ok(peer) = vocabulary::Peer::try_from(description) {
             let suffix = format!("/p2p/{}", peer.id);
             if id.is_none() {
                 id = Some(peer.id.clone());
@@ -30,29 +30,29 @@ pub fn peer_from_statuses(
             for addr in peer.addrs {
                 let text = addr.to_string();
                 let bare = text.strip_suffix(suffix.as_str()).unwrap_or(text.as_str());
-                addrs.push(identity::PeerAddr::from(bare));
+                addrs.push(vocabulary::PeerAddr::from(bare));
             }
         } else if let Some(raw) = description.strip_prefix("peer-id:")
             && !raw.is_empty()
             && id.is_none()
         {
-            id = Some(identity::PeerId::from(raw));
+            id = Some(vocabulary::PeerId::from(raw));
         }
     }
-    id.map(|id| identity::Peer { id, addrs })
+    id.map(|id| vocabulary::Peer { id, addrs })
 }
 
 #[cfg(test)]
 mod tests {
     use super::peer_from_statuses;
     use crate::testing;
-    use freenet_libp2p_bevy_core::identity;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
-        let peer = identity::Peer {
-            id: identity::PeerId::from(format!("12D3Koo{}", "a".repeat(45))),
-            addrs: vec![identity::PeerAddr::from("/ip4/127.0.0.1/tcp/5001")],
+        let peer = vocabulary::Peer {
+            id: vocabulary::PeerId::from(format!("12D3Koo{}", "a".repeat(45))),
+            addrs: vec![vocabulary::PeerAddr::from("/ip4/127.0.0.1/tcp/5001")],
         };
         let descriptions = testing::harness::GitHubCheckpointBoard::peer_descriptions(&peer);
         let status: testing::harness::BoardStatus = serde_json::from_value(serde_json::json!({

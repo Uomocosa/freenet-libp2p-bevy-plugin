@@ -1,8 +1,8 @@
 use bevy::prelude::*;
 
 use crate::direct_dial;
-use crate::identity;
 use crate::p2p;
+use vocabulary;
 
 pub fn validate_friend_submissions(
     mut submitted: MessageReader<direct_dial::FriendAddressSubmitted>,
@@ -13,13 +13,13 @@ pub fn validate_friend_submissions(
 ) {
     let state = state.into_inner();
     let own = own.into_inner();
-    let own_id: Option<identity::PeerId> = own.as_ref().map(|me| me.id.clone());
+    let own_id: Option<vocabulary::PeerId> = own.as_ref().map(|me| me.id.clone());
     for submitted in submitted.read() {
         let trimmed = submitted.trim();
         if trimmed.is_empty() {
             continue;
         }
-        let Ok(peer) = identity::Peer::try_from(trimmed) else {
+        let Ok(peer) = vocabulary::Peer::try_from(trimmed) else {
             **error = Some(String::from(
                 "bad address: use /ip4/<host>/tcp/<port>/p2p/<id>",
             ));

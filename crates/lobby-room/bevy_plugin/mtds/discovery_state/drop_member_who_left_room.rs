@@ -1,10 +1,10 @@
 use crate::discovery;
-use crate::identity;
 use discovery::state_machine::{DiscoveryState, Output};
+use vocabulary;
 
 pub fn drop_member_who_left_room(
     state: &mut DiscoveryState,
-    peer: &identity::PeerId,
+    peer: &vocabulary::PeerId,
 ) -> Vec<Output> {
     let removed = state
         .room
@@ -21,13 +21,13 @@ pub fn drop_member_who_left_room(
 mod tests {
     use super::drop_member_who_left_room;
     use crate::discovery;
-    use crate::identity;
     use crate::testing;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
         let mut state = testing::ready_state("me", "r", None, Vec::new(), &[]);
-        let peer = identity::PeerId::from("a");
+        let peer = vocabulary::PeerId::from("a");
         assert_eq!(drop_member_who_left_room(&mut state, &peer), Vec::new());
         state.room.as_mut().expect("room").members.insert(
             peer.clone(),

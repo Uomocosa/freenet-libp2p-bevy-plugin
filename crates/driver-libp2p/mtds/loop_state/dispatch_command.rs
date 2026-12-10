@@ -37,14 +37,14 @@ mod tests {
 
     use crate::plugin;
     use crate::testing;
-    use freenet_libp2p_bevy_core::identity;
     use freenet_libp2p_bevy_core::p2p;
+    use vocabulary;
 
     #[tokio::test]
     async fn test_usage() {
         let (mut state, _rx) = testing::loop_state::<Vec<u8>>().expect("swarm loop state");
         let subscribe = p2p::Command::Net(p2p::NetCommand::Subscribe {
-            topic: identity::Topic::from("global/topic"),
+            topic: vocabulary::Topic::from("global/topic"),
         });
         assert!(dispatch_command(
             &mut state,
@@ -62,7 +62,7 @@ mod tests {
     #[tokio::test]
     async fn subscribe_zone_registers_its_topic_and_joins_it() {
         let (mut state, _rx) = testing::loop_state::<Vec<u8>>().expect("swarm loop state");
-        let zone = identity::ZoneName::from("zone-a");
+        let zone = vocabulary::ZoneName::from("zone-a");
         let command = p2p::Command::Net(p2p::NetCommand::SubscribeZone { zone: zone.clone() });
         assert!(dispatch_command(
             &mut state,
@@ -95,7 +95,7 @@ mod tests {
     async fn oversize_zone_payload_is_an_error() {
         let (mut state, mut rx) = testing::loop_state::<Vec<u8>>().expect("swarm loop state");
         let command = p2p::Command::PublishToSpecificZone {
-            zone: identity::ZoneName::from("zone-a"),
+            zone: vocabulary::ZoneName::from("zone-a"),
             payload: vec![0; 70_000],
         };
         assert!(dispatch_command(

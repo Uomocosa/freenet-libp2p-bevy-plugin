@@ -56,16 +56,16 @@ pub fn draw_friend_highlights(
 mod tests {
     use bevy::camera::visibility::RenderLayers;
     use bevy::prelude::*;
-    use freenet_libp2p_bevy_plugin::identity;
     use freenet_libp2p_bevy_plugin::lobby_room::{discovery, spectator, ui};
+    use freenet_libp2p_bevy_plugin::vocabulary;
 
     use super::draw_friend_highlights;
     use crate::starboard;
 
     fn friend(peer: &str, name: &str) -> discovery::RoomFriend {
         discovery::RoomFriend {
-            peer: identity::PeerId::from(peer),
-            name: identity::Username::from(name),
+            peer: vocabulary::PeerId::from(peer),
+            name: vocabulary::Username::from(name),
         }
     }
 
@@ -100,7 +100,7 @@ mod tests {
             .resource_mut::<starboard::preview::SlotCursors>()
             .entry(slot)
             .or_default()
-            .insert(identity::PeerId::from(peer), cursor(x));
+            .insert(vocabulary::PeerId::from(peer), cursor(x));
     }
 
     fn highlight_count(app: &mut App) -> usize {

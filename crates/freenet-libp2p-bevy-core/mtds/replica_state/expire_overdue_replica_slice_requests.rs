@@ -25,11 +25,11 @@ pub fn expire_overdue_replica_slice_requests<Op>(
 #[cfg(test)]
 mod tests {
     use super::expire_overdue_replica_slice_requests;
-    use crate::identity;
     use crate::p2p;
     use crate::replica_sync;
     use crate::replica_sync::state_machine::{Input, ReplicaState, ZoneLiveness};
     use crate::testing;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
@@ -43,7 +43,7 @@ mod tests {
 
     #[test]
     fn an_overdue_replica_slice_request_is_cleared() {
-        let zone = identity::ZoneName::from("r");
+        let zone = vocabulary::ZoneName::from("r");
         let mut joiner = ReplicaState::<u8>::default();
         joiner.update(
             Input::Joined {
@@ -55,7 +55,7 @@ mod tests {
             testing::at_secs(0),
         );
         joiner.update(Input::SnapshotMissingFromZoneMember, testing::at_secs(0));
-        let peer = identity::PeerId::from("a");
+        let peer = vocabulary::PeerId::from("a");
         let index = replica_sync::ReplicaSliceIndex(2);
         joiner
             .slice_anti_entropy
@@ -64,7 +64,7 @@ mod tests {
             .or_default()
             .insert(index, testing::at_secs(0));
         let remote = Input::Remote {
-            zone: identity::ZoneName::from("other"),
+            zone: vocabulary::ZoneName::from("other"),
             meta: replica_sync::OpMeta {
                 lamport: 1,
                 author: 1,

@@ -2,9 +2,9 @@ use std::time::Duration;
 
 use crate::plugin;
 use crate::testing;
-use freenet_libp2p_bevy_core::identity;
 use freenet_libp2p_bevy_core::p2p;
 use freenet_libp2p_bevy_core::testing as core_testing;
+use vocabulary;
 
 const SUBSCRIPTION_SETTLE: Duration = Duration::from_millis(100);
 const READY_TIMEOUT: Duration = Duration::from_secs(10);
@@ -13,8 +13,8 @@ const ROOM_MESSAGE_TIMEOUT: Duration = Duration::from_secs(5);
 pub async fn three_swarms_receive_a_room_payload_exactly_once(
     mode: plugin::TransportMode,
 ) -> Result<(), String> {
-    let game = identity::GameId::from("game");
-    let room = identity::ZoneName::from("room-a");
+    let game = vocabulary::GameId::from("game");
+    let room = vocabulary::ZoneName::from("room-a");
     let mut hub = testing::network_node_with::<core_testing::DummyMessage>(&game, mode);
     let mut left = testing::network_node_with::<core_testing::DummyMessage>(&game, mode);
     let mut right = testing::network_node_with::<core_testing::DummyMessage>(&game, mode);

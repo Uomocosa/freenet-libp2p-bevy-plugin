@@ -58,16 +58,16 @@ mod tests {
     use std::collections::BTreeMap;
 
     use super::handle_history_record_not_found;
-    use crate::identity;
     use crate::p2p;
     use crate::replica_sync::state_machine::{
         Output, PendingHistoryFetch, Phase, ReplicaState, ZoneLiveness,
     };
+    use vocabulary;
 
     #[test]
     fn test_usage() {
         let mut state = ReplicaState::<u8>::default();
-        let zone = identity::ZoneName::from("r");
+        let zone = vocabulary::ZoneName::from("r");
         let prefix = p2p::HistoryKeyPrefix::from("abc");
         state.zone = Some(zone.clone());
         state.phase = Phase::FetchingHistoryFromKademlia;

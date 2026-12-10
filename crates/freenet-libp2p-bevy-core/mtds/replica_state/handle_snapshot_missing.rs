@@ -10,10 +10,10 @@ pub const fn handle_snapshot_missing<Op>(
 #[cfg(test)]
 mod tests {
     use super::handle_snapshot_missing;
-    use crate::identity;
     use crate::p2p;
     use crate::replica_sync;
     use crate::replica_sync::state_machine::{Input, Output, Phase, ReplicaState, ZoneLiveness};
+    use vocabulary;
 
     #[test]
     fn test_usage() {
@@ -24,9 +24,9 @@ mod tests {
     #[test]
     fn missing_replica_moves_the_fetch_to_the_next_member() {
         let mut state = ReplicaState::<u8>::default();
-        let zone = identity::ZoneName::from("r");
-        let first = identity::PeerId::from("a");
-        let second = identity::PeerId::from("b");
+        let zone = vocabulary::ZoneName::from("r");
+        let first = vocabulary::PeerId::from("a");
+        let second = vocabulary::PeerId::from("b");
         let now = replica_sync::ElapsedSinceAppStart::default();
         state.update(
             Input::Joined {

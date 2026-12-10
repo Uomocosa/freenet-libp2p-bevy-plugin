@@ -16,9 +16,9 @@ pub fn lease_outputs(
 
 #[cfg(test)]
 mod tests {
-    use crate::identity;
     use crate::spectator;
     use crate::time;
+    use vocabulary;
 
     use super::lease_outputs;
 
@@ -27,8 +27,8 @@ mod tests {
         let until = time::UnixTime::from_secs(5);
         let outputs = [
             spectator::state_machine::SpectateOutput::PublishLease {
-                zone: identity::ZoneName::from("zone"),
-                spectator: identity::PeerId::from("me"),
+                zone: vocabulary::ZoneName::from("zone"),
+                spectator: vocabulary::PeerId::from("me"),
                 until,
             },
             spectator::state_machine::SpectateOutput::RepairFinished,

@@ -1,10 +1,10 @@
 use crate::direct_dial;
-use crate::identity;
 use crate::time;
+use vocabulary;
 
 pub fn handle_peer_listen_addrs(
     state: &mut direct_dial::state_machine::DialState,
-    peer: &identity::Peer,
+    peer: &vocabulary::Peer,
     now: time::UnixTime,
 ) -> Vec<direct_dial::state_machine::Output> {
     if peer.addrs.is_empty() {
@@ -42,20 +42,20 @@ pub fn handle_peer_listen_addrs(
 mod tests {
     use super::handle_peer_listen_addrs;
     use crate::direct_dial;
-    use crate::identity;
     use crate::testing;
     use crate::time;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
         let now = time::UnixTime::from_secs(5);
         let mut state = direct_dial::state_machine::DialState::default();
-        let _ = state.handle_peer_connected(&identity::PeerId::from("alice"));
+        let _ = state.handle_peer_connected(&vocabulary::PeerId::from("alice"));
         let outputs = handle_peer_listen_addrs(
             &mut state,
-            &identity::Peer {
-                id: identity::PeerId::from("alice"),
-                addrs: vec![identity::PeerAddr::from("/ip4/127.0.0.1/tcp/4001")],
+            &vocabulary::Peer {
+                id: vocabulary::PeerId::from("alice"),
+                addrs: vec![vocabulary::PeerAddr::from("/ip4/127.0.0.1/tcp/4001")],
             },
             now,
         );
@@ -66,8 +66,8 @@ mod tests {
     fn connect_then_quit_before_identify_never_saves_an_addressless_peer() {
         let now = time::UnixTime::from_secs(5);
         let mut state = direct_dial::state_machine::DialState::default();
-        let connected = state.handle_peer_connected(&identity::PeerId::from("bob"));
-        let disconnected = state.handle_peer_disconnected(&identity::PeerId::from("bob"), now);
+        let connected = state.handle_peer_connected(&vocabulary::PeerId::from("bob"));
+        let disconnected = state.handle_peer_disconnected(&vocabulary::PeerId::from("bob"), now);
         assert_eq!(testing::saved_peer_books(&connected).len(), 0);
         assert_eq!(testing::saved_peer_books(&disconnected).len(), 0);
         assert_eq!(state.to_peer_book(), direct_dial::PeerBook::default());
@@ -77,7 +77,7 @@ mod tests {
     fn connect_then_identify_saves_one_previously_connected_entry_with_addrs() {
         let now = time::UnixTime::from_secs(5);
         let mut state = direct_dial::state_machine::DialState::default();
-        let _ = state.handle_peer_connected(&identity::PeerId::from("bob"));
+        let _ = state.handle_peer_connected(&vocabulary::PeerId::from("bob"));
         let outputs = state
             .handle_peer_listen_addrs(&testing::peer("bob", &["/ip4/127.0.0.1/tcp/4002"]), now);
         let books = testing::saved_peer_books(&outputs);
@@ -99,7 +99,7 @@ mod tests {
         let mut state = direct_dial::state_machine::DialState::default();
         let early = state
             .handle_peer_listen_addrs(&testing::peer("bob", &["/ip4/127.0.0.1/tcp/4002"]), now);
-        let connected = state.handle_peer_connected(&identity::PeerId::from("bob"));
+        let connected = state.handle_peer_connected(&vocabulary::PeerId::from("bob"));
         assert_eq!(early, Vec::new());
         assert_eq!(connected, Vec::new());
         assert_eq!(state.entries, Vec::new());

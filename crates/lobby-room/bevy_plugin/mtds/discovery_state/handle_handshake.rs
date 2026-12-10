@@ -1,11 +1,11 @@
 use crate::discovery;
-use crate::identity;
 use crate::time;
 use discovery::state_machine::{DiscoveryState, Handshake, Output};
+use vocabulary;
 
 pub fn handle_handshake(
     state: &mut DiscoveryState,
-    from: &identity::PeerId,
+    from: &vocabulary::PeerId,
     data: &[u8],
     now: time::UnixTime,
 ) -> Vec<Output> {
@@ -23,7 +23,7 @@ pub fn handle_handshake(
         return state.drop_member_who_left_room(from);
     }
     let mut peers = handshake.peers;
-    peers.push(identity::Peer {
+    peers.push(vocabulary::Peer {
         id: from.clone(),
         addrs: handshake.addrs.clone(),
     });
@@ -35,7 +35,7 @@ pub fn handle_handshake(
         return Vec::new();
     };
     let member = discovery::RoomMember {
-        peer: identity::Peer {
+        peer: vocabulary::Peer {
             id: from.clone(),
             addrs: handshake.addrs,
         },
@@ -62,25 +62,25 @@ pub fn handle_handshake(
 mod tests {
     use super::handle_handshake;
     use crate::discovery;
-    use crate::identity;
     use crate::p2p;
     use crate::testing;
     use crate::time;
     use discovery::state_machine::{Handshake, Output};
+    use vocabulary;
 
     #[test]
     fn test_usage() {
         let mut state = testing::ready_state("me", "r", None, Vec::new(), &[]);
-        let peer = identity::PeerId::from("a");
+        let peer = vocabulary::PeerId::from("a");
         state.connected.insert(peer.clone());
         let handshake = Handshake {
             room: Some(discovery::RoomName::from("r")),
-            addrs: vec![identity::PeerAddr::from("/ip4/1")],
-            peers: vec![identity::Peer {
-                id: identity::PeerId::from("b"),
-                addrs: vec![identity::PeerAddr::from("/ip4/2")],
+            addrs: vec![vocabulary::PeerAddr::from("/ip4/1")],
+            peers: vec![vocabulary::Peer {
+                id: vocabulary::PeerId::from("b"),
+                addrs: vec![vocabulary::PeerAddr::from("/ip4/2")],
             }],
-            display_name: identity::Username::from("a"),
+            display_name: vocabulary::Username::from("a"),
         };
         let data = bincode::serialize(&handshake).unwrap_or_default();
         let outputs = handle_handshake(&mut state, &peer, &data, time::UnixTime::from_secs(1));
@@ -101,13 +101,13 @@ mod tests {
     #[test]
     fn test_connected_before_known_becomes_member() {
         let mut state = testing::ready_state("me", "r", None, Vec::new(), &[]);
-        let joiner = identity::PeerId::from("joiner");
+        let joiner = vocabulary::PeerId::from("joiner");
         state.connected.insert(joiner.clone());
         let handshake = Handshake {
             room: Some(discovery::RoomName::from("r")),
-            addrs: vec![identity::PeerAddr::from("/ip4/1")],
+            addrs: vec![vocabulary::PeerAddr::from("/ip4/1")],
             peers: Vec::new(),
-            display_name: identity::Username::from("a"),
+            display_name: vocabulary::Username::from("a"),
         };
         let data = bincode::serialize(&handshake).unwrap_or_default();
         let _ = handle_handshake(&mut state, &joiner, &data, time::UnixTime::from_secs(1));

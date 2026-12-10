@@ -48,9 +48,9 @@ mod tests {
     use bevy::camera::visibility::RenderLayers;
     use bevy::prelude::*;
     use discovery::state_machine::DiscoveryState;
-    use freenet_libp2p_bevy_plugin::identity;
     use freenet_libp2p_bevy_plugin::lobby_room::{discovery, peek, spectator};
     use freenet_libp2p_bevy_plugin::time;
+    use freenet_libp2p_bevy_plugin::vocabulary;
 
     use super::sync_slot_boards;
     use crate::starboard;
@@ -100,11 +100,11 @@ mod tests {
         let preview = target_image(app, 320, 200);
         let stream = target_image(app, 1280, 800);
         app.insert_resource(peek::RoomPreviewTarget {
-            zone: identity::ZoneName::from("alpha"),
+            zone: vocabulary::ZoneName::from("alpha"),
             image: preview,
         });
         app.insert_resource(peek::RoomStreamTarget {
-            zone: identity::ZoneName::from("beta"),
+            zone: vocabulary::ZoneName::from("beta"),
             image: stream,
         });
     }
@@ -184,12 +184,12 @@ mod tests {
 
     fn member(peer: &str, name: &str) -> discovery::RoomMember {
         discovery::RoomMember {
-            peer: identity::Peer {
-                id: identity::PeerId::from(peer),
+            peer: vocabulary::Peer {
+                id: vocabulary::PeerId::from(peer),
                 addrs: Vec::new(),
             },
             updated_at: time::UnixTime::EPOCH,
-            display_name: Some(identity::Username::from(name)),
+            display_name: Some(vocabulary::Username::from(name)),
             membership: discovery::RoomMembership::Occupant,
         }
     }
@@ -202,7 +202,7 @@ mod tests {
                     room_size: discovery::RoomSize::DEFAULT,
                     created_at: time::UnixTime::EPOCH,
                     members: discovery::Members::from([(
-                        identity::PeerId::from("peer-a"),
+                        vocabulary::PeerId::from("peer-a"),
                         member("peer-a", "preview-ada"),
                     )]),
                 },
@@ -213,14 +213,14 @@ mod tests {
                     room_size: discovery::RoomSize::DEFAULT,
                     created_at: time::UnixTime::EPOCH,
                     members: discovery::Members::from([(
-                        identity::PeerId::from("peer-a"),
+                        vocabulary::PeerId::from("peer-a"),
                         member("peer-a", "stream-ada"),
                     )]),
                 },
             ),
         ]);
         freenet_libp2p_bevy_plugin::lobby_room::testing::DiscoveryStateBuilder::new(
-            identity::PeerId::from("me"),
+            vocabulary::PeerId::from("me"),
         )
         .with_lobby(lobby)
         .build()
@@ -306,12 +306,12 @@ mod tests {
     fn show_preview_slot(world: &mut World) {
         let image = target_texture(world, 320, 200);
         world.insert_resource(peek::RoomPreviewTarget {
-            zone: identity::ZoneName::from("alpha"),
+            zone: vocabulary::ZoneName::from("alpha"),
             image: image.clone(),
         });
         world.spawn(spectator::Spectated {
             slot: spectator::SpectateSlot::Preview,
-            zone: identity::ZoneName::from("alpha"),
+            zone: vocabulary::ZoneName::from("alpha"),
             state: painted(PREVIEW_CELL, PREVIEW_RED),
             freshness: spectator::SpectateFreshness::Live,
         });
@@ -320,7 +320,7 @@ mod tests {
             .entry(spectator::SpectateSlot::Preview)
             .or_default()
             .insert(
-                identity::PeerId::from("peer-a"),
+                vocabulary::PeerId::from("peer-a"),
                 starboard::room::CursorUpdate {
                     cell: starboard::canvas::CellPos { x: 700, y: 500 },
                     size_index: starboard::canvas::DEFAULT_SIZE_INDEX,
@@ -332,12 +332,12 @@ mod tests {
     fn show_stream_slot(world: &mut World) {
         let image = target_texture(world, 1280, 800);
         world.insert_resource(peek::RoomStreamTarget {
-            zone: identity::ZoneName::from("beta"),
+            zone: vocabulary::ZoneName::from("beta"),
             image: image.clone(),
         });
         world.spawn(spectator::Spectated {
             slot: spectator::SpectateSlot::Stream,
-            zone: identity::ZoneName::from("beta"),
+            zone: vocabulary::ZoneName::from("beta"),
             state: painted(STREAM_CELL, STREAM_BLUE),
             freshness: spectator::SpectateFreshness::Live,
         });
@@ -346,7 +346,7 @@ mod tests {
             .entry(spectator::SpectateSlot::Stream)
             .or_default()
             .insert(
-                identity::PeerId::from("peer-a"),
+                vocabulary::PeerId::from("peer-a"),
                 starboard::room::CursorUpdate {
                     cell: starboard::canvas::CellPos { x: 700, y: 500 },
                     size_index: starboard::canvas::DEFAULT_SIZE_INDEX,

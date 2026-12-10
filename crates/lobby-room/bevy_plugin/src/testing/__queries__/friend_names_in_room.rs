@@ -1,13 +1,13 @@
 use std::collections::BTreeMap;
 
 use crate::discovery;
-use crate::identity;
+use vocabulary;
 
 #[must_use]
 pub fn friend_names_in_room<'a>(
-    names: &'a BTreeMap<discovery::RoomName, Vec<identity::Username>>,
+    names: &'a BTreeMap<discovery::RoomName, Vec<vocabulary::Username>>,
     room: &str,
-) -> &'a [identity::Username] {
+) -> &'a [vocabulary::Username] {
     names
         .get(&discovery::RoomName::from(room))
         .map(Vec::as_slice)
@@ -19,7 +19,7 @@ mod tests {
     use std::collections::BTreeMap;
 
     use crate::discovery;
-    use crate::identity;
+    use vocabulary;
 
     use super::friend_names_in_room;
 
@@ -27,11 +27,11 @@ mod tests {
     fn test_usage() {
         let names = BTreeMap::from([(
             discovery::RoomName::from("alpha"),
-            vec![identity::Username::from("Alice")],
+            vec![vocabulary::Username::from("Alice")],
         )]);
         assert_eq!(
             friend_names_in_room(&names, "alpha"),
-            &[identity::Username::from("Alice")]
+            &[vocabulary::Username::from("Alice")]
         );
         assert_eq!(friend_names_in_room(&names, "missing"), []);
     }
