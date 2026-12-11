@@ -1,13 +1,13 @@
 use thiserror::Error;
 
-use crate::freenet;
+use crate::RequestKind;
 
 #[derive(Error, Debug)]
-pub enum Error {
+pub enum ClientError {
     #[error("connection timed out")]
     ConnectionTimeout,
     #[error("freenet {0} timed out")]
-    Timeout(freenet::RequestKind),
+    Timeout(RequestKind),
     #[error("disconnected")]
     Disconnected,
     #[error("websocket error")]
@@ -29,6 +29,6 @@ pub enum Error {
 }
 
 #[rustfmt::skip]
-impl From<tokio_tungstenite::tungstenite::Error> for Error {
+impl From<tokio_tungstenite::tungstenite::Error> for ClientError {
     fn from(error: tokio_tungstenite::tungstenite::Error) -> Self { Self::WebSocket(Box::new(error)) }
 }

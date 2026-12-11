@@ -69,7 +69,6 @@ mod tests {
     use leyline_freenet as freenet_node;
 
     use super::TestNet;
-    use crate::freenet;
 
     #[test]
     fn test_usage() {
@@ -104,14 +103,17 @@ mod tests {
         let mut gateway_peers = Vec::new();
         while (node_peers.is_empty() || gateway_peers.is_empty()) && connected.elapsed() < budget {
             if node_peers.is_empty()
-                && let Ok(mut client) =
-                    freenet::Client::try_from_host_and_port("127.0.0.1", node.websocket_port).await
+                && let Ok(mut client) = leyline_freenet::Client::try_from_host_and_port(
+                    "127.0.0.1",
+                    node.websocket_port,
+                )
+                .await
             {
                 node_peers = client.connected_peers().await.unwrap_or_default();
             }
             if gateway_peers.is_empty()
                 && let Ok(mut client) =
-                    freenet::Client::try_from_host_and_port("127.0.0.1", net.ws_port).await
+                    leyline_freenet::Client::try_from_host_and_port("127.0.0.1", net.ws_port).await
             {
                 gateway_peers = client.connected_peers().await.unwrap_or_default();
             }

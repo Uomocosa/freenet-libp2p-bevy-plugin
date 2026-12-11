@@ -2,7 +2,6 @@ use atomic_delegate_macros::atomic_delegates;
 use bevy::prelude::Resource;
 
 use crate::discovery;
-use crate::freenet;
 use vocabulary;
 
 #[derive(Resource, Debug, Clone)]
@@ -10,7 +9,7 @@ pub struct Config {
     pub game: vocabulary::GameId,
     pub display_name: vocabulary::Username,
     pub room_size: discovery::RoomSize,
-    pub deploy_policy: freenet::DeployPolicy,
+    pub deploy_policy: leyline_freenet::DeployPolicy,
     pub lease: discovery::HolderHeartbeatIntervals,
     pub history_size_limits: discovery::HistorySizeLimits,
 }
@@ -21,7 +20,7 @@ impl Default for Config {
             game: vocabulary::GameId::from("test"),
             display_name: vocabulary::Username::from("anonymous"),
             room_size: discovery::RoomSize::DEFAULT,
-            deploy_policy: freenet::DeployPolicy::default(),
+            deploy_policy: leyline_freenet::DeployPolicy::default(),
             lease: discovery::HolderHeartbeatIntervals::default(),
             history_size_limits: discovery::HistorySizeLimits::default(),
         }
@@ -36,7 +35,7 @@ impl Config {
         ready: tokio::sync::oneshot::Receiver<vocabulary::Peer>,
         target: tokio::sync::watch::Receiver<Vec<discovery::state_machine::HeartbeatTarget>>,
         lobbies: tokio::sync::mpsc::UnboundedSender<discovery::Lobby>,
-        peers: tokio::sync::mpsc::UnboundedSender<Vec<freenet::FreenetPeer>>,
+        peers: tokio::sync::mpsc::UnboundedSender<Vec<leyline_freenet::FreenetPeer>>,
     ) {
     }
 }
@@ -46,7 +45,6 @@ mod tests {
     use super::Config;
 
     use crate::discovery;
-    use crate::freenet;
 
     #[test]
     fn test_usage() {
@@ -54,6 +52,9 @@ mod tests {
         let params = config.game.contract_params();
         assert_eq!(params, b"test".to_vec());
         assert_eq!(config.room_size, discovery::RoomSize::DEFAULT);
-        assert_eq!(config.deploy_policy, freenet::DeployPolicy::FetchOrDeploy);
+        assert_eq!(
+            config.deploy_policy,
+            leyline_freenet::DeployPolicy::FetchOrDeploy
+        );
     }
 }

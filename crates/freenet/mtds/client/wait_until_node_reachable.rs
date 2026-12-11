@@ -1,11 +1,11 @@
 use std::time::Duration;
 
-use crate::freenet;
+use crate::{Client, ClientError};
 
 pub async fn wait_until_node_reachable(
-    state: &mut freenet::Client,
+    state: &mut Client,
     budget: Duration,
-) -> Result<(), freenet::Error> {
+) -> Result<(), ClientError> {
     let tick = Duration::from_secs(1);
     let started = std::time::Instant::now();
     loop {
@@ -51,14 +51,14 @@ mod tests {
     use std::time::Duration;
 
     use super::wait_until_node_reachable;
-    use crate::freenet;
+    use crate::Client;
 
     #[tokio::test]
     async fn test_usage() {
         let (write, _write_rx) = tokio::sync::mpsc::unbounded_channel();
         let (read_tx, read) = tokio::sync::mpsc::unbounded_channel();
         drop(read_tx);
-        let mut client = freenet::Client { write, read };
+        let mut client = Client { write, read };
         let result = wait_until_node_reachable(&mut client, Duration::from_millis(1)).await;
         assert!(result.is_err());
     }

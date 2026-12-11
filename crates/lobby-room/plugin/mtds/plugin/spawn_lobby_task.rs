@@ -5,7 +5,6 @@ use tracing::error;
 
 use crate::discovery;
 #[cfg(feature = "testing")]
-use crate::freenet;
 #[cfg(feature = "testing")]
 use crate::testing;
 
@@ -23,8 +22,8 @@ pub fn spawn_lobby_task(plugin: &discovery::Plugin, app: &mut App) {
     {
         let config = (**plugin).clone();
         let outbox = testing::FreenetOutbox::default();
-        let freenet_peer = freenet::FreenetPeer {
-            id: freenet::FreenetPeerId::from("fake-gateway"),
+        let freenet_peer = leyline_freenet::FreenetPeer {
+            id: leyline_freenet::FreenetPeerId::from("fake-gateway"),
             addr: std::net::SocketAddr::from(([127, 0, 0, 1], 1)),
         };
         let sent_gateway = peers_tx.send(vec![freenet_peer]).is_ok();

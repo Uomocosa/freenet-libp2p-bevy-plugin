@@ -1,5 +1,4 @@
 use crate::discovery;
-use crate::freenet;
 use vocabulary;
 
 pub async fn run(
@@ -8,7 +7,7 @@ pub async fn run(
     ready: tokio::sync::oneshot::Receiver<vocabulary::Peer>,
     target_rx: tokio::sync::watch::Receiver<Vec<discovery::state_machine::HeartbeatTarget>>,
     lobby_tx: tokio::sync::mpsc::UnboundedSender<discovery::Lobby>,
-    peers_tx: tokio::sync::mpsc::UnboundedSender<Vec<freenet::FreenetPeer>>,
+    peers_tx: tokio::sync::mpsc::UnboundedSender<Vec<leyline_freenet::FreenetPeer>>,
 ) {
     let Ok(ready) = ready.await else {
         return;

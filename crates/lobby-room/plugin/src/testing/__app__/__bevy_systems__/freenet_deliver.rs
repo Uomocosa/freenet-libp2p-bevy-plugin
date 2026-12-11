@@ -3,7 +3,6 @@ use bevy::remote::{BrpError, BrpResult};
 use serde_json::Value;
 
 use crate::discovery;
-use crate::freenet;
 use crate::testing;
 
 pub fn freenet_deliver(
@@ -28,7 +27,7 @@ pub fn freenet_deliver(
         delivered_lobby = true;
     }
     if let Some(peers) = peers {
-        let peers: Vec<freenet::FreenetPeer> =
+        let peers: Vec<leyline_freenet::FreenetPeer> =
             serde_json::from_value(peers).map_err(BrpError::internal)?;
         delivered_peers = peers.len();
         seam.freenet_peers

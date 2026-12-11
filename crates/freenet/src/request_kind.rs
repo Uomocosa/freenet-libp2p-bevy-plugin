@@ -3,8 +3,7 @@ use std::time::Duration;
 use atomic_delegate_macros::atomic_delegates;
 use derive_more::Display;
 
-use crate::freenet;
-use freenet::{DEPLOY_TIMEOUT, DRAIN_TIMEOUT, FETCH_TIMEOUT, REQUEST_TIMEOUT};
+use crate::{ClientError, DEPLOY_TIMEOUT, DRAIN_TIMEOUT, FETCH_TIMEOUT, REQUEST_TIMEOUT};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Display)]
 pub enum RequestKind {
@@ -36,8 +35,8 @@ impl RequestKind {
 impl RequestKind {
     pub async fn run_with_timeout<T>(
         self,
-        request: impl Future<Output = Result<T, freenet::Error>>,
-    ) -> Result<T, freenet::Error> {
+        request: impl Future<Output = Result<T, ClientError>>,
+    ) -> Result<T, ClientError> {
     }
 }
 

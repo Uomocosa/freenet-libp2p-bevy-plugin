@@ -1,13 +1,12 @@
 use crate::discovery;
-use crate::freenet;
 use crate::testing;
 use vocabulary;
 
 #[must_use]
 pub fn preview_snapshot() -> discovery::state_machine::DiscoveryState {
-    let peers: Vec<freenet::FreenetPeer> = (1..=3_u16)
-        .map(|port| freenet::FreenetPeer {
-            id: freenet::FreenetPeerId::from(format!("peer-{port}").as_str()),
+    let peers: Vec<leyline_freenet::FreenetPeer> = (1..=3_u16)
+        .map(|port| leyline_freenet::FreenetPeer {
+            id: leyline_freenet::FreenetPeerId::from(format!("peer-{port}").as_str()),
             addr: std::net::SocketAddr::from(([127, 0, 0, 1], port)),
         })
         .collect();

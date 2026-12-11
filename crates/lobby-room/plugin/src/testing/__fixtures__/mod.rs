@@ -1,10 +1,5 @@
 #[cfg(feature = "e2e-harness")]
 pub mod brp_network;
-pub mod contract_get_response;
-pub mod contract_key;
-pub mod contract_not_found_response;
-pub mod contract_put_response;
-pub mod contract_request;
 pub mod decode_lobby_snapshot;
 pub mod discovery_state_builder;
 pub mod drive_virtual_seconds;
@@ -23,14 +18,11 @@ pub mod lobby_state;
 pub mod lobby_subscription;
 pub mod lobby_task_config;
 pub mod lobby_with;
-pub mod no_connected_peers_response;
-pub mod node_diagnostics;
 pub mod peek_game;
 pub mod preview_friends_view;
 pub mod preview_rows;
 pub mod preview_rows_long;
 pub mod preview_snapshot;
-pub mod reachable_diagnostics_response;
 pub mod ready_state;
 pub mod room;
 pub mod room_friend;

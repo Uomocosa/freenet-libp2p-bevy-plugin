@@ -14,7 +14,6 @@ mod tests {
 
     use super::take_subscribe_answer;
     use crate::discovery;
-    use crate::freenet;
 
     #[test]
     fn test_usage() {
@@ -22,7 +21,7 @@ mod tests {
         let (read_tx, read) = tokio::sync::mpsc::unbounded_channel();
         drop(read_tx);
         let mut subscription = discovery::LobbyContractSubscription {
-            client: freenet::Client { write, read },
+            client: leyline_freenet::Client::from_channels(write, read),
             key: WrappedContract::new(
                 Arc::new(ContractCode::from(vec![0; 4])),
                 Parameters::from(Vec::new()),

@@ -1,11 +1,11 @@
 use freenet_stdlib::prelude::ContractInstanceId;
 
-use crate::freenet;
+use crate::{Client, ClientError};
 
 pub async fn fetch_and_subscribe<S>(
-    state: &mut freenet::Client,
+    state: &mut Client,
     instance_id: ContractInstanceId,
-) -> Result<S, freenet::Error>
+) -> Result<S, ClientError>
 where
     S: serde::de::DeserializeOwned,
 {
@@ -15,8 +15,8 @@ where
 
 #[cfg(test)]
 mod tests {
-    use crate::freenet;
     use crate::testing;
+    use crate::{Client, ClientError};
 
     use super::fetch_and_subscribe;
 
@@ -29,7 +29,7 @@ mod tests {
         read_tx
             .send(Ok(testing::contract_get_response(key, &state)))
             .ok();
-        let mut client = freenet::Client { write, read };
+        let mut client = Client { write, read };
         assert_eq!(
             fetch_and_subscribe::<testing::TestState>(&mut client, *key.id())
                 .await
@@ -42,10 +42,10 @@ mod tests {
         read_tx
             .send(Ok(testing::contract_not_found_response(key)))
             .ok();
-        let mut missing = freenet::Client { write, read };
+        let mut missing = Client { write, read };
         assert!(matches!(
             fetch_and_subscribe::<testing::TestState>(&mut missing, *key.id()).await,
-            Err(freenet::Error::ContractNotFound)
+            Err(ClientError::ContractNotFound)
         ));
     }
 }

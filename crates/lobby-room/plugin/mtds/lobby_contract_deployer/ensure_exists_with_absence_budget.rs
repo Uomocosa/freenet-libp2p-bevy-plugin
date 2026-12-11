@@ -4,7 +4,6 @@ use leyline_freenet as freenet_node;
 use vocabulary;
 
 use crate::discovery;
-use crate::freenet;
 use crate::testing;
 
 const ENSURE_BUDGET: Duration = Duration::from_secs(600);
@@ -29,7 +28,7 @@ pub async fn ensure_exists_with_absence_budget(
         .map_err(testing::harness::LobbySetupError::NodeStart)?;
     let (checker_dir, checker_port) = (checker.node_dir, checker.websocket_port);
     let mut checker =
-        freenet::Client::from_host_and_port_with_retry(HELPER_HOST, checker_port).await;
+        leyline_freenet::Client::from_host_and_port_with_retry(HELPER_HOST, checker_port).await;
     if !absence_budget.is_zero() {
         let readable = checker
             .wait_until_get_contract::<discovery::Lobby>(instance_id, absence_budget)
@@ -44,7 +43,7 @@ pub async fn ensure_exists_with_absence_budget(
         .map_err(testing::harness::LobbySetupError::NodeStart)?;
     let (deployer_dir, deployer_port) = (helper.node_dir, helper.websocket_port);
     let mut deployer =
-        freenet::Client::from_host_and_port_with_retry(HELPER_HOST, deployer_port).await;
+        leyline_freenet::Client::from_host_and_port_with_retry(HELPER_HOST, deployer_port).await;
     let mut deploy_error = None;
     let ensure_deadline = started
         .checked_add(ENSURE_BUDGET)
@@ -68,9 +67,11 @@ pub async fn ensure_exists_with_absence_budget(
             }
             Err(error) => {
                 deploy_error = Some(error);
-                deployer =
-                    freenet::Client::from_host_and_port_with_retry(HELPER_HOST, deployer_port)
-                        .await;
+                deployer = leyline_freenet::Client::from_host_and_port_with_retry(
+                    HELPER_HOST,
+                    deployer_port,
+                )
+                .await;
                 tokio::time::sleep(DEPLOY_RETRY_AFTER).await;
             }
         }

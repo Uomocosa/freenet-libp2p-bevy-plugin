@@ -32,7 +32,6 @@ pub fn state_machine_update(
 mod tests {
     use super::state_machine_update;
     use crate::discovery;
-    use crate::freenet;
     use crate::time;
     use vocabulary;
 
@@ -43,8 +42,8 @@ mod tests {
             addrs: Vec::new(),
         };
         let mut state = discovery::state_machine::DiscoveryState::new(me);
-        let peers = vec![freenet::FreenetPeer {
-            id: freenet::FreenetPeerId::from("gateway"),
+        let peers = vec![leyline_freenet::FreenetPeer {
+            id: leyline_freenet::FreenetPeerId::from("gateway"),
             addr: std::net::SocketAddr::from(([127, 0, 0, 1], 4001)),
         }];
         let outputs = state_machine_update(

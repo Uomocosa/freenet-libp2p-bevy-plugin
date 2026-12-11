@@ -1,6 +1,5 @@
 use std::time::{Duration, Instant};
 
-use crate::freenet;
 use crate::testing;
 
 pub async fn wait_for_gateway_response(
@@ -9,7 +8,7 @@ pub async fn wait_for_gateway_response(
 ) -> Result<(), testing::harness::TestNetError> {
     let started = Instant::now();
     loop {
-        match freenet::Client::try_from_host_and_port("127.0.0.1", net.ws_port).await {
+        match leyline_freenet::Client::try_from_host_and_port("127.0.0.1", net.ws_port).await {
             Ok(mut client) => match client.connected_peers().await {
                 Ok(_) => {
                     tracing::info!(target: "testnet", ms = started.elapsed().as_millis(), "testnet gateway answered");

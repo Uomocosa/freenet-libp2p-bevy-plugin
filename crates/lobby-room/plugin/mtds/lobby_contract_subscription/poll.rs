@@ -1,17 +1,16 @@
 use freenet_stdlib::client_api::{ContractResponse, HostResponse};
 
 use crate::discovery;
-use crate::freenet;
 
 pub async fn poll(
     state: &mut discovery::LobbyContractSubscription,
 ) -> Result<discovery::Lobby, discovery::Error> {
     loop {
-        let reply = match freenet::RequestKind::PollLobby
+        let reply = match leyline_freenet::RequestKind::PollLobby
             .run_with_timeout(state.client.next_reply())
             .await
         {
-            Err(freenet::Error::Timeout(_)) => break,
+            Err(leyline_freenet::ClientError::Timeout(_)) => break,
             reply => reply?,
         };
         match reply {

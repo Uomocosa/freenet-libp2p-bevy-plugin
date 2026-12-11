@@ -1,3 +1,4 @@
+pub use leyline_freenet::testing::*;
 pub use leyline_libp2p::testing::*;
 pub use leyline_protocols::testing::*;
 
@@ -80,20 +81,12 @@ pub use basic::structs::{
 #[cfg(feature = "ui")]
 pub use basic::structs::{LocatableNode, LocatedNode, PinHovered};
 pub use fakes::brp_peer_server::BrpPeerServer;
-pub use fakes::disconnected_client::disconnected_client;
 pub use fakes::live_lobby_subscription::live_lobby_subscription;
 #[cfg(feature = "e2e-harness")]
 pub use fakes::lobby_e2e_methods::LobbyE2EMethods;
-pub use fakes::reply_client::reply_client;
-pub use fakes::test_state::TestState;
 
 #[cfg(feature = "e2e-harness")]
 pub use fixtures::brp_network::brp_network;
-pub use fixtures::contract_get_response::contract_get_response;
-pub use fixtures::contract_key::contract_key;
-pub use fixtures::contract_not_found_response::contract_not_found_response;
-pub use fixtures::contract_put_response::contract_put_response;
-pub use fixtures::contract_request::contract_request;
 pub use fixtures::decode_lobby_snapshot::decode_lobby_snapshot;
 pub use fixtures::discovery_state_builder::DiscoveryStateBuilder;
 pub use fixtures::drive_virtual_seconds::drive_virtual_seconds;
@@ -112,14 +105,11 @@ pub use fixtures::lobby_state::lobby_state;
 pub use fixtures::lobby_subscription::lobby_subscription;
 pub use fixtures::lobby_task_config::lobby_task_config;
 pub use fixtures::lobby_with::lobby_with;
-pub use fixtures::no_connected_peers_response::no_connected_peers_response;
-pub use fixtures::node_diagnostics::node_diagnostics;
 pub use fixtures::peek_game::peek_game;
 pub use fixtures::preview_friends_view::preview_friends_view;
 pub use fixtures::preview_rows::preview_rows;
 pub use fixtures::preview_rows_long::preview_rows_long;
 pub use fixtures::preview_snapshot::preview_snapshot;
-pub use fixtures::reachable_diagnostics_response::reachable_diagnostics_response;
 pub use fixtures::ready_state::ready_state;
 pub use fixtures::room::room;
 pub use fixtures::room_friend::room_friend;

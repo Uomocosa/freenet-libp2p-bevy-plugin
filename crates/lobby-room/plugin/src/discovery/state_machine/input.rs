@@ -1,7 +1,6 @@
 use bevy::prelude::Message;
 
 use crate::discovery;
-use crate::freenet;
 use crate::p2p;
 use vocabulary;
 
@@ -10,7 +9,7 @@ pub enum Input {
     Command(discovery::Command),
     NetEvent(p2p::NetEvent),
     LobbyUpdated(discovery::Lobby),
-    FreenetPeers(Vec<freenet::FreenetPeer>),
+    FreenetPeers(Vec<leyline_freenet::FreenetPeer>),
     OwnAddrsChanged(Vec<vocabulary::PeerAddr>),
 }
 

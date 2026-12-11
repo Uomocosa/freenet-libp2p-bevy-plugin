@@ -1,7 +1,6 @@
 use std::time::Duration;
 
-use crate::freenet;
-use freenet::{RECONNECT_INITIAL, RECONNECT_MAX};
+use crate::{RECONNECT_INITIAL, RECONNECT_MAX};
 
 const JITTER_SPAN: u64 = 41;
 const JITTER_BASE: u64 = 80;
@@ -40,7 +39,7 @@ mod tests {
     use std::time::Duration;
 
     use super::reconnect_delay;
-    use crate::freenet::RECONNECT_MAX;
+    use crate::RECONNECT_MAX;
 
     #[test]
     fn test_usage() {

@@ -33,6 +33,7 @@ derive_more = { workspace = true, features = ["deref"] }
 freenet.workspace = true
 freenet-libp2p-bevy-plugin.workspace = true
 lele-bevy-preview.workspace = true
+leyline-freenet.workspace = true
 serde.workspace = true
 tokio = { workspace = true, features = ["rt", "sync", "macros", "rt-multi-thread", "time", "io-util"] }
 tracing.workspace = true

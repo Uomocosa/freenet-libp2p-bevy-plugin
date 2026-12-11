@@ -2,7 +2,7 @@
 name = "leyline-freenet"
 version.workspace = true
 edition.workspace = true
-description = "Embedded Freenet node for the Leyline p2p plugin: node folder, gateway and websocket client api"
+description = "Freenet integration for the Leyline p2p plugin: the websocket client api plus an embedded node behind the embedded-node feature"
 license.workspace = true
 
 [lints.rust]
@@ -29,18 +29,27 @@ missing_errors_doc = "allow"
 
 [features]
 default = []
-embedded-node = ["dep:freenet", "dep:anyhow", "dep:tempfile"]
 testing = []
+embedded-node = ["dep:freenet", "dep:anyhow", "dep:tempfile"]
 
 [dependencies]
 anyhow = { workspace = true, optional = true }
 atomic-delegate-macros.workspace = true
-derive_more = { workspace = true, features = ["deref", "display"] }
+bevy.workspace = true
+bincode.workspace = true
+derive_more = { workspace = true, features = ["deref", "display", "from"] }
 freenet = { workspace = true, optional = true }
+freenet-stdlib = { workspace = true, features = ["net"] }
+futures-util.workspace = true
+http.workspace = true
+serde.workspace = true
 tempfile = { workspace = true, optional = true }
 thiserror.workspace = true
-tokio = { workspace = true, features = ["rt"] }
+tokio = { workspace = true, features = ["rt", "sync", "time"] }
+tokio-tungstenite.workspace = true
 tracing.workspace = true
 
 [dev-dependencies]
+leyline-freenet = { workspace = true, features = ["testing"] }
 rstest.workspace = true
+tokio = { workspace = true, features = ["macros", "rt-multi-thread", "test-util"] }

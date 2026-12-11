@@ -5,7 +5,6 @@ use tokio::sync::mpsc::UnboundedSender;
 use tokio_tungstenite::tungstenite::Message;
 
 use crate::discovery;
-use crate::freenet;
 use crate::testing;
 
 #[must_use]
@@ -14,7 +13,7 @@ pub fn lobby_subscription(
     read: UnboundedReceiver<Result<HostResponse, ClientError>>,
 ) -> discovery::LobbyContractSubscription {
     discovery::LobbyContractSubscription {
-        client: freenet::Client { write, read },
+        client: leyline_freenet::Client::from_channels(write, read),
         key: testing::contract_key(),
         lobby: discovery::Lobby::default(),
         has_unread_subscribe_answer: false,

@@ -3,19 +3,19 @@ use std::time::Duration;
 use tokio::sync::mpsc::UnboundedSender;
 
 use crate::discovery;
-use crate::freenet;
 
 const NODE_STATUS_EVERY: u32 = 5;
 const NODE_STATUS_HEARTBEAT: Duration = Duration::from_secs(30);
 
 pub async fn poll_peers(
     state: &discovery::LobbyTaskConfig,
-    peers_tx: UnboundedSender<Vec<freenet::FreenetPeer>>,
+    peers_tx: UnboundedSender<Vec<leyline_freenet::FreenetPeer>>,
 ) {
-    let mut client = freenet::Client::from_host_and_port_with_retry(&state.host, state.port).await;
+    let mut client =
+        leyline_freenet::Client::from_host_and_port_with_retry(&state.host, state.port).await;
     let mut interval = tokio::time::interval(discovery::TICK);
     let mut ticks = 0_u32;
-    let mut last_seen: Option<freenet::NodeStatus> = None;
+    let mut last_seen: Option<leyline_freenet::NodeStatus> = None;
     let mut last_logged = std::time::Instant::now();
     loop {
         interval.tick().await;

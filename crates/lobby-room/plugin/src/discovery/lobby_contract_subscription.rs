@@ -2,10 +2,9 @@ use atomic_delegate_macros::atomic_delegates;
 use freenet_stdlib::prelude::ContractKey;
 
 use crate::discovery;
-use crate::freenet;
 
 pub struct LobbyContractSubscription {
-    pub client: freenet::Client,
+    pub client: leyline_freenet::Client,
     pub key: ContractKey,
     pub lobby: discovery::Lobby,
     pub(crate) has_unread_subscribe_answer: bool,

@@ -1,13 +1,13 @@
 use freenet_stdlib::client_api::HostResponse;
 
-use crate::freenet;
+use crate::Client;
 
 #[must_use]
-pub fn reply_client(reply: HostResponse) -> freenet::Client {
+pub fn reply_client(reply: HostResponse) -> Client {
     let (write, _write_rx) = tokio::sync::mpsc::unbounded_channel();
     let (read_tx, read) = tokio::sync::mpsc::unbounded_channel();
     read_tx.send(Ok(reply)).ok();
-    freenet::Client { write, read }
+    Client { write, read }
 }
 
 #[cfg(test)]

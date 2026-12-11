@@ -6,14 +6,13 @@ use tokio::sync::mpsc::UnboundedSender;
 use tokio::sync::watch::Receiver;
 
 use crate::discovery;
-use crate::freenet;
 use vocabulary;
 
 #[derive(Resource)]
 pub struct FreenetSeam {
     pub heartbeat_targets: Mutex<Receiver<Vec<discovery::state_machine::HeartbeatTarget>>>,
     pub lobbies: UnboundedSender<discovery::Lobby>,
-    pub freenet_peers: UnboundedSender<Vec<freenet::FreenetPeer>>,
+    pub freenet_peers: UnboundedSender<Vec<leyline_freenet::FreenetPeer>>,
     pub me: vocabulary::PeerId,
     pub lobby_key: String,
     pub room_size: discovery::RoomSize,

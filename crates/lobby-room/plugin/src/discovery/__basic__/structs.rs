@@ -3,7 +3,6 @@ use tokio::sync::mpsc::UnboundedSender;
 use tokio::sync::watch::Receiver;
 
 use crate::discovery;
-use crate::freenet;
 use crate::time;
 use vocabulary;
 
@@ -42,5 +41,5 @@ pub struct RoomRosterEntry {
 pub struct LobbyTaskChannels {
     pub heartbeat_targets: Receiver<Vec<discovery::state_machine::HeartbeatTarget>>,
     pub lobbies: UnboundedSender<discovery::Lobby>,
-    pub freenet_peers: UnboundedSender<Vec<freenet::FreenetPeer>>,
+    pub freenet_peers: UnboundedSender<Vec<leyline_freenet::FreenetPeer>>,
 }

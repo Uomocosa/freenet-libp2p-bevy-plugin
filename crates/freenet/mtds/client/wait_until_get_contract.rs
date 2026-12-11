@@ -3,17 +3,13 @@ use std::time::Duration;
 use freenet_stdlib::prelude::ContractInstanceId;
 use tracing::{info, warn};
 
-use crate::freenet;
-use freenet::Client;
-use freenet::Error;
-use freenet::GET_RETRY_AFTER;
-use freenet::RequestKind;
+use crate::{Client, ClientError, GET_RETRY_AFTER, RequestKind};
 
 pub async fn wait_until_get_contract<S>(
     state: &mut Client,
     instance_id: ContractInstanceId,
     budget: Duration,
-) -> Result<S, Error>
+) -> Result<S, ClientError>
 where
     S: serde::de::DeserializeOwned,
 {
@@ -76,8 +72,8 @@ where
 mod tests {
     use std::time::Duration;
 
-    use crate::freenet;
     use crate::testing;
+    use crate::{Client, ClientError, FETCH_TIMEOUT};
 
     use super::wait_until_get_contract;
 
@@ -90,7 +86,7 @@ mod tests {
         read_tx
             .send(Ok(testing::contract_get_response(key, &state)))
             .ok();
-        let mut client = freenet::Client { write, read };
+        let mut client = Client { write, read };
         assert_eq!(
             wait_until_get_contract::<testing::TestState>(
                 &mut client,
@@ -105,7 +101,7 @@ mod tests {
         let (write, _write_rx) = tokio::sync::mpsc::unbounded_channel();
         let (read_tx, read) = tokio::sync::mpsc::unbounded_channel();
         drop(read_tx);
-        let mut disconnected = freenet::Client { write, read };
+        let mut disconnected = Client { write, read };
         assert!(
             wait_until_get_contract::<testing::TestState>(
                 &mut disconnected,
@@ -127,14 +123,14 @@ mod tests {
                 .send(Ok(testing::contract_not_found_response(key)))
                 .ok();
         }
-        let mut client = freenet::Client { write, read };
+        let mut client = Client { write, read };
         let result = wait_until_get_contract::<testing::TestState>(
             &mut client,
             *key.id(),
             Duration::from_secs(10),
         )
         .await;
-        assert!(matches!(result, Err(freenet::Error::ContractNotFound)));
+        assert!(matches!(result, Err(ClientError::ContractNotFound)));
     }
 
     #[tokio::test(start_paused = true)]
@@ -143,7 +139,7 @@ mod tests {
         let state = testing::TestState(4);
         let (write, mut write_rx) = tokio::sync::mpsc::unbounded_channel();
         let (read_tx, read) = tokio::sync::mpsc::unbounded_channel();
-        let mut client = freenet::Client { write, read };
+        let mut client = Client { write, read };
         let wait = async {
             wait_until_get_contract::<testing::TestState>(
                 &mut client,
@@ -154,7 +150,7 @@ mod tests {
         };
         let driver = async {
             write_rx.recv().await.expect("first get sent");
-            tokio::time::advance(freenet::FETCH_TIMEOUT).await;
+            tokio::time::advance(FETCH_TIMEOUT).await;
             read_tx
                 .send(Ok(testing::contract_get_response(key, &state)))
                 .ok();

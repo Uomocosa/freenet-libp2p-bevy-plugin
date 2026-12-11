@@ -1,8 +1,8 @@
 use freenet_stdlib::client_api::{ContractResponse, HostResponse};
 
-use crate::freenet;
+use crate::{Client, ClientError};
 
-pub async fn next_reply(client: &mut freenet::Client) -> Result<HostResponse, freenet::Error> {
+pub async fn next_reply(client: &mut Client) -> Result<HostResponse, ClientError> {
     loop {
         match client.recv().await? {
             HostResponse::ContractResponse(ContractResponse::UpdateNotification {
@@ -27,7 +27,7 @@ mod tests {
     use freenet_stdlib::prelude::{ContractCode, Parameters, WrappedContract, WrappedState};
 
     use super::next_reply;
-    use crate::freenet;
+    use crate::Client;
 
     #[tokio::test]
     async fn test_usage() {
@@ -48,7 +48,7 @@ mod tests {
             )))
             .ok();
         drop(read_tx);
-        let mut client = freenet::Client { write, read };
+        let mut client = Client { write, read };
         let reply = next_reply(&mut client).await;
         assert!(matches!(
             reply,

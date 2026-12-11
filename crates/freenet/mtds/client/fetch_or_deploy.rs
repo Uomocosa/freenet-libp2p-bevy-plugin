@@ -4,14 +4,10 @@ use std::time::Duration;
 use freenet_stdlib::prelude::*;
 use tracing::{info, warn};
 
-use crate::freenet;
-use freenet::Client;
-use freenet::DeployPolicy;
-use freenet::Error;
-use freenet::FETCH_MAX_SENDS;
-use freenet::FETCH_RESEND_AFTER;
-use freenet::FETCH_SILENCE_LIMIT;
-use freenet::RequestKind;
+use crate::{
+    Client, ClientError, DeployPolicy, FETCH_MAX_SENDS, FETCH_RESEND_AFTER, FETCH_SILENCE_LIMIT,
+    NodeStatus, RequestKind,
+};
 
 #[rustfmt::skip]
 pub async fn fetch_or_deploy<S>(
@@ -21,7 +17,7 @@ pub async fn fetch_or_deploy<S>(
     deploy: DeployPolicy,
     gateway_wait: Duration,
     seed_state: &S,
-) -> Result<(ContractKey, S), Error>
+) -> Result<(ContractKey, S), ClientError>
 where
     S: serde::Serialize + serde::de::DeserializeOwned + Send + Sync,
 {
@@ -60,7 +56,7 @@ where
     let (silent, raw_first) = if is_fetch_or_deploy {
         let timed = RequestKind::FetchLobby.run_with_timeout(fetch_all);
         match tokio::time::timeout(FETCH_SILENCE_LIMIT, timed).await {
-            Err(_) | Ok(Err(Error::Timeout(RequestKind::FetchLobby))) => (true, Err(Error::Disconnected)),
+            Err(_) | Ok(Err(ClientError::Timeout(RequestKind::FetchLobby))) => (true, Err(ClientError::Disconnected)),
             Ok(other) => (false, other),
         }
     } else { (false, RequestKind::FetchLobby.run_with_timeout(fetch_all).await) };
@@ -71,7 +67,7 @@ where
         (Some(sends), None)
     } else {
         let first = match raw_first {
-            Err(Error::Timeout(RequestKind::FetchLobby)) => {
+            Err(ClientError::Timeout(RequestKind::FetchLobby)) => {
                 info!(target: "freenet", %key, "contract fetch timed out, awaiting the node's answer");
                 state.await_outstanding_fetch::<S>().await
             }
@@ -85,7 +81,7 @@ where
             }
             Err(e) => {
                 warn!(target: "freenet", elapsed_ms, sends, error = ?e, "contract fetch failed");
-                if is_fetch_or_deploy && matches!(e, Error::ContractNotFound) {
+                if is_fetch_or_deploy && matches!(e, ClientError::ContractNotFound) {
                     (Some(sends.saturating_sub(1)), None)
                 } else {
                     return Err(e);
@@ -105,11 +101,11 @@ where
             .run_with_timeout(state.fetch_after_deploy::<S>(instance_id, stale_not_founds))
             .await?
     } else {
-        fetched.ok_or(Error::Disconnected)?
+        fetched.ok_or(ClientError::Disconnected)?
     };
     let node = state.node_status().await.unwrap_or_else(|error| {
         warn!(target: "freenet", %key, error = ?error, "contract node status query failed");
-        freenet::NodeStatus::default()
+        NodeStatus::default()
     });
     info!(
         target: "freenet",
@@ -128,14 +124,11 @@ mod tests {
 
     use freenet_stdlib::client_api::ContractRequest;
 
-    use crate::freenet;
     use crate::testing;
-    use freenet::Client;
-    use freenet::DeployPolicy;
-    use freenet::Error;
-    use freenet::FETCH_MAX_SENDS;
-    use freenet::FETCH_RESEND_AFTER;
-    use freenet::FETCH_SILENCE_LIMIT;
+    use crate::{
+        Client, ClientError, DeployPolicy, FETCH_MAX_SENDS, FETCH_RESEND_AFTER,
+        FETCH_SILENCE_LIMIT, FETCH_TIMEOUT,
+    };
 
     use super::fetch_or_deploy;
 
@@ -270,7 +263,7 @@ mod tests {
             }
             tokio::time::advance(FETCH_RESEND_AFTER).await;
             assert!(write_rx.try_recv().is_err());
-            tokio::time::advance(freenet::FETCH_TIMEOUT).await;
+            tokio::time::advance(FETCH_TIMEOUT).await;
             read_tx
                 .send(Ok(testing::contract_get_response(key, &lobby)))
                 .ok();
@@ -543,7 +536,7 @@ mod tests {
             (gets, puts)
         };
         let (outcome, (gets, puts)) = tokio::join!(fetch, driver);
-        assert!(matches!(outcome, Err(Error::ContractNotFound)));
+        assert!(matches!(outcome, Err(ClientError::ContractNotFound)));
         assert_eq!(gets, 2);
         assert_eq!(puts, 1);
     }
@@ -750,12 +743,7 @@ mod tests {
                 }
             }
             assert_eq!(puts, 0);
-            tokio::time::advance(
-                freenet::FETCH_TIMEOUT
-                    .checked_sub(FETCH_SILENCE_LIMIT)
-                    .unwrap(),
-            )
-            .await;
+            tokio::time::advance(FETCH_TIMEOUT.checked_sub(FETCH_SILENCE_LIMIT).unwrap()).await;
             while let Ok(message) = write_rx.try_recv() {
                 match testing::contract_request(&message) {
                     Some(ContractRequest::Put { .. }) => puts = puts.saturating_add(1),
@@ -935,7 +923,7 @@ mod tests {
             (gets, puts)
         };
         let (outcome, (gets, puts)) = tokio::join!(fetch, driver);
-        assert!(matches!(outcome, Err(Error::ContractNotFound)));
+        assert!(matches!(outcome, Err(ClientError::ContractNotFound)));
         assert_eq!(gets, FETCH_MAX_SENDS.saturating_add(1));
         assert_eq!(puts, 1);
     }

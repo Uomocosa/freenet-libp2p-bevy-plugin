@@ -140,6 +140,7 @@ bevy-lint:
 [doc('Regenerate mtds indexes after adding/removing atomic shells.')]
 sync-methods:
     lele-lint --sync-methods crates/protocols
+    lele-lint --sync-methods crates/freenet
     lele-lint --sync-methods crates/e2e-orchestrator
     lele-lint --sync-methods crates/libp2p
     lele-lint --sync-methods crates/lobby-room/plugin
@@ -166,7 +167,9 @@ features:
     cargo check -p leyline-libp2p
     cargo check -p leyline-libp2p --features testing
     cargo check -p leyline-freenet --no-default-features
+    cargo check -p leyline-freenet --features testing
     cargo check -p leyline-freenet --features embedded-node
+    cargo check -p leyline-freenet
     cargo check -p lobby-room-plugin --no-default-features
     cargo check -p lobby-room-plugin --no-default-features --features testing
     cargo check -p lobby-room-plugin

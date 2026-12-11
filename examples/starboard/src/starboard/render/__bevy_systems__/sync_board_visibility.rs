@@ -93,12 +93,10 @@ mod tests {
         freenet_libp2p_bevy_plugin::lobby_room::testing::DiscoveryStateBuilder::new(
             vocabulary::PeerId::from("me"),
         )
-        .with_freenet_peers(vec![
-            freenet_libp2p_bevy_plugin::lobby_room::freenet::FreenetPeer {
-                id: freenet_libp2p_bevy_plugin::lobby_room::freenet::FreenetPeerId::from("gateway"),
-                addr: std::net::SocketAddr::from(([127, 0, 0, 1], 31337)),
-            },
-        ])
+        .with_freenet_peers(vec![leyline_freenet::FreenetPeer {
+            id: leyline_freenet::FreenetPeerId::from("gateway"),
+            addr: std::net::SocketAddr::from(([127, 0, 0, 1], 31337)),
+        }])
         .lobby_fetched()
         .with_lobby(lobby)
         .in_room(discovery::JoinedRoom {

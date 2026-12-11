@@ -1,7 +1,6 @@
 use std::time::Duration;
 
 use crate::discovery;
-use crate::freenet;
 use crate::p2p;
 use crate::replica_sync;
 use crate::time;
@@ -21,7 +20,7 @@ pub struct DiscoveryState {
     pub candidates: BTreeMap<vocabulary::PeerId, discovery::state_machine::Candidate>,
     pub redial_after: BTreeMap<vocabulary::PeerId, time::Deadline>,
     pub next_handshake: time::Deadline,
-    pub freenet_peers: Vec<freenet::FreenetPeer>,
+    pub freenet_peers: Vec<leyline_freenet::FreenetPeer>,
     pub is_lobby_fetched: bool,
     pub display_name: vocabulary::Username,
     pub game: vocabulary::GameId,

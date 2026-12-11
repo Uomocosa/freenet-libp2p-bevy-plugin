@@ -2,32 +2,25 @@ use freenet_stdlib::client_api::{
     ClientRequest, HostResponse, NodeDiagnosticsConfig, NodeQuery, QueryResponse,
 };
 
-use crate::freenet;
+use crate::{Client, ClientError, NodeStatus, RequestKind};
 
-pub async fn node_status(
-    state: &mut freenet::Client,
-) -> Result<freenet::NodeStatus, freenet::Error> {
+pub async fn node_status(state: &mut Client) -> Result<NodeStatus, ClientError> {
     state.send(&ClientRequest::NodeQueries(NodeQuery::NodeDiagnostics {
         config: NodeDiagnosticsConfig::basic_status(),
     }))?;
-    let reply = state
-        .recv_reply(freenet::RequestKind::QueryNodeStatus)
-        .await?;
+    let reply = state.recv_reply(RequestKind::QueryNodeStatus).await?;
     let HostResponse::QueryResponse(QueryResponse::NodeDiagnostics(diagnostics)) = reply else {
-        return Err(freenet::Error::UnexpectedResponse(format!("{reply:?}")));
+        return Err(ClientError::UnexpectedResponse(format!("{reply:?}")));
     };
     let peers = state.connected_peers().await?;
-    Ok(freenet::NodeStatus::from_diagnostics(
-        &diagnostics,
-        peers.len(),
-    ))
+    Ok(NodeStatus::from_diagnostics(&diagnostics, peers.len()))
 }
 
 #[cfg(test)]
 mod tests {
     use freenet_stdlib::client_api::{ContractResponse, HostResponse};
 
-    use crate::freenet;
+    use crate::Client;
     use crate::testing;
 
     use super::node_status;
@@ -37,7 +30,7 @@ mod tests {
         let (write, _write_rx) = tokio::sync::mpsc::unbounded_channel();
         let (read_tx, read) = tokio::sync::mpsc::unbounded_channel();
         drop(read_tx);
-        let mut client = freenet::Client { write, read };
+        let mut client = Client { write, read };
         assert!(node_status(&mut client).await.is_err());
     }
 
@@ -60,7 +53,7 @@ mod tests {
         read_tx
             .send(Ok(testing::no_connected_peers_response()))
             .ok();
-        let mut client = freenet::Client { write, read };
+        let mut client = Client { write, read };
         assert!(node_status(&mut client).await.is_ok());
     }
 
@@ -82,7 +75,7 @@ mod tests {
         read_tx
             .send(Ok(testing::no_connected_peers_response()))
             .ok();
-        let mut client = freenet::Client { write, read };
+        let mut client = Client { write, read };
         assert!(node_status(&mut client).await.is_ok());
     }
 }

@@ -5,7 +5,6 @@ use std::sync::{
 use std::time::Duration;
 
 use bevy::prelude::*;
-use freenet_libp2p_bevy_plugin::lobby_room::freenet;
 
 /// How many ring peers the embedded Freenet node currently reports.
 ///
@@ -45,7 +44,8 @@ impl Default for RingPeers {
 /// Logs `ring joined ring_peers=N` once at info before storing.
 pub fn spawn_ring_poller(ws_port: u16, ring: RingPeers) {
     tokio::spawn(async move {
-        let mut client = freenet::Client::from_host_and_port_with_retry("127.0.0.1", ws_port).await;
+        let mut client =
+            leyline_freenet::Client::from_host_and_port_with_retry("127.0.0.1", ws_port).await;
         let mut has_logged_join = false;
         loop {
             match client.node_status().await {

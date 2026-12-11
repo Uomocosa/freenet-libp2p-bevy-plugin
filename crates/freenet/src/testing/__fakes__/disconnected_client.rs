@@ -1,11 +1,11 @@
-use crate::freenet;
+use crate::Client;
 
 #[must_use]
-pub fn disconnected_client() -> freenet::Client {
+pub fn disconnected_client() -> Client {
     let (write, _write_rx) = tokio::sync::mpsc::unbounded_channel();
     let (read_tx, read) = tokio::sync::mpsc::unbounded_channel();
     drop(read_tx);
-    freenet::Client { write, read }
+    Client { write, read }
 }
 
 #[cfg(test)]

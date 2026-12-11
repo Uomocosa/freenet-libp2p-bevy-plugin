@@ -1,8 +1,8 @@
 use freenet_stdlib::client_api::{ContractResponse, HostResponse};
 
-use crate::freenet;
+use crate::{Client, ClientError};
 
-pub async fn await_outstanding_fetch<S>(client: &mut freenet::Client) -> Result<S, freenet::Error>
+pub async fn await_outstanding_fetch<S>(client: &mut Client) -> Result<S, ClientError>
 where
     S: serde::de::DeserializeOwned,
 {
@@ -12,10 +12,10 @@ where
                 return Ok(bincode::deserialize(state.as_ref())?);
             }
             HostResponse::ContractResponse(ContractResponse::NotFound { .. }) => {
-                return Err(freenet::Error::ContractNotFound);
+                return Err(ClientError::ContractNotFound);
             }
             HostResponse::ContractResponse(ContractResponse::SubscribeResponse { .. }) => {}
-            other => return Err(freenet::Error::UnexpectedResponse(format!("{other:?}"))),
+            other => return Err(ClientError::UnexpectedResponse(format!("{other:?}"))),
         }
     }
 }
@@ -28,7 +28,7 @@ mod tests {
     use freenet_stdlib::prelude::{ContractCode, Parameters, WrappedContract, WrappedState};
 
     use super::await_outstanding_fetch;
-    use crate::freenet;
+    use crate::Client;
 
     #[tokio::test]
     async fn test_usage() {
@@ -48,7 +48,7 @@ mod tests {
                 },
             )))
             .ok();
-        let mut client = freenet::Client { write, read };
+        let mut client = Client { write, read };
         assert_eq!(
             await_outstanding_fetch::<u64>(&mut client).await.ok(),
             Some(7)

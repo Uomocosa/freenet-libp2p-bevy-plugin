@@ -3,7 +3,6 @@ use tokio::sync::watch::Receiver;
 use tokio::time::Instant;
 
 use crate::discovery;
-use crate::freenet;
 use crate::time;
 
 pub async fn run_lobby_sync_loop(
@@ -39,7 +38,7 @@ pub async fn run_lobby_sync_loop(
         };
         resubscribe_gate.heal_replica_split(&mut subscription, now);
         if discovery::LobbyTaskConfig::is_due(last_refresh, now, discovery::LOBBY_REFRESH) {
-            let budget = freenet::REQUEST_TIMEOUT;
+            let budget = leyline_freenet::REQUEST_TIMEOUT;
             let started_refresh = Instant::now();
             match tokio::time::timeout(budget, subscription.refresh()).await {
                 Ok(Ok(fresh)) => {

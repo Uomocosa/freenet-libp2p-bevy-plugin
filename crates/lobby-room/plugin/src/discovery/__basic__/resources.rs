@@ -6,7 +6,6 @@ use derive_more::Deref;
 use tokio::sync::mpsc::UnboundedReceiver;
 
 use crate::discovery;
-use crate::freenet;
 use vocabulary;
 
 #[derive(Resource, Debug, Clone, Copy, PartialEq, Eq, Deref)]
@@ -16,7 +15,9 @@ pub struct FreenetPort(pub u16);
 pub struct LobbyUpdateReceiver(pub Mutex<Option<UnboundedReceiver<discovery::Lobby>>>);
 
 #[derive(Resource, Debug, Deref)]
-pub struct FreenetPeersReceiver(pub Mutex<Option<UnboundedReceiver<Vec<freenet::FreenetPeer>>>>);
+pub struct FreenetPeersReceiver(
+    pub Mutex<Option<UnboundedReceiver<Vec<leyline_freenet::FreenetPeer>>>>,
+);
 
 #[derive(Resource, Debug, Deref)]
 pub struct HeartbeatTargetSender(

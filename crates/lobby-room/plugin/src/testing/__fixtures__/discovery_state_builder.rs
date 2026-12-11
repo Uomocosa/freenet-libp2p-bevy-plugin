@@ -2,7 +2,6 @@ use std::collections::BTreeMap;
 use std::collections::BTreeSet;
 
 use crate::discovery;
-use crate::freenet;
 use discovery::state_machine::DiscoveryState;
 use vocabulary;
 
@@ -11,7 +10,7 @@ pub struct DiscoveryStateBuilder {
     room: Option<discovery::JoinedRoom>,
     lobby: discovery::Lobby,
     connected: BTreeSet<vocabulary::PeerId>,
-    freenet_peers: Vec<freenet::FreenetPeer>,
+    freenet_peers: Vec<leyline_freenet::FreenetPeer>,
     is_lobby_fetched: bool,
     display_name: vocabulary::Username,
     held_rooms: BTreeMap<discovery::RoomName, discovery::state_machine::HeldRoomHistory>,
@@ -50,7 +49,7 @@ impl DiscoveryStateBuilder {
         self
     }
     #[must_use]
-    pub fn with_freenet_peers(mut self, peers: Vec<freenet::FreenetPeer>) -> Self {
+    pub fn with_freenet_peers(mut self, peers: Vec<leyline_freenet::FreenetPeer>) -> Self {
         self.freenet_peers = peers;
         self
     }

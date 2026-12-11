@@ -3,7 +3,7 @@ use std::hash::{BuildHasher, Hasher};
 use std::time::Duration;
 
 use atomic_delegate_macros::atomic_delegates;
-use freenet_stdlib::client_api::ClientError;
+use freenet_stdlib::client_api::ClientError as StdlibClientError;
 use freenet_stdlib::client_api::ClientRequest;
 use freenet_stdlib::client_api::ContractRequest;
 use freenet_stdlib::client_api::ContractResponse;
@@ -14,14 +14,22 @@ use freenet_stdlib::prelude::WrappedState;
 use freenet_stdlib::prelude::{ContractInstanceId, ContractKey};
 use tokio_tungstenite::tungstenite::Message;
 
-use crate::freenet;
+use crate::{ClientError, DeployPolicy, FreenetPeer, NodeStatus, RequestKind};
 
 pub struct Client {
     pub(crate) write: tokio::sync::mpsc::UnboundedSender<Message>,
-    pub(crate) read: tokio::sync::mpsc::UnboundedReceiver<Result<HostResponse, ClientError>>,
+    pub(crate) read: tokio::sync::mpsc::UnboundedReceiver<Result<HostResponse, StdlibClientError>>,
 }
 
 impl Client {
+    #[must_use]
+    pub const fn from_channels(
+        write: tokio::sync::mpsc::UnboundedSender<Message>,
+        read: tokio::sync::mpsc::UnboundedReceiver<Result<HostResponse, StdlibClientError>>,
+    ) -> Self {
+        Self { write, read }
+    }
+
     pub async fn from_host_and_port_with_retry(host: &str, port: u16) -> Self {
         let mut failures: u32 = 0;
         loop {
@@ -47,7 +55,7 @@ impl Client {
 
 #[atomic_delegates]
 impl Client {
-    pub async fn try_from_host_and_port(host: &str, port: u16) -> Result<Self, freenet::Error> {}
+    pub async fn try_from_host_and_port(host: &str, port: u16) -> Result<Self, ClientError> {}
 }
 
 #[atomic_delegates]
@@ -56,25 +64,22 @@ impl Client {
         &mut self,
         contract_wasm: &[u8],
         params: &[u8],
-        deploy: freenet::DeployPolicy,
+        deploy: DeployPolicy,
         gateway_wait: Duration,
         seed_state: &S,
-    ) -> Result<(ContractKey, S), freenet::Error>
+    ) -> Result<(ContractKey, S), ClientError>
     where
         S: serde::Serialize + serde::de::DeserializeOwned + Send + Sync,
     {
     }
-    pub async fn wait_until_node_reachable(
-        &mut self,
-        budget: Duration,
-    ) -> Result<(), freenet::Error> {
+    pub async fn wait_until_node_reachable(&mut self, budget: Duration) -> Result<(), ClientError> {
     }
-    pub async fn connected_peers(&mut self) -> Result<Vec<freenet::FreenetPeer>, freenet::Error> {}
-    pub async fn node_status(&mut self) -> Result<freenet::NodeStatus, freenet::Error> {}
+    pub async fn connected_peers(&mut self) -> Result<Vec<FreenetPeer>, ClientError> {}
+    pub async fn node_status(&mut self) -> Result<NodeStatus, ClientError> {}
     pub async fn fetch_and_subscribe<S>(
         &mut self,
         instance_id: ContractInstanceId,
-    ) -> Result<S, freenet::Error>
+    ) -> Result<S, ClientError>
     where
         S: serde::de::DeserializeOwned,
     {
@@ -83,17 +88,19 @@ impl Client {
         &mut self,
         instance_id: ContractInstanceId,
         budget: Duration,
-    ) -> Result<S, freenet::Error>
+    ) -> Result<S, ClientError>
     where
         S: serde::de::DeserializeOwned,
     {
     }
-    pub fn send(&self, request: &ClientRequest<'_>) -> Result<(), freenet::Error> {}
-    pub async fn await_outstanding_fetch<S>(&mut self) -> Result<S, freenet::Error>
+    pub fn send(&self, request: &ClientRequest<'_>) -> Result<(), ClientError> {}
+    pub async fn await_outstanding_fetch<S>(&mut self) -> Result<S, ClientError>
     where
         S: serde::de::DeserializeOwned,
     {
     }
+    pub fn reconnect_delay(failures: u32, random: u64) -> Duration {}
+    pub async fn next_reply(&mut self) -> Result<HostResponse, ClientError> {}
 }
 
 impl Client {
@@ -103,7 +110,7 @@ impl Client {
         params: &[u8],
         seed_state: &S,
         gateway_wait: Duration,
-    ) -> Result<ContractKey, freenet::Error>
+    ) -> Result<ContractKey, ClientError>
     where
         S: serde::Serialize + serde::de::DeserializeOwned + Send + Sync,
     {
@@ -111,7 +118,7 @@ impl Client {
             .fetch_or_deploy(
                 contract_wasm,
                 params,
-                freenet::DeployPolicy::FetchOrDeploy,
+                DeployPolicy::FetchOrDeploy,
                 gateway_wait,
                 seed_state,
             )
@@ -121,14 +128,8 @@ impl Client {
 }
 
 impl Client {
-    pub async fn recv_reply(
-        &mut self,
-        kind: freenet::RequestKind,
-    ) -> Result<HostResponse, freenet::Error> {
-        let is_query = matches!(
-            kind,
-            freenet::RequestKind::QueryPeers | freenet::RequestKind::QueryNodeStatus
-        );
+    pub async fn recv_reply(&mut self, kind: RequestKind) -> Result<HostResponse, ClientError> {
+        let is_query = matches!(kind, RequestKind::QueryPeers | RequestKind::QueryNodeStatus);
         kind.run_with_timeout(async {
             loop {
                 match self.next_reply().await? {
@@ -149,7 +150,7 @@ impl Client {
         &mut self,
         contract: ContractContainer,
         seed_state: &S,
-    ) -> Result<usize, freenet::Error>
+    ) -> Result<usize, ClientError>
     where
         S: serde::Serialize + Send + Sync,
     {
@@ -176,7 +177,7 @@ impl Client {
                 ) => {
                     skipped_stale_get_replies = skipped_stale_get_replies.saturating_add(1);
                 }
-                other => return Err(freenet::Error::UnexpectedResponse(format!("{other:?}"))),
+                other => return Err(ClientError::UnexpectedResponse(format!("{other:?}"))),
             }
         }
     }
@@ -184,7 +185,7 @@ impl Client {
     pub(crate) fn send_lobby_fetch(
         &self,
         instance_id: ContractInstanceId,
-    ) -> Result<(), freenet::Error> {
+    ) -> Result<(), ClientError> {
         let get = ContractRequest::Get {
             key: instance_id,
             return_contract_code: false,
@@ -198,7 +199,7 @@ impl Client {
         &mut self,
         instance_id: ContractInstanceId,
         stale_not_founds: usize,
-    ) -> Result<S, freenet::Error>
+    ) -> Result<S, ClientError>
     where
         S: serde::de::DeserializeOwned,
     {
@@ -206,7 +207,7 @@ impl Client {
         let mut remaining_stale_not_founds = stale_not_founds;
         loop {
             match self.await_outstanding_fetch().await {
-                Err(freenet::Error::ContractNotFound) if remaining_stale_not_founds > 0 => {
+                Err(ClientError::ContractNotFound) if remaining_stale_not_founds > 0 => {
                     remaining_stale_not_founds = remaining_stale_not_founds.saturating_sub(1);
                 }
                 settled => return settled,
@@ -214,19 +215,13 @@ impl Client {
         }
     }
 
-    pub(crate) async fn recv(&mut self) -> Result<HostResponse, freenet::Error> {
+    pub(crate) async fn recv(&mut self) -> Result<HostResponse, ClientError> {
         match self.read.recv().await {
             Some(Ok(response)) => Ok(response),
-            Some(Err(e)) => Err(freenet::Error::from(e)),
-            None => Err(freenet::Error::Disconnected),
+            Some(Err(e)) => Err(ClientError::from(e)),
+            None => Err(ClientError::Disconnected),
         }
     }
-}
-
-#[atomic_delegates]
-impl Client {
-    pub(crate) fn reconnect_delay(failures: u32, random: u64) -> Duration {}
-    pub(crate) async fn next_reply(&mut self) -> Result<HostResponse, freenet::Error> {}
 }
 
 #[cfg(test)]
@@ -242,22 +237,22 @@ mod tests {
     };
 
     use super::Client;
-    use crate::freenet;
     use crate::testing;
+    use crate::{ClientError, RequestKind};
 
     #[tokio::test]
     async fn test_usage() {
         let mut client = testing::disconnected_client();
         assert!(client.recv().await.is_err());
         assert!(client.next_reply().await.is_err());
-        let result = client.recv_reply(freenet::RequestKind::QueryPeers).await;
-        assert!(matches!(result, Err(freenet::Error::Disconnected)));
+        let result = client.recv_reply(RequestKind::QueryPeers).await;
+        assert!(matches!(result, Err(ClientError::Disconnected)));
 
         let (write, _write_rx) = tokio::sync::mpsc::unbounded_channel();
         let (_read_tx, read) = tokio::sync::mpsc::unbounded_channel();
         let mut silent = Client { write, read };
-        let result = silent.recv_reply(freenet::RequestKind::PollLobby).await;
-        assert!(matches!(result, Err(freenet::Error::Timeout(_))));
+        let result = silent.recv_reply(RequestKind::PollLobby).await;
+        assert!(matches!(result, Err(ClientError::Timeout(_))));
 
         let mut deploy_target = testing::disconnected_client();
         let deployed = deploy_target
@@ -307,7 +302,7 @@ mod tests {
             missing
                 .await_outstanding_fetch::<testing::TestState>()
                 .await,
-            Err(freenet::Error::ContractNotFound)
+            Err(ClientError::ContractNotFound)
         ));
     }
 
@@ -385,10 +380,7 @@ mod tests {
             )))
             .ok();
         let mut client = Client { write, read };
-        let reply = client
-            .recv_reply(freenet::RequestKind::QueryPeers)
-            .await
-            .ok();
+        let reply = client.recv_reply(RequestKind::QueryPeers).await.ok();
         assert!(matches!(
             reply,
             Some(HostResponse::QueryResponse(
@@ -421,10 +413,7 @@ mod tests {
             )))
             .ok();
         let mut client = Client { write, read };
-        let reply = client
-            .recv_reply(freenet::RequestKind::PollLobby)
-            .await
-            .ok();
+        let reply = client.recv_reply(RequestKind::PollLobby).await.ok();
         assert!(matches!(
             reply,
             Some(HostResponse::ContractResponse(

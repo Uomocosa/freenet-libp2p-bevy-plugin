@@ -1,6 +1,5 @@
 #[cfg(all(feature = "testing", feature = "e2e-harness"))]
 pub mod brp_network;
-pub mod client;
 pub mod config;
 pub mod discovery_state;
 #[cfg(feature = "ui")]
@@ -24,7 +23,6 @@ pub mod lobby_e2e_methods;
 pub mod lobby_lease_limits;
 pub mod lobby_task_config;
 pub mod plugin;
-pub mod request_kind;
 pub mod resubscribe_gate;
 #[cfg(feature = "ui")]
 pub mod state;
