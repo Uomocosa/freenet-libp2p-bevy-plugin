@@ -1,5 +1,5 @@
 use bevy::remote::RemotePlugin;
-use freenet_libp2p_bevy_plugin::testing::traits::E2EMethods;
+use leyline_e2e_orchestrator::testing::traits::E2EMethods;
 
 use crate::e2e_lobby_room::bevy_systems;
 
@@ -14,7 +14,7 @@ impl E2EMethods for LobbyRoomE2EMethods {
 mod tests {
     use bevy::prelude::*;
     use bevy::remote::{RemoteMethods, RemotePlugin};
-    use freenet_libp2p_bevy_plugin::testing::traits::E2EMethods;
+    use leyline_e2e_orchestrator::testing::traits::E2EMethods;
 
     use super::LobbyRoomE2EMethods;
 

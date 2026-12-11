@@ -36,9 +36,9 @@ pub fn draw_remote_cursors(
 #[cfg(test)]
 mod tests {
     use bevy::prelude::*;
-    use freenet_libp2p_bevy_plugin::lobby_room::discovery;
-    use freenet_libp2p_bevy_plugin::time;
-    use freenet_libp2p_bevy_plugin::vocabulary;
+    use lobby_room_plugin::discovery;
+    use lobby_room_plugin::time;
+    use lobby_room_plugin::vocabulary;
 
     use super::draw_remote_cursors;
     use crate::starboard;

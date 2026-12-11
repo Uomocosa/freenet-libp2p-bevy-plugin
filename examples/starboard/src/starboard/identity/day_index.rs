@@ -1,4 +1,4 @@
-use freenet_libp2p_bevy_plugin::time;
+use lobby_room_plugin::time;
 
 use crate::starboard;
 
@@ -12,7 +12,7 @@ pub fn day_index(created_at: time::UnixTime, now: time::UnixTime) -> u64 {
 
 #[cfg(test)]
 mod tests {
-    use freenet_libp2p_bevy_plugin::time::UnixTime;
+    use lobby_room_plugin::time::UnixTime;
 
     use super::day_index;
 

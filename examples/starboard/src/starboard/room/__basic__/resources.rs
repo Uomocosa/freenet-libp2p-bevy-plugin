@@ -2,7 +2,7 @@ use std::collections::BTreeMap;
 
 use bevy::prelude::{Resource, Timer};
 use derive_more::{Deref, DerefMut};
-use freenet_libp2p_bevy_plugin::vocabulary;
+use lobby_room_plugin::vocabulary;
 
 use crate::starboard;
 

@@ -1,7 +1,7 @@
 use std::path::Path;
 use std::time::Duration;
 
-use freenet_libp2p_bevy_plugin::lobby_room::testing::LobbyStatus;
+use lobby_room_plugin::testing::LobbyStatus;
 use serde_json::json;
 
 use super::{AppProcess, BrpNetwork, LobbyPeer, poll_until};

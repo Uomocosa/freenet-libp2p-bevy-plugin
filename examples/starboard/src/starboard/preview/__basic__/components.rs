@@ -1,7 +1,7 @@
 use bevy::prelude::Component;
 use derive_more::Deref;
-use freenet_libp2p_bevy_plugin::lobby_room::spectator;
-use freenet_libp2p_bevy_plugin::vocabulary;
+use lobby_room_plugin::spectator;
+use lobby_room_plugin::vocabulary;
 
 #[derive(Component, Deref)]
 pub struct SlotCamera(pub spectator::SpectateSlot);

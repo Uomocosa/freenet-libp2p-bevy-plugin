@@ -1,7 +1,7 @@
 use bevy::prelude::*;
 use bevy::remote::{BrpError, BrpResult};
-use freenet_libp2p_bevy_plugin::lobby_room::ui;
-use freenet_libp2p_bevy_plugin::testing;
+use leyline_protocols::testing::NodeCentre;
+use lobby_room_plugin::ui;
 use serde_json::Value;
 
 pub fn starboard_stream_close_centre(
@@ -11,7 +11,7 @@ pub fn starboard_stream_close_centre(
     let centre = buttons
         .iter()
         .next()
-        .map(|(node, transform)| *testing::NodeCentre::from_node(node, transform));
+        .map(|(node, transform)| *NodeCentre::from_node(node, transform));
     serde_json::to_value(centre).map_err(BrpError::internal)
 }
 
@@ -20,7 +20,7 @@ mod tests {
     use bevy::prelude::*;
     use bevy::remote::RemotePlugin;
     use bevy::ui::{ComputedNode, UiGlobalTransform};
-    use freenet_libp2p_bevy_plugin::lobby_room::ui;
+    use lobby_room_plugin::ui;
 
     fn centre(app: &mut App) -> Option<Vec2> {
         let system = app

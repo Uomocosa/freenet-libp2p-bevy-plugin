@@ -19,8 +19,8 @@ pub fn lobby_room_messages(
 #[cfg(test)]
 mod tests {
     use bevy::prelude::*;
-    use freenet_libp2p_bevy_plugin::vocabulary;
     use lobby_room::ping::RoomMessageSenders;
+    use lobby_room_plugin::vocabulary;
     use serde_json::Value;
 
     #[test]

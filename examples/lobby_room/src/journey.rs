@@ -12,9 +12,9 @@ mod tests {
     use bevy::ui::Pressed;
     use discovery::state_machine::DiscoveryState;
 
-    use freenet_libp2p_bevy_plugin::lobby_room::{discovery, ui};
-    use freenet_libp2p_bevy_plugin::time;
-    use freenet_libp2p_bevy_plugin::{p2p, vocabulary};
+    use lobby_room_plugin::time;
+    use lobby_room_plugin::{discovery, ui};
+    use lobby_room_plugin::{p2p, vocabulary};
 
     use lobby_room::local_user;
     use lobby_room::overlay;
@@ -50,10 +50,8 @@ mod tests {
     fn preview_build(app: &mut App) {
         app.add_message::<discovery::Command>();
         app.insert_resource(
-            freenet_libp2p_bevy_plugin::lobby_room::testing::DiscoveryStateBuilder::new(
-                vocabulary::PeerId::from("me"),
-            )
-            .build(),
+            lobby_room_plugin::testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from("me"))
+                .build(),
         );
         app.insert_resource(local_user::LocalUser(vocabulary::Username::from("alice")));
         app.init_resource::<ButtonInput<KeyCode>>();

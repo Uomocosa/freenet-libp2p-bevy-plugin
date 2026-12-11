@@ -1,6 +1,7 @@
-use freenet_libp2p_bevy_plugin::lobby_room::testing::{LobbyTarget, LocatedNode};
-use freenet_libp2p_bevy_plugin::testing::harness::KeysBuilder;
-use freenet_libp2p_bevy_plugin::testing::{CursorTarget, Key, PointerSpeed};
+use leyline_e2e_orchestrator::testing::harness::KeysBuilder;
+use leyline_e2e_orchestrator::testing::{CursorTarget, PointerSpeed};
+use leyline_protocols::testing::Key;
+use lobby_room_plugin::testing::{LobbyTarget, LocatedNode};
 use serde_json::{Value, json};
 
 use super::{AppProcess, DayMillis, Deadlines, poll_until};

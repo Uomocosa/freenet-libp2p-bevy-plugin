@@ -4233,18 +4233,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "freenet-libp2p-bevy-plugin"
-version = "0.0.15"
-dependencies = [
- "leyline-e2e-orchestrator",
- "leyline-freenet",
- "leyline-libp2p",
- "leyline-protocols",
- "leyline-vocabulary",
- "lobby-room-plugin",
-]
-
-[[package]]
 name = "freenet-macros"
 version = "0.3.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -6905,9 +6893,9 @@ dependencies = [
  "clap",
  "derive_more",
  "freenet",
- "freenet-libp2p-bevy-plugin",
  "lele-bevy-preview",
  "leyline-freenet",
+ "lobby-room-plugin",
  "serde",
  "tokio",
  "tracing",
@@ -6923,9 +6911,12 @@ dependencies = [
  "bincode",
  "clap",
  "freenet-contract-harness",
- "freenet-libp2p-bevy-plugin",
  "freenet-stdlib",
+ "leyline-e2e-orchestrator",
+ "leyline-libp2p",
+ "leyline-protocols",
  "lobby-room-contract",
+ "lobby-room-plugin",
  "lobby_room",
  "reqwest",
  "rstest",
@@ -10054,10 +10045,11 @@ dependencies = [
  "blake3",
  "clap",
  "derive_more",
- "freenet-libp2p-bevy-plugin",
  "lele-bevy-preview",
  "leyline-freenet",
+ "leyline-libp2p",
  "libp2p",
+ "lobby-room-plugin",
  "rstest",
  "serde",
  "tokio",
@@ -10072,7 +10064,10 @@ version = "0.1.0"
 dependencies = [
  "bevy",
  "clap",
- "freenet-libp2p-bevy-plugin",
+ "leyline-e2e-orchestrator",
+ "leyline-libp2p",
+ "leyline-protocols",
+ "lobby-room-plugin",
  "lobby_room_e2e",
  "rstest",
  "serde",

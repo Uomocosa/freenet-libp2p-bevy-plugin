@@ -10,7 +10,7 @@ packages** — it pulls only the Bevy subcrates it uses:
 
 ```toml
 [dependencies]
-freenet-libp2p-bevy-plugin = { git = "https://github.com/Uomocosa/freenet-libp2p-bevy-plugin" }
+lobby-room-plugin = { git = "https://github.com/Uomocosa/freenet-libp2p-bevy-plugin" }
 ```
 
 - **Linux**: nothing for a networking-only build. If your game enables Bevy
@@ -54,13 +54,12 @@ Defaults are tuned for small rooms (≤8 peers): 100 ms heartbeat, `mesh_n_low`
 - `crates/vocabulary/` — shared domain vocabulary: bincode wire types shared by the contract and the plugin.
 - `crates/lobby-room/contract/` — the Freenet lobby contract (wasm via `just contract`).
 - `crates/protocols/` — p2p, room sync, testing harness (no discovery).
-- `crates/lobby-room/plugin/` — the lobby-room kit: Freenet lobby discovery, the Freenet client, and the default lobby UI (`LobbyRoomPlugins`, `ui::LobbyRoomUiPlugin`, `discovery::...`). Feature `testing`.
-- `crates/freenet-libp2p-bevy-plugin/` — thin facade (default feature `lobby-room`, re-exported as `lobby_room`) over core and the lobby-room kit.
+- `crates/lobby-room/plugin/` — the batteries-included crate: Freenet lobby discovery, the Freenet client, the default lobby UI (`LobbyRoomPlugins`, `ui::LobbyRoomUiPlugin`, `discovery::...`), and the re-exports of `leyline-protocols`, the libp2p `plugin`, `vocabulary`, `game_id` and the Freenet node (`freenet_node`). Features `testing`, `e2e-harness`, `embedded-node`, `ui` (default: `embedded-node`, `ui`).
 - `examples/*/` — runnable apps (`lobby_room`, `starboard`, `shared`, `tools`).
 - `tests/lobby-room/` and `tests/starboard/` — the e2e suites
   (`lobby_room_e2e`, `starboard_e2e`), incl. the `contract_wire` target.
 
-Depend on just `leyline-vocabulary` (imported as `vocabulary`) for the shared domain words and wire types, or on the whole `freenet-libp2p-bevy-plugin` facade for the plugin.
+Depend on just `leyline-vocabulary` (imported as `vocabulary`) for the shared domain words and wire types, or on `lobby-room-plugin` for the whole batteries-included plugin.
 
 ## Testing
 

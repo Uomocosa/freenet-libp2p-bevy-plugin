@@ -1,5 +1,5 @@
 use discovery::state_machine::DiscoveryState;
-use freenet_libp2p_bevy_plugin::lobby_room::discovery;
+use lobby_room_plugin::discovery;
 
 #[must_use]
 pub fn is_in_room(state: &DiscoveryState) -> bool {
@@ -13,31 +13,27 @@ pub fn is_in_room(state: &DiscoveryState) -> bool {
 mod tests {
     use discovery::state_machine::DiscoveryState;
 
-    use freenet_libp2p_bevy_plugin::lobby_room::discovery;
-    use freenet_libp2p_bevy_plugin::time;
-    use freenet_libp2p_bevy_plugin::vocabulary;
+    use lobby_room_plugin::discovery;
+    use lobby_room_plugin::time;
+    use lobby_room_plugin::vocabulary;
 
     use super::is_in_room;
 
     fn status_with(phase: discovery::JoinPhase) -> DiscoveryState {
-        freenet_libp2p_bevy_plugin::lobby_room::testing::DiscoveryStateBuilder::new(
-            vocabulary::PeerId::from("me"),
-        )
-        .in_room(discovery::JoinedRoom {
-            name: discovery::RoomName::from("alpha"),
-            created_at: time::UnixTime::EPOCH,
-            phase,
-            members: discovery::Members::new(),
-            how_entered: discovery::HowRoomWasEntered::Created,
-        })
-        .build()
+        lobby_room_plugin::testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from("me"))
+            .in_room(discovery::JoinedRoom {
+                name: discovery::RoomName::from("alpha"),
+                created_at: time::UnixTime::EPOCH,
+                phase,
+                members: discovery::Members::new(),
+                how_entered: discovery::HowRoomWasEntered::Created,
+            })
+            .build()
     }
 
     fn empty_state() -> DiscoveryState {
-        freenet_libp2p_bevy_plugin::lobby_room::testing::DiscoveryStateBuilder::new(
-            vocabulary::PeerId::from("me"),
-        )
-        .build()
+        lobby_room_plugin::testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from("me"))
+            .build()
     }
 
     #[test]

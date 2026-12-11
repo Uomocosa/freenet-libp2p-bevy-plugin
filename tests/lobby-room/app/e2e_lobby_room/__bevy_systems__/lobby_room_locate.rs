@@ -1,9 +1,9 @@
 use bevy::prelude::*;
 use bevy::remote::{BrpError, BrpResult};
 use bevy::ui::{ComputedNode, InteractionDisabled, UiGlobalTransform};
-use freenet_libp2p_bevy_plugin::lobby_room::testing::LocatedNode;
-use freenet_libp2p_bevy_plugin::testing::NodeCentre;
+use leyline_protocols::testing::NodeCentre;
 use lobby_room::ui::{JoinButton, NameField, NewRoomButton};
+use lobby_room_plugin::testing::LocatedNode;
 use serde_json::Value;
 
 use crate::e2e_lobby_room::LobbyRoomTarget;
@@ -45,9 +45,9 @@ pub fn lobby_room_locate(
 mod tests {
     use bevy::prelude::*;
     use bevy::ui::{ComputedNode, UiGlobalTransform};
-    use freenet_libp2p_bevy_plugin::lobby_room::discovery;
-    use freenet_libp2p_bevy_plugin::lobby_room::testing::LocatedNode;
     use lobby_room::ui::{JoinButton, NameField};
+    use lobby_room_plugin::discovery;
+    use lobby_room_plugin::testing::LocatedNode;
     use serde_json::{Value, json};
 
     fn placed(x: f32, y: f32) -> (ComputedNode, UiGlobalTransform) {

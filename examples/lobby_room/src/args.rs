@@ -1,8 +1,8 @@
 use std::path::PathBuf;
 
 use clap::Parser;
-use freenet_libp2p_bevy_plugin::plugin::TransportMode;
 use lobby_room::app::UiChoice;
+use lobby_room_plugin::plugin::TransportMode;
 
 #[derive(Debug, Parser)]
 #[command(name = "lobby_room")]
@@ -29,8 +29,8 @@ pub struct Args {
 #[cfg(test)]
 mod tests {
     use clap::Parser;
-    use freenet_libp2p_bevy_plugin::plugin::TransportMode;
     use lobby_room::app::UiChoice;
+    use lobby_room_plugin::plugin::TransportMode;
 
     #[test]
     fn transport_and_ui_parse_to_real_enums() {

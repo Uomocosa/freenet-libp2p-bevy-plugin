@@ -2,7 +2,7 @@
 name = "lobby-room-plugin"
 version.workspace = true
 edition.workspace = true
-description = "Lobby-room kit for freenet-libp2p-bevy-plugin: Freenet lobby discovery, the Freenet client, lobby fakes, and the default lobby UI — depends on leyline-protocols"
+description = "Batteries-included Leyline plug-in: Freenet lobby discovery, the Freenet client, lobby fakes, the default lobby UI, and re-exports of the protocols, libp2p plug-in, vocabulary and Freenet node"
 license.workspace = true
 
 [lints.rust]
@@ -52,7 +52,9 @@ tokio-tungstenite.workspace = true
 x25519-dalek.workspace = true
 
 [features]
+default = ["embedded-node", "ui"]
 ui = ["bevy/2d", "bevy/ui", "bevy/keyboard", "bevy/system_clipboard", "leyline-protocols/ui"]
+embedded-node = ["leyline-freenet/embedded-node"]
 e2e-harness = ["testing", "ui", "dep:leyline-e2e-orchestrator", "leyline-freenet/embedded-node", "dep:lobby-room-contract"]
 testing = ["leyline-protocols/testing", "leyline-libp2p/testing", "bevy/bevy_remote", "leyline-freenet/testing", "dep:serde_json"]
 

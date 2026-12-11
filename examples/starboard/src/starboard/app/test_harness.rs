@@ -1,9 +1,9 @@
 use bevy::input::mouse::AccumulatedMouseScroll;
 use bevy::prelude::*;
 use discovery::state_machine::DiscoveryState;
-use freenet_libp2p_bevy_plugin::lobby_room::discovery;
-use freenet_libp2p_bevy_plugin::time;
-use freenet_libp2p_bevy_plugin::{p2p, replica_sync, vocabulary};
+use lobby_room_plugin::discovery;
+use lobby_room_plugin::time;
+use lobby_room_plugin::{p2p, replica_sync, vocabulary};
 
 use crate::starboard;
 
@@ -47,7 +47,7 @@ pub fn room_status(
             },
         );
     }
-    freenet_libp2p_bevy_plugin::lobby_room::testing::DiscoveryStateBuilder::new(me.clone())
+    lobby_room_plugin::testing::DiscoveryStateBuilder::new(me.clone())
         .with_connected(connected)
         .in_room(discovery::JoinedRoom {
             name: room.clone(),

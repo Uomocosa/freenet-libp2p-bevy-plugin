@@ -11,8 +11,8 @@ use bevy::ui::{InteractionDisabled, Pressed};
 use bevy::ui_widgets::{Button, TextInput};
 use derive_more::Deref;
 use discovery::state_machine::DiscoveryState;
-use freenet_libp2p_bevy_plugin::lobby_room::discovery;
-use freenet_libp2p_bevy_plugin::lobby_room::ui::discovery::{
+use lobby_room_plugin::discovery;
+use lobby_room_plugin::ui::discovery::{
     BUTTON_COLOR, BUTTON_LABEL_COLOR, CARET_COLOR, DISABLED_BUTTON_COLOR,
     DISABLED_BUTTON_LABEL_COLOR,
 };
@@ -320,13 +320,13 @@ fn on_join(
 #[cfg(test)]
 mod tests {
     use bevy::prelude::*;
-    use freenet_libp2p_bevy_plugin::vocabulary;
+    use lobby_room_plugin::vocabulary;
 
     use super::LobbyUi;
     use discovery::state_machine::DiscoveryState;
-    use freenet_libp2p_bevy_plugin::lobby_room::discovery;
+    use lobby_room_plugin::discovery;
 
-    use freenet_libp2p_bevy_plugin::time;
+    use lobby_room_plugin::time;
 
     fn preview_build(app: &mut App) {
         app.add_message::<discovery::Command>();
@@ -344,11 +344,9 @@ mod tests {
                 members: std::collections::BTreeMap::new(),
             },
         );
-        freenet_libp2p_bevy_plugin::lobby_room::testing::DiscoveryStateBuilder::new(
-            vocabulary::PeerId::from("me"),
-        )
-        .with_lobby(lobby)
-        .build()
+        lobby_room_plugin::testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from("me"))
+            .with_lobby(lobby)
+            .build()
     }
 
     const fn preview_noop(_world: &mut World) {}

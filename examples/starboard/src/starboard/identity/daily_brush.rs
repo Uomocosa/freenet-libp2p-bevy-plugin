@@ -1,6 +1,6 @@
 use bevy::prelude::Image;
-use freenet_libp2p_bevy_plugin::time;
-use freenet_libp2p_bevy_plugin::vocabulary;
+use lobby_room_plugin::time;
+use lobby_room_plugin::vocabulary;
 use serde::{Deserialize, Serialize};
 
 use crate::starboard;
@@ -52,8 +52,8 @@ impl DailyBrush {
 mod tests {
     use std::collections::BTreeSet;
 
-    use freenet_libp2p_bevy_plugin::time::UnixTime;
-    use freenet_libp2p_bevy_plugin::vocabulary::PeerId;
+    use lobby_room_plugin::time::UnixTime;
+    use lobby_room_plugin::vocabulary::PeerId;
 
     use super::DailyBrush;
     use crate::starboard;

@@ -1,7 +1,7 @@
 use bevy::prelude::*;
 use discovery::state_machine::DiscoveryState;
-use freenet_libp2p_bevy_plugin::lobby_room::{discovery, spectator};
-use freenet_libp2p_bevy_plugin::p2p;
+use lobby_room_plugin::p2p;
+use lobby_room_plugin::{discovery, spectator};
 
 use crate::starboard;
 
@@ -70,9 +70,9 @@ pub fn draw_cursor_labels(
 mod tests {
     use bevy::prelude::*;
     use discovery::state_machine::DiscoveryState;
-    use freenet_libp2p_bevy_plugin::lobby_room::{discovery, spectator};
-    use freenet_libp2p_bevy_plugin::time;
-    use freenet_libp2p_bevy_plugin::vocabulary;
+    use lobby_room_plugin::time;
+    use lobby_room_plugin::vocabulary;
+    use lobby_room_plugin::{discovery, spectator};
 
     use super::draw_cursor_labels;
     use crate::starboard;
@@ -106,18 +106,16 @@ mod tests {
                 members: lobby_members,
             },
         )]);
-        freenet_libp2p_bevy_plugin::lobby_room::testing::DiscoveryStateBuilder::new(
-            vocabulary::PeerId::from("me"),
-        )
-        .with_lobby(lobby)
-        .in_room(discovery::JoinedRoom {
-            name: discovery::RoomName::from("alpha"),
-            created_at: time::UnixTime::EPOCH,
-            phase: discovery::JoinPhase::Ready,
-            members,
-            how_entered: discovery::HowRoomWasEntered::Created,
-        })
-        .build()
+        lobby_room_plugin::testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from("me"))
+            .with_lobby(lobby)
+            .in_room(discovery::JoinedRoom {
+                name: discovery::RoomName::from("alpha"),
+                created_at: time::UnixTime::EPOCH,
+                phase: discovery::JoinPhase::Ready,
+                members,
+                how_entered: discovery::HowRoomWasEntered::Created,
+            })
+            .build()
     }
 
     fn label_for(app: &mut App, placement: starboard::render::CursorPlacement) -> (Entity, Entity) {

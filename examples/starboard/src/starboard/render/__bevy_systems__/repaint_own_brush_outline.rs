@@ -34,25 +34,23 @@ pub fn repaint_own_brush_outline(
 mod tests {
     use bevy::prelude::*;
     use discovery::state_machine::DiscoveryState;
-    use freenet_libp2p_bevy_plugin::lobby_room::discovery;
-    use freenet_libp2p_bevy_plugin::time;
-    use freenet_libp2p_bevy_plugin::vocabulary;
+    use lobby_room_plugin::discovery;
+    use lobby_room_plugin::time;
+    use lobby_room_plugin::vocabulary;
 
     use super::repaint_own_brush_outline;
     use crate::starboard;
 
     fn ready_status() -> DiscoveryState {
-        freenet_libp2p_bevy_plugin::lobby_room::testing::DiscoveryStateBuilder::new(
-            vocabulary::PeerId::from("me"),
-        )
-        .in_room(discovery::JoinedRoom {
-            name: discovery::RoomName::from("alpha"),
-            created_at: time::UnixTime::EPOCH,
-            phase: discovery::JoinPhase::Ready,
-            members: discovery::Members::new(),
-            how_entered: discovery::HowRoomWasEntered::Created,
-        })
-        .build()
+        lobby_room_plugin::testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from("me"))
+            .in_room(discovery::JoinedRoom {
+                name: discovery::RoomName::from("alpha"),
+                created_at: time::UnixTime::EPOCH,
+                phase: discovery::JoinPhase::Ready,
+                members: discovery::Members::new(),
+                how_entered: discovery::HowRoomWasEntered::Created,
+            })
+            .build()
     }
 
     fn preview_build(app: &mut App) {

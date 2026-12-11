@@ -1,6 +1,6 @@
 use bevy::prelude::*;
 use discovery::state_machine::DiscoveryState;
-use freenet_libp2p_bevy_plugin::lobby_room::discovery;
+use lobby_room_plugin::discovery;
 
 use crate::starboard;
 
@@ -26,25 +26,23 @@ mod tests {
 
     use bevy::prelude::*;
     use discovery::state_machine::DiscoveryState;
-    use freenet_libp2p_bevy_plugin::lobby_room::{discovery, ui};
-    use freenet_libp2p_bevy_plugin::time;
-    use freenet_libp2p_bevy_plugin::vocabulary;
+    use lobby_room_plugin::time;
+    use lobby_room_plugin::vocabulary;
+    use lobby_room_plugin::{discovery, ui};
 
     use super::sync_board_visibility;
     use crate::starboard;
 
     fn status_with(phase: discovery::JoinPhase) -> DiscoveryState {
-        freenet_libp2p_bevy_plugin::lobby_room::testing::DiscoveryStateBuilder::new(
-            vocabulary::PeerId::from("me"),
-        )
-        .in_room(discovery::JoinedRoom {
-            name: discovery::RoomName::from("alpha"),
-            created_at: time::UnixTime::EPOCH,
-            phase,
-            members: discovery::Members::new(),
-            how_entered: discovery::HowRoomWasEntered::Created,
-        })
-        .build()
+        lobby_room_plugin::testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from("me"))
+            .in_room(discovery::JoinedRoom {
+                name: discovery::RoomName::from("alpha"),
+                created_at: time::UnixTime::EPOCH,
+                phase,
+                members: discovery::Members::new(),
+                how_entered: discovery::HowRoomWasEntered::Created,
+            })
+            .build()
     }
 
     fn visibility_after(state: DiscoveryState) -> Visibility {
@@ -71,9 +69,9 @@ mod tests {
         );
         assert_eq!(
             visibility_after(
-                freenet_libp2p_bevy_plugin::lobby_room::testing::DiscoveryStateBuilder::new(
-                    vocabulary::PeerId::from("me")
-                )
+                lobby_room_plugin::testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from(
+                    "me"
+                ))
                 .build()
             ),
             Visibility::Hidden
@@ -90,23 +88,21 @@ mod tests {
                 members: BTreeMap::new(),
             },
         );
-        freenet_libp2p_bevy_plugin::lobby_room::testing::DiscoveryStateBuilder::new(
-            vocabulary::PeerId::from("me"),
-        )
-        .with_freenet_peers(vec![leyline_freenet::FreenetPeer {
-            id: leyline_freenet::FreenetPeerId::from("gateway"),
-            addr: std::net::SocketAddr::from(([127, 0, 0, 1], 31337)),
-        }])
-        .lobby_fetched()
-        .with_lobby(lobby)
-        .in_room(discovery::JoinedRoom {
-            name: discovery::RoomName::from("alpha"),
-            created_at: time::UnixTime::EPOCH,
-            phase: discovery::JoinPhase::Ready,
-            members: discovery::Members::new(),
-            how_entered: discovery::HowRoomWasEntered::Created,
-        })
-        .build()
+        lobby_room_plugin::testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from("me"))
+            .with_freenet_peers(vec![leyline_freenet::FreenetPeer {
+                id: leyline_freenet::FreenetPeerId::from("gateway"),
+                addr: std::net::SocketAddr::from(([127, 0, 0, 1], 31337)),
+            }])
+            .lobby_fetched()
+            .with_lobby(lobby)
+            .in_room(discovery::JoinedRoom {
+                name: discovery::RoomName::from("alpha"),
+                created_at: time::UnixTime::EPOCH,
+                phase: discovery::JoinPhase::Ready,
+                members: discovery::Members::new(),
+                how_entered: discovery::HowRoomWasEntered::Created,
+            })
+            .build()
     }
 
     fn leave_room(world: &mut World) {

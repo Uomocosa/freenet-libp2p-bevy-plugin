@@ -1,7 +1,7 @@
 use clap::Parser;
-use freenet_libp2p_bevy_plugin::freenet_node;
-use freenet_libp2p_bevy_plugin::testing::Network;
-use freenet_libp2p_bevy_plugin::vocabulary;
+use leyline_protocols::testing::Network;
+use lobby_room_plugin::freenet_node;
+use lobby_room_plugin::vocabulary;
 use starboard_e2e::args::Args;
 
 #[tokio::main]
@@ -33,9 +33,9 @@ async fn main() -> bevy::app::AppExit {
             }
         }
     };
-    let game = args.token.clone().map_or_else(
-        || freenet_libp2p_bevy_plugin::game_id!(),
-        vocabulary::GameId::from,
-    );
+    let game = args
+        .token
+        .clone()
+        .map_or_else(|| lobby_room_plugin::game_id!(), vocabulary::GameId::from);
     args.run(ws_port, &game)
 }

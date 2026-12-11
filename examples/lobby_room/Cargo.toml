@@ -31,13 +31,13 @@ bevy = { workspace = true, features = ["2d", "ui"] }
 clap = { workspace = true, features = ["derive"] }
 derive_more = { workspace = true, features = ["deref"] }
 freenet.workspace = true
-freenet-libp2p-bevy-plugin.workspace = true
 lele-bevy-preview.workspace = true
 leyline-freenet.workspace = true
+lobby-room-plugin.workspace = true
 serde.workspace = true
 tokio = { workspace = true, features = ["rt", "sync", "macros", "rt-multi-thread", "time", "io-util"] }
 tracing.workspace = true
 tracing-subscriber = { workspace = true, features = ["env-filter"] }
 
 [dev-dependencies]
-freenet-libp2p-bevy-plugin = { workspace = true, features = ["testing"] }
+lobby-room-plugin = { workspace = true, features = ["testing"] }

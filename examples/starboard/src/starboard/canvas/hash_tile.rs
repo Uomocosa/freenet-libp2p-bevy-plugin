@@ -1,4 +1,4 @@
-use freenet_libp2p_bevy_plugin::replica_sync;
+use lobby_room_plugin::replica_sync;
 
 use crate::starboard;
 

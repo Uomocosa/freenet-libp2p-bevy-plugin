@@ -1,4 +1,4 @@
-use freenet_libp2p_bevy_plugin::testing::{FREENET_NODE_STARTED, Network};
+use leyline_protocols::testing::{FREENET_NODE_STARTED, Network};
 use rstest::rstest;
 
 use crate::brp::{BrpNetwork, DirectDialPeer, PEER_WINDOWS};

@@ -1,7 +1,7 @@
 use bevy::camera::RenderTarget;
 use bevy::camera::visibility::RenderLayers;
 use bevy::prelude::*;
-use freenet_libp2p_bevy_plugin::lobby_room::peek;
+use lobby_room_plugin::peek;
 
 use crate::starboard;
 
@@ -50,8 +50,8 @@ mod tests {
     use bevy::camera::visibility::RenderLayers;
     use bevy::prelude::*;
     use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
-    use freenet_libp2p_bevy_plugin::lobby_room::{peek, spectator};
-    use freenet_libp2p_bevy_plugin::vocabulary;
+    use lobby_room_plugin::vocabulary;
+    use lobby_room_plugin::{peek, spectator};
 
     use super::sync_slot_cameras;
     use crate::starboard;

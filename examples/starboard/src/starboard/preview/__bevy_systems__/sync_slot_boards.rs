@@ -1,6 +1,6 @@
 use bevy::camera::visibility::RenderLayers;
 use bevy::prelude::*;
-use freenet_libp2p_bevy_plugin::lobby_room::peek;
+use lobby_room_plugin::peek;
 
 use crate::starboard;
 
@@ -48,9 +48,9 @@ mod tests {
     use bevy::camera::visibility::RenderLayers;
     use bevy::prelude::*;
     use discovery::state_machine::DiscoveryState;
-    use freenet_libp2p_bevy_plugin::lobby_room::{discovery, peek, spectator};
-    use freenet_libp2p_bevy_plugin::time;
-    use freenet_libp2p_bevy_plugin::vocabulary;
+    use lobby_room_plugin::time;
+    use lobby_room_plugin::vocabulary;
+    use lobby_room_plugin::{discovery, peek, spectator};
 
     use super::sync_slot_boards;
     use crate::starboard;
@@ -219,11 +219,9 @@ mod tests {
                 },
             ),
         ]);
-        freenet_libp2p_bevy_plugin::lobby_room::testing::DiscoveryStateBuilder::new(
-            vocabulary::PeerId::from("me"),
-        )
-        .with_lobby(lobby)
-        .build()
+        lobby_room_plugin::testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from("me"))
+            .with_lobby(lobby)
+            .build()
     }
 
     fn painted(

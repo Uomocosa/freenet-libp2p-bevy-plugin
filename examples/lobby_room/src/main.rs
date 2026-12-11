@@ -4,10 +4,10 @@ mod journey;
 
 use bevy::prelude::*;
 use clap::Parser;
-use freenet_libp2p_bevy_plugin::freenet_node;
-use freenet_libp2p_bevy_plugin::vocabulary;
 use lobby_room::app::LobbyRoomApp;
 use lobby_room::ring;
+use lobby_room_plugin::freenet_node;
+use lobby_room_plugin::vocabulary;
 
 #[tokio::main]
 async fn main() -> bevy::app::AppExit {
@@ -38,10 +38,10 @@ fn run_lobby(args: &args::Args, ws_port: u16) -> bevy::app::AppExit {
     let ring = ring::RingPeers::new();
     ring::spawn_ring_poller(ws_port, ring.clone());
     app.insert_resource(ring);
-    let game = args.token.clone().map_or_else(
-        || freenet_libp2p_bevy_plugin::game_id!(),
-        vocabulary::GameId::from,
-    );
+    let game = args
+        .token
+        .clone()
+        .map_or_else(|| lobby_room_plugin::game_id!(), vocabulary::GameId::from);
     app.add_plugins(LobbyRoomApp {
         username: vocabulary::Username::from(args.username.clone()),
         game,

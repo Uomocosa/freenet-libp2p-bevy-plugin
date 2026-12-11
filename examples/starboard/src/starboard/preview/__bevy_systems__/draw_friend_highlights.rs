@@ -1,6 +1,6 @@
 use bevy::camera::visibility::RenderLayers;
 use bevy::prelude::*;
-use freenet_libp2p_bevy_plugin::lobby_room::{discovery, ui};
+use lobby_room_plugin::{discovery, ui};
 
 use crate::starboard;
 
@@ -56,8 +56,8 @@ pub fn draw_friend_highlights(
 mod tests {
     use bevy::camera::visibility::RenderLayers;
     use bevy::prelude::*;
-    use freenet_libp2p_bevy_plugin::lobby_room::{discovery, spectator, ui};
-    use freenet_libp2p_bevy_plugin::vocabulary;
+    use lobby_room_plugin::vocabulary;
+    use lobby_room_plugin::{discovery, spectator, ui};
 
     use super::draw_friend_highlights;
     use crate::starboard;

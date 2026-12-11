@@ -5,17 +5,20 @@ use bevy::prelude::*;
 use bevy::window::{PresentMode, WindowPosition};
 use bevy::winit::{UpdateMode, WinitSettings};
 use clap::Parser;
-use freenet_libp2p_bevy_plugin::freenet_node;
-use freenet_libp2p_bevy_plugin::lobby_room::discovery;
-use freenet_libp2p_bevy_plugin::plugin::{self, TransportMode};
-use freenet_libp2p_bevy_plugin::replica_sync;
-use freenet_libp2p_bevy_plugin::testing;
-use freenet_libp2p_bevy_plugin::{lobby_room, vocabulary};
+use leyline_e2e_orchestrator::testing::DirectDialE2EMethods;
+use leyline_e2e_orchestrator::testing::E2EDriverPlugin;
+use leyline_libp2p::testing::FakeNetworkPlugin;
+use leyline_protocols::testing;
+use lobby_room_plugin::discovery;
+use lobby_room_plugin::freenet_node;
+use lobby_room_plugin::plugin::{self, TransportMode};
+use lobby_room_plugin::replica_sync;
+use lobby_room_plugin::vocabulary;
 use starboard::starboard::app::StarboardApp;
 use starboard::starboard::room::CursorUpdate;
 
 use crate::e2e_starboard::StarboardE2EMethods;
-use freenet_libp2p_bevy_plugin::testing::harness::WindowOrigin;
+use leyline_e2e_orchestrator::testing::harness::WindowOrigin;
 
 #[derive(Debug, Parser)]
 #[command(name = "starboard_e2e")]
@@ -97,15 +100,14 @@ impl Args {
             focused_mode: UpdateMode::Continuous,
             unfocused_mode: UpdateMode::Continuous,
         });
-        let fake =
-            testing::FakeNetworkPlugin::<CursorUpdate>::from(&testing::NetworkArgs(self.network));
-        let lobby = lobby_room::testing::LobbyFakeNetworkPlugin::new(&fake);
+        let fake = FakeNetworkPlugin::<CursorUpdate>::from(&testing::NetworkArgs(self.network));
+        let lobby = lobby_room_plugin::testing::LobbyFakeNetworkPlugin::new(&fake);
         app.add_plugins((fake, lobby))
             .add_plugins(game_app)
             .add_plugins(
-                testing::E2EDriverPlugin::new(self.e2e_port)
-                    .with(lobby_room::testing::LobbyE2EMethods)
-                    .with(testing::DirectDialE2EMethods::<CursorUpdate>::default())
+                E2EDriverPlugin::new(self.e2e_port)
+                    .with(lobby_room_plugin::testing::LobbyE2EMethods)
+                    .with(DirectDialE2EMethods::<CursorUpdate>::default())
                     .with(StarboardE2EMethods),
             );
         app.run()

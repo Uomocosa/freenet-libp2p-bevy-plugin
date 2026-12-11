@@ -1,8 +1,8 @@
 use bevy::prelude::*;
 use derive_more::Deref;
 use discovery::state_machine::DiscoveryState;
-use freenet_libp2p_bevy_plugin::lobby_room::discovery;
-use freenet_libp2p_bevy_plugin::{p2p, vocabulary};
+use lobby_room_plugin::discovery;
+use lobby_room_plugin::{p2p, vocabulary};
 use serde::{Deserialize, Serialize};
 
 use crate::local_user;
@@ -78,9 +78,9 @@ mod tests {
 
     use bevy::prelude::*;
 
-    use freenet_libp2p_bevy_plugin::lobby_room::discovery;
-    use freenet_libp2p_bevy_plugin::time;
-    use freenet_libp2p_bevy_plugin::{p2p, vocabulary};
+    use lobby_room_plugin::discovery;
+    use lobby_room_plugin::time;
+    use lobby_room_plugin::{p2p, vocabulary};
 
     use super::{IsRoomPingEnabled, PingPayload, log_room_messages, publish_room_ping};
     use crate::local_user::LocalUser;
@@ -104,18 +104,17 @@ mod tests {
                 membership: discovery::RoomMembership::Occupant,
             },
         );
-        let state = freenet_libp2p_bevy_plugin::lobby_room::testing::DiscoveryStateBuilder::new(
-            vocabulary::PeerId::from("me"),
-        )
-        .in_room(discovery::JoinedRoom {
-            name: discovery::RoomName::from("alpha"),
-            created_at: time::UnixTime::EPOCH,
-            phase: discovery::JoinPhase::Ready,
-            members,
-            how_entered: discovery::HowRoomWasEntered::Created,
-        })
-        .with_connected(vec![vocabulary::PeerId::from("peer-b")])
-        .build();
+        let state =
+            lobby_room_plugin::testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from("me"))
+                .in_room(discovery::JoinedRoom {
+                    name: discovery::RoomName::from("alpha"),
+                    created_at: time::UnixTime::EPOCH,
+                    phase: discovery::JoinPhase::Ready,
+                    members,
+                    how_entered: discovery::HowRoomWasEntered::Created,
+                })
+                .with_connected(vec![vocabulary::PeerId::from("peer-b")])
+                .build();
         app.insert_resource(state);
         app.insert_resource(p2p::PendingCommands::<PingPayload>::default());
         app.insert_resource(p2p::PendingEvents(vec![p2p::Event::ZoneMessage {

@@ -2,8 +2,8 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use bevy::prelude::*;
 use discovery::state_machine::DiscoveryState;
-use freenet_libp2p_bevy_plugin::lobby_room::{discovery, spectator};
-use freenet_libp2p_bevy_plugin::{p2p, vocabulary};
+use lobby_room_plugin::{discovery, spectator};
+use lobby_room_plugin::{p2p, vocabulary};
 
 use crate::starboard;
 
@@ -84,9 +84,9 @@ mod tests {
 
     use bevy::prelude::*;
     use discovery::state_machine::DiscoveryState;
-    use freenet_libp2p_bevy_plugin::lobby_room::{discovery, spectator};
-    use freenet_libp2p_bevy_plugin::time;
-    use freenet_libp2p_bevy_plugin::{p2p, vocabulary};
+    use lobby_room_plugin::time;
+    use lobby_room_plugin::{discovery, spectator};
+    use lobby_room_plugin::{p2p, vocabulary};
 
     use super::collect_remote_cursors;
     use crate::starboard;
@@ -112,17 +112,15 @@ mod tests {
     }
 
     fn joined_status(peers: &[&str]) -> DiscoveryState {
-        freenet_libp2p_bevy_plugin::lobby_room::testing::DiscoveryStateBuilder::new(
-            vocabulary::PeerId::from("me"),
-        )
-        .in_room(discovery::JoinedRoom {
-            name: discovery::RoomName::from("alpha"),
-            created_at: time::UnixTime::EPOCH,
-            phase: discovery::JoinPhase::Ready,
-            members: members(peers),
-            how_entered: discovery::HowRoomWasEntered::Created,
-        })
-        .build()
+        lobby_room_plugin::testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from("me"))
+            .in_room(discovery::JoinedRoom {
+                name: discovery::RoomName::from("alpha"),
+                created_at: time::UnixTime::EPOCH,
+                phase: discovery::JoinPhase::Ready,
+                members: members(peers),
+                how_entered: discovery::HowRoomWasEntered::Created,
+            })
+            .build()
     }
 
     fn lobby_room(room: &str, peers: &[&str]) -> (discovery::RoomName, discovery::Room) {
@@ -145,11 +143,9 @@ mod tests {
             let (name, record) = lobby_room(room, peers);
             lobby.insert(name, record);
         }
-        freenet_libp2p_bevy_plugin::lobby_room::testing::DiscoveryStateBuilder::new(
-            vocabulary::PeerId::from("me"),
-        )
-        .with_lobby(lobby)
-        .build()
+        lobby_room_plugin::testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from("me"))
+            .with_lobby(lobby)
+            .build()
     }
 
     fn cursor(x: u16) -> starboard::room::CursorUpdate {

@@ -3,9 +3,9 @@ use std::path::PathBuf;
 use bevy::app::PluginGroupBuilder;
 use bevy::prelude::*;
 use bevy::window::Window;
-use freenet_libp2p_bevy_plugin::lobby_room::{LobbyRoomPlugins, discovery, peek, ui};
-use freenet_libp2p_bevy_plugin::plugin::{MdnsMode, TransportMode};
-use freenet_libp2p_bevy_plugin::{direct_dial, plugin, replica_sync, vocabulary};
+use lobby_room_plugin::plugin::{MdnsMode, TransportMode};
+use lobby_room_plugin::{LobbyRoomPlugins, discovery, peek, ui};
+use lobby_room_plugin::{direct_dial, plugin, replica_sync, vocabulary};
 
 use crate::starboard::app::StarboardPlugin;
 use crate::starboard::canvas::Canvas;
@@ -72,7 +72,7 @@ impl StarboardApp {
 #[cfg(test)]
 mod tests {
     use bevy::prelude::*;
-    use freenet_libp2p_bevy_plugin::lobby_room::{discovery, ui};
+    use lobby_room_plugin::{discovery, ui};
 
     use super::StarboardApp;
 

@@ -1,4 +1,4 @@
-use freenet_libp2p_bevy_plugin::time::UnixTime;
+use lobby_room_plugin::time::UnixTime;
 use rstest::rstest;
 
 use crate::brp::{BrpNetwork, LobbyRoomPeer, Network};

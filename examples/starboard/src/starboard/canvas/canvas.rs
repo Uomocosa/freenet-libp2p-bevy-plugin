@@ -1,7 +1,7 @@
 use std::collections::BTreeSet;
 
 use bevy::prelude::Resource;
-use freenet_libp2p_bevy_plugin::replica_sync;
+use lobby_room_plugin::replica_sync;
 
 use crate::starboard;
 
@@ -88,9 +88,7 @@ impl replica_sync::traits::ReplicatedState for Canvas {
 
 #[cfg(test)]
 mod tests {
-    use freenet_libp2p_bevy_plugin::replica_sync::{
-        OpMeta, ReplicaSliceIndex, traits::ReplicatedState,
-    };
+    use lobby_room_plugin::replica_sync::{OpMeta, ReplicaSliceIndex, traits::ReplicatedState};
 
     use std::collections::BTreeSet;
 

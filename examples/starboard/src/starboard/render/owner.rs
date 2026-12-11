@@ -1,5 +1,5 @@
 use bevy::prelude::Component;
-use freenet_libp2p_bevy_plugin::vocabulary;
+use lobby_room_plugin::vocabulary;
 
 #[derive(Component, Debug, Clone, PartialEq, Eq)]
 pub enum Owner {
@@ -15,7 +15,7 @@ impl Owner {
 
 #[cfg(test)]
 mod tests {
-    use freenet_libp2p_bevy_plugin::vocabulary;
+    use lobby_room_plugin::vocabulary;
 
     use super::Owner;
 

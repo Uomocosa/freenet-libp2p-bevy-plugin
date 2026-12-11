@@ -1,7 +1,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
-use freenet_libp2p_bevy_plugin::time;
-use freenet_libp2p_bevy_plugin::vocabulary;
+use lobby_room_plugin::time;
+use lobby_room_plugin::vocabulary;
 
 use crate::starboard;
 
@@ -48,8 +48,8 @@ pub fn room_brushes<'a>(
 mod tests {
     use std::collections::BTreeSet;
 
-    use freenet_libp2p_bevy_plugin::time::UnixTime;
-    use freenet_libp2p_bevy_plugin::vocabulary::PeerId;
+    use lobby_room_plugin::time::UnixTime;
+    use lobby_room_plugin::vocabulary::PeerId;
 
     use super::room_brushes;
     use crate::starboard;

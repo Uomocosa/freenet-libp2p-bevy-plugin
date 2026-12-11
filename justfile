@@ -77,14 +77,13 @@ check-crate CRATE:
         leyline-libp2p) dir=crates/libp2p ;;
         lobby-room-plugin) dir=crates/lobby-room/plugin ;;
         lobby-room-shared) dir=crates/lobby-room/shared ;;
-        freenet-libp2p-bevy-plugin) dir=crates/freenet-libp2p-bevy-plugin ;;
         lobby_room) dir=examples/lobby_room ;;
         starboard) dir=examples/starboard ;;
         input_fidelity_e2e) dir=tests/input-fidelity ;;
         lobby_room_e2e) dir=tests/lobby-room ;;
         starboard_e2e) dir=tests/starboard ;;
         *)
-            echo "check-crate: unknown crate '{{ CRATE }}'; known: leyline-vocabulary lobby-room-contract leyline-protocols leyline-freenet leyline-e2e-orchestrator leyline-libp2p lobby-room-plugin lobby-room-shared freenet-libp2p-bevy-plugin lobby_room starboard input_fidelity_e2e lobby_room_e2e starboard_e2e" >&2
+            echo "check-crate: unknown crate '{{ CRATE }}'; known: leyline-vocabulary lobby-room-contract leyline-protocols leyline-freenet leyline-e2e-orchestrator leyline-libp2p lobby-room-plugin lobby-room-shared lobby_room starboard input_fidelity_e2e lobby_room_e2e starboard_e2e" >&2
             exit 1
             ;;
     esac
@@ -109,7 +108,6 @@ lint:
     lele-lint --config lele.toml --check crates/e2e-orchestrator
     lele-lint --config lele.toml --check crates/libp2p
     lele-lint --config lele.toml --check crates/lobby-room/plugin
-    lele-lint --config lele.toml --check crates/freenet-libp2p-bevy-plugin
     lele-lint --config lele.toml --check crates/lobby-room/contract
     lele-lint --config lele.toml --check crates/lobby-room/shared
     lele-lint --config lele.toml --check crates/vocabulary
@@ -118,7 +116,6 @@ lint:
     lele-lint crates/e2e-orchestrator
     lele-lint crates/libp2p
     lele-lint crates/lobby-room/plugin
-    lele-lint crates/freenet-libp2p-bevy-plugin
     lele-lint crates/lobby-room/contract
     lele-lint crates/lobby-room/shared
     lele-lint crates/vocabulary
@@ -129,11 +126,9 @@ bevy-lint:
     lele-bevy-lint --config lele.toml --check crates/protocols
     lele-bevy-lint --config lele.toml --check crates/e2e-orchestrator
     lele-bevy-lint --config lele.toml --check crates/lobby-room/plugin
-    lele-bevy-lint --config lele.toml --check crates/freenet-libp2p-bevy-plugin
     lele-bevy-lint crates/protocols
     lele-bevy-lint crates/e2e-orchestrator
     lele-bevy-lint crates/lobby-room/plugin
-    lele-bevy-lint crates/freenet-libp2p-bevy-plugin
 
 # Regenerate the mtds indexes after adding or removing #[atomic_delegates] shells.
 [group('dev')]
@@ -174,10 +169,6 @@ features:
     cargo check -p lobby-room-plugin --no-default-features --features testing
     cargo check -p lobby-room-plugin
     cargo check -p lobby-room-plugin --features testing
-    cargo check -p freenet-libp2p-bevy-plugin --no-default-features
-    cargo check -p freenet-libp2p-bevy-plugin --no-default-features --features lobby-room
-    cargo check -p freenet-libp2p-bevy-plugin --no-default-features --features embedded-node
-    cargo check -p freenet-libp2p-bevy-plugin
     cargo check --workspace --all-targets --all-features
 
 [group('gate')]

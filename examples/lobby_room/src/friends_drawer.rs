@@ -8,8 +8,8 @@ mod tests {
     use bevy::input::keyboard::KeyCode;
     use bevy::prelude::*;
     use bevy::ui::Pressed;
-    use freenet_libp2p_bevy_plugin::lobby_room::{discovery, ui};
-    use freenet_libp2p_bevy_plugin::{direct_dial, p2p, vocabulary};
+    use lobby_room_plugin::{direct_dial, p2p, vocabulary};
+    use lobby_room_plugin::{discovery, ui};
 
     use lobby_room::local_user;
 
@@ -61,17 +61,15 @@ mod tests {
     /// A joined room behind the drawer: the picker then shows the room screen,
     /// the same backdrop the drawer slides over in a real room.
     fn in_room_state() -> discovery::state_machine::DiscoveryState {
-        freenet_libp2p_bevy_plugin::lobby_room::testing::DiscoveryStateBuilder::new(
-            vocabulary::PeerId::from("me"),
-        )
-        .in_room(discovery::JoinedRoom {
-            name: discovery::RoomName::from("gamma"),
-            created_at: freenet_libp2p_bevy_plugin::time::UnixTime::EPOCH,
-            phase: discovery::JoinPhase::Ready,
-            members: discovery::Members::new(),
-            how_entered: discovery::HowRoomWasEntered::Created,
-        })
-        .build()
+        lobby_room_plugin::testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from("me"))
+            .in_room(discovery::JoinedRoom {
+                name: discovery::RoomName::from("gamma"),
+                created_at: lobby_room_plugin::time::UnixTime::EPOCH,
+                phase: discovery::JoinPhase::Ready,
+                members: discovery::Members::new(),
+                how_entered: discovery::HowRoomWasEntered::Created,
+            })
+            .build()
     }
 
     fn chip_label(app: &mut App) -> String {

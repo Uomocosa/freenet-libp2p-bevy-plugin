@@ -1,5 +1,5 @@
 use bevy::prelude::*;
-use freenet_libp2p_bevy_plugin::lobby_room::discovery;
+use lobby_room_plugin::discovery;
 
 use crate::starboard;
 
@@ -21,7 +21,7 @@ pub fn reset_canvas(
 #[cfg(test)]
 mod tests {
     use bevy::prelude::*;
-    use freenet_libp2p_bevy_plugin::lobby_room::discovery;
+    use lobby_room_plugin::discovery;
 
     use super::reset_canvas;
     use crate::starboard;

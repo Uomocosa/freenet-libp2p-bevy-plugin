@@ -7,7 +7,6 @@ members = [
     "crates/libp2p",
     "crates/lobby-room/plugin",
     "crates/lobby-room/shared",
-    "crates/freenet-libp2p-bevy-plugin",
     "crates/freenet",
     "crates/e2e-orchestrator",
     "examples/lobby_room",
@@ -38,7 +37,6 @@ derive_more = "=2.1.1"
 enigo = { version = "=0.6.1", default-features = false }
 freenet = "=0.2.155"
 freenet-contract-harness = { git = "https://github.com/Uomocosa/freenet-contract-harness", tag = "v0.0.14" }
-freenet-libp2p-bevy-plugin = { path = "crates/freenet-libp2p-bevy-plugin" }
 freenet-macros = "=0.3.1"
 freenet-stdlib = { version = "=0.12.1" }
 futures = "=0.3.34"

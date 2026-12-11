@@ -1,5 +1,5 @@
 use bevy::prelude::*;
-use freenet_libp2p_bevy_plugin::replica_sync;
+use lobby_room_plugin::replica_sync;
 
 use crate::starboard;
 
@@ -15,7 +15,7 @@ pub fn send_local_draws(
 #[cfg(test)]
 mod tests {
     use bevy::prelude::*;
-    use freenet_libp2p_bevy_plugin::replica_sync;
+    use lobby_room_plugin::replica_sync;
 
     use super::send_local_draws;
     use crate::starboard;

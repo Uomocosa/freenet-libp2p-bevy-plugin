@@ -1,8 +1,8 @@
 mod args;
 
 use clap::Parser;
-use freenet_libp2p_bevy_plugin::freenet_node;
-use freenet_libp2p_bevy_plugin::vocabulary;
+use lobby_room_plugin::freenet_node;
+use lobby_room_plugin::vocabulary;
 
 #[tokio::main]
 async fn main() -> bevy::app::AppExit {
@@ -21,9 +21,9 @@ async fn main() -> bevy::app::AppExit {
         }
     };
     let ws_port = node.websocket_port;
-    let game = args.token.clone().map_or_else(
-        || freenet_libp2p_bevy_plugin::game_id!(),
-        vocabulary::GameId::from,
-    );
+    let game = args
+        .token
+        .clone()
+        .map_or_else(|| lobby_room_plugin::game_id!(), vocabulary::GameId::from);
     args.run_starboard(ws_port, &game)
 }

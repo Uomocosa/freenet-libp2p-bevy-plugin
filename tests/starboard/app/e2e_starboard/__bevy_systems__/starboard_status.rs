@@ -1,6 +1,6 @@
 use bevy::prelude::*;
 use bevy::remote::{BrpError, BrpResult};
-use freenet_libp2p_bevy_plugin::lobby_room::spectator;
+use lobby_room_plugin::spectator;
 use serde_json::Value;
 
 use crate::e2e_starboard::{CanvasHashWatch, CanvasStatus};

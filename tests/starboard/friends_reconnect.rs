@@ -1,5 +1,5 @@
-use freenet_libp2p_bevy_plugin::direct_dial::KnownPeerKind;
-use freenet_libp2p_bevy_plugin::testing::{FREENET_NODE_STARTED, Network};
+use leyline_protocols::testing::{FREENET_NODE_STARTED, Network};
+use lobby_room_plugin::direct_dial::KnownPeerKind;
 use rstest::rstest;
 
 use crate::brp::{BrpNetwork, DirectDialPeer, PEER_WINDOWS};

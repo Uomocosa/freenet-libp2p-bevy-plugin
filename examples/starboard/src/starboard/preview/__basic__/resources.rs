@@ -2,8 +2,8 @@ use std::collections::BTreeMap;
 
 use bevy::prelude::Resource;
 use derive_more::{Deref, DerefMut};
-use freenet_libp2p_bevy_plugin::lobby_room::spectator;
-use freenet_libp2p_bevy_plugin::vocabulary;
+use lobby_room_plugin::spectator;
+use lobby_room_plugin::vocabulary;
 
 use crate::starboard;
 

@@ -1,10 +1,10 @@
 use bevy::prelude::*;
 use bevy::window::{CursorLeft, CursorMoved};
 use discovery::state_machine::DiscoveryState;
-use freenet_libp2p_bevy_plugin::lobby_room::discovery;
-use freenet_libp2p_bevy_plugin::replica_sync;
+use lobby_room_plugin::discovery;
+use lobby_room_plugin::replica_sync;
 
-use freenet_libp2p_bevy_plugin::lobby_room::ui;
+use lobby_room_plugin::ui;
 
 use crate::starboard;
 
@@ -87,11 +87,11 @@ mod tests {
     use bevy::picking::pointer::{Location, PointerId, PointerLocation};
     use bevy::prelude::*;
     use bevy::window::PrimaryWindow;
-    use freenet_libp2p_bevy_plugin::lobby_room::discovery;
-    use freenet_libp2p_bevy_plugin::replica_sync::{OpMeta, PendingOps, traits::ReplicatedState};
-    use freenet_libp2p_bevy_plugin::testing::Swarms;
-    use freenet_libp2p_bevy_plugin::time;
-    use freenet_libp2p_bevy_plugin::vocabulary;
+    use leyline_libp2p::testing::Swarms;
+    use lobby_room_plugin::discovery;
+    use lobby_room_plugin::replica_sync::{OpMeta, PendingOps, traits::ReplicatedState};
+    use lobby_room_plugin::time;
+    use lobby_room_plugin::vocabulary;
 
     use rstest::rstest;
 
@@ -100,7 +100,7 @@ mod tests {
     use discovery::state_machine::DiscoveryState;
 
     fn ready_status(me: &vocabulary::PeerId) -> DiscoveryState {
-        freenet_libp2p_bevy_plugin::lobby_room::testing::DiscoveryStateBuilder::new(me.clone())
+        lobby_room_plugin::testing::DiscoveryStateBuilder::new(me.clone())
             .in_room(discovery::JoinedRoom {
                 name: discovery::RoomName::from("alpha"),
                 created_at: time::UnixTime::EPOCH,
@@ -552,7 +552,7 @@ mod tests {
         Swarms::new(
             game,
             2,
-            freenet_libp2p_bevy_plugin::plugin::TransportMode::Memory,
+            lobby_room_plugin::plugin::TransportMode::Memory,
             move |_, app| {
                 app.add_plugins((AssetPlugin::default(), ImagePlugin::default_nearest()));
                 test_harness::add_starboard_plugins(app, &game_for_app, None, &room_for_app);

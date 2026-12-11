@@ -1,7 +1,7 @@
 use std::time::Duration;
 
-use freenet_libp2p_bevy_plugin::lobby_room::testing::{LobbyStatus, LobbyTarget};
-use freenet_libp2p_bevy_plugin::testing::Key;
+use leyline_protocols::testing::Key;
+use lobby_room_plugin::testing::{LobbyStatus, LobbyTarget};
 use serde_json::Value;
 
 use super::{AppProcess, Deadlines, LogFile, UiPeer, poll_until};

@@ -3,9 +3,9 @@ use std::path::PathBuf;
 use crate::local_user;
 use bevy::prelude::*;
 use bevy::window::Window;
-use freenet_libp2p_bevy_plugin::lobby_room::{LobbyRoomPlugins, discovery, ui as plugin_ui};
-use freenet_libp2p_bevy_plugin::plugin::{MdnsMode, TransportMode};
-use freenet_libp2p_bevy_plugin::{direct_dial, plugin, vocabulary};
+use lobby_room_plugin::plugin::{MdnsMode, TransportMode};
+use lobby_room_plugin::{LobbyRoomPlugins, discovery, ui as plugin_ui};
+use lobby_room_plugin::{direct_dial, plugin, vocabulary};
 
 use crate::app::UiChoice;
 use crate::{overlay, ping, ui};

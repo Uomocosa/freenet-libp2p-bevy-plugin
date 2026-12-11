@@ -4,15 +4,17 @@ use bevy::prelude::*;
 use bevy::window::{PresentMode, WindowPosition};
 use bevy::winit::{UpdateMode, WinitSettings};
 use clap::Parser;
-use freenet_libp2p_bevy_plugin::freenet_node;
-use freenet_libp2p_bevy_plugin::lobby_room::testing::{LobbyE2EMethods, LobbyFakeNetworkPlugin};
-use freenet_libp2p_bevy_plugin::plugin::TransportMode;
-use freenet_libp2p_bevy_plugin::testing;
-use freenet_libp2p_bevy_plugin::testing::DirectDialE2EMethods;
-use freenet_libp2p_bevy_plugin::testing::harness::WindowOrigin;
-use freenet_libp2p_bevy_plugin::vocabulary;
+use leyline_e2e_orchestrator::testing::DirectDialE2EMethods;
+use leyline_e2e_orchestrator::testing::E2EDriverPlugin;
+use leyline_e2e_orchestrator::testing::harness::WindowOrigin;
+use leyline_libp2p::testing::FakeNetworkPlugin;
+use leyline_protocols::testing;
 use lobby_room::app::{LobbyRoomApp, UiChoice};
 use lobby_room::ping::PingPayload;
+use lobby_room_plugin::freenet_node;
+use lobby_room_plugin::plugin::TransportMode;
+use lobby_room_plugin::testing::{LobbyE2EMethods, LobbyFakeNetworkPlugin};
+use lobby_room_plugin::vocabulary;
 
 use crate::e2e_lobby_room::LobbyRoomE2EMethods;
 use lobby_room::ring::{RingPeers, spawn_ring_poller};
@@ -76,9 +78,11 @@ impl Args {
             spawn_ring_poller(ws_port, ring.clone());
         }
         app.insert_resource(ring);
-        app.add_systems(Update, freenet_libp2p_bevy_plugin::lobby_room::testing::bevy_systems::log_connected_room_member_count);
-        let fake =
-            testing::FakeNetworkPlugin::<PingPayload>::from(&testing::NetworkArgs(self.network));
+        app.add_systems(
+            Update,
+            lobby_room_plugin::testing::bevy_systems::log_connected_room_member_count,
+        );
+        let fake = FakeNetworkPlugin::<PingPayload>::from(&testing::NetworkArgs(self.network));
         let lobby = LobbyFakeNetworkPlugin::new(&fake);
         app.add_plugins((fake, lobby));
         app.add_plugins(LobbyRoomApp {
@@ -91,7 +95,7 @@ impl Args {
             ui: self.ui,
         });
         app.add_plugins(
-            testing::E2EDriverPlugin::new(self.e2e_port)
+            E2EDriverPlugin::new(self.e2e_port)
                 .with(LobbyE2EMethods)
                 .with(DirectDialE2EMethods::<PingPayload>::default())
                 .with(LobbyRoomE2EMethods),

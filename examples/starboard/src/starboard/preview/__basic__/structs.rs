@@ -1,5 +1,5 @@
 use bevy::prelude::Color;
-use freenet_libp2p_bevy_plugin::lobby_room::spectator;
+use lobby_room_plugin::spectator;
 
 use crate::starboard;
 

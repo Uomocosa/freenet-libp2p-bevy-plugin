@@ -1,6 +1,6 @@
 use bevy::prelude::*;
 use bevy::remote::{BrpError, BrpResult};
-use freenet_libp2p_bevy_plugin::lobby_room::{peek, spectator, ui};
+use lobby_room_plugin::{peek, spectator, ui};
 use serde_json::Value;
 
 use crate::e2e_starboard::StreamStatus;
@@ -46,8 +46,8 @@ mod tests {
     use bevy::prelude::*;
     use bevy::remote::{RemoteMethods, RemotePlugin};
     use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
-    use freenet_libp2p_bevy_plugin::lobby_room::{peek, spectator, ui};
-    use freenet_libp2p_bevy_plugin::vocabulary;
+    use lobby_room_plugin::vocabulary;
+    use lobby_room_plugin::{peek, spectator, ui};
 
     use crate::e2e_starboard::StreamStatus;
 

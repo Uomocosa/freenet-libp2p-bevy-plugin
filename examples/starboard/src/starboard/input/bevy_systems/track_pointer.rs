@@ -1,7 +1,7 @@
 use bevy::picking::pointer::{PointerId, PointerLocation};
 use bevy::prelude::*;
-use freenet_libp2p_bevy_plugin::lobby_room::ui;
-use freenet_libp2p_bevy_plugin::replica_sync;
+use lobby_room_plugin::replica_sync;
+use lobby_room_plugin::ui;
 
 use crate::starboard;
 
@@ -100,8 +100,8 @@ mod tests {
 
     use bevy::prelude::*;
     use bevy::time::TimeUpdateStrategy;
-    use freenet_libp2p_bevy_plugin::lobby_room::ui;
-    use freenet_libp2p_bevy_plugin::replica_sync;
+    use lobby_room_plugin::replica_sync;
+    use lobby_room_plugin::ui;
 
     use std::ops::{Mul, Sub};
 

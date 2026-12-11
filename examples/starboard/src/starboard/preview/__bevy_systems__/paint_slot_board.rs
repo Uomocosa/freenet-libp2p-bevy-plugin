@@ -1,8 +1,8 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use bevy::prelude::*;
-use freenet_libp2p_bevy_plugin::lobby_room::spectator;
-use freenet_libp2p_bevy_plugin::vocabulary;
+use lobby_room_plugin::spectator;
+use lobby_room_plugin::vocabulary;
 
 use crate::starboard;
 
@@ -50,8 +50,8 @@ pub fn paint_slot_board(
 #[cfg(test)]
 mod tests {
     use bevy::prelude::*;
-    use freenet_libp2p_bevy_plugin::lobby_room::{peek, spectator};
-    use freenet_libp2p_bevy_plugin::vocabulary;
+    use lobby_room_plugin::vocabulary;
+    use lobby_room_plugin::{peek, spectator};
 
     use super::paint_slot_board;
     use crate::starboard;

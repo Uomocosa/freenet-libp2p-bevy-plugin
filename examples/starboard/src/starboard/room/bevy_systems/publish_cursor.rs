@@ -1,5 +1,5 @@
 use bevy::prelude::*;
-use freenet_libp2p_bevy_plugin::p2p;
+use lobby_room_plugin::p2p;
 
 use crate::starboard;
 
@@ -38,7 +38,7 @@ mod tests {
 
     use bevy::prelude::*;
     use bevy::time::TimeUpdateStrategy;
-    use freenet_libp2p_bevy_plugin::p2p;
+    use lobby_room_plugin::p2p;
 
     use super::publish_cursor;
     use crate::starboard;

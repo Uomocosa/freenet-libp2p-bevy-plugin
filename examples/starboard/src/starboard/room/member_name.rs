@@ -1,6 +1,6 @@
 use discovery::state_machine::DiscoveryState;
-use freenet_libp2p_bevy_plugin::lobby_room::discovery;
-use freenet_libp2p_bevy_plugin::vocabulary;
+use lobby_room_plugin::discovery;
+use lobby_room_plugin::vocabulary;
 
 #[must_use]
 pub fn member_name(
@@ -27,9 +27,9 @@ pub fn member_name(
 mod tests {
 
     use discovery::state_machine::DiscoveryState;
-    use freenet_libp2p_bevy_plugin::lobby_room::discovery;
-    use freenet_libp2p_bevy_plugin::time;
-    use freenet_libp2p_bevy_plugin::vocabulary;
+    use lobby_room_plugin::discovery;
+    use lobby_room_plugin::time;
+    use lobby_room_plugin::vocabulary;
 
     use super::member_name;
 
@@ -56,18 +56,16 @@ mod tests {
                 members: members.clone(),
             },
         )]);
-        freenet_libp2p_bevy_plugin::lobby_room::testing::DiscoveryStateBuilder::new(
-            vocabulary::PeerId::from("me"),
-        )
-        .with_lobby(lobby)
-        .in_room(discovery::JoinedRoom {
-            name: discovery::RoomName::from("alpha"),
-            created_at: time::UnixTime::EPOCH,
-            phase: discovery::JoinPhase::Ready,
-            members,
-            how_entered: discovery::HowRoomWasEntered::Created,
-        })
-        .build()
+        lobby_room_plugin::testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from("me"))
+            .with_lobby(lobby)
+            .in_room(discovery::JoinedRoom {
+                name: discovery::RoomName::from("alpha"),
+                created_at: time::UnixTime::EPOCH,
+                phase: discovery::JoinPhase::Ready,
+                members,
+                how_entered: discovery::HowRoomWasEntered::Created,
+            })
+            .build()
     }
 
     #[test]

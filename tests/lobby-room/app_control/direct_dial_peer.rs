@@ -1,9 +1,10 @@
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-use freenet_libp2p_bevy_plugin::direct_dial::KnownPeerKind;
-use freenet_libp2p_bevy_plugin::lobby_room::testing::LobbyTarget;
-use freenet_libp2p_bevy_plugin::testing::{DirectDialStatus, Key};
+use leyline_e2e_orchestrator::testing::DirectDialStatus;
+use leyline_protocols::testing::Key;
+use lobby_room_plugin::direct_dial::KnownPeerKind;
+use lobby_room_plugin::testing::LobbyTarget;
 use serde_json::Value;
 
 use super::{AppProcess, BrpNetwork, Deadlines, UiPeer, poll_until};

@@ -1,8 +1,8 @@
 use std::collections::BTreeMap;
 
-use freenet_libp2p_bevy_plugin::lobby_room::discovery;
-use freenet_libp2p_bevy_plugin::time;
-use freenet_libp2p_bevy_plugin::vocabulary;
+use lobby_room_plugin::discovery;
+use lobby_room_plugin::time;
+use lobby_room_plugin::vocabulary;
 
 // needed helper: one lobby with a named and an unnamed member, as the plugin writes it
 fn plugin_lobby() -> discovery::Lobby {

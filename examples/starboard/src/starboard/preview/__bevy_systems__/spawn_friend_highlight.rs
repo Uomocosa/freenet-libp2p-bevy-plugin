@@ -1,6 +1,6 @@
 use bevy::camera::visibility::RenderLayers;
 use bevy::prelude::*;
-use freenet_libp2p_bevy_plugin::lobby_room::discovery;
+use lobby_room_plugin::discovery;
 
 use crate::starboard;
 
@@ -51,8 +51,8 @@ pub fn spawn_friend_highlight(
 mod tests {
     use bevy::camera::visibility::RenderLayers;
     use bevy::prelude::*;
-    use freenet_libp2p_bevy_plugin::lobby_room::discovery;
-    use freenet_libp2p_bevy_plugin::vocabulary;
+    use lobby_room_plugin::discovery;
+    use lobby_room_plugin::vocabulary;
 
     use super::spawn_friend_highlight;
     use crate::starboard;

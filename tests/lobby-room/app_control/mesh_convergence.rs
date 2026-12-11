@@ -1,7 +1,7 @@
 use std::path::Path;
 use std::time::Duration;
 
-use freenet_libp2p_bevy_plugin::lobby_room::discovery::TICK;
+use lobby_room_plugin::discovery::TICK;
 
 use super::{LobbyRoomPeer, LogFile, poll_until};
 

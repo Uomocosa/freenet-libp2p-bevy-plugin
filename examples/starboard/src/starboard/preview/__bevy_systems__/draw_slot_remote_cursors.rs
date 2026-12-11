@@ -3,8 +3,8 @@ use std::collections::BTreeMap;
 use bevy::camera::visibility::RenderLayers;
 use bevy::prelude::*;
 use discovery::state_machine::DiscoveryState;
-use freenet_libp2p_bevy_plugin::lobby_room::{discovery, spectator};
-use freenet_libp2p_bevy_plugin::time;
+use lobby_room_plugin::time;
+use lobby_room_plugin::{discovery, spectator};
 
 use crate::starboard;
 
@@ -61,9 +61,9 @@ pub fn draw_slot_remote_cursors(
 mod tests {
     use bevy::prelude::*;
     use discovery::state_machine::DiscoveryState;
-    use freenet_libp2p_bevy_plugin::lobby_room::{discovery, spectator};
-    use freenet_libp2p_bevy_plugin::time;
-    use freenet_libp2p_bevy_plugin::vocabulary;
+    use lobby_room_plugin::time;
+    use lobby_room_plugin::vocabulary;
+    use lobby_room_plugin::{discovery, spectator};
 
     use super::draw_slot_remote_cursors;
     use crate::starboard;
@@ -105,11 +105,9 @@ mod tests {
                 },
             ),
         ]);
-        freenet_libp2p_bevy_plugin::lobby_room::testing::DiscoveryStateBuilder::new(
-            vocabulary::PeerId::from("me"),
-        )
-        .with_lobby(lobby)
-        .build()
+        lobby_room_plugin::testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from("me"))
+            .with_lobby(lobby)
+            .build()
     }
 
     fn cursor() -> starboard::room::CursorUpdate {

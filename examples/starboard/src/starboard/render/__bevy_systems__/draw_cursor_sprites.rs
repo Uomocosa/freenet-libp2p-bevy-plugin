@@ -2,7 +2,7 @@ use std::collections::BTreeMap;
 
 use bevy::camera::visibility::RenderLayers;
 use bevy::prelude::*;
-use freenet_libp2p_bevy_plugin::vocabulary;
+use lobby_room_plugin::vocabulary;
 
 use crate::starboard;
 
@@ -86,8 +86,8 @@ pub fn draw_cursor_sprites(
 mod tests {
     use bevy::camera::visibility::RenderLayers;
     use bevy::prelude::*;
-    use freenet_libp2p_bevy_plugin::lobby_room::spectator;
-    use freenet_libp2p_bevy_plugin::vocabulary;
+    use lobby_room_plugin::spectator;
+    use lobby_room_plugin::vocabulary;
 
     use super::draw_cursor_sprites;
     use crate::starboard;
@@ -173,7 +173,7 @@ mod tests {
     fn show_cursor(world: &mut World) {
         world
             .resource_mut::<starboard::preview::SlotCursors>()
-            .entry(freenet_libp2p_bevy_plugin::lobby_room::spectator::SpectateSlot::Preview)
+            .entry(lobby_room_plugin::spectator::SpectateSlot::Preview)
             .or_default()
             .insert(vocabulary::PeerId::from("peer-a"), cursor(300));
     }

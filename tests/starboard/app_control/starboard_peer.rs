@@ -4,8 +4,8 @@ use std::time::Duration;
 use crate::e2e_starboard::{CanvasStatus, PreviewStatus, StreamStatus};
 use bevy::input::mouse::MouseButton;
 use bevy::math::Vec2;
-use freenet_libp2p_bevy_plugin::lobby_room::testing::{LobbyTarget, LocatedNode};
-use freenet_libp2p_bevy_plugin::testing::{CursorTarget, PointerPath, PointerSpeed};
+use leyline_e2e_orchestrator::testing::{CursorTarget, PointerPath, PointerSpeed};
+use lobby_room_plugin::testing::{LobbyTarget, LocatedNode};
 use serde_json::{Value, json};
 
 use super::{AppProcess, BrpNetwork, LobbyPeer, Stroke, poll_until};

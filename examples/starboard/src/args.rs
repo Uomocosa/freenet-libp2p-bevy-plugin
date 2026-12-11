@@ -3,9 +3,9 @@ use std::time::Duration;
 
 use bevy::prelude::*;
 use clap::Parser;
-use freenet_libp2p_bevy_plugin::lobby_room::discovery;
-use freenet_libp2p_bevy_plugin::plugin::{self, TransportMode};
-use freenet_libp2p_bevy_plugin::{replica_sync, vocabulary};
+use lobby_room_plugin::discovery;
+use lobby_room_plugin::plugin::{self, TransportMode};
+use lobby_room_plugin::{replica_sync, vocabulary};
 use starboard::starboard;
 
 #[derive(Debug, Parser)]
@@ -80,7 +80,7 @@ impl Args {
 #[cfg(test)]
 mod tests {
     use clap::Parser;
-    use freenet_libp2p_bevy_plugin::plugin::TransportMode;
+    use lobby_room_plugin::plugin::TransportMode;
 
     #[test]
     fn transport_parses_to_transport_mode() {

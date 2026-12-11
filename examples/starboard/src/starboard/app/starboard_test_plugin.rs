@@ -38,15 +38,15 @@ mod tests {
     use bevy::prelude::*;
     use bevy::time::TimeUpdateStrategy;
     use discovery::state_machine::DiscoveryState;
-    use freenet_libp2p_bevy_plugin::lobby_room::discovery;
-    use freenet_libp2p_bevy_plugin::{time, vocabulary};
+    use lobby_room_plugin::discovery;
+    use lobby_room_plugin::{time, vocabulary};
 
     use super::StarboardTestPlugin;
     use crate::starboard;
     use crate::starboard::app::WallClockSystem;
 
     fn ready_status(me: &vocabulary::PeerId) -> DiscoveryState {
-        freenet_libp2p_bevy_plugin::lobby_room::testing::DiscoveryStateBuilder::new(me.clone())
+        lobby_room_plugin::testing::DiscoveryStateBuilder::new(me.clone())
             .in_room(discovery::JoinedRoom {
                 name: discovery::RoomName::from("alpha"),
                 created_at: time::UnixTime::EPOCH,
