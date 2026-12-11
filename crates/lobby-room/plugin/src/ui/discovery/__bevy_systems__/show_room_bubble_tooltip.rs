@@ -46,7 +46,7 @@ mod tests {
     use crate::ui;
     use bevy::picking::hover::Hovered;
     use bevy::prelude::*;
-    use leyline_protocols::ui as core_ui;
+    use leyline_protocols::ui as protocols_ui;
 
     #[test]
     fn show_room_bubble_tooltip_ui_png_preview() {
@@ -76,7 +76,7 @@ mod tests {
             name: String::from("show_room_bubble_tooltip"),
             kind: lele_bevy_preview::scene::Kind::System,
             build: |app: &mut App| {
-                app.add_plugins(core_ui::floating::UiPlugin);
+                app.add_plugins(protocols_ui::floating::UiPlugin);
                 app.init_resource::<ui::discovery::HoveredOccupancyPill>();
                 app.add_systems(Startup, |mut commands: Commands| {
                     let preview_row =

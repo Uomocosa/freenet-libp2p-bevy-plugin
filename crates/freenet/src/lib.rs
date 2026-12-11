@@ -14,6 +14,8 @@ pub use client_error::ClientError;
 mod node_status;
 pub use node_status::NodeStatus;
 
+pub mod prelude;
+
 mod request_kind;
 pub use request_kind::RequestKind;
 

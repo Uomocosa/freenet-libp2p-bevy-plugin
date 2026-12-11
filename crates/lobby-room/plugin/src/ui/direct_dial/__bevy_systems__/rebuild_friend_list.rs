@@ -3,18 +3,18 @@ use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
 use bevy::ui_widgets::Button;
 
-use leyline_protocols::direct_dial as core_direct_dial;
+use leyline_protocols::direct_dial as protocols_direct_dial;
 use ui::direct_dial::{DRAWER_ROW_COLOR, FRIEND_OFFLINE_DOT_COLOR};
 use ui::direct_dial::{FriendList, FriendRemoveButton, FriendRow, FriendStatusDot};
 use ui::discovery::{BUTTON_COLOR, FRIEND_BADGE_COLOR, HOVER_OUTLINE_WIDTH, HoverGlow};
 
 pub fn rebuild_friend_list(
     mut commands: Commands,
-    view: Option<Res<core_direct_dial::FriendsView>>,
+    view: Option<Res<protocols_direct_dial::FriendsView>>,
     list: Single<(Entity, Ref<FriendList>)>,
-    mut shown: Local<Vec<core_direct_dial::FriendView>>,
+    mut shown: Local<Vec<protocols_direct_dial::FriendView>>,
 ) {
-    let wanted: Vec<core_direct_dial::FriendView> =
+    let wanted: Vec<protocols_direct_dial::FriendView> =
         view.map(|view| (**view).clone()).unwrap_or_default();
     let (list, marker) = list.into_inner();
     if *shown == wanted && !marker.is_added() {
@@ -27,14 +27,14 @@ pub fn rebuild_friend_list(
         .with_children(|parent| {
             for friend in &*shown {
                 let dot = match friend.presence {
-                    core_direct_dial::FriendPresence::Offline => FRIEND_OFFLINE_DOT_COLOR,
-                    core_direct_dial::FriendPresence::Online
-                    | core_direct_dial::FriendPresence::InZone(_) => FRIEND_BADGE_COLOR,
+                    protocols_direct_dial::FriendPresence::Offline => FRIEND_OFFLINE_DOT_COLOR,
+                    protocols_direct_dial::FriendPresence::Online
+                    | protocols_direct_dial::FriendPresence::InZone(_) => FRIEND_BADGE_COLOR,
                 };
                 let where_label = match &friend.presence {
-                    core_direct_dial::FriendPresence::Offline => String::from("offline"),
-                    core_direct_dial::FriendPresence::Online => String::from("in lobby"),
-                    core_direct_dial::FriendPresence::InZone(room) => {
+                    protocols_direct_dial::FriendPresence::Offline => String::from("offline"),
+                    protocols_direct_dial::FriendPresence::Online => String::from("in lobby"),
+                    protocols_direct_dial::FriendPresence::InZone(room) => {
                         format!("in {}", room.as_str())
                     }
                 };
@@ -111,7 +111,7 @@ mod tests {
     use bevy::prelude::*;
 
     use super::rebuild_friend_list;
-    use leyline_protocols::direct_dial as core_direct_dial;
+    use leyline_protocols::direct_dial as protocols_direct_dial;
     use vocabulary;
 
     #[test]
@@ -121,21 +121,21 @@ mod tests {
             name: String::from("rebuild_friend_list"),
             kind: lele_bevy_preview::scene::Kind::System,
             build: |app: &mut App| {
-                app.insert_resource(core_direct_dial::FriendsView(vec![
-                    core_direct_dial::FriendView {
+                app.insert_resource(protocols_direct_dial::FriendsView(vec![
+                    protocols_direct_dial::FriendView {
                         id: vocabulary::PeerId::from("alice"),
                         name: String::from("alice"),
-                        presence: core_direct_dial::FriendPresence::Offline,
+                        presence: protocols_direct_dial::FriendPresence::Offline,
                     },
-                    core_direct_dial::FriendView {
+                    protocols_direct_dial::FriendView {
                         id: vocabulary::PeerId::from("bob"),
                         name: String::from("bob"),
-                        presence: core_direct_dial::FriendPresence::Online,
+                        presence: protocols_direct_dial::FriendPresence::Online,
                     },
-                    core_direct_dial::FriendView {
+                    protocols_direct_dial::FriendView {
                         id: vocabulary::PeerId::from("carol"),
                         name: String::from("carol"),
-                        presence: core_direct_dial::FriendPresence::InZone(
+                        presence: protocols_direct_dial::FriendPresence::InZone(
                             vocabulary::ZoneName::from("room-7"),
                         ),
                     },

@@ -5,11 +5,11 @@ use bevy::prelude::App;
 
 use crate::plugin;
 use leyline_protocols::p2p;
-use leyline_protocols::testing as core_testing;
+use leyline_protocols::testing as protocols_testing;
 use vocabulary;
 
-pub struct Swarms<Payload: p2p::traits::Message = core_testing::DummyMessage> {
-    pub apps: Vec<core_testing::TestApp>,
+pub struct Swarms<Payload: p2p::traits::Message = protocols_testing::DummyMessage> {
+    pub apps: Vec<protocols_testing::TestApp>,
     pub game: vocabulary::GameId,
     pub peers: Vec<Option<vocabulary::Peer>>,
     pub keypairs: Vec<libp2p::identity::Keypair>,
@@ -33,7 +33,7 @@ impl<Payload: p2p::traits::Message> Swarms<Payload> {
         let mut keypairs = Vec::with_capacity(count);
         for index in 0..count {
             let keypair = libp2p::identity::Keypair::generate_ed25519();
-            let mut app = core_testing::TestApp::new();
+            let mut app = protocols_testing::TestApp::new();
             app.add_plugins(plugin::P2PPlugin(
                 plugin::Config::<Payload>::new(mode, plugin::MdnsMode::Disabled)
                     .with_game(game.clone())
@@ -90,7 +90,7 @@ impl<Payload: p2p::traits::Message> Swarms<Payload> {
 #[cfg(test)]
 mod tests {
     use crate::plugin;
-    use leyline_protocols::testing as core_testing;
+    use leyline_protocols::testing as protocols_testing;
     use vocabulary;
 
     use super::Swarms;
@@ -98,7 +98,7 @@ mod tests {
     #[test]
     fn test_usage() {
         let game = vocabulary::GameId::from("game");
-        let swarms = Swarms::<core_testing::DummyMessage>::new(
+        let swarms = Swarms::<protocols_testing::DummyMessage>::new(
             &game,
             0,
             plugin::TransportMode::Memory,

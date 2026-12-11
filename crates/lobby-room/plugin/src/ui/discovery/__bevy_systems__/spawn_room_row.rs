@@ -3,7 +3,7 @@ use crate::ui;
 use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
 use bevy::ui_widgets::Button;
-use leyline_protocols::ui as core_ui;
+use leyline_protocols::ui as protocols_ui;
 
 use crate::ui::basic;
 use ui::discovery::{
@@ -80,12 +80,12 @@ pub fn spawn_room_row(rooms: &mut ChildSpawnerCommands, row: &core_discovery::Lo
             );
             bubble.spawn((
                 RoomBubbleTooltip,
-                core_ui::floating::FloatingPopup {
-                    anchor: core_ui::floating::PopupAnchor::Parent,
-                    preferred_side: core_ui::floating::PopupSide::Below,
-                    cross_align: core_ui::floating::PopupAlign::Centre,
-                    gap: core_ui::floating::PopupGap(4.0),
-                    edge_margin: core_ui::floating::DEFAULT_POPUP_EDGE_MARGIN,
+                protocols_ui::floating::FloatingPopup {
+                    anchor: protocols_ui::floating::PopupAnchor::Parent,
+                    preferred_side: protocols_ui::floating::PopupSide::Below,
+                    cross_align: protocols_ui::floating::PopupAlign::Centre,
+                    gap: protocols_ui::floating::PopupGap(4.0),
+                    edge_margin: protocols_ui::floating::DEFAULT_POPUP_EDGE_MARGIN,
                 },
                 Visibility::Hidden,
                 GlobalZIndex(ROOM_BUBBLE_TOOLTIP_Z),

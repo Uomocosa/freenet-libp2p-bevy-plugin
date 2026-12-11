@@ -5,7 +5,7 @@ use bevy::prelude::{App, MinimalPlugins};
 use bevy::state::app::StatesPlugin;
 use bevy::time::TimeUpdateStrategy;
 
-use crate::direct_dial as core_direct_dial;
+use crate::direct_dial as protocols_direct_dial;
 use crate::discovery;
 use crate::plugin;
 use crate::testing;
@@ -27,8 +27,8 @@ pub fn default_ui_app(network: &testing::NetworkArgs) -> App {
         plugin::Config::<u32>::new(plugin::TransportMode::Both, plugin::MdnsMode::Disabled)
             .with_game(game.clone()),
     ));
-    app.add_plugins(core_direct_dial::FriendsPlugin::new(
-        core_direct_dial::Config::from(None),
+    app.add_plugins(protocols_direct_dial::FriendsPlugin::new(
+        protocols_direct_dial::Config::from(None),
     ));
     app.add_plugins(discovery::Plugin::new(discovery::Config {
         display_name: vocabulary::Username::from("tester"),

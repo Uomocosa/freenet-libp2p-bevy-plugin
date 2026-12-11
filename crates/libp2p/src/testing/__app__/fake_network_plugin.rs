@@ -4,28 +4,28 @@ use atomic_delegate_macros::atomic_delegates;
 use bevy::prelude::{App, Plugin};
 
 use leyline_protocols::p2p;
-use leyline_protocols::testing as core_testing;
+use leyline_protocols::testing as protocols_testing;
 use vocabulary;
 
 pub struct FakeNetworkPlugin<Payload> {
-    pub network: core_testing::Network,
+    pub network: protocols_testing::Network,
     pub peer: vocabulary::Peer,
     pub(crate) marker: PhantomData<Payload>,
 }
 
 #[atomic_delegates]
-impl<Payload> From<&core_testing::NetworkArgs> for FakeNetworkPlugin<Payload> {
-    fn from(args: &core_testing::NetworkArgs) -> Self {}
+impl<Payload> From<&protocols_testing::NetworkArgs> for FakeNetworkPlugin<Payload> {
+    fn from(args: &protocols_testing::NetworkArgs) -> Self {}
 }
 
 impl<Payload: p2p::traits::Message> Plugin for FakeNetworkPlugin<Payload> {
     fn build(&self, app: &mut App) {
-        app.add_message::<core_testing::E2EExtensionEffect>();
+        app.add_message::<protocols_testing::E2EExtensionEffect>();
         match self.network {
-            core_testing::Network::Mainnet
-            | core_testing::Network::DirectDial
-            | core_testing::Network::Local
-            | core_testing::Network::TestNet => {}
+            protocols_testing::Network::Mainnet
+            | protocols_testing::Network::DirectDial
+            | protocols_testing::Network::Local
+            | protocols_testing::Network::TestNet => {}
         }
     }
 }
@@ -36,20 +36,23 @@ mod tests {
 
     use crate::testing;
     use leyline_protocols::p2p;
-    use leyline_protocols::testing as core_testing;
+    use leyline_protocols::testing as protocols_testing;
 
     #[test]
     fn test_usage() {
-        let args = core_testing::NetworkArgs(core_testing::Network::Mainnet);
+        let args = protocols_testing::NetworkArgs(protocols_testing::Network::Mainnet);
         let plugin = super::FakeNetworkPlugin::<u8>::from(&args);
-        assert!(matches!(plugin.network, core_testing::Network::Mainnet));
+        assert!(matches!(
+            plugin.network,
+            protocols_testing::Network::Mainnet
+        ));
     }
 
     #[test]
     fn mainnet_build_adds_no_swarm_override() {
         let mut app = App::new();
         app.add_plugins(MinimalPlugins);
-        let args = core_testing::NetworkArgs(core_testing::Network::Mainnet);
+        let args = protocols_testing::NetworkArgs(protocols_testing::Network::Mainnet);
         let plugin = testing::FakeNetworkPlugin::<u8>::from(&args);
         app.add_plugins(plugin);
         assert!(

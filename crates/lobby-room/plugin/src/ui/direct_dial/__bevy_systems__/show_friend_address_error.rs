@@ -1,10 +1,10 @@
 use crate::ui;
 use bevy::prelude::*;
 
-use leyline_protocols::direct_dial as core_direct_dial;
+use leyline_protocols::direct_dial as protocols_direct_dial;
 
 pub fn show_friend_address_error(
-    error: Res<core_direct_dial::FriendAddressError>,
+    error: Res<protocols_direct_dial::FriendAddressError>,
     mut texts: Query<&mut Text, With<ui::direct_dial::FriendErrorText>>,
 ) {
     let error = error.into_inner();
@@ -20,7 +20,7 @@ mod tests {
     use bevy::prelude::*;
 
     use super::show_friend_address_error;
-    use leyline_protocols::direct_dial as core_direct_dial;
+    use leyline_protocols::direct_dial as protocols_direct_dial;
 
     #[test]
     fn show_friend_address_error_ui_png_preview() {
@@ -29,7 +29,7 @@ mod tests {
             name: String::from("show_friend_address_error"),
             kind: lele_bevy_preview::scene::Kind::System,
             build: |app: &mut App| {
-                app.insert_resource(core_direct_dial::FriendAddressError::default());
+                app.insert_resource(protocols_direct_dial::FriendAddressError::default());
                 app.add_systems(
                     Startup,
                     (
@@ -53,7 +53,7 @@ mod tests {
                 lele_bevy_preview::scene::State {
                     label: String::from("bad address"),
                     apply: |world: &mut World| {
-                        **world.resource_mut::<core_direct_dial::FriendAddressError>() = Some(
+                        **world.resource_mut::<protocols_direct_dial::FriendAddressError>() = Some(
                             String::from("bad address: use /ip4/<host>/tcp/<port>/p2p/<id>"),
                         );
                     },
@@ -61,7 +61,7 @@ mod tests {
                 lele_bevy_preview::scene::State {
                     label: String::from("already a friend"),
                     apply: |world: &mut World| {
-                        **world.resource_mut::<core_direct_dial::FriendAddressError>() =
+                        **world.resource_mut::<protocols_direct_dial::FriendAddressError>() =
                             Some(String::from("already a friend"));
                     },
                 },

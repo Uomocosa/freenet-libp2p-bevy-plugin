@@ -109,7 +109,7 @@ impl<Req, Resp> MessageCodec<Req, Resp> {
 #[cfg(test)]
 mod tests {
     use leyline_protocols::p2p;
-    use leyline_protocols::testing as core_testing;
+    use leyline_protocols::testing as protocols_testing;
     use libp2p::StreamProtocol;
     use libp2p::request_response::Codec;
 
@@ -117,7 +117,7 @@ mod tests {
 
     #[test]
     fn test_usage() {
-        let _c = MessageCodec::<core_testing::DummyMessage>::default();
+        let _c = MessageCodec::<protocols_testing::DummyMessage>::default();
     }
 
     #[cfg(feature = "testing")]
@@ -132,11 +132,11 @@ mod tests {
         use crate::testing;
 
         let mut server = libp2p::Swarm::new_ephemeral_tokio(|kp| {
-            testing::real_behaviour::<core_testing::DummyMessage>(&kp)
+            testing::real_behaviour::<protocols_testing::DummyMessage>(&kp)
                 .unwrap_or_else(|error| panic!("real behaviour: {error}"))
         });
         let mut client = libp2p::Swarm::new_ephemeral_tokio(|kp| {
-            testing::real_behaviour::<core_testing::DummyMessage>(&kp)
+            testing::real_behaviour::<protocols_testing::DummyMessage>(&kp)
                 .unwrap_or_else(|error| panic!("real behaviour: {error}"))
         });
         server.listen().with_memory_addr_external().await;

@@ -58,7 +58,7 @@ mod tests {
     use std::collections::BTreeMap;
 
     use bevy::prelude::*;
-    use leyline_protocols::direct_dial as core_direct_dial;
+    use leyline_protocols::direct_dial as protocols_direct_dial;
     use vocabulary;
 
     use super::rebuild_room_list;
@@ -107,7 +107,7 @@ mod tests {
                         },
                     );
                 }
-                let mut book = core_direct_dial::PeerBook::default();
+                let mut book = protocols_direct_dial::PeerBook::default();
                 for friend in ["alice", "bob"] {
                     assert!(book.add_friend(vocabulary::Peer {
                         id: vocabulary::PeerId::from(friend),
@@ -119,10 +119,12 @@ mod tests {
                         .with_lobby(lobby)
                         .build(),
                 );
-                app.insert_resource(core_direct_dial::state_machine::DialState::from_peer_book(
-                    &book,
-                    leyline_protocols::time::UnixTime::EPOCH,
-                ));
+                app.insert_resource(
+                    protocols_direct_dial::state_machine::DialState::from_peer_book(
+                        &book,
+                        leyline_protocols::time::UnixTime::EPOCH,
+                    ),
+                );
                 app.init_resource::<core_discovery::LobbyRows>();
                 app.init_resource::<core_discovery::RoomFriendNames>();
                 app.add_systems(

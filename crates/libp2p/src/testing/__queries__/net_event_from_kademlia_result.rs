@@ -22,14 +22,14 @@ mod tests {
 
     use crate::testing;
     use leyline_protocols::p2p;
-    use leyline_protocols::testing as core_testing;
+    use leyline_protocols::testing as protocols_testing;
 
     use super::net_event_from_kademlia_result;
 
     #[test]
     fn test_usage() {
         let (state, mut rx) = testing::loop_state::<u32>().expect("swarm loop state");
-        let chunk = core_testing::history_chunk("abc", "def", 5);
+        let chunk = protocols_testing::history_chunk("abc", "def", 5);
         assert_eq!(
             net_event_from_kademlia_result(
                 &state,

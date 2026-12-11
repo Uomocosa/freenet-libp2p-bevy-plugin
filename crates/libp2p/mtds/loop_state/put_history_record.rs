@@ -39,14 +39,14 @@ mod tests {
 
     use crate::testing;
     use leyline_protocols::p2p;
-    use leyline_protocols::testing as core_testing;
+    use leyline_protocols::testing as protocols_testing;
     use libp2p::kad;
     use libp2p::kad::store::RecordStore;
 
     #[tokio::test]
     async fn test_usage() {
         let (mut state, mut rx) = testing::loop_state::<u32>().expect("swarm loop state");
-        let id = core_testing::manifest("abc");
+        let id = protocols_testing::manifest("abc");
         put_history_record(&mut state, &id, vec![1, 2, 3], Duration::from_secs(90));
         assert!(
             state
@@ -65,7 +65,7 @@ mod tests {
         let (mut state, mut rx) = testing::loop_state::<u32>().expect("swarm loop state");
         put_history_record(
             &mut state,
-            &core_testing::manifest("abc"),
+            &protocols_testing::manifest("abc"),
             vec![0; 70 * 1024],
             Duration::from_secs(90),
         );

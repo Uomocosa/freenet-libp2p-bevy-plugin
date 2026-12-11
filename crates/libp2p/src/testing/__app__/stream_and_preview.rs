@@ -1,7 +1,7 @@
 use crate::plugin;
 use crate::testing;
 use leyline_protocols::p2p;
-use leyline_protocols::testing as core_testing;
+use leyline_protocols::testing as protocols_testing;
 use leyline_protocols::time;
 use vocabulary;
 
@@ -28,11 +28,11 @@ pub fn stream_and_preview(
         (0, &stream_zone, &stream_prefix),
         (2, &preview_zone, &preview_prefix),
     ] {
-        core_testing::join_player(swarms.app_mut(player_index)?, zone, prefix);
+        protocols_testing::join_player(swarms.app_mut(player_index)?, zone, prefix);
         swarms
             .app_mut(player_index)?
             .world_mut()
-            .resource_mut::<core_testing::KeyValueMap>()
+            .resource_mut::<protocols_testing::KeyValueMap>()
             .entries
             .insert(1, 10);
     }

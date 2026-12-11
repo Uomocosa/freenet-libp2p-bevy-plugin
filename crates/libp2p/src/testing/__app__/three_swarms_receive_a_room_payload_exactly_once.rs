@@ -3,7 +3,7 @@ use std::time::Duration;
 use crate::plugin;
 use crate::testing;
 use leyline_protocols::p2p;
-use leyline_protocols::testing as core_testing;
+use leyline_protocols::testing as protocols_testing;
 use vocabulary;
 
 const SUBSCRIPTION_SETTLE: Duration = Duration::from_millis(100);
@@ -15,10 +15,10 @@ pub async fn three_swarms_receive_a_room_payload_exactly_once(
 ) -> Result<(), String> {
     let game = vocabulary::GameId::from("game");
     let room = vocabulary::ZoneName::from("room-a");
-    let mut hub = testing::network_node_with::<core_testing::DummyMessage>(&game, mode);
-    let mut left = testing::network_node_with::<core_testing::DummyMessage>(&game, mode);
-    let mut right = testing::network_node_with::<core_testing::DummyMessage>(&game, mode);
-    let is_room_message = |event: &p2p::Event<core_testing::DummyMessage>| matches!(event, p2p::Event::ZoneMessage { zone: seen, .. } if seen == &room);
+    let mut hub = testing::network_node_with::<protocols_testing::DummyMessage>(&game, mode);
+    let mut left = testing::network_node_with::<protocols_testing::DummyMessage>(&game, mode);
+    let mut right = testing::network_node_with::<protocols_testing::DummyMessage>(&game, mode);
+    let is_room_message = |event: &p2p::Event<protocols_testing::DummyMessage>| matches!(event, p2p::Event::ZoneMessage { zone: seen, .. } if seen == &room);
     for node in [&mut hub, &mut left, &mut right] {
         node.commands
             .send(p2p::Command::Net(p2p::NetCommand::SubscribeZone {
@@ -37,16 +37,16 @@ pub async fn three_swarms_receive_a_room_payload_exactly_once(
         .ok_or("right did not become ready")?;
     left.commands
         .send(p2p::Command::Net(p2p::NetCommand::Dial(
-            core_testing::dialable(&hub_peer),
+            protocols_testing::dialable(&hub_peer),
         )))
         .map_err(|_| "left dial command failed".to_owned())?;
     right
         .commands
         .send(p2p::Command::Net(p2p::NetCommand::Dial(
-            core_testing::dialable(&hub_peer),
+            protocols_testing::dialable(&hub_peer),
         )))
         .map_err(|_| "right dial command failed".to_owned())?;
-    if !core_testing::wait_connected_to_all(
+    if !protocols_testing::wait_connected_to_all(
         &mut hub,
         &[left_peer.id.clone(), right_peer.id.clone()],
     )
@@ -54,20 +54,24 @@ pub async fn three_swarms_receive_a_room_payload_exactly_once(
     {
         return Err("hub did not connect to both peers".to_owned());
     }
-    if !core_testing::wait_connected_to_all(&mut left, std::slice::from_ref(&hub_peer.id)).await {
+    if !protocols_testing::wait_connected_to_all(&mut left, std::slice::from_ref(&hub_peer.id))
+        .await
+    {
         return Err("left did not connect to hub".to_owned());
     }
-    if !core_testing::wait_connected_to_all(&mut right, std::slice::from_ref(&hub_peer.id)).await {
+    if !protocols_testing::wait_connected_to_all(&mut right, std::slice::from_ref(&hub_peer.id))
+        .await
+    {
         return Err("right did not connect to hub".to_owned());
     }
     tokio::time::sleep(SUBSCRIPTION_SETTLE).await;
     hub.commands
         .send(p2p::Command::PublishInJoinedZone {
-            payload: core_testing::DummyMessage(42),
+            payload: protocols_testing::DummyMessage(42),
         })
         .map_err(|_| "publish command failed".to_owned())?;
     for node in [&mut left, &mut right] {
-        let Some(event) = core_testing::wait_for_message(
+        let Some(event) = protocols_testing::wait_for_message(
             &mut node.events,
             ROOM_MESSAGE_TIMEOUT,
             &is_room_message,
@@ -84,12 +88,16 @@ pub async fn three_swarms_receive_a_room_payload_exactly_once(
         else {
             return Err("expected a room message".to_owned());
         };
-        if seen != room || from != hub_peer.id || payload != core_testing::DummyMessage(42) {
+        if seen != room || from != hub_peer.id || payload != protocols_testing::DummyMessage(42) {
             return Err("unexpected room message".to_owned());
         }
-        if core_testing::wait_for_message(&mut node.events, SUBSCRIPTION_SETTLE, &is_room_message)
-            .await
-            .is_some()
+        if protocols_testing::wait_for_message(
+            &mut node.events,
+            SUBSCRIPTION_SETTLE,
+            &is_room_message,
+        )
+        .await
+        .is_some()
         {
             return Err("duplicate room message".to_owned());
         }

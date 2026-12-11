@@ -9,6 +9,7 @@ pub use vocabulary::game_id;
 pub mod discovery;
 mod lobby_room_plugins;
 pub mod peek;
+pub mod prelude;
 #[cfg(feature = "testing")]
 pub mod testing;
 #[cfg(feature = "ui")]

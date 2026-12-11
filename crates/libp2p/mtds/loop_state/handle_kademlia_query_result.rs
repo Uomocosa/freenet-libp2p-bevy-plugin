@@ -23,12 +23,12 @@ mod tests {
     use super::handle_kademlia_query_result;
     use crate::testing;
     use leyline_protocols::p2p;
-    use leyline_protocols::testing as core_testing;
+    use leyline_protocols::testing as protocols_testing;
 
     #[test]
     fn test_usage() {
         let (state, mut rx) = testing::loop_state::<u32>().expect("swarm loop state");
-        let chunk = core_testing::history_chunk("abc", "def", 5);
+        let chunk = protocols_testing::history_chunk("abc", "def", 5);
         let forwarded = {
             handle_kademlia_query_result(
                 &state,
@@ -48,7 +48,7 @@ mod tests {
     #[test]
     fn test_usage_reports_missing_and_stored_records() {
         let (state, mut rx) = testing::loop_state::<u32>().expect("swarm loop state");
-        let chunk = core_testing::history_chunk("abc", "def", 5);
+        let chunk = protocols_testing::history_chunk("abc", "def", 5);
         let key = kad::RecordKey::new(&chunk.history_record_key());
         let missing =
             kad::QueryResult::GetRecord(Err(kad::GetRecordError::Timeout { key: key.clone() }));

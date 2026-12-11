@@ -65,7 +65,7 @@ mod tests {
 
     use crate::plugin;
     use crate::swarm;
-    use leyline_protocols::testing as core_testing;
+    use leyline_protocols::testing as protocols_testing;
 
     #[test]
     fn test_usage() {
@@ -77,7 +77,7 @@ mod tests {
             gossipsub: plugin::GossipsubConfig::default(),
             ready_debounce: std::time::Duration::from_millis(250),
         };
-        let swarm = build_swarm::<core_testing::DummyMessage>(&config, kp);
+        let swarm = build_swarm::<protocols_testing::DummyMessage>(&config, kp);
         assert!(swarm.is_ok());
     }
 }

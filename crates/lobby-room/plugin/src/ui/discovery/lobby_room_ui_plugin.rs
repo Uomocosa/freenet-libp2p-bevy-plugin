@@ -3,7 +3,7 @@ use crate::ui;
 use bevy::prelude::App;
 use bevy::prelude::*;
 use leyline_protocols::replica_sync;
-use leyline_protocols::ui as core_ui;
+use leyline_protocols::ui as protocols_ui;
 
 #[derive(Debug, Default, Clone, Copy)]
 pub struct LobbyRoomUiPlugin;
@@ -15,7 +15,7 @@ impl bevy::prelude::Plugin for LobbyRoomUiPlugin {
 
         app.add_plugins(ui::roster::UiPlugin);
         app.add_plugins(ui::roll::UiPlugin);
-        app.add_plugins(core_ui::floating::UiPlugin);
+        app.add_plugins(protocols_ui::floating::UiPlugin);
         app.init_resource::<JoinError>();
         app.init_resource::<EscMenuState>();
         app.init_resource::<ui::discovery::FriendsPressBeat>();

@@ -2,7 +2,7 @@ use crate::plugin;
 use crate::testing;
 use leyline_protocols::replica_sync;
 use leyline_protocols::spectator;
-use leyline_protocols::testing as core_testing;
+use leyline_protocols::testing as protocols_testing;
 
 const MAX_ROUNDS: usize = 800;
 const PUSH_EVERY: usize = 25;
@@ -25,7 +25,7 @@ pub fn a_spectator_streams_one_zone_and_previews_another_at_once(
             preview_prefix,
         ),
     ] {
-        core_testing::spectate(swarms.app_mut(1)?, slot, zone, prefix);
+        protocols_testing::spectate(swarms.app_mut(1)?, slot, zone, prefix);
     }
     for slot in [
         spectator::SpectateSlot::Stream,
@@ -37,7 +37,7 @@ pub fn a_spectator_streams_one_zone_and_previews_another_at_once(
             |swarms| {
                 swarms
                     .app_mut(1)
-                    .is_ok_and(|app| core_testing::is_live_with(app, slot, 1, 10))
+                    .is_ok_and(|app| protocols_testing::is_live_with(app, slot, 1, 10))
             },
         )?;
         let mut round: usize = 0;
@@ -52,15 +52,15 @@ pub fn a_spectator_streams_one_zone_and_previews_another_at_once(
                         if let Ok(player) = swarms.app_mut(player_index) {
                             player
                             .world_mut()
-                            .resource_mut::<replica_sync::PendingOps<core_testing::KeyValueMap>>()
+                            .resource_mut::<replica_sync::PendingOps<protocols_testing::KeyValueMap>>()
                             .ops
-                            .push(core_testing::KeyValueOp { key: 2, value: 20 });
+                            .push(protocols_testing::KeyValueOp { key: 2, value: 20 });
                         }
                     }
                 }
                 swarms
                     .app_mut(1)
-                    .is_ok_and(|app| core_testing::is_live_with(app, slot, 2, 20))
+                    .is_ok_and(|app| protocols_testing::is_live_with(app, slot, 2, 20))
             },
         )?;
     }
@@ -70,29 +70,29 @@ pub fn a_spectator_streams_one_zone_and_previews_another_at_once(
         |swarms| {
             swarms
                 .app(0)
-                .is_ok_and(|player| core_testing::spectator_count(player) == 1)
+                .is_ok_and(|player| protocols_testing::spectator_count(player) == 1)
                 && swarms
                     .app(2)
-                    .is_ok_and(|player| core_testing::spectator_count(player) == 1)
+                    .is_ok_and(|player| protocols_testing::spectator_count(player) == 1)
         },
     )?;
-    core_testing::stop_spectating(swarms.app_mut(1)?, spectator::SpectateSlot::Preview);
+    protocols_testing::stop_spectating(swarms.app_mut(1)?, spectator::SpectateSlot::Preview);
     swarms.run_until(
         "stopping the preview never dropped its zone count",
         MAX_ROUNDS,
         |swarms| {
             swarms
                 .app(0)
-                .is_ok_and(|player| core_testing::spectator_count(player) == 1)
+                .is_ok_and(|player| protocols_testing::spectator_count(player) == 1)
                 && swarms
                     .app(2)
-                    .is_ok_and(|player| core_testing::spectator_count(player) == 0)
+                    .is_ok_and(|player| protocols_testing::spectator_count(player) == 0)
         },
     )?;
-    if core_testing::has_spectated(swarms.app_mut(1)?, spectator::SpectateSlot::Preview) {
+    if protocols_testing::has_spectated(swarms.app_mut(1)?, spectator::SpectateSlot::Preview) {
         return Err("stopping the preview never removed its Spectated entity".to_owned());
     }
-    if !core_testing::has_spectated(swarms.app_mut(1)?, spectator::SpectateSlot::Stream) {
+    if !protocols_testing::has_spectated(swarms.app_mut(1)?, spectator::SpectateSlot::Stream) {
         return Err("stopping the preview removed the stream Spectated entity".to_owned());
     }
     Ok(())

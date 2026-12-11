@@ -63,14 +63,14 @@ impl<Payload: p2p::traits::Message> Config<Payload> {
 mod tests {
     use vocabulary;
 
-    use leyline_protocols::testing as core_testing;
+    use leyline_protocols::testing as protocols_testing;
 
     use super::Config;
     use crate::plugin;
 
     #[test]
     fn test_usage() {
-        let config = Config::<core_testing::DummyMessage>::new(
+        let config = Config::<protocols_testing::DummyMessage>::new(
             plugin::TransportMode::Both,
             plugin::MdnsMode::Disabled,
         )
@@ -88,12 +88,12 @@ mod tests {
 
     #[test]
     fn configs_without_keypair_produce_fresh_keys() {
-        let first = Config::<core_testing::DummyMessage>::new(
+        let first = Config::<protocols_testing::DummyMessage>::new(
             plugin::TransportMode::Both,
             plugin::MdnsMode::Disabled,
         )
         .runner_keypair();
-        let second = Config::<core_testing::DummyMessage>::new(
+        let second = Config::<protocols_testing::DummyMessage>::new(
             plugin::TransportMode::Both,
             plugin::MdnsMode::Disabled,
         )

@@ -4,7 +4,7 @@ use crate::plugin;
 use crate::testing;
 use leyline_protocols::p2p;
 use leyline_protocols::replica_sync;
-use leyline_protocols::testing as core_testing;
+use leyline_protocols::testing as protocols_testing;
 use vocabulary;
 
 const SYNC_ROUNDS: usize = 800;
@@ -16,7 +16,7 @@ pub fn log_players<A: p2p::traits::Message>(
     let game = vocabulary::GameId::from("game-log");
     let zone = vocabulary::ZoneName::from("zone-log");
     let mut swarms =
-        testing::Swarms::<core_testing::DummyMessage>::new(&game, count, mode, |_, app| {
+        testing::Swarms::<protocols_testing::DummyMessage>::new(&game, count, mode, |_, app| {
             app.add_plugins(
                 replica_sync::SyncPlugin::<replica_sync::OpLog<A>>::new(game.clone())
                     .with_anti_entropy_config(Some(replica_sync::AntiEntropyConfig {

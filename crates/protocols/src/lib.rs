@@ -6,6 +6,7 @@ pub mod game_session;
 mod mtds;
 pub mod p2p;
 pub mod peers;
+pub mod prelude;
 pub mod presence;
 pub mod replica_sync;
 pub mod sealing;

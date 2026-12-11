@@ -4,7 +4,7 @@ use leyline_protocols::p2p;
 use leyline_protocols::peers;
 use leyline_protocols::replica_sync;
 use leyline_protocols::spectator;
-use leyline_protocols::testing as core_testing;
+use leyline_protocols::testing as protocols_testing;
 use vocabulary;
 
 pub fn spectator_swarms<Payload: p2p::traits::Message>(
@@ -16,15 +16,17 @@ pub fn spectator_swarms<Payload: p2p::traits::Message>(
     let game = vocabulary::GameId::from("game-spectator");
     let mut swarms = testing::Swarms::<Payload>::new(&game, count, mode, |index, app| {
         app.add_plugins(
-            replica_sync::SyncPlugin::<core_testing::KeyValueMap>::new(game.clone())
+            replica_sync::SyncPlugin::<protocols_testing::KeyValueMap>::new(game.clone())
                 .with_anti_entropy_config(None)
                 .with_history_config(if history_owners.contains(&index) {
-                    Some(core_testing::history_config())
+                    Some(protocols_testing::history_config())
                 } else {
                     None
                 }),
         );
-        app.add_plugins(spectator::SpectatorPlugin::<core_testing::KeyValueMap>::new(game.clone()));
+        app.add_plugins(
+            spectator::SpectatorPlugin::<protocols_testing::KeyValueMap>::new(game.clone()),
+        );
     });
     swarms.ready()?;
     for index in 0..count {

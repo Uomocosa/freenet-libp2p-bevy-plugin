@@ -87,7 +87,7 @@ mod tests {
     use super::behaviour;
     use crate::plugin;
     use crate::swarm;
-    use leyline_protocols::testing as core_testing;
+    use leyline_protocols::testing as protocols_testing;
     use vocabulary;
 
     #[test]
@@ -101,7 +101,7 @@ mod tests {
             ready_debounce: std::time::Duration::from_millis(250),
         };
         let (_transport, relay) = libp2p::relay::client::new(keypair.public().to_peer_id());
-        let behaviour = behaviour::<core_testing::DummyMessage>(&config, &keypair, relay);
+        let behaviour = behaviour::<protocols_testing::DummyMessage>(&config, &keypair, relay);
         assert!(behaviour.is_ok());
     }
 
@@ -115,17 +115,17 @@ mod tests {
         use crate::testing;
 
         let mut server = libp2p::Swarm::new_ephemeral_tokio(|kp| {
-            testing::real_behaviour::<core_testing::DummyMessage>(&kp)
+            testing::real_behaviour::<protocols_testing::DummyMessage>(&kp)
                 .unwrap_or_else(|error| panic!("real behaviour: {error}"))
         });
         let mut client = libp2p::Swarm::new_ephemeral_tokio(|kp| {
-            testing::real_behaviour::<core_testing::DummyMessage>(&kp)
+            testing::real_behaviour::<protocols_testing::DummyMessage>(&kp)
                 .unwrap_or_else(|error| panic!("real behaviour: {error}"))
         });
         server.listen().with_memory_addr_external().await;
         client.connect(&mut server).await;
 
-        let request = core_testing::DummyMessage(7);
+        let request = protocols_testing::DummyMessage(7);
         let server_peer = *server.local_peer_id();
         let _request_id = client
             .behaviour_mut()
@@ -167,8 +167,8 @@ mod tests {
         };
 
         let (seen_by_server, seen_by_client) = tokio::join!(server_task, client_task);
-        assert_eq!(seen_by_server, core_testing::DummyMessage(7));
-        assert_eq!(seen_by_client, core_testing::DummyMessage(7));
+        assert_eq!(seen_by_server, protocols_testing::DummyMessage(7));
+        assert_eq!(seen_by_client, protocols_testing::DummyMessage(7));
     }
 
     #[cfg(feature = "testing")]
@@ -182,11 +182,11 @@ mod tests {
         use crate::testing;
 
         let mut server = libp2p::Swarm::new_ephemeral_tokio(|kp| {
-            testing::real_behaviour::<core_testing::DummyMessage>(&kp)
+            testing::real_behaviour::<protocols_testing::DummyMessage>(&kp)
                 .unwrap_or_else(|error| panic!("real behaviour: {error}"))
         });
         let mut client = libp2p::Swarm::new_ephemeral_tokio(|kp| {
-            testing::real_behaviour::<core_testing::DummyMessage>(&kp)
+            testing::real_behaviour::<protocols_testing::DummyMessage>(&kp)
                 .unwrap_or_else(|error| panic!("real behaviour: {error}"))
         });
         server.listen().with_memory_addr_external().await;
@@ -283,11 +283,11 @@ mod tests {
         use crate::testing;
 
         let mut a = libp2p::Swarm::new_ephemeral_tokio(|kp| {
-            testing::real_behaviour::<core_testing::DummyMessage>(&kp)
+            testing::real_behaviour::<protocols_testing::DummyMessage>(&kp)
                 .unwrap_or_else(|error| panic!("real behaviour: {error}"))
         });
         let mut b = libp2p::Swarm::new_ephemeral_tokio(|kp| {
-            testing::real_behaviour::<core_testing::DummyMessage>(&kp)
+            testing::real_behaviour::<protocols_testing::DummyMessage>(&kp)
                 .unwrap_or_else(|error| panic!("real behaviour: {error}"))
         });
         let (a_addr, _) = a.listen().with_memory_addr_external().await;

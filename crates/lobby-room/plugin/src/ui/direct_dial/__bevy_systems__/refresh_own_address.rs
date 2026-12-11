@@ -1,10 +1,10 @@
 use crate::ui;
 use bevy::prelude::*;
 
-use leyline_protocols::direct_dial as core_direct_dial;
+use leyline_protocols::direct_dial as protocols_direct_dial;
 
 pub fn refresh_own_address(
-    share: Option<Res<core_direct_dial::OwnShareAddress>>,
+    share: Option<Res<protocols_direct_dial::OwnShareAddress>>,
     mut texts: Query<&mut Text, With<ui::direct_dial::OwnAddressText>>,
 ) {
     let label = match share.map(|share| (**share).clone()) {
@@ -25,7 +25,7 @@ mod tests {
     use bevy::prelude::*;
 
     use super::refresh_own_address;
-    use leyline_protocols::direct_dial as core_direct_dial;
+    use leyline_protocols::direct_dial as protocols_direct_dial;
     use vocabulary;
 
     #[test]
@@ -35,7 +35,7 @@ mod tests {
             name: String::from("refresh_own_address"),
             kind: lele_bevy_preview::scene::Kind::System,
             build: |app: &mut App| {
-                app.init_resource::<core_direct_dial::OwnShareAddress>();
+                app.init_resource::<protocols_direct_dial::OwnShareAddress>();
                 app.add_systems(
                     Startup,
                     (
@@ -56,8 +56,8 @@ mod tests {
                 lele_bevy_preview::scene::State {
                     label: String::from("short form on the chip"),
                     apply: |world: &mut World| {
-                        **world.resource_mut::<core_direct_dial::OwnShareAddress>() =
-                            Some(core_direct_dial::OwnAddress {
+                        **world.resource_mut::<protocols_direct_dial::OwnShareAddress>() =
+                            Some(protocols_direct_dial::OwnAddress {
                                 id: vocabulary::PeerId::from("me"),
                                 short: String::from("12D3Koo...99RC"),
                                 full: Some(String::from("/ip4/127.0.0.1/tcp/4001/p2p/me")),

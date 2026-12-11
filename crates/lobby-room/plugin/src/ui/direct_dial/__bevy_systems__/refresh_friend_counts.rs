@@ -1,17 +1,17 @@
 use crate::ui;
 use bevy::prelude::*;
 
-use leyline_protocols::direct_dial as core_direct_dial;
+use leyline_protocols::direct_dial as protocols_direct_dial;
 
 pub fn refresh_friend_counts(
-    view: Option<Res<core_direct_dial::FriendsView>>,
+    view: Option<Res<protocols_direct_dial::FriendsView>>,
     mut texts: Query<&mut Text, With<ui::direct_dial::FriendsCountText>>,
 ) {
-    let view: Vec<core_direct_dial::FriendView> =
+    let view: Vec<protocols_direct_dial::FriendView> =
         view.map(|view| (**view).clone()).unwrap_or_default();
     let online = view
         .iter()
-        .filter(|friend| friend.presence != core_direct_dial::FriendPresence::Offline)
+        .filter(|friend| friend.presence != protocols_direct_dial::FriendPresence::Offline)
         .count();
     let label = format!("FRIENDS  {online} online / {}", view.len());
     for mut text in &mut texts {
@@ -25,7 +25,7 @@ mod tests {
     use bevy::prelude::*;
 
     use super::refresh_friend_counts;
-    use leyline_protocols::direct_dial as core_direct_dial;
+    use leyline_protocols::direct_dial as protocols_direct_dial;
     use vocabulary;
 
     #[test]
@@ -35,16 +35,16 @@ mod tests {
             name: String::from("refresh_friend_counts"),
             kind: lele_bevy_preview::scene::Kind::System,
             build: |app: &mut App| {
-                app.insert_resource(core_direct_dial::FriendsView(vec![
-                    core_direct_dial::FriendView {
+                app.insert_resource(protocols_direct_dial::FriendsView(vec![
+                    protocols_direct_dial::FriendView {
                         id: vocabulary::PeerId::from("alice"),
                         name: String::from("alice"),
-                        presence: core_direct_dial::FriendPresence::Offline,
+                        presence: protocols_direct_dial::FriendPresence::Offline,
                     },
-                    core_direct_dial::FriendView {
+                    protocols_direct_dial::FriendView {
                         id: vocabulary::PeerId::from("bob"),
                         name: String::from("bob"),
-                        presence: core_direct_dial::FriendPresence::Online,
+                        presence: protocols_direct_dial::FriendPresence::Online,
                     },
                 ]));
                 app.add_systems(Startup, |mut commands: Commands| {
@@ -68,8 +68,8 @@ mod tests {
                 lele_bevy_preview::scene::State {
                     label: String::from("everyone gone"),
                     apply: |world: &mut World| {
-                        *world.resource_mut::<core_direct_dial::FriendsView>() =
-                            core_direct_dial::FriendsView(Vec::new());
+                        *world.resource_mut::<protocols_direct_dial::FriendsView>() =
+                            protocols_direct_dial::FriendsView(Vec::new());
                     },
                 },
             ],

@@ -3,7 +3,7 @@ use bevy::math::{Rect, Vec2};
 use bevy::prelude::*;
 use bevy::ui::{ComputedNode, UiGlobalTransform};
 use bevy::window::PrimaryWindow;
-use leyline_protocols::ui as core_ui;
+use leyline_protocols::ui as protocols_ui;
 
 use ui::discovery::{
     LOBBY_PANEL_RIGHT, PREVIEW_HEIGHT, PREVIEW_LIST_GAP, PREVIEW_RIGHT, PREVIEW_WIDTH, RoomButton,
@@ -39,7 +39,7 @@ pub fn place_room_preview(
     else {
         return;
     };
-    let anchor = core_ui::floating::PopupPlacement::rect_of(row_node, row_transform);
+    let anchor = protocols_ui::floating::PopupPlacement::rect_of(row_node, row_transform);
     let margin = LOBBY_PANEL_RIGHT;
     let mut min_top = margin;
     let is_streaming = streamed.is_some_and(|streamed| (**streamed).is_some());
@@ -60,7 +60,7 @@ pub fn place_room_preview(
         Vec2::new(window.width() - margin, window.height() - margin),
     );
     let wanted = Vec2::new(anchor.center().x, anchor.center().y - PREVIEW_HEIGHT / 2.0);
-    let top = core_ui::floating::PopupPlacement::clamped_into(
+    let top = protocols_ui::floating::PopupPlacement::clamped_into(
         area,
         Vec2::new(PREVIEW_WIDTH, PREVIEW_HEIGHT),
         wanted,

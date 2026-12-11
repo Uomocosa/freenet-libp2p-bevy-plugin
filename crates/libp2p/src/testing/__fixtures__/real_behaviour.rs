@@ -22,7 +22,7 @@ pub fn real_behaviour<Payload: p2p::traits::Message>(
 
 #[cfg(test)]
 mod tests {
-    use leyline_protocols::testing as core_testing;
+    use leyline_protocols::testing as protocols_testing;
     use libp2p::identity::Keypair;
 
     use super::real_behaviour;
@@ -30,7 +30,7 @@ mod tests {
     #[test]
     fn test_usage() {
         let keypair = Keypair::generate_ed25519();
-        let behaviour = real_behaviour::<core_testing::DummyMessage>(&keypair);
+        let behaviour = real_behaviour::<protocols_testing::DummyMessage>(&keypair);
         assert!(behaviour.is_ok());
     }
 }

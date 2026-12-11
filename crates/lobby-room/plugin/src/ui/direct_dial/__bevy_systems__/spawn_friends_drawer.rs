@@ -65,7 +65,7 @@ mod tests {
     use bevy::prelude::*;
 
     use super::spawn_friends_drawer;
-    use leyline_protocols::direct_dial as core_direct_dial;
+    use leyline_protocols::direct_dial as protocols_direct_dial;
     use vocabulary;
 
     #[test]
@@ -75,8 +75,8 @@ mod tests {
             name: String::from("spawn_friends_drawer"),
             kind: lele_bevy_preview::scene::Kind::System,
             build: |app: &mut App| {
-                app.insert_resource(core_direct_dial::OwnShareAddress(Some(
-                    core_direct_dial::OwnAddress {
+                app.insert_resource(protocols_direct_dial::OwnShareAddress(Some(
+                    protocols_direct_dial::OwnAddress {
                         id: vocabulary::PeerId::from(
                             "12D3KooWG6RuxbaapnwtPga2GDrawEZ9wWUsHGYt78dZ6Lrj99RC",
                         ),

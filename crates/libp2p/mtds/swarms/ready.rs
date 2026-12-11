@@ -2,7 +2,7 @@ use std::time::Duration;
 
 use crate::testing;
 use leyline_protocols::p2p;
-use leyline_protocols::testing as core_testing;
+use leyline_protocols::testing as protocols_testing;
 
 const READY_ROUNDS: usize = 600;
 const SETTLE: Duration = Duration::from_millis(5);
@@ -18,7 +18,8 @@ pub fn ready<Payload: p2p::traits::Message>(
                 let Some(app) = apps.get(peer_index) else {
                     continue;
                 };
-                *peer = core_testing::ready_peer(app).map(|ready| core_testing::dialable(&ready));
+                *peer = protocols_testing::ready_peer(app)
+                    .map(|ready| protocols_testing::dialable(&ready));
                 tracing::debug!(
                     stage = "ready",
                     round,

@@ -2,14 +2,14 @@ use crate::ui;
 use bevy::prelude::*;
 use bevy::ui::Pressed;
 
-use leyline_protocols::direct_dial as core_direct_dial;
+use leyline_protocols::direct_dial as protocols_direct_dial;
 use ui::direct_dial::{
     COPY_TOAST_BG_COLOR, COPY_TOAST_LINGER_SECS, COPY_TOAST_TEXT_COLOR, CopyToast, OwnAddressChip,
 };
 
 pub fn handle_copy_own_address(
     presses: Query<(), (Added<Pressed>, With<OwnAddressChip>)>,
-    share: Option<Res<core_direct_dial::OwnShareAddress>>,
+    share: Option<Res<protocols_direct_dial::OwnShareAddress>>,
     clipboard: Option<ResMut<bevy::clipboard::Clipboard>>,
     mut commands: Commands,
 ) {
@@ -61,7 +61,7 @@ mod tests {
     use bevy::ui::Pressed;
 
     use super::handle_copy_own_address;
-    use leyline_protocols::direct_dial as core_direct_dial;
+    use leyline_protocols::direct_dial as protocols_direct_dial;
     use vocabulary;
 
     #[test]
@@ -71,8 +71,8 @@ mod tests {
             name: String::from("handle_copy_own_address"),
             kind: lele_bevy_preview::scene::Kind::System,
             build: |app: &mut App| {
-                app.insert_resource(core_direct_dial::OwnShareAddress(Some(
-                    core_direct_dial::OwnAddress {
+                app.insert_resource(protocols_direct_dial::OwnShareAddress(Some(
+                    protocols_direct_dial::OwnAddress {
                         id: vocabulary::PeerId::from("me"),
                         short: String::from("me"),
                         full: Some(String::from("/ip4/127.0.0.1/tcp/4001/p2p/me")),

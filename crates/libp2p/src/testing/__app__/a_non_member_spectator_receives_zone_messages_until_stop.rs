@@ -2,7 +2,7 @@ use crate::plugin;
 use crate::testing;
 use leyline_protocols::p2p;
 use leyline_protocols::spectator;
-use leyline_protocols::testing as core_testing;
+use leyline_protocols::testing as protocols_testing;
 use vocabulary;
 
 const MAX_ROUNDS: usize = 800;
@@ -18,7 +18,7 @@ pub fn a_non_member_spectator_receives_zone_messages_until_stop(
     let data =
         bincode::serialize(&42u8).map_err(|error| format!("zone message encode: {error}"))?;
     testing::wait_for_player_history(&mut swarms, &[(0, &prefix)], MAX_ROUNDS)?;
-    core_testing::spectate(
+    protocols_testing::spectate(
         swarms.app_mut(1)?,
         spectator::SpectateSlot::Preview,
         zone.clone(),
@@ -29,7 +29,12 @@ pub fn a_non_member_spectator_receives_zone_messages_until_stop(
         MAX_ROUNDS,
         |swarms| {
             swarms.app_mut(1).is_ok_and(|spectator_app| {
-                core_testing::is_live_with(spectator_app, spectator::SpectateSlot::Preview, 1, 10)
+                protocols_testing::is_live_with(
+                    spectator_app,
+                    spectator::SpectateSlot::Preview,
+                    1,
+                    10,
+                )
             })
         },
     )?;
@@ -43,17 +48,17 @@ pub fn a_non_member_spectator_receives_zone_messages_until_stop(
             if current_round.is_multiple_of(PUSH_EVERY)
                 && let Ok(player) = swarms.app_mut(0)
             {
-                core_testing::publish_zone_message(player, &topic, &data);
+                protocols_testing::publish_zone_message(player, &topic, &data);
             }
             swarms.app(1).is_ok_and(|spectator_app| {
-                core_testing::zone_message_count::<u8>(spectator_app, &zone) > 0
+                protocols_testing::zone_message_count::<u8>(spectator_app, &zone) > 0
             })
         },
     )?;
-    core_testing::stop_spectating(swarms.app_mut(1)?, spectator::SpectateSlot::Preview);
+    protocols_testing::stop_spectating(swarms.app_mut(1)?, spectator::SpectateSlot::Preview);
     swarms.run_until("Stop never removed Spectated", MAX_ROUNDS, |swarms| {
         swarms.app_mut(1).is_ok_and(|spectator_app| {
-            !core_testing::has_spectated(spectator_app, spectator::SpectateSlot::Preview)
+            !protocols_testing::has_spectated(spectator_app, spectator::SpectateSlot::Preview)
         })
     })?;
     swarms.run_until(
@@ -62,7 +67,7 @@ pub fn a_non_member_spectator_receives_zone_messages_until_stop(
         |swarms| {
             swarms
                 .app(0)
-                .is_ok_and(|player| core_testing::spectator_count(player) == 0)
+                .is_ok_and(|player| protocols_testing::spectator_count(player) == 0)
         },
     )?;
     swarms
@@ -80,10 +85,10 @@ pub fn a_non_member_spectator_receives_zone_messages_until_stop(
             if current_round.is_multiple_of(NEGATIVE_PUSH_EVERY)
                 && let Ok(player) = swarms.app_mut(0)
             {
-                core_testing::publish_zone_message(player, &topic, &data);
+                protocols_testing::publish_zone_message(player, &topic, &data);
             }
             swarms.app(1).is_ok_and(|spectator_app| {
-                core_testing::zone_message_count::<u8>(spectator_app, &zone) > 0
+                protocols_testing::zone_message_count::<u8>(spectator_app, &zone) > 0
             })
         },
     );
