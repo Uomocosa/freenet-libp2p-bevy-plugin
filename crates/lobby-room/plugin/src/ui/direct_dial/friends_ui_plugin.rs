@@ -2,7 +2,7 @@ use crate::ui;
 use bevy::input::keyboard::KeyCode;
 use bevy::prelude::App;
 use bevy::prelude::*;
-use freenet_libp2p_bevy_core::direct_dial as core_direct_dial;
+use leyline_protocols::direct_dial as core_direct_dial;
 
 #[derive(Debug, Default, Clone, Copy)]
 pub struct FriendsUiPlugin;
@@ -54,7 +54,7 @@ mod tests {
     use bevy::ui::InteractionDisabled;
     use bevy::ui::Pressed;
 
-    use freenet_libp2p_bevy_core::direct_dial as core_direct_dial;
+    use leyline_protocols::direct_dial as core_direct_dial;
     use vocabulary;
 
     #[test]
@@ -416,8 +416,8 @@ mod build_plugin_tests {
     use bevy::prelude::*;
     use lele_bevy_state_machine::traits::StateMachine;
 
-    use freenet_libp2p_bevy_core::direct_dial as core_direct_dial;
-    use freenet_libp2p_bevy_core::time;
+    use leyline_protocols::direct_dial as core_direct_dial;
+    use leyline_protocols::time;
     use vocabulary;
 
     #[test]

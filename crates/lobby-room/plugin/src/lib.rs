@@ -1,7 +1,5 @@
-pub use driver_libp2p::plugin;
-pub use freenet_libp2p_bevy_core::{
-    direct_dial, p2p, peers, presence, replica_sync, spectator, time,
-};
+pub use leyline_libp2p::plugin;
+pub use leyline_protocols::{direct_dial, p2p, peers, presence, replica_sync, spectator, time};
 
 pub mod discovery;
 pub mod freenet;

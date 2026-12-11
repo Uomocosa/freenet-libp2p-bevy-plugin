@@ -28,8 +28,8 @@ module_inception = "allow"
 missing_errors_doc = "allow"
 
 [dependencies]
-driver-libp2p.workspace = true
-freenet-libp2p-bevy-core.workspace = true
+leyline-libp2p.workspace = true
+leyline-protocols.workspace = true
 lobby-room-plugin = { workspace = true, optional = true }
 leyline-e2e-orchestrator = { workspace = true, optional = true }
 leyline-freenet = { workspace = true, optional = true }
@@ -37,8 +37,8 @@ vocabulary.workspace = true
 
 [features]
 default = ["lobby-room", "embedded-node", "ui"]
-ui = ["freenet-libp2p-bevy-core/ui", "lobby-room-plugin?/ui"]
+ui = ["leyline-protocols/ui", "lobby-room-plugin?/ui"]
 embedded-node = ["dep:leyline-freenet"]
 lobby-room = ["dep:lobby-room-plugin"]
-testing = ["lobby-room", "freenet-libp2p-bevy-core/testing", "driver-libp2p/testing", "lobby-room-plugin/testing"]
+testing = ["lobby-room", "leyline-protocols/testing", "leyline-libp2p/testing", "lobby-room-plugin/testing"]
 e2e = ["testing", "ui", "dep:leyline-e2e-orchestrator", "lobby-room-plugin/e2e-harness"]

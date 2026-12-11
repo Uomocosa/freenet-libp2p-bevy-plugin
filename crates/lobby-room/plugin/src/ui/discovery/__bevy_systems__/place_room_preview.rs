@@ -3,7 +3,7 @@ use bevy::math::{Rect, Vec2};
 use bevy::prelude::*;
 use bevy::ui::{ComputedNode, UiGlobalTransform};
 use bevy::window::PrimaryWindow;
-use freenet_libp2p_bevy_core::ui as core_ui;
+use leyline_protocols::ui as core_ui;
 
 use ui::discovery::{
     LOBBY_PANEL_RIGHT, PREVIEW_HEIGHT, PREVIEW_LIST_GAP, PREVIEW_RIGHT, PREVIEW_WIDTH, RoomButton,

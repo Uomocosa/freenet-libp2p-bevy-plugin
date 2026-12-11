@@ -3,8 +3,8 @@ resolver = "3"
 members = [
     "crates/vocabulary",
     "crates/lobby-room/contract",
-    "crates/freenet-libp2p-bevy-core",
-    "crates/driver-libp2p",
+    "crates/protocols",
+    "crates/libp2p",
     "crates/lobby-room/plugin",
     "crates/lobby-room/shared",
     "crates/freenet-libp2p-bevy-plugin",
@@ -35,11 +35,9 @@ chacha20poly1305 = "=0.10.1"
 clap = "=4.6.7"
 curve25519-dalek = "=4.1.3"
 derive_more = "=2.1.1"
-driver-libp2p = { path = "crates/driver-libp2p" }
 enigo = { version = "=0.6.1", default-features = false }
 freenet = "=0.2.155"
 freenet-contract-harness = { git = "https://github.com/Uomocosa/freenet-contract-harness", tag = "v0.0.14" }
-freenet-libp2p-bevy-core = { path = "crates/freenet-libp2p-bevy-core", default-features = false }
 freenet-libp2p-bevy-plugin = { path = "crates/freenet-libp2p-bevy-plugin" }
 freenet-macros = "=0.3.1"
 freenet-stdlib = { version = "=0.12.1" }
@@ -50,6 +48,8 @@ lele-bevy-preview = { git = "https://github.com/Uomocosa/telegram-bot-helper", t
 lele-bevy-state-machine = { git = "https://github.com/Uomocosa/lele-bevy-state-machine", tag = "v0.1.4" }
 leyline-e2e-orchestrator = { path = "crates/e2e-orchestrator" }
 leyline-freenet = { path = "crates/freenet" }
+leyline-libp2p = { path = "crates/libp2p" }
+leyline-protocols = { path = "crates/protocols", default-features = false }
 libp2p = "=0.56.0"
 libp2p-identity = "=0.2.14"
 libp2p-swarm-test = "=0.6.0"

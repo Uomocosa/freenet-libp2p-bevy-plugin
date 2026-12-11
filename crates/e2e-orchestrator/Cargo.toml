@@ -28,7 +28,7 @@ module_inception = "allow"
 missing_errors_doc = "allow"
 
 [dependencies]
-freenet-libp2p-bevy-core = { workspace = true, features = ["testing"] }
+leyline-protocols = { workspace = true, features = ["testing"] }
 async-trait.workspace = true
 atomic-delegate-macros.workspace = true
 bevy = { workspace = true, features = ["bevy_remote", "bevy_window"] }

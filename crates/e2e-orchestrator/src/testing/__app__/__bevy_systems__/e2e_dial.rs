@@ -2,7 +2,7 @@ use bevy::prelude::*;
 use bevy::remote::{BrpError, BrpResult};
 use serde_json::Value;
 
-use freenet_libp2p_bevy_core::p2p;
+use leyline_protocols::p2p;
 use vocabulary;
 
 pub fn e2e_dial<Payload: p2p::traits::Message>(

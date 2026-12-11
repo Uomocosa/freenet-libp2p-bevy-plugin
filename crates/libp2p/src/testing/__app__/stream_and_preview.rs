@@ -1,0 +1,48 @@
+use crate::plugin;
+use crate::testing;
+use leyline_protocols::p2p;
+use leyline_protocols::testing as core_testing;
+use leyline_protocols::time;
+use vocabulary;
+
+pub fn stream_and_preview(
+    mode: plugin::TransportMode,
+) -> Result<
+    (
+        testing::Swarms,
+        vocabulary::ZoneName,
+        p2p::HistoryKeyPrefix,
+        vocabulary::ZoneName,
+        p2p::HistoryKeyPrefix,
+    ),
+    String,
+> {
+    let stream_zone = vocabulary::ZoneName::from("zone-spectator");
+    let preview_zone = vocabulary::ZoneName::from("zone-preview");
+    let mut swarms = testing::spectator_swarms(mode, 3, &[0, 2], &[(1, 0), (1, 2)])?;
+    let stream_prefix =
+        p2p::HistoryKeyPrefix::new(&swarms.game, &stream_zone, time::UnixTime::now());
+    let preview_prefix =
+        p2p::HistoryKeyPrefix::new(&swarms.game, &preview_zone, time::UnixTime::now());
+    for (player_index, zone, prefix) in [
+        (0, &stream_zone, &stream_prefix),
+        (2, &preview_zone, &preview_prefix),
+    ] {
+        core_testing::join_player(swarms.app_mut(player_index)?, zone, prefix);
+        swarms
+            .app_mut(player_index)?
+            .world_mut()
+            .resource_mut::<core_testing::KeyValueMap>()
+            .entries
+            .insert(1, 10);
+    }
+    Ok((
+        swarms,
+        stream_zone,
+        stream_prefix,
+        preview_zone,
+        preview_prefix,
+    ))
+}
+
+// no test_usage necessary

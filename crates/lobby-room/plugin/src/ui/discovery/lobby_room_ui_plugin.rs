@@ -2,8 +2,8 @@ use crate::discovery as core_discovery;
 use crate::ui;
 use bevy::prelude::App;
 use bevy::prelude::*;
-use freenet_libp2p_bevy_core::replica_sync;
-use freenet_libp2p_bevy_core::ui as core_ui;
+use leyline_protocols::replica_sync;
+use leyline_protocols::ui as core_ui;
 
 #[derive(Debug, Default, Clone, Copy)]
 pub struct LobbyRoomUiPlugin;
@@ -149,7 +149,7 @@ mod tests {
     use bevy::time::TimeUpdateStrategy;
     use bevy::ui::Pressed;
     use bevy::window::{CursorIcon, PrimaryWindow, SystemCursorIcon};
-    use freenet_libp2p_bevy_core::time;
+    use leyline_protocols::time;
     use vocabulary;
 
     #[test]
@@ -1628,7 +1628,7 @@ mod build_plugin_tests {
     use bevy::prelude::*;
     use bevy::state::app::StatesPlugin;
     use bevy::time::TimeUpdateStrategy;
-    use freenet_libp2p_bevy_core::time;
+    use leyline_protocols::time;
     use std::time::Duration;
     use vocabulary;
 

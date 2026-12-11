@@ -3,7 +3,7 @@ use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
 use bevy::ui_widgets::Button;
 
-use freenet_libp2p_bevy_core::direct_dial as core_direct_dial;
+use leyline_protocols::direct_dial as core_direct_dial;
 use ui::direct_dial::{DRAWER_ROW_COLOR, FRIEND_OFFLINE_DOT_COLOR};
 use ui::direct_dial::{FriendList, FriendRemoveButton, FriendRow, FriendStatusDot};
 use ui::discovery::{BUTTON_COLOR, FRIEND_BADGE_COLOR, HOVER_OUTLINE_WIDTH, HoverGlow};
@@ -111,7 +111,7 @@ mod tests {
     use bevy::prelude::*;
 
     use super::rebuild_friend_list;
-    use freenet_libp2p_bevy_core::direct_dial as core_direct_dial;
+    use leyline_protocols::direct_dial as core_direct_dial;
     use vocabulary;
 
     #[test]

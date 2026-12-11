@@ -3,7 +3,7 @@ use crate::ui;
 use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
 use bevy::ui_widgets::Button;
-use freenet_libp2p_bevy_core::ui as core_ui;
+use leyline_protocols::ui as core_ui;
 
 use crate::ui::basic;
 use ui::discovery::{

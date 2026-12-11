@@ -75,7 +75,7 @@ leaves.
 ## Architecture
 
 ```text
-Freenet lobby contract (crates/lobby-room/contract, crates/freenet-libp2p-bevy-core/src/discovery)
+Freenet lobby contract (crates/lobby-room/contract, crates/protocols/src/discovery)
         │  room name, members, created_at
         ▼
 DiscoveryState ──joined──► p2p gossipsub room topic (src/p2p)

@@ -2,7 +2,7 @@ use crate::ui;
 use bevy::prelude::*;
 use bevy::ui::Pressed;
 
-use freenet_libp2p_bevy_core::direct_dial as core_direct_dial;
+use leyline_protocols::direct_dial as core_direct_dial;
 use ui::direct_dial::FriendRemoveButton;
 
 pub fn handle_remove_friend(

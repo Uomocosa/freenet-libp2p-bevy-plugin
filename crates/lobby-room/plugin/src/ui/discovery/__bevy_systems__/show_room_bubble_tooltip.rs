@@ -46,7 +46,7 @@ mod tests {
     use crate::ui;
     use bevy::picking::hover::Hovered;
     use bevy::prelude::*;
-    use freenet_libp2p_bevy_core::ui as core_ui;
+    use leyline_protocols::ui as core_ui;
 
     #[test]
     fn show_room_bubble_tooltip_ui_png_preview() {

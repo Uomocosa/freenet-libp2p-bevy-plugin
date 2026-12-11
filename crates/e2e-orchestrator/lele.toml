@@ -4,7 +4,7 @@
 
 [package]
 
-depends_on = ["freenet-libp2p-bevy-core"]
+depends_on = ["leyline-protocols"]
 
 [[inline_trait_methods]]
 trait = "bevy::app::Plugin"

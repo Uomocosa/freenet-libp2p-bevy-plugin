@@ -3,9 +3,9 @@ use bevy::remote::{BrpError, BrpResult};
 use serde_json::Value;
 
 use crate::testing;
-use freenet_libp2p_bevy_core::direct_dial;
-use freenet_libp2p_bevy_core::p2p;
-use freenet_libp2p_bevy_core::peers;
+use leyline_protocols::direct_dial;
+use leyline_protocols::p2p;
+use leyline_protocols::peers;
 use vocabulary;
 
 pub fn direct_dial_status(

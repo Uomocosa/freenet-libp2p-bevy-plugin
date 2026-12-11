@@ -58,7 +58,7 @@ mod tests {
     use std::collections::BTreeMap;
 
     use bevy::prelude::*;
-    use freenet_libp2p_bevy_core::direct_dial as core_direct_dial;
+    use leyline_protocols::direct_dial as core_direct_dial;
     use vocabulary;
 
     use super::rebuild_room_list;
@@ -86,7 +86,7 @@ mod tests {
                                 addrs: Vec::new(),
                             },
                             display_name: None,
-                            updated_at: freenet_libp2p_bevy_core::time::UnixTime::EPOCH,
+                            updated_at: leyline_protocols::time::UnixTime::EPOCH,
                             membership: core_discovery::RoomMembership::Occupant,
                         },
                     )
@@ -98,7 +98,7 @@ mod tests {
                         core_discovery::Room {
                             room_size: core_discovery::RoomSize::try_from(size)
                                 .expect("fixture room size is non-zero"),
-                            created_at: freenet_libp2p_bevy_core::time::UnixTime::EPOCH,
+                            created_at: leyline_protocols::time::UnixTime::EPOCH,
                             members: members
                                 .iter()
                                 .copied()
@@ -121,7 +121,7 @@ mod tests {
                 );
                 app.insert_resource(core_direct_dial::state_machine::DialState::from_peer_book(
                     &book,
-                    freenet_libp2p_bevy_core::time::UnixTime::EPOCH,
+                    leyline_protocols::time::UnixTime::EPOCH,
                 ));
                 app.init_resource::<core_discovery::LobbyRows>();
                 app.init_resource::<core_discovery::RoomFriendNames>();

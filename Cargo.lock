@@ -561,10 +561,21 @@ dependencies = [
 
 [[package]]
 name = "atomic-delegate-macros"
+version = "0.0.16"
+source = "git+https://github.com/Uomocosa/lele-rust-linter?tag=v0.0.16#d283534636af3f4950233a3ecfeee257d4a49e96"
+dependencies = [
+ "lele-snake-case 0.0.16",
+ "proc-macro2",
+ "quote",
+ "syn 2.0.119",
+]
+
+[[package]]
+name = "atomic-delegate-macros"
 version = "0.0.17"
 source = "git+https://github.com/Uomocosa/lele-rust-linter?tag=v0.0.17#8a5c89e2701744e5f789d78ea1a917b6240a16eb"
 dependencies = [
- "lele-snake-case",
+ "lele-snake-case 0.0.17",
  "proc-macro2",
  "quote",
  "syn 2.0.119",
@@ -3687,30 +3698,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d8b14ccef22fc6f5a8f4d7d768562a182c04ce9a3b3157b91390b52ddfdf1a76"
 
 [[package]]
-name = "driver-libp2p"
-version = "0.0.15"
-dependencies = [
- "async-trait",
- "atomic-delegate-macros",
- "bevy",
- "bincode",
- "derive_more",
- "freenet-libp2p-bevy-core",
- "futures",
- "leyline-vocabulary",
- "libp2p",
- "libp2p-swarm-test",
- "rand_core 0.6.4",
- "rstest",
- "serde",
- "tempfile",
- "thiserror 2.0.21",
- "tokio",
- "tracing",
- "tracing-subscriber",
-]
-
-[[package]]
 name = "dtoa"
 version = "1.0.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4239,51 +4226,20 @@ name = "freenet-contract-harness"
 version = "0.0.14"
 source = "git+https://github.com/Uomocosa/freenet-contract-harness?tag=v0.0.14#32340503a326648b3980978248bef4dc05b704cf"
 dependencies = [
- "atomic-delegate-macros",
+ "atomic-delegate-macros 0.0.16",
  "bincode",
  "freenet-stdlib",
  "serde",
 ]
 
 [[package]]
-name = "freenet-libp2p-bevy-core"
-version = "0.0.15"
-dependencies = [
- "async-trait",
- "atomic-delegate-macros",
- "bevy",
- "bevy_ecs",
- "bincode",
- "blake3",
- "chacha20poly1305",
- "curve25519-dalek 4.1.3",
- "derive_more",
- "lele-bevy-preview",
- "lele-bevy-state-machine",
- "leyline-vocabulary",
- "libp2p-identity",
- "rand_core 0.6.4",
- "rstest",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "tempfile",
- "thiserror 2.0.21",
- "tokio",
- "tracing",
- "tracing-subscriber",
- "x25519-dalek 2.0.1",
- "zstd 0.14.3",
-]
-
-[[package]]
 name = "freenet-libp2p-bevy-plugin"
 version = "0.0.15"
 dependencies = [
- "driver-libp2p",
- "freenet-libp2p-bevy-core",
  "leyline-e2e-orchestrator",
  "leyline-freenet",
+ "leyline-libp2p",
+ "leyline-protocols",
  "leyline-vocabulary",
  "lobby-room-plugin",
 ]
@@ -5693,13 +5649,13 @@ dependencies = [
 
 [[package]]
 name = "input_fidelity_e2e"
-version = "0.0.15"
+version = "0.1.0"
 dependencies = [
  "bevy",
  "clap",
  "enigo",
- "freenet-libp2p-bevy-core",
  "leyline-e2e-orchestrator",
+ "leyline-protocols",
  "serde",
  "serde_json",
  "tokio",
@@ -6048,7 +6004,7 @@ name = "lele-bevy-preview"
 version = "0.0.20"
 source = "git+https://github.com/Uomocosa/telegram-bot-helper?tag=v0.0.20#a0c476fc469aaa9ace4c3cf15824cb4d66446b4a"
 dependencies = [
- "atomic-delegate-macros",
+ "atomic-delegate-macros 0.0.16",
  "bevy",
  "blake3",
  "derive_more",
@@ -6063,10 +6019,15 @@ name = "lele-bevy-state-machine"
 version = "0.1.4"
 source = "git+https://github.com/Uomocosa/lele-bevy-state-machine?tag=v0.1.4#00e1f7bc7903a5ff27000a4c93cc91e097e4fed6"
 dependencies = [
- "atomic-delegate-macros",
+ "atomic-delegate-macros 0.0.16",
  "bevy",
  "derive_more",
 ]
+
+[[package]]
+name = "lele-snake-case"
+version = "0.0.16"
+source = "git+https://github.com/Uomocosa/lele-rust-linter?tag=v0.0.16#d283534636af3f4950233a3ecfeee257d4a49e96"
 
 [[package]]
 name = "lele-snake-case"
@@ -6144,10 +6105,10 @@ name = "leyline-e2e-orchestrator"
 version = "0.0.15"
 dependencies = [
  "async-trait",
- "atomic-delegate-macros",
+ "atomic-delegate-macros 0.0.17",
  "bevy",
  "derive_more",
- "freenet-libp2p-bevy-core",
+ "leyline-protocols",
  "leyline-vocabulary",
  "reqwest",
  "rstest",
@@ -6166,7 +6127,7 @@ name = "leyline-freenet"
 version = "0.0.15"
 dependencies = [
  "anyhow",
- "atomic-delegate-macros",
+ "atomic-delegate-macros 0.0.17",
  "derive_more",
  "freenet",
  "rstest",
@@ -6177,10 +6138,65 @@ dependencies = [
 ]
 
 [[package]]
+name = "leyline-libp2p"
+version = "0.0.15"
+dependencies = [
+ "async-trait",
+ "atomic-delegate-macros 0.0.17",
+ "bevy",
+ "bincode",
+ "derive_more",
+ "futures",
+ "leyline-protocols",
+ "leyline-vocabulary",
+ "libp2p",
+ "libp2p-swarm-test",
+ "rand_core 0.6.4",
+ "rstest",
+ "serde",
+ "tempfile",
+ "thiserror 2.0.21",
+ "tokio",
+ "tracing",
+ "tracing-subscriber",
+]
+
+[[package]]
+name = "leyline-protocols"
+version = "0.0.15"
+dependencies = [
+ "async-trait",
+ "atomic-delegate-macros 0.0.17",
+ "bevy",
+ "bevy_ecs",
+ "bincode",
+ "blake3",
+ "chacha20poly1305",
+ "curve25519-dalek 4.1.3",
+ "derive_more",
+ "lele-bevy-preview",
+ "lele-bevy-state-machine",
+ "leyline-vocabulary",
+ "libp2p-identity",
+ "rand_core 0.6.4",
+ "rstest",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "tempfile",
+ "thiserror 2.0.21",
+ "tokio",
+ "tracing",
+ "tracing-subscriber",
+ "x25519-dalek 2.0.1",
+ "zstd 0.14.3",
+]
+
+[[package]]
 name = "leyline-vocabulary"
 version = "0.0.15"
 dependencies = [
- "atomic-delegate-macros",
+ "atomic-delegate-macros 0.0.17",
  "bevy_ecs",
  "bevy_reflect",
  "bincode",
@@ -6816,9 +6832,9 @@ checksum = "11d3d7f243d5c5a8b9bb5d6dd2b1602c0cb0b9db1621bafc7ed66e35ff9fe092"
 
 [[package]]
 name = "lobby-room-contract"
-version = "0.0.15"
+version = "0.1.0"
 dependencies = [
- "atomic-delegate-macros",
+ "atomic-delegate-macros 0.0.17",
  "bincode",
  "derive_more",
  "freenet-macros",
@@ -6833,12 +6849,10 @@ dependencies = [
 name = "lobby-room-plugin"
 version = "0.0.15"
 dependencies = [
- "atomic-delegate-macros",
+ "atomic-delegate-macros 0.0.17",
  "bevy",
  "bincode",
  "derive_more",
- "driver-libp2p",
- "freenet-libp2p-bevy-core",
  "freenet-stdlib",
  "futures-util",
  "http",
@@ -6846,6 +6860,8 @@ dependencies = [
  "lele-bevy-state-machine",
  "leyline-e2e-orchestrator",
  "leyline-freenet",
+ "leyline-libp2p",
+ "leyline-protocols",
  "leyline-vocabulary",
  "libp2p",
  "lobby-room-contract",
@@ -6863,9 +6879,9 @@ dependencies = [
 
 [[package]]
 name = "lobby-room-shared"
-version = "0.0.15"
+version = "0.1.0"
 dependencies = [
- "atomic-delegate-macros",
+ "atomic-delegate-macros 0.0.17",
  "bevy_reflect",
  "bincode",
  "derive_more",
@@ -6877,7 +6893,7 @@ dependencies = [
 
 [[package]]
 name = "lobby_room"
-version = "0.0.15"
+version = "0.1.0"
 dependencies = [
  "bevy",
  "clap",
@@ -6893,7 +6909,7 @@ dependencies = [
 
 [[package]]
 name = "lobby_room_e2e"
-version = "0.0.15"
+version = "0.1.0"
 dependencies = [
  "async-trait",
  "bevy",
@@ -10024,7 +10040,7 @@ dependencies = [
 
 [[package]]
 name = "starboard"
-version = "0.0.15"
+version = "0.1.0"
 dependencies = [
  "bevy",
  "bincode",
@@ -10044,7 +10060,7 @@ dependencies = [
 
 [[package]]
 name = "starboard_e2e"
-version = "0.0.15"
+version = "0.1.0"
 dependencies = [
  "bevy",
  "clap",
@@ -10344,7 +10360,7 @@ name = "telegram-bot-helper"
 version = "0.0.20"
 source = "git+https://github.com/Uomocosa/telegram-bot-helper?tag=v0.0.20#a0c476fc469aaa9ace4c3cf15824cb4d66446b4a"
 dependencies = [
- "atomic-delegate-macros",
+ "atomic-delegate-macros 0.0.16",
  "chrono",
  "derive_more",
  "dotenvy",

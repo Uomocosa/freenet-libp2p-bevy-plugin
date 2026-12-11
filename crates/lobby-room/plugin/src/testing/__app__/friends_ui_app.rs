@@ -1,6 +1,6 @@
 use bevy::prelude::*;
-use freenet_libp2p_bevy_core::direct_dial;
-use freenet_libp2p_bevy_core::time;
+use leyline_protocols::direct_dial;
+use leyline_protocols::time;
 
 use crate::ui;
 

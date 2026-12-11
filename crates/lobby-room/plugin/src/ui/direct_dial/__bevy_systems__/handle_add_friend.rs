@@ -3,7 +3,7 @@ use bevy::prelude::*;
 use bevy::text::EditableText;
 use bevy::ui::Pressed;
 
-use freenet_libp2p_bevy_core::direct_dial as core_direct_dial;
+use leyline_protocols::direct_dial as core_direct_dial;
 use ui::direct_dial::{AddFriendButton, FriendAddressInput};
 
 pub fn handle_add_friend(

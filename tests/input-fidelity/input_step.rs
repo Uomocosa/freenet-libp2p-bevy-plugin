@@ -9,8 +9,8 @@ pub enum InputStep {
 
 #[cfg(test)]
 mod tests {
-    use freenet_libp2p_bevy_core::testing::Key;
     use leyline_e2e_orchestrator::testing::KeyStep;
+    use leyline_protocols::testing::Key;
 
     use super::InputStep;
 

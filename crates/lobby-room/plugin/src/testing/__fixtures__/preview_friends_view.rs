@@ -1,4 +1,4 @@
-use freenet_libp2p_bevy_core::direct_dial;
+use leyline_protocols::direct_dial;
 use vocabulary;
 
 #[must_use]

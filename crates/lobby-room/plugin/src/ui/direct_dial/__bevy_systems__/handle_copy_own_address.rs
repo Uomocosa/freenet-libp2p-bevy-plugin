@@ -2,7 +2,7 @@ use crate::ui;
 use bevy::prelude::*;
 use bevy::ui::Pressed;
 
-use freenet_libp2p_bevy_core::direct_dial as core_direct_dial;
+use leyline_protocols::direct_dial as core_direct_dial;
 use ui::direct_dial::{
     COPY_TOAST_BG_COLOR, COPY_TOAST_LINGER_SECS, COPY_TOAST_TEXT_COLOR, CopyToast, OwnAddressChip,
 };
@@ -61,7 +61,7 @@ mod tests {
     use bevy::ui::Pressed;
 
     use super::handle_copy_own_address;
-    use freenet_libp2p_bevy_core::direct_dial as core_direct_dial;
+    use leyline_protocols::direct_dial as core_direct_dial;
     use vocabulary;
 
     #[test]

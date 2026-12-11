@@ -36,7 +36,7 @@ mod tests {
     use crate::discovery as core_discovery;
     use crate::testing;
     use bevy::prelude::*;
-    use freenet_libp2p_bevy_core::time;
+    use leyline_protocols::time;
     use vocabulary;
 
     #[test]

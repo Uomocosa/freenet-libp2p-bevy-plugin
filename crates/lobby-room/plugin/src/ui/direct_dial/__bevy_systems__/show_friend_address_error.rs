@@ -1,7 +1,7 @@
 use crate::ui;
 use bevy::prelude::*;
 
-use freenet_libp2p_bevy_core::direct_dial as core_direct_dial;
+use leyline_protocols::direct_dial as core_direct_dial;
 
 pub fn show_friend_address_error(
     error: Res<core_direct_dial::FriendAddressError>,
@@ -20,7 +20,7 @@ mod tests {
     use bevy::prelude::*;
 
     use super::show_friend_address_error;
-    use freenet_libp2p_bevy_core::direct_dial as core_direct_dial;
+    use leyline_protocols::direct_dial as core_direct_dial;
 
     #[test]
     fn show_friend_address_error_ui_png_preview() {

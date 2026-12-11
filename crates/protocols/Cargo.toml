@@ -1,0 +1,64 @@
+[package]
+name = "leyline-protocols"
+version.workspace = true
+edition.workspace = true
+description = "Transport-agnostic Leyline protocols: P2P Bevy plugin contract, replica sync, direct dial, sessions, sealing"
+license.workspace = true
+
+[lints.rust]
+non_snake_case = "allow"
+
+[lints.clippy]
+pedantic = { level = "deny", priority = -1 }
+nursery = { level = "deny", priority = -1 }
+unwrap_used = "deny"
+expect_used = "deny"
+indexing_slicing = "deny"
+arithmetic_side_effects = "deny"
+unreachable = "deny"
+unimplemented = "deny"
+unchecked_time_subtraction = "deny"
+todo = "deny"
+string_slice = "deny"
+panic_in_result_fn = "deny"
+panic = "deny"
+exit = "deny"
+as_conversions = "deny"
+module_inception = "allow"
+missing_errors_doc = "allow"
+
+[dependencies]
+async-trait.workspace = true
+atomic-delegate-macros.workspace = true
+bevy.workspace = true
+bevy_ecs.workspace = true
+vocabulary = { workspace = true, features = ["bevy"] }
+lele-bevy-state-machine.workspace = true
+derive_more = { workspace = true, features = ["deref", "deref_mut", "display", "from"] }
+libp2p-identity = { workspace = true, features = ["ed25519", "peerid", "rand"] }
+tokio = { workspace = true, features = ["rt", "sync", "macros", "rt-multi-thread", "time", "io-util"] }
+thiserror.workspace = true
+tracing.workspace = true
+tracing-subscriber = { workspace = true, features = ["env-filter"] }
+serde.workspace = true
+bincode.workspace = true
+zstd.workspace = true
+blake3.workspace = true
+chacha20poly1305.workspace = true
+curve25519-dalek.workspace = true
+rand_core.workspace = true
+sha2.workspace = true
+x25519-dalek = { workspace = true, features = ["static_secrets"] }
+serde_json.workspace = true
+
+[features]
+default = []
+ui = ["bevy/2d", "bevy/ui"]
+testing = ["bevy/keyboard", "lele-bevy-state-machine/testing"]
+
+[dev-dependencies]
+lele-bevy-preview.workspace = true
+rstest.workspace = true
+lele-bevy-state-machine = { workspace = true, features = ["testing"] }
+tempfile.workspace = true
+tokio = { workspace = true, features = ["test-util"] }

@@ -4,7 +4,7 @@
 
 [package]
 
-depends_on = ["leyline-vocabulary", "freenet-libp2p-bevy-core", "leyline-e2e-orchestrator", "lobby-room-shared"]
+depends_on = ["leyline-vocabulary", "leyline-protocols", "leyline-e2e-orchestrator", "lobby-room-shared"]
 
 
 [[boundary]]

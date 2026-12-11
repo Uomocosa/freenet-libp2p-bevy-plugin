@@ -7,10 +7,10 @@
 // character to (decision D1).
 
 use enigo::{Button, Coordinate, Direction, Enigo, Keyboard, Mouse, Settings};
-use freenet_libp2p_bevy_core::testing::Key;
 use input_fidelity_e2e::args::PROBE_WINDOW_TITLE;
 use input_fidelity_e2e::window_geometry::WindowGeometry;
 use leyline_e2e_orchestrator::testing::KeyStep;
+use leyline_protocols::testing::Key;
 use x11rb::connection::Connection;
 use x11rb::protocol::xproto::{AtomEnum, ConnectionExt, InputFocus};
 use x11rb::rust_connection::RustConnection;

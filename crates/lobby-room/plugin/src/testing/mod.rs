@@ -1,5 +1,5 @@
-pub use driver_libp2p::testing::*;
-pub use freenet_libp2p_bevy_core::testing::*;
+pub use leyline_libp2p::testing::*;
+pub use leyline_protocols::testing::*;
 
 #[path = "__app__/mod.rs"]
 pub mod app;

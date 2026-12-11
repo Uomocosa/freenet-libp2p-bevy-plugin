@@ -1,7 +1,7 @@
 use crate::ui;
 use bevy::prelude::*;
 
-use freenet_libp2p_bevy_core::replica_sync;
+use leyline_protocols::replica_sync;
 use ui::discovery::JoinError;
 
 pub fn record_join_failure(

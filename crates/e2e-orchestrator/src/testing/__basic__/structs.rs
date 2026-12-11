@@ -5,7 +5,7 @@ use bevy::prelude::Resource;
 use serde::{Deserialize, Serialize};
 
 use crate::testing;
-use freenet_libp2p_bevy_core::direct_dial;
+use leyline_protocols::direct_dial;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct PointerPath {

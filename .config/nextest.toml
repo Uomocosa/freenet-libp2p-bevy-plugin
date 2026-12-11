@@ -16,7 +16,7 @@ test-group = "render"
 [[profile.default.overrides]]
 filter = """
 (
-  package(=driver-libp2p) & (
+  package(=leyline-libp2p) & (
     test(=plugin::p2p_plugin::tests::transport_only_three_swarms_receive_a_room_payload_exactly_once_over_tcp) |
     test(=plugin::p2p_plugin::tests::transport_only_three_swarms_receive_a_room_payload_exactly_once_over_memory) |
     test(=plugin::p2p_plugin::tests::kademlia_history_record_survives_its_writer_leaving)

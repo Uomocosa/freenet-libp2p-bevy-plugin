@@ -51,15 +51,15 @@ mod tests {
             name: String::from("finish_friends_beat"),
             kind: lele_bevy_preview::scene::Kind::System,
             build: |app: &mut App| {
-                app.insert_resource(freenet_libp2p_bevy_core::direct_dial::OwnShareAddress(
-                    Some(freenet_libp2p_bevy_core::direct_dial::OwnAddress {
+                app.insert_resource(leyline_protocols::direct_dial::OwnShareAddress(Some(
+                    leyline_protocols::direct_dial::OwnAddress {
                         id: vocabulary::PeerId::from(
                             "12D3KooWG6RuxbaapnwtPga2GDrawEZ9wWUsHGYt78dZ6Lrj99RC",
                         ),
                         short: String::from("12D3Koo...99RC"),
                         full: None,
-                    }),
-                ));
+                    },
+                )));
                 app.init_resource::<EscMenuState>();
                 app.init_resource::<ui::discovery::FriendsPressBeat>();
                 app.init_resource::<ui::direct_dial::FriendsDrawerState>();

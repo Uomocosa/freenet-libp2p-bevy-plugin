@@ -1,4 +1,4 @@
-pub use freenet_libp2p_bevy_core::testing::*;
+pub use leyline_protocols::testing::*;
 
 #[path = "__app__/mod.rs"]
 pub mod app;

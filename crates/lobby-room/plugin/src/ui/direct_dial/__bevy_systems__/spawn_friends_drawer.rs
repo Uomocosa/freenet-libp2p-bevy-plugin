@@ -65,7 +65,7 @@ mod tests {
     use bevy::prelude::*;
 
     use super::spawn_friends_drawer;
-    use freenet_libp2p_bevy_core::direct_dial as core_direct_dial;
+    use leyline_protocols::direct_dial as core_direct_dial;
     use vocabulary;
 
     #[test]

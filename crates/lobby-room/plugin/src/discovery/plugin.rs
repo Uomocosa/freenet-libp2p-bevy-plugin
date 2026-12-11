@@ -183,7 +183,7 @@ mod build_plugin_tests {
     #[tokio::test]
     async fn joining_a_room_subscribes_the_swarm_to_the_room_topic() {
         let mut app = testing::discovery_app_with_swarm();
-        let link = freenet_libp2p_bevy_core::testing::CaptureLink::<u8>::default();
+        let link = leyline_protocols::testing::CaptureLink::<u8>::default();
         let mut link_handle = link.clone();
         app.insert_resource(p2p::Link::<u8>(Box::new(link)));
         let peer = vocabulary::Peer {
@@ -255,7 +255,7 @@ mod build_plugin_tests {
         *app.world_mut().resource_mut::<p2p::LocalPeer>() = p2p::LocalPeer(Some(peer));
         app.update();
         app.update();
-        let link = freenet_libp2p_bevy_core::testing::CaptureLink::<u8>::default();
+        let link = leyline_protocols::testing::CaptureLink::<u8>::default();
         let mut link_handle = link.clone();
         app.insert_resource(p2p::Link::<u8>(Box::new(link)));
         app.world_mut()
@@ -308,7 +308,7 @@ mod build_plugin_tests {
             .resource_mut::<discovery::state_machine::DiscoveryState>()
             .connected
             .insert(alice.clone());
-        let link = freenet_libp2p_bevy_core::testing::CaptureLink::<u8>::default();
+        let link = leyline_protocols::testing::CaptureLink::<u8>::default();
         let mut link_handle = link.clone();
         app.insert_resource(p2p::Link::<u8>(Box::new(link)));
         app.world_mut().write_message(AppExit::Success);

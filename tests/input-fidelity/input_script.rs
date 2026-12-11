@@ -1,7 +1,7 @@
 use std::sync::LazyLock;
 
-use freenet_libp2p_bevy_core::testing::Key;
 use leyline_e2e_orchestrator::testing::{KeyStep, Millis, RepeatCount};
+use leyline_protocols::testing::Key;
 
 use crate::input_step::InputStep;
 

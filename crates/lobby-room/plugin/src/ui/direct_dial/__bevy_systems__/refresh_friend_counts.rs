@@ -1,7 +1,7 @@
 use crate::ui;
 use bevy::prelude::*;
 
-use freenet_libp2p_bevy_core::direct_dial as core_direct_dial;
+use leyline_protocols::direct_dial as core_direct_dial;
 
 pub fn refresh_friend_counts(
     view: Option<Res<core_direct_dial::FriendsView>>,
@@ -25,7 +25,7 @@ mod tests {
     use bevy::prelude::*;
 
     use super::refresh_friend_counts;
-    use freenet_libp2p_bevy_core::direct_dial as core_direct_dial;
+    use leyline_protocols::direct_dial as core_direct_dial;
     use vocabulary;
 
     #[test]
