@@ -1,34 +1,35 @@
 use crate::game_session;
 use crate::replica_sync;
+use vocabulary;
 
 #[must_use]
 pub fn check<A>(
     gate: &game_session::SessionGate,
-    log: &replica_sync::OpLog<game_session::SessionEntry<A>>,
-) -> game_session::SessionStatus
+    log: &replica_sync::OpLog<vocabulary::SessionEntry<A>>,
+) -> vocabulary::SessionStatus
 where
     A: Clone + Send + Sync + 'static,
 {
     let mut entries = log.entries_in_order();
     let Some((_, first_entry)) = entries.next() else {
-        return game_session::SessionStatus::NoHeaderYet;
+        return vocabulary::SessionStatus::NoHeaderYet;
     };
     match first_entry {
-        game_session::SessionEntry::Action(_) => game_session::SessionStatus::ActionBeforeHeader,
-        game_session::SessionEntry::Header(header) => {
+        vocabulary::SessionEntry::Action(_) => vocabulary::SessionStatus::ActionBeforeHeader,
+        vocabulary::SessionEntry::Header(header) => {
             for (_, entry) in entries {
-                if matches!(entry, game_session::SessionEntry::Header(_)) {
-                    return game_session::SessionStatus::MultipleHeaders;
+                if matches!(entry, vocabulary::SessionEntry::Header(_)) {
+                    return vocabulary::SessionStatus::MultipleHeaders;
                 }
             }
-            let my_version: &game_session::SessionVersion = gate;
+            let my_version: &vocabulary::SessionVersion = gate;
             if header.version != *my_version {
-                return game_session::SessionStatus::VersionMismatch {
+                return vocabulary::SessionStatus::VersionMismatch {
                     theirs: header.version.clone(),
                     mine: my_version.clone(),
                 };
             }
-            game_session::SessionStatus::Ready {
+            vocabulary::SessionStatus::Ready {
                 participants: header.participants.clone(),
             }
         }
@@ -46,17 +47,17 @@ mod tests {
     use vocabulary;
     #[test]
     fn test_usage() {
-        let gate = game_session::SessionGate::new(game_session::SessionVersion(String::from("v1")));
-        let log = replica_sync::OpLog::<game_session::SessionEntry<u32>>::default();
+        let gate = game_session::SessionGate::new(vocabulary::SessionVersion(String::from("v1")));
+        let log = replica_sync::OpLog::<vocabulary::SessionEntry<u32>>::default();
         let status = check(&gate, &log);
-        assert_eq!(status, game_session::SessionStatus::NoHeaderYet);
+        assert_eq!(status, vocabulary::SessionStatus::NoHeaderYet);
     }
 
     #[test]
     fn no_header_yet_when_log_is_empty() {
-        let gate = game_session::SessionGate::new(game_session::SessionVersion(String::from("v1")));
-        let log = replica_sync::OpLog::<game_session::SessionEntry<u32>>::default();
-        assert_eq!(check(&gate, &log), game_session::SessionStatus::NoHeaderYet);
+        let gate = game_session::SessionGate::new(vocabulary::SessionVersion(String::from("v1")));
+        let log = replica_sync::OpLog::<vocabulary::SessionEntry<u32>>::default();
+        assert_eq!(check(&gate, &log), vocabulary::SessionStatus::NoHeaderYet);
     }
 
     #[test]
@@ -66,7 +67,7 @@ mod tests {
         let mut participants = BTreeSet::new();
         participants.insert(a.clone());
         participants.insert(b);
-        let mut log = replica_sync::OpLog::<game_session::SessionEntry<u32>>::default();
+        let mut log = replica_sync::OpLog::<vocabulary::SessionEntry<u32>>::default();
         let key = replica_sync::LogEntryKey {
             lamport: 1,
             author: a,
@@ -79,16 +80,16 @@ mod tests {
             },
             &replica_sync::LogEntry {
                 key,
-                action: game_session::SessionEntry::Header(game_session::SessionHeader {
-                    version: game_session::SessionVersion(String::from("v1")),
+                action: vocabulary::SessionEntry::Header(vocabulary::SessionHeader {
+                    version: vocabulary::SessionVersion(String::from("v1")),
                     participants: participants.clone(),
                 }),
             },
         );
-        let gate = game_session::SessionGate::new(game_session::SessionVersion(String::from("v1")));
+        let gate = game_session::SessionGate::new(vocabulary::SessionVersion(String::from("v1")));
         assert_eq!(
             check(&gate, &log),
-            game_session::SessionStatus::Ready { participants }
+            vocabulary::SessionStatus::Ready { participants }
         );
     }
 
@@ -97,7 +98,7 @@ mod tests {
         let a = vocabulary::PeerId::from("a");
         let mut participants = BTreeSet::new();
         participants.insert(a.clone());
-        let mut log = replica_sync::OpLog::<game_session::SessionEntry<u32>>::default();
+        let mut log = replica_sync::OpLog::<vocabulary::SessionEntry<u32>>::default();
         let key = replica_sync::LogEntryKey {
             lamport: 1,
             author: a,
@@ -110,18 +111,18 @@ mod tests {
             },
             &replica_sync::LogEntry {
                 key,
-                action: game_session::SessionEntry::Header(game_session::SessionHeader {
-                    version: game_session::SessionVersion(String::from("v1")),
+                action: vocabulary::SessionEntry::Header(vocabulary::SessionHeader {
+                    version: vocabulary::SessionVersion(String::from("v1")),
                     participants,
                 }),
             },
         );
-        let gate = game_session::SessionGate::new(game_session::SessionVersion(String::from("v2")));
+        let gate = game_session::SessionGate::new(vocabulary::SessionVersion(String::from("v2")));
         assert_eq!(
             check(&gate, &log),
-            game_session::SessionStatus::VersionMismatch {
-                theirs: game_session::SessionVersion(String::from("v1")),
-                mine: game_session::SessionVersion(String::from("v2")),
+            vocabulary::SessionStatus::VersionMismatch {
+                theirs: vocabulary::SessionVersion(String::from("v1")),
+                mine: vocabulary::SessionVersion(String::from("v2")),
             }
         );
     }
@@ -131,7 +132,7 @@ mod tests {
         let a = vocabulary::PeerId::from("a");
         let mut participants = BTreeSet::new();
         participants.insert(a.clone());
-        let mut log = replica_sync::OpLog::<game_session::SessionEntry<u32>>::default();
+        let mut log = replica_sync::OpLog::<vocabulary::SessionEntry<u32>>::default();
         let first = replica_sync::LogEntryKey {
             lamport: 1,
             author: a.clone(),
@@ -142,8 +143,8 @@ mod tests {
             author: a,
             seq: 1,
         };
-        let header = game_session::SessionEntry::Header(game_session::SessionHeader {
-            version: game_session::SessionVersion(String::from("v1")),
+        let header = vocabulary::SessionEntry::Header(vocabulary::SessionHeader {
+            version: vocabulary::SessionVersion(String::from("v1")),
             participants,
         });
         log.apply(
@@ -166,17 +167,17 @@ mod tests {
                 action: header,
             },
         );
-        let gate = game_session::SessionGate::new(game_session::SessionVersion(String::from("v1")));
+        let gate = game_session::SessionGate::new(vocabulary::SessionVersion(String::from("v1")));
         assert_eq!(
             check(&gate, &log),
-            game_session::SessionStatus::MultipleHeaders
+            vocabulary::SessionStatus::MultipleHeaders
         );
     }
 
     #[test]
     fn action_before_header_when_first_entry_is_action() {
         let a = vocabulary::PeerId::from("a");
-        let mut log = replica_sync::OpLog::<game_session::SessionEntry<u32>>::default();
+        let mut log = replica_sync::OpLog::<vocabulary::SessionEntry<u32>>::default();
         let key = replica_sync::LogEntryKey {
             lamport: 1,
             author: a,
@@ -189,13 +190,13 @@ mod tests {
             },
             &replica_sync::LogEntry {
                 key,
-                action: game_session::SessionEntry::Action(7),
+                action: vocabulary::SessionEntry::Action(7),
             },
         );
-        let gate = game_session::SessionGate::new(game_session::SessionVersion(String::from("v1")));
+        let gate = game_session::SessionGate::new(vocabulary::SessionVersion(String::from("v1")));
         assert_eq!(
             check(&gate, &log),
-            game_session::SessionStatus::ActionBeforeHeader
+            vocabulary::SessionStatus::ActionBeforeHeader
         );
     }
 }

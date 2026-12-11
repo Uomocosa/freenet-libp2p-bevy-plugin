@@ -1,15 +1,15 @@
 use atomic_delegate_macros::atomic_delegates;
 use derive_more::Deref;
 
-use crate::game_session;
 use crate::replica_sync;
+use vocabulary;
 
 #[derive(Debug, Clone, PartialEq, Eq, Deref)]
-pub struct SessionGate(pub game_session::SessionVersion);
+pub struct SessionGate(pub vocabulary::SessionVersion);
 
 impl SessionGate {
     #[must_use]
-    pub const fn new(my_version: game_session::SessionVersion) -> Self {
+    pub const fn new(my_version: vocabulary::SessionVersion) -> Self {
         Self(my_version)
     }
 }
@@ -19,8 +19,8 @@ impl SessionGate {
     #[must_use]
     pub fn check<A>(
         &self,
-        log: &replica_sync::OpLog<game_session::SessionEntry<A>>,
-    ) -> game_session::SessionStatus
+        log: &replica_sync::OpLog<vocabulary::SessionEntry<A>>,
+    ) -> vocabulary::SessionStatus
     where
         A: Clone + Send + Sync + 'static,
     {
@@ -31,12 +31,13 @@ impl SessionGate {
 mod tests {
     use crate::game_session;
     use crate::replica_sync;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
-        let gate = game_session::SessionGate::new(game_session::SessionVersion(String::from("v1")));
-        let log = replica_sync::OpLog::<game_session::SessionEntry<u32>>::default();
+        let gate = game_session::SessionGate::new(vocabulary::SessionVersion(String::from("v1")));
+        let log = replica_sync::OpLog::<vocabulary::SessionEntry<u32>>::default();
         let status = gate.check(&log);
-        assert_eq!(status, game_session::SessionStatus::NoHeaderYet);
+        assert_eq!(status, vocabulary::SessionStatus::NoHeaderYet);
     }
 }
