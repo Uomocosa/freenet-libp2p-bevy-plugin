@@ -1,7 +1,7 @@
 use thiserror::Error;
 
 #[derive(Error, Debug)]
-pub enum Error {
+pub enum NodeError {
     #[error("could not prepare the node folder")]
     NodeDir(#[source] std::io::Error),
     #[error("could not reserve a local port")]

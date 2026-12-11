@@ -7,7 +7,7 @@ use crate::freenet;
 #[derive(Debug, Error)]
 pub enum LobbySetupError {
     #[error("lobby setup: embedded helper node failed to start")]
-    NodeStart(#[source] freenet_node::Error),
+    NodeStart(#[source] freenet_node::NodeError),
     #[error("lobby setup: contract deploy failed")]
     Deploy(#[source] freenet::Error),
     #[error("lobby setup: contract not readable after deploy")]

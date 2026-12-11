@@ -3,24 +3,24 @@ use std::str::FromStr;
 
 use derive_more::{Deref, Display};
 
-use crate::Error;
+use crate::NodeError;
 
 #[derive(Debug, Clone, PartialEq, Eq, Deref, Display)]
 pub struct Gateway(String);
 
 impl FromStr for Gateway {
-    type Err = Error;
+    type Err = NodeError;
 
     fn from_str(raw: &str) -> Result<Self, Self::Err> {
         let Some((address, public_key)) = raw.split_once(',') else {
-            return Err(Error::InvalidGateway);
+            return Err(NodeError::InvalidGateway);
         };
         let is_hex =
             public_key.len() == 64 && public_key.bytes().all(|byte| byte.is_ascii_hexdigit());
         if address.parse::<SocketAddr>().is_ok() && is_hex {
             Ok(Self(raw.to_owned()))
         } else {
-            Err(Error::InvalidGateway)
+            Err(NodeError::InvalidGateway)
         }
     }
 }

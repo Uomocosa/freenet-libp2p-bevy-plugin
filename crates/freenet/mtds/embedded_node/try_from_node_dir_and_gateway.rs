@@ -7,18 +7,19 @@ use freenet::run_network_node;
 use freenet::server::serve_client_api_with_listener;
 
 use crate::EmbeddedNode;
-use crate::Error;
 use crate::Gateway;
 use crate::NodeDir;
+use crate::NodeError;
 
 pub async fn try_from_node_dir_and_gateway(
     kept_node_dir: Option<PathBuf>,
     gateway: Option<Gateway>,
-) -> Result<EmbeddedNode, Error> {
-    let node_dir = NodeDir::try_from(kept_node_dir).map_err(Error::NodeDir)?;
+) -> Result<EmbeddedNode, NodeError> {
+    let node_dir = NodeDir::try_from(kept_node_dir).map_err(NodeError::NodeDir)?;
     let base = node_dir.path().to_path_buf();
-    let listener = TcpListener::bind((IpAddr::V4(Ipv4Addr::LOCALHOST), 0)).map_err(Error::Bind)?;
-    let websocket_port = listener.local_addr().map_err(Error::Bind)?.port();
+    let listener =
+        TcpListener::bind((IpAddr::V4(Ipv4Addr::LOCALHOST), 0)).map_err(NodeError::Bind)?;
+    let websocket_port = listener.local_addr().map_err(NodeError::Bind)?.port();
     let websocket_config = WebsocketApiConfig {
         address: IpAddr::V4(Ipv4Addr::LOCALHOST),
         port: websocket_port,
@@ -26,7 +27,7 @@ pub async fn try_from_node_dir_and_gateway(
     };
     let clients = serve_client_api_with_listener(websocket_config, listener)
         .await
-        .map_err(Error::ClientApi)?;
+        .map_err(NodeError::ClientApi)?;
     let network_port = match node_dir {
         NodeDir::Kept(_) => None,
         NodeDir::Temporary(_) => Some(EmbeddedNode::free_udp_port()?),
@@ -50,9 +51,9 @@ pub async fn try_from_node_dir_and_gateway(
         },
         ..Default::default()
     };
-    let config = args.build().await.map_err(Error::Config)?;
-    let node_config = NodeConfig::new(config).await.map_err(Error::Config)?;
-    let node = node_config.build(clients).await.map_err(Error::Build)?;
+    let config = args.build().await.map_err(NodeError::Config)?;
+    let node_config = NodeConfig::new(config).await.map_err(NodeError::Config)?;
+    let node = node_config.build(clients).await.map_err(NodeError::Build)?;
     tokio::spawn(async move {
         if let Err(error) = Box::pin(run_network_node(node)).await {
             tracing::error!(error = %error, "embedded freenet node exited");

@@ -27,12 +27,17 @@ as_conversions = "deny"
 module_inception = "allow"
 missing_errors_doc = "allow"
 
+[features]
+default = []
+embedded-node = ["dep:freenet", "dep:anyhow", "dep:tempfile"]
+testing = []
+
 [dependencies]
-anyhow.workspace = true
+anyhow = { workspace = true, optional = true }
 atomic-delegate-macros.workspace = true
 derive_more = { workspace = true, features = ["deref", "display"] }
-freenet.workspace = true
-tempfile.workspace = true
+freenet = { workspace = true, optional = true }
+tempfile = { workspace = true, optional = true }
 thiserror.workspace = true
 tokio = { workspace = true, features = ["rt"] }
 tracing.workspace = true

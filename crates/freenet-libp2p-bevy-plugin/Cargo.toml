@@ -38,7 +38,7 @@ vocabulary.workspace = true
 [features]
 default = ["lobby-room", "embedded-node", "ui"]
 ui = ["leyline-protocols/ui", "lobby-room-plugin?/ui"]
-embedded-node = ["dep:leyline-freenet"]
+embedded-node = ["dep:leyline-freenet", "leyline-freenet/embedded-node"]
 lobby-room = ["dep:lobby-room-plugin"]
 testing = ["lobby-room", "leyline-protocols/testing", "leyline-libp2p/testing", "lobby-room-plugin/testing"]
 e2e = ["testing", "ui", "dep:leyline-e2e-orchestrator", "lobby-room-plugin/e2e-harness"]
