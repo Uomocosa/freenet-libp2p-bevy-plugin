@@ -2,12 +2,12 @@ pub use vocabulary::prelude::*;
 
 pub use crate::{
     direct_dial::{
-        Config, FriendAddressError, FriendAddressSubmitted, FriendPresence, FriendView,
-        FriendsPlugin, FriendsView, KnownPeerKind, OwnAddress, OwnShareAddress,
+        FriendAddressError, FriendAddressSubmitted, FriendPresence, FriendView, FriendsPlugin,
+        FriendsView, KnownPeerKind, OwnAddress, OwnShareAddress,
     },
     p2p::{
-        Command, Event, Held, HistoryByteCount, Link, LocalPeer, NetEvent, NetPlugin, ObservedAddr,
-        PendingEvents, REPLICA_PAGE_BYTES, Released, ReplicaRequest, ZoneHolder, ZoneSubscriptions,
+        Held, HistoryByteCount, Link, LocalPeer, NetEvent, NetPlugin, ObservedAddr, PendingEvents,
+        REPLICA_PAGE_BYTES, Released, ReplicaRequest, ZoneHolder, ZoneSubscriptions,
     },
     peers::TrackingPlugin,
     presence::PeerPresence,

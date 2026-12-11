@@ -1,7 +1,6 @@
 pub use leyline_freenet::prelude::*;
 pub use leyline_libp2p::prelude::*;
 
-pub use crate::discovery::Plugin;
 pub use crate::peek::RoomPeekPlugin;
 pub use crate::{
     LobbyRoomPlugins,
