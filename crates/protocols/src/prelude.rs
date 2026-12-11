@@ -2,7 +2,7 @@ pub use vocabulary::prelude::*;
 
 pub use crate::{
     direct_dial::{
-        Config, Friend, FriendAddressError, FriendAddressSubmitted, FriendPresence, FriendView,
+        Config, FriendAddressError, FriendAddressSubmitted, FriendPresence, FriendView,
         FriendsPlugin, FriendsView, KnownPeerKind, OwnAddress, OwnShareAddress,
     },
     p2p::{
