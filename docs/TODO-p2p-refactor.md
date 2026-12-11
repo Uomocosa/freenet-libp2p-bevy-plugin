@@ -39,8 +39,8 @@ test tiers: `just test` skips `*_preview`, `just previews` renders 2 at a time, 
 - Done when: `grep -rn "libp2p::\|tokio::" <engine modules>` only hits `tokio::sync` channel types (allowed) or nothing.
 
 ## 2. Crate split (verdigris-style workspace)
-**Superseded 2026-12-10** by `.local-run/orchestrator/2026-12-10-workspace-layout/plan.md` (workspace -> Leyline, jobs K0-K5).
-Done: K0 sim deleted, K1 `crates/freenet` (leyline-freenet), K2 `crates/e2e-orchestrator`, K3 core `identity/` gone, K4a vocabulary/lobby renames. Next: K4b, K4c, K5.
+- [x] 2. Workspace restructure done: current layout in `.local-run/orchestrator/2026-12-10-workspace-layout/plan.md` ("REPLAN 2026-12-11").
+**Superseded 2026-12-10** by that plan (workspace -> Leyline, jobs K0-K5); K0-K5 are done. The J-items below are the old plan.
 
 Target (decided 2026-12-07; map + blockers: `.local-run/orchestrator/2026-12-05-p2p-refactor/plan-2-result.md`):
 ```
@@ -54,7 +54,7 @@ crates/
   e2e-harness/       peer launcher, BRP, screen capture, recording, boards, TCP fake (may depend on sim)
   bevy-ui/           step 3
   lobby-room/{bevy_plugin (ECS only), freenet_contract, ui}
-  freenet-libp2p-bevy-plugin/  facade: features libp2p, freenet, ui, lobby-ui
+  leyline/  facade: features libp2p, freenet, ui, lobby-ui
 ```
 Names: `Libp2pEvent` -> `NetEvent`, `Event::Libp2p` -> `Event::Net` (the engine never says libp2p). Core `identity/` deleted
 (callers use `vocabulary::`). Harness `Peer` -> `LaunchedPeer`.

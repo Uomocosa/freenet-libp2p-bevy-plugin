@@ -1,4 +1,4 @@
-# freenet-libp2p-bevy-plugin
+# leyline
 
 A generic Bevy P2P plugin: Freenet-backed room discovery plus libp2p Kademlia
 peer history, with an optional built-in lobby UI.
@@ -51,15 +51,43 @@ Defaults are tuned for small rooms (≤8 peers): 100 ms heartbeat, `mesh_n_low`
 
 ## Workspace layout
 
-- `crates/vocabulary/` — shared domain vocabulary: bincode wire types shared by the contract and the plugin.
-- `crates/lobby-room/contract/` — the Freenet lobby contract (wasm via `just contract`).
-- `crates/protocols/` — p2p, room sync, testing harness (no discovery).
-- `crates/lobby-room/plugin/` — the batteries-included crate: Freenet lobby discovery, the Freenet client, the default lobby UI (`LobbyRoomPlugins`, `ui::LobbyRoomUiPlugin`, `discovery::...`), and the re-exports of `leyline-protocols`, the libp2p `plugin`, `vocabulary`, `game_id` and the Freenet node (`freenet_node`). Features `testing`, `e2e-harness`, `embedded-node`, `ui` (default: `embedded-node`, `ui`).
-- `examples/*/` — runnable apps (`lobby_room`, `starboard`, `shared`, `tools`).
-- `tests/lobby-room/` and `tests/starboard/` — the e2e suites
-  (`lobby_room_e2e`, `starboard_e2e`), incl. the `contract_wire` target.
+The local checkout is `leyline/`; the GitHub repository is still
+`Uomocosa/freenet-libp2p-bevy-plugin` and is renamed later.
+
+- `crates/vocabulary/` (`leyline-vocabulary`) — shared domain vocabulary: wire types, session words, and the `new-game-id` bin.
+- `crates/protocols/` (`leyline-protocols`) — transport-agnostic engine: p2p, replica sync, peers, presence, spectator, direct dial, the UI seam and the testing harness (no discovery, no libp2p driver).
+- `crates/libp2p/` (`leyline-libp2p`) — the libp2p driver: swarm loop, behaviour, codec + replica wire paging, `TokioLink`, keys, `P2PPlugin`/`Config`; feature `testing` = in-memory swarms.
+- `crates/freenet/` (`leyline-freenet`) — the Freenet WebSocket client plus `testing` fakes; feature `embedded-node` adds the embedded node, gateway and node dir.
+- `crates/lobby-room/`:
+  - `shared/` (`lobby-room-shared`) — lobby wire types kept out of the engine vocabulary.
+  - `contract/` (`lobby-room-contract`) — the Freenet lobby contract (wasm via `just contract`).
+  - `plugin/` (`lobby-room-plugin`) — the batteries-included crate: Freenet lobby discovery, the default lobby UI (`LobbyRoomPlugins`, `ui::LobbyRoomUiPlugin`, `discovery::...`), and re-exports of `leyline-protocols`, the libp2p `plugin`, `vocabulary`, `game_id` and the Freenet node (`freenet_node`). Features `testing`, `e2e-harness`, `embedded-node`, `ui` (default: `embedded-node`, `ui`).
+- `crates/e2e-orchestrator/` (`leyline-e2e-orchestrator`) — e2e process launcher, BRP client, screen capture/recording, Telegram and boards.
+- `examples/*/` — runnable apps (`lobby_room`, `starboard`).
+- `tests/{input-fidelity,lobby-room,starboard}/` — the e2e suites (`input_fidelity_e2e`, `lobby_room_e2e`, `starboard_e2e`), incl. the `contract_wire` and `freenet_harness` targets.
 
 Depend on just `leyline-vocabulary` (imported as `vocabulary`) for the shared domain words and wire types, or on `lobby-room-plugin` for the whole batteries-included plugin.
+
+### Workspace dependency tree
+
+Internal edges only (external crates omitted):
+
+```
+leyline-vocabulary
+lobby-room-shared          -> leyline-vocabulary
+lobby-room-contract        -> leyline-vocabulary, lobby-room-shared
+leyline-protocols          -> leyline-vocabulary
+leyline-freenet
+leyline-libp2p             -> leyline-protocols, leyline-vocabulary
+leyline-e2e-orchestrator   -> leyline-protocols, leyline-vocabulary
+lobby-room-plugin          -> leyline-libp2p, leyline-protocols, leyline-freenet, leyline-vocabulary, lobby-room-shared
+                              (+ optional lobby-room-contract, leyline-e2e-orchestrator with e2e-harness)
+examples/lobby_room        -> lobby-room-plugin, leyline-freenet
+examples/starboard         -> lobby-room-plugin, leyline-freenet, leyline-libp2p
+tests/input-fidelity       -> leyline-protocols, leyline-e2e-orchestrator
+tests/lobby-room           -> lobby-room-plugin, leyline-protocols, leyline-libp2p, leyline-e2e-orchestrator
+tests/starboard            -> lobby-room-plugin, leyline-protocols, leyline-libp2p, leyline-e2e-orchestrator
+```
 
 ## Testing
 
@@ -103,8 +131,9 @@ System libraries for Bevy + headless previews + MP4 recording:
 | macOS | `brew install ffmpeg` |
 | Windows | `winget install Gyan.FFmpeg` |
 
-`target-dir = "/tmp/frt-build"` is set in `.cargo/config.toml` (the
-space-in-path `tikv-jemalloc-sys` workaround), with `jobs = 6`.
+`CARGO_TARGET_DIR` is set in the `justfile` to `~/.cache/cargo-target/leyline`
+(the space-in-path `tikv-jemalloc-sys` workaround), with `jobs = 1` in
+`.cargo/config.toml`.
 
 ## Tasks
 

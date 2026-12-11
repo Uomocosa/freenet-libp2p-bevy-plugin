@@ -5,7 +5,7 @@ set shell := ["bash", "-eu", "-o", "pipefail", "-c"]
 set shell := ["powershell.exe", "-NoLogo", "-Command"]
 
 # Build outside `[R] Rust` (jemalloc's configure rejects spaces); persistent, portable.
-export CARGO_TARGET_DIR := env("HOME") / ".cache/cargo-target/freenet-libp2p-bevy-plugin"
+export CARGO_TARGET_DIR := env("HOME") / ".cache/cargo-target/leyline"
 
 # Toolchain: rust-toolchain.toml (nightly + wasm32-unknown-unknown).
 # Extra tools: cargo-nextest, just, lele-lint / lele-bevy-lint.

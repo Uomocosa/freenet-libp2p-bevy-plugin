@@ -29,7 +29,7 @@ excludes all e2e cases by default; `--run-ignored only` selects just the testnet
 
 ```bash
 VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json TELEGRAM_BOT_TOKEN= TELEGRAM_CHAT_ID= \
-CARGO_TARGET_DIR=$HOME/.cache/cargo-target/freenet-libp2p-bevy-plugin \
+CARGO_TARGET_DIR=$HOME/.cache/cargo-target/leyline \
 cargo nextest run -p starboard_e2e --test e2e --all-features --ignore-default-filter \
   --run-ignored only -E 'test(/boot_race_heals/) & test(/testnet$/)' -- --nocapture
 ```
@@ -146,7 +146,7 @@ have per-OS variants (`[linux]` / `[windows]` / `[macos]` / `[unix]`), so
 gdigrab recording comes later). `input-fidelity` is Linux-only (XTest);
 `e2e` on macOS is not supported yet.
 
-Direct cargo needs `CARGO_TARGET_DIR=$HOME/.cache/cargo-target/freenet-libp2p-bevy-plugin`
+Direct cargo needs `CARGO_TARGET_DIR=$HOME/.cache/cargo-target/leyline`
 (jemalloc rejects the space in the default path). `just` sets it for you.
 
 Use `just --list`; raw cargo needs CARGO_TARGET_DIR (space in path), so prefer the recipes (`just t`, `just check-crate`).

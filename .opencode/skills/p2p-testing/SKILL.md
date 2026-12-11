@@ -1,6 +1,6 @@
 ---
 name: p2p-testing
-description: Use before writing, porting, reviewing or debugging ANY test in freenet-libp2p-bevy-plugin (unit, real-swarm scenario, libp2p wire test, contract law, e2e local/mainnet). Says which tier a test belongs to, the helper to use, how to run it, and the principle — we test each stack the way the crate's authors (and the main projects built on it) test theirs; we never write a simulation of someone else's stack.
+description: Use before writing, porting, reviewing or debugging ANY test in the leyline workspace (unit, real-swarm scenario, libp2p wire test, contract law, e2e local/mainnet). Says which tier a test belongs to, the helper to use, how to run it, and the principle — we test each stack the way the crate's authors (and the main projects built on it) test theirs; we never write a simulation of someone else's stack.
 ---
 
 # p2p-testing
@@ -25,8 +25,8 @@ project's real thing or its official test tooling instead.
 | tier | what it tests | upstream way we copy | where / helper | run |
 |---|---|---|---|---|
 | 1 reducer | state machines, op_log, commit-reveal, merge functions | plain unit tests | colocated `#[cfg(test)]`, injected `Now` | `just tp <pkg> <name>` |
-| 2a driver wire | our `#[derive(NetworkBehaviour)]` Behaviour, codecs, page sizes, Kademlia config | `libp2p-swarm-test` (libp2p's own crate) | tests in `crates/driver-libp2p/src/swarm/*.rs` | `just tp driver-libp2p <name>` |
-| 2b engine scenario | N Bevy apps + real `P2PPlugin` talking: sync, partition/heal, spectators, convergence | none upstream (libp2p has no engine); built on libp2p `MemoryTransport` | `driver_libp2p::testing::Swarms`, `log_players`, `spectator_pair`… ; scenario = `pub fn x(mode) -> Result<(), String>` in `src/testing/__app__/`, 1-line tokio test in `src/plugin/p2p_plugin.rs` | `just tp driver-libp2p <name>` |
+| 2a driver wire | our `#[derive(NetworkBehaviour)]` Behaviour, codecs, page sizes, Kademlia config | `libp2p-swarm-test` (libp2p's own crate) | tests in `crates/libp2p/src/swarm/*.rs` | `just tp leyline-libp2p <name>` |
+| 2b engine scenario | N Bevy apps + real `P2PPlugin` talking: sync, partition/heal, spectators, convergence | none upstream (libp2p has no engine); built on libp2p `MemoryTransport` | `leyline_libp2p::testing::Swarms`, `log_players`, `spectator_pair`… ; scenario = `pub fn x(mode) -> Result<(), String>` in `src/testing/__app__/`, 1-line tokio test in `src/plugin/p2p_plugin.rs` | `just tp leyline-libp2p <name>` |
 | 3 contract | `LobbyContract` CRDT laws | River `common/tests/*merge_law*` (native, no wasm) | `freenet-contract-harness` | `just freenet-harness` |
 | 4 e2e `local` | real windows via BRP, real libp2p on loopback, freenet faked at OUR seam (`FakeFreenet` merges with the real `LobbyContract`) | River `no-sync` + `example-data` | `tests/{starboard,lobby-room}/*.rs`, `#[case::local(Network::Local)]` | `just e2e [pattern]` |
 | 5 e2e testnet | real freenet 0.2.155 gateway on loopback (deploy/fetch, ring, subscribe lifecycle) | River `cli/tests` (real nodes) | `#[ignore = "testnet: real freenet on loopback"] #[case::testnet(Network::TestNet)]`, one gateway per test via `BrpNetwork` | `just e2e-testnet [pattern]` |
@@ -42,7 +42,7 @@ Run one case with (full command; `--ignore-default-filter` is required, `.config
 
 ```bash
 VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json TELEGRAM_BOT_TOKEN= TELEGRAM_CHAT_ID= \
-CARGO_TARGET_DIR=$HOME/.cache/cargo-target/freenet-libp2p-bevy-plugin \
+CARGO_TARGET_DIR=$HOME/.cache/cargo-target/leyline \
 cargo nextest run -p starboard_e2e --test e2e --all-features --ignore-default-filter \
   --run-ignored only -E 'test(/boot_race_heals/) & test(/testnet$/)' -- --nocapture
 ```
@@ -92,7 +92,7 @@ async fn concurrent_strokes_converge(#[case] network: Network) -> Result<(), Str
 - **20/20 before deleting an old test**: `just tp <pkg> <name> --stress-count 20`. Real swarms are not bit-reproducible;
   stress runs are the evidence.
 - **Logs are the replay** (load `definition-logging`): on a red test, trace the suspect modules
-  (`RUST_LOG=driver_libp2p=trace,...`; e2e peer processes read `E2E_RUST_LOG`), ONE run saved to a file, read it, then fix.
+  (`RUST_LOG=leyline_libp2p=trace,...`; e2e peer processes read `E2E_RUST_LOG`), ONE run saved to a file, read it, then fix.
   `Swarms` logs every stage and every NetEvent (`trace`). Comments are banned; logs explain the code.
 - A test that needs fast-forwarded time (lease expiry, timeouts) is a tier-1 reducer test with injected `Now` — not a
   scenario. Don't rely on tokio paused time (libp2p timers ignore it).
@@ -103,8 +103,8 @@ async fn concurrent_strokes_converge(#[case] network: Network) -> Result<(), Str
 ## 4. Commands
 
 ```bash
-just tp driver-libp2p <pattern>                 # tier 1/2 for one package while iterating
-just tp driver-libp2p <name> --stress-count 20  # flake check
+just tp leyline-libp2p <pattern>                 # tier 1/2 for one package while iterating
+just tp leyline-libp2p <name> --stress-count 20  # flake check
 just test                                       # whole fast suite (no windows)
 just e2e [pattern]                              # all local e2e cases (~11 min), real windows on a private Xvfb
 just e2e-mainnet [pattern] [pause] [runs]       # public freenet, one test at a time, 90 s apart
