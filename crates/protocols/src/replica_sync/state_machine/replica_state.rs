@@ -238,6 +238,11 @@ impl<Op> ReplicaState<Op> {
         now: replica_sync::ElapsedSinceAppStart,
     ) -> Vec<replica_sync::state_machine::Output<Op>> {
     }
+    pub(crate) fn mismatched_slices(
+        local: &replica_sync::ReplicaSliceContentHashes,
+        remote: &replica_sync::ReplicaSliceContentHashes,
+    ) -> Vec<replica_sync::ReplicaSliceIndex> {
+    }
     pub(crate) fn complete_history_fetch(
         &mut self,
         prefix: p2p::HistoryKeyPrefix,

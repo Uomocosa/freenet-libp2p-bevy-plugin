@@ -23,7 +23,7 @@ pub fn handle_remote_slice_content_hashes<Op, Snap>(
         return Vec::new();
     }
     let requests: Vec<spectator::state_machine::SpectateOutput<Op, Snap>> =
-        replica_sync::ReplicaSliceIndex::from_hash_mismatches(local, remote)
+        replica_sync::state_machine::ReplicaState::<Op>::mismatched_slices(local, remote)
             .into_iter()
             .take(spectator::state_machine::MAX_SLICE_REQUESTS_PER_PEER)
             .map(

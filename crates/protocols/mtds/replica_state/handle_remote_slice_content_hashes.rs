@@ -34,7 +34,7 @@ pub fn handle_remote_slice_content_hashes<Op>(
         .get(from)
         .map_or(0, std::collections::BTreeMap::len);
     let outputs: Vec<replica_sync::state_machine::Output<Op>> =
-        replica_sync::ReplicaSliceIndex::from_hash_mismatches(local, remote)
+        replica_sync::state_machine::ReplicaState::<Op>::mismatched_slices(local, remote)
             .into_iter()
             .filter(|index| {
                 !state
