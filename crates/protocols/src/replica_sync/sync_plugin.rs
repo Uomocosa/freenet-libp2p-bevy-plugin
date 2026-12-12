@@ -3,7 +3,6 @@ use std::marker::PhantomData;
 use atomic_delegate_macros::atomic_delegates;
 use bevy::prelude::*;
 
-use crate::p2p;
 use crate::replica_sync;
 use vocabulary;
 
@@ -36,7 +35,7 @@ impl<Replica: replica_sync::traits::ReplicatedState> bevy::prelude::Plugin for S
         app.add_message::<replica_sync::ReplicaInputFromTimer<Replica::Op>>();
         app.add_message::<replica_sync::JoinFailure>();
         app.add_message::<vocabulary::NetEvent>();
-        app.init_resource::<p2p::LocalPeer>();
+        app.init_resource::<vocabulary::LocalPeer>();
         if let Some(anti_entropy) = self.anti_entropy {
             app.insert_resource(replica_sync::AntiEntropyTimer(Timer::new(
                 anti_entropy.interval,
@@ -155,7 +154,11 @@ mod build_plugin_tests {
                 .get_resource::<Messages<vocabulary::NetEvent>>()
                 .is_some()
         );
-        assert!(app.world().get_resource::<p2p::LocalPeer>().is_some());
+        assert!(
+            app.world()
+                .get_resource::<vocabulary::LocalPeer>()
+                .is_some()
+        );
     }
 
     #[test]
@@ -170,7 +173,11 @@ mod build_plugin_tests {
                 .get_resource::<Messages<vocabulary::NetEvent>>()
                 .is_some()
         );
-        assert!(app.world().get_resource::<p2p::LocalPeer>().is_some());
+        assert!(
+            app.world()
+                .get_resource::<vocabulary::LocalPeer>()
+                .is_some()
+        );
         assert!(
             app.world()
                 .get_resource::<replica_sync::PendingOps<testing::KeyValueReplica>>()
@@ -183,13 +190,13 @@ mod build_plugin_tests {
         let game = vocabulary::GameId::from("game");
         let mut app = App::new();
         app.add_plugins(MinimalPlugins);
-        app.add_message::<p2p::NetCommand>();
+        app.add_message::<vocabulary::NetCommand>();
         app.add_plugins(replica_sync::SyncPlugin::<testing::KeyValueReplica>::new(
             game,
         ));
         let zone = vocabulary::ZoneName::from("alpha");
-        let prefix = p2p::HistoryKeyPrefix::from("prefix");
-        let liveness = replica_sync::state_machine::ZoneLiveness {
+        let prefix = vocabulary::HistoryKeyPrefix::from("prefix");
+        let liveness = vocabulary::ZoneLiveness {
             is_zone_still_listed: true,
             has_other_history_holders: false,
         };
@@ -230,7 +237,7 @@ mod build_plugin_tests {
         let game = vocabulary::GameId::from("game");
         let mut app = App::new();
         app.add_plugins(MinimalPlugins);
-        app.add_message::<p2p::NetCommand>();
+        app.add_message::<vocabulary::NetCommand>();
         app.add_plugins(replica_sync::SyncPlugin::<testing::KeyValueReplica>::new(
             game,
         ));
@@ -238,7 +245,7 @@ mod build_plugin_tests {
             .world_mut()
             .spawn(vocabulary::ZoneName::from("alpha"))
             .id();
-        app.insert_resource(p2p::LocalPeer(Some(vocabulary::Peer {
+        app.insert_resource(vocabulary::LocalPeer(Some(vocabulary::Peer {
             id: vocabulary::PeerId::from("me"),
             addrs: Vec::new(),
         })));

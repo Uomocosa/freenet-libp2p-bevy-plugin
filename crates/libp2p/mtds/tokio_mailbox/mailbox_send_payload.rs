@@ -1,19 +1,20 @@
 use crate::swarm;
+use vocabulary;
 
 pub fn mailbox_send_payload<Payload: vocabulary::GamePayload>(
     mailbox: &swarm::TokioMailbox<Payload>,
-    command: vocabulary::Outgoing<Payload>,
+    outgoing: vocabulary::Outgoing<Payload>,
 ) {
-    let result = mailbox.commands.send(command);
+    let result = mailbox.commands.send(outgoing);
     result.ok();
 }
 
 #[cfg(test)]
 mod tests {
-    use leyline_protocols::p2p;
 
     use super::mailbox_send_payload;
     use crate::swarm;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
@@ -25,7 +26,7 @@ mod tests {
         };
         mailbox_send_payload(
             &mailbox,
-            vocabulary::Outgoing::Net(p2p::NetCommand::MeasureHistoryStore),
+            vocabulary::Outgoing::Net(vocabulary::NetCommand::MeasureHistoryStore),
         );
         assert!(!mailbox.commands.is_closed());
         assert!(received.try_recv().is_ok());

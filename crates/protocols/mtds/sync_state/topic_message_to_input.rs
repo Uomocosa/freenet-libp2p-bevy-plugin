@@ -31,7 +31,6 @@ mod tests {
     use super::topic_message_to_input;
     use crate::replica_sync;
     use crate::testing;
-    use crate::time;
     use vocabulary;
 
     #[test]
@@ -41,7 +40,7 @@ mod tests {
         let message = replica_sync::ReplicaSyncTopicMessage::SpectatorLease {
             zone: vocabulary::ZoneName::from("zone"),
             spectator: vocabulary::PeerId::from("spectator"),
-            until: time::UnixTime::from_secs(5),
+            until: vocabulary::UnixTime::from_secs(5),
         };
         assert_eq!(
             topic_message_to_input(

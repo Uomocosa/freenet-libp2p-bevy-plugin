@@ -1,9 +1,9 @@
 use crate::spectator;
-use crate::time;
+use vocabulary;
 
 pub fn handle_tick<Op, Snap>(
     state: &mut spectator::state_machine::SpectatorState<Op, Snap>,
-    now: time::UnixTime,
+    now: vocabulary::UnixTime,
     lease_interval: std::time::Duration,
 ) -> Vec<spectator::state_machine::SpectateOutput<Op, Snap>> {
     let mut outputs = state.expire_slice_requests(now);
@@ -17,7 +17,6 @@ pub fn handle_tick<Op, Snap>(
 mod tests {
     use super::handle_tick;
     use crate::spectator;
-    use crate::time;
     use vocabulary;
 
     #[test]
@@ -28,7 +27,7 @@ mod tests {
         assert_eq!(
             handle_tick(
                 &mut state,
-                time::UnixTime::EPOCH,
+                vocabulary::UnixTime::EPOCH,
                 spectator::state_machine::MIN_LEASE_INTERVAL
             ),
             Vec::new()

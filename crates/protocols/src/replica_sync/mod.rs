@@ -12,7 +12,6 @@ pub use basic::newtypes::LogHeadHash;
 pub use basic::resources::{AntiEntropyTimer, HistoryWriteTimer, SyncGame};
 pub use basic::structs::LogEntry;
 pub use basic::structs::LogEntryKey;
-pub use basic::structs::OpMeta;
 
 mod anti_entropy_config;
 pub use anti_entropy_config::AntiEntropyConfig;
@@ -25,8 +24,6 @@ pub use lamport_clock::LamportClock;
 
 mod op_log;
 pub use op_log::OpLog;
-
-pub use vocabulary::{ReplicaSliceContentHash, ReplicaSliceContentHashes, ReplicaSliceIndex};
 
 #[path = "__traits__/mod.rs"]
 pub mod traits;

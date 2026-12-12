@@ -31,7 +31,6 @@ pub fn serve_page(
 
 #[cfg(test)]
 mod tests {
-    use leyline_protocols::p2p;
     use vocabulary;
 
     use super::serve_page;
@@ -42,8 +41,8 @@ mod tests {
         let mut pages = swarm::swarm_loop::OutboundReplicaPages::default();
         let from = vocabulary::PeerId::from("peer");
         let zone = vocabulary::ZoneName::from("zone");
-        pages.remember(p2p::ReplyId(1), from.clone(), zone.clone());
-        pages.cache(p2p::ReplyId(1), &zone, &vec![3; 120 * 1024]);
+        pages.remember(vocabulary::ReplyId(1), from.clone(), zone.clone());
+        pages.cache(vocabulary::ReplyId(1), &zone, &vec![3; 120 * 1024]);
         assert!(matches!(
             serve_page(&mut pages, &from, &zone, 1),
             swarm::ReplicaWireResponse::Page {
@@ -52,8 +51,8 @@ mod tests {
                 ..
             }
         ));
-        pages.remember(p2p::ReplyId(2), from.clone(), zone.clone());
-        pages.cache(p2p::ReplyId(2), &zone, &vec![3; 120 * 1024]);
+        pages.remember(vocabulary::ReplyId(2), from.clone(), zone.clone());
+        pages.cache(vocabulary::ReplyId(2), &zone, &vec![3; 120 * 1024]);
         assert!(matches!(
             serve_page(&mut pages, &from, &zone, 2),
             swarm::ReplicaWireResponse::Page {

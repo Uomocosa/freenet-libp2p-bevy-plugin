@@ -12,7 +12,6 @@ pub fn is_friend(state: &direct_dial::state_machine::DialState, id: &vocabulary:
 mod tests {
     use super::is_friend;
     use crate::direct_dial;
-    use crate::time;
     use vocabulary;
 
     #[test]
@@ -26,8 +25,10 @@ mod tests {
             },
             kind: direct_dial::KnownPeerKind::Friend,
         });
-        let state =
-            direct_dial::state_machine::DialState::from_peer_book(&book, time::UnixTime::EPOCH);
+        let state = direct_dial::state_machine::DialState::from_peer_book(
+            &book,
+            vocabulary::UnixTime::EPOCH,
+        );
         assert!(is_friend(&state, &alice));
         assert!(!is_friend(&state, &vocabulary::PeerId::from("mallory")));
     }

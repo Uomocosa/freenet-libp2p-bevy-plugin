@@ -3,10 +3,8 @@ use std::collections::BTreeMap;
 use atomic_delegate_macros::atomic_delegates;
 use bevy::prelude::{MessageWriter, Resource};
 
-use crate::p2p;
 use crate::replica_sync;
 use crate::spectator;
-use crate::time;
 use vocabulary;
 
 #[derive(Resource)]
@@ -36,7 +34,7 @@ impl<Op: Clone> Machine<Op> {
     pub fn update(
         &mut self,
         input: spectator::MachineInput<Op, Vec<u8>>,
-        now: time::UnixTime,
+        now: vocabulary::UnixTime,
     ) -> Vec<spectator::MachineOutput<Op, Vec<u8>>> {
         match input {
             spectator::MachineInput::Command(command) => self.handle_command(command, now),
@@ -79,7 +77,7 @@ impl<Op: Clone> Machine<Op> {
     pub(crate) fn handle_command(
         &mut self,
         command: spectator::state_machine::SpectateCommand,
-        now: time::UnixTime,
+        now: vocabulary::UnixTime,
     ) -> Vec<spectator::MachineOutput<Op, Vec<u8>>> {
         match command {
             spectator::state_machine::SpectateCommand::Start {
@@ -94,7 +92,7 @@ impl<Op: Clone> Machine<Op> {
     pub(crate) fn handle_session_input(
         &mut self,
         input: spectator::state_machine::SpectateInput<Op, Vec<u8>>,
-        now: time::UnixTime,
+        now: vocabulary::UnixTime,
     ) -> Vec<spectator::MachineOutput<Op, Vec<u8>>> {
         match input {
             spectator::state_machine::SpectateInput::Snapshot {
@@ -128,7 +126,7 @@ impl<Op: Clone> Machine<Op> {
     pub(crate) fn update_in_zone(
         &mut self,
         input: spectator::InZoneInput,
-        now: time::UnixTime,
+        now: vocabulary::UnixTime,
     ) -> Vec<spectator::MachineOutput<Op, Vec<u8>>> {
         let outputs = self.in_zone.update(input, now);
         outputs
@@ -155,7 +153,7 @@ impl<Op: Clone> Machine<Op> {
         slot: spectator::SpectateSlot,
         output: &spectator::state_machine::SpectateOutput<S::Op, Vec<u8>>,
         game: &spectator::SpectatorGame,
-        network: &mut MessageWriter<p2p::NetCommand>,
+        network: &mut MessageWriter<vocabulary::NetCommand>,
     ) {
     }
     pub(crate) fn carry_out_state_output<S: replica_sync::traits::ReplicatedState<Op = Op>>(
@@ -180,77 +178,77 @@ impl<Op: Clone> Machine<Op> {
     pub(crate) fn release_topic_subscription(&mut self, topic: &vocabulary::Topic) -> bool {}
     pub(crate) fn route_snapshot(
         &mut self,
-        history_prefix: &p2p::HistoryKeyPrefix,
+        history_prefix: &vocabulary::HistoryKeyPrefix,
         snapshot: Vec<u8>,
-        now: time::UnixTime,
+        now: vocabulary::UnixTime,
     ) -> Vec<spectator::MachineOutput<Op, Vec<u8>>> {
     }
     pub(crate) fn route_topic(
         &mut self,
         message: replica_sync::ReplicaSyncTopicMessage<Op>,
-        now: time::UnixTime,
+        now: vocabulary::UnixTime,
     ) -> Vec<spectator::MachineOutput<Op, Vec<u8>>> {
     }
     pub(crate) fn route_remote_slice_content_hashes(
         &mut self,
         from: &vocabulary::PeerId,
         zone: &vocabulary::ZoneName,
-        local: &replica_sync::ReplicaSliceContentHashes,
-        remote: &replica_sync::ReplicaSliceContentHashes,
-        now: time::UnixTime,
+        local: &vocabulary::ReplicaSliceContentHashes,
+        remote: &vocabulary::ReplicaSliceContentHashes,
+        now: vocabulary::UnixTime,
     ) -> Vec<spectator::MachineOutput<Op, Vec<u8>>> {
     }
     pub(crate) fn route_slice_received(
         &mut self,
         zone: &vocabulary::ZoneName,
-        index: replica_sync::ReplicaSliceIndex,
+        index: vocabulary::ReplicaSliceIndex,
         snapshot: Vec<u8>,
-        now: time::UnixTime,
+        now: vocabulary::UnixTime,
     ) -> Vec<spectator::MachineOutput<Op, Vec<u8>>> {
     }
     pub(crate) fn start_slot(
         &mut self,
         slot: spectator::SpectateSlot,
         zone: &vocabulary::ZoneName,
-        history_prefix: p2p::HistoryKeyPrefix,
-        now: time::UnixTime,
+        history_prefix: vocabulary::HistoryKeyPrefix,
+        now: vocabulary::UnixTime,
     ) -> Vec<spectator::MachineOutput<Op, Vec<u8>>> {
     }
     pub(crate) fn stop_slot(
         &mut self,
         slot: spectator::SpectateSlot,
-        now: time::UnixTime,
+        now: vocabulary::UnixTime,
     ) -> Vec<spectator::MachineOutput<Op, Vec<u8>>> {
     }
     pub(crate) fn tick_sessions(
         &mut self,
-        now: time::UnixTime,
+        now: vocabulary::UnixTime,
     ) -> Vec<spectator::MachineOutput<Op, Vec<u8>>> {
     }
     pub(crate) fn update_local_peer(
         &mut self,
         peer: Option<vocabulary::PeerId>,
-        now: time::UnixTime,
+        now: vocabulary::UnixTime,
     ) -> Vec<spectator::MachineOutput<Op, Vec<u8>>> {
     }
     pub(crate) fn update_players(
         &mut self,
         players: Vec<vocabulary::PeerId>,
-        now: time::UnixTime,
+        now: vocabulary::UnixTime,
     ) -> Vec<spectator::MachineOutput<Op, Vec<u8>>> {
     }
     pub(crate) fn update_session(
         &mut self,
         slot: spectator::SpectateSlot,
         input: spectator::state_machine::SpectateInput<Op, Vec<u8>>,
-        now: time::UnixTime,
+        now: vocabulary::UnixTime,
     ) -> Vec<spectator::MachineOutput<Op, Vec<u8>>> {
     }
     pub(crate) fn update_sessions_on_zone(
         &mut self,
         zone: &vocabulary::ZoneName,
         input: spectator::state_machine::SpectateInput<Op, Vec<u8>>,
-        now: time::UnixTime,
+        now: vocabulary::UnixTime,
     ) -> Vec<spectator::MachineOutput<Op, Vec<u8>>> {
     }
 }

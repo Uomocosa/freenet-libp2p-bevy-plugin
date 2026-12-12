@@ -1,20 +1,21 @@
 use crate::replica_sync;
+use vocabulary;
 
 const OP_LOG_SLICE_COUNT: u32 = 16;
 
 #[must_use]
 pub fn replicated_state_slice_content_hashes<A>(
     log: &replica_sync::OpLog<A>,
-) -> replica_sync::ReplicaSliceContentHashes
+) -> vocabulary::ReplicaSliceContentHashes
 where
     A: vocabulary::GamePayload,
 {
     (0..OP_LOG_SLICE_COUNT)
         .map(|index| {
-            let index = replica_sync::ReplicaSliceIndex(index);
+            let index = vocabulary::ReplicaSliceIndex(index);
             let entries = replica_sync::OpLog::entries_for_slice(log, index);
             let bytes = bincode::serialize(&entries).unwrap_or_default();
-            let hash = replica_sync::ReplicaSliceContentHash::from(bytes.as_slice());
+            let hash = vocabulary::ReplicaSliceContentHash::from(bytes.as_slice());
             (index, hash)
         })
         .collect()
@@ -34,7 +35,7 @@ mod tests {
         let author = vocabulary::PeerId::from("a");
         let entry = log.author(&author, 7);
         log.apply(
-            replica_sync::OpMeta {
+            vocabulary::OpMeta {
                 lamport: 1,
                 author: vocabulary::Author(0),
             },

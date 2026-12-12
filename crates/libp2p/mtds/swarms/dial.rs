@@ -4,7 +4,7 @@ use bevy::ecs::message::MessageCursor;
 use bevy::prelude::Messages;
 
 use crate::testing;
-use leyline_protocols::p2p;
+use vocabulary;
 
 const CONNECT_ROUNDS: usize = 800;
 const SETTLE: Duration = Duration::from_millis(5);
@@ -25,12 +25,12 @@ pub fn dial<Payload: vocabulary::GamePayload>(
             .world_mut()
             .resource_mut::<vocabulary::EngineMailbox<Payload>>()
             .send(vocabulary::Outgoing::Net(
-                p2p::NetCommand::AddReachablePeer(to_peer.clone()),
+                vocabulary::NetCommand::AddReachablePeer(to_peer.clone()),
             ));
         from_app
             .world_mut()
             .resource_mut::<vocabulary::EngineMailbox<Payload>>()
-            .send(vocabulary::Outgoing::Net(p2p::NetCommand::Dial(
+            .send(vocabulary::Outgoing::Net(vocabulary::NetCommand::Dial(
                 to_peer.clone(),
             )));
         let Some(to_app) = apps.get_mut(to) else {
@@ -40,7 +40,7 @@ pub fn dial<Payload: vocabulary::GamePayload>(
             .world_mut()
             .resource_mut::<vocabulary::EngineMailbox<Payload>>()
             .send(vocabulary::Outgoing::Net(
-                p2p::NetCommand::AddReachablePeer(from_peer.clone()),
+                vocabulary::NetCommand::AddReachablePeer(from_peer.clone()),
             ));
     }
     let mut cursors: Vec<MessageCursor<vocabulary::NetEvent>> = swarms

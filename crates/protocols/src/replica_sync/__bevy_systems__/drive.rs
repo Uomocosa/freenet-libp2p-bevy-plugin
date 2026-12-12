@@ -1,6 +1,5 @@
 use bevy::prelude::*;
 
-use crate::p2p;
 use crate::peers;
 use crate::replica_sync;
 use vocabulary;
@@ -18,7 +17,7 @@ pub fn drive<Replica: replica_sync::traits::ReplicatedState>(
     mut clock: ResMut<replica_sync::LamportClock>,
     mut state: ResMut<replica_sync::bevy_systems::SyncState<Replica::Op>>,
     mut zone: ResMut<Replica>,
-    mut commands: MessageWriter<p2p::NetCommand>,
+    mut commands: MessageWriter<vocabulary::NetCommand>,
     me_zones: Query<&peers::InZone, With<peers::Me>>,
     zone_details: Query<replica_sync::ZoneDetails<'_>>,
     member_peers: Query<(&peers::Peer, Has<peers::Connected>, Has<peers::Me>)>,

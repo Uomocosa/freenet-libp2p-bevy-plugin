@@ -1,4 +1,5 @@
 use crate::p2p;
+use vocabulary;
 
 const CHUNK_LIMIT: usize = 60 * 1024;
 
@@ -8,7 +9,8 @@ pub fn try_from_payload(
 ) -> Result<p2p::ChunkedSnapshot, p2p::ChunkError> {
     let compressed = zstd::encode_all(std::io::Cursor::new(payload), 0)
         .map_err(|e| p2p::ChunkError::Codec(e.to_string()))?;
-    let content_hash = p2p::ContentHash::from(blake3::hash(&compressed).to_hex().to_string());
+    let content_hash =
+        vocabulary::ContentHash::from(blake3::hash(&compressed).to_hex().to_string());
     let chunks: Vec<Vec<u8>> = compressed.chunks(CHUNK_LIMIT).map(<[u8]>::to_vec).collect();
     let chunk_count =
         u32::try_from(chunks.len().max(1)).map_err(|e| p2p::ChunkError::Codec(e.to_string()))?;

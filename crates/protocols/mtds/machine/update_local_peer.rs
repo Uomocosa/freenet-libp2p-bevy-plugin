@@ -1,11 +1,10 @@
 use crate::spectator;
-use crate::time;
 use vocabulary;
 
 pub fn update_local_peer<Op: Clone>(
     machine: &mut spectator::Machine<Op>,
     peer: Option<vocabulary::PeerId>,
-    now: time::UnixTime,
+    now: vocabulary::UnixTime,
 ) -> Vec<spectator::MachineOutput<Op, Vec<u8>>> {
     let slots: Vec<spectator::SpectateSlot> = machine.sessions.keys().copied().collect();
     let Some((last, leading)) = slots.split_last() else {
@@ -31,7 +30,6 @@ pub fn update_local_peer<Op: Clone>(
 mod tests {
     use super::update_local_peer;
     use crate::spectator;
-    use crate::time;
     use vocabulary;
 
     #[test]
@@ -50,7 +48,7 @@ mod tests {
             update_local_peer(
                 &mut machine,
                 Some(vocabulary::PeerId::from("me")),
-                time::UnixTime::EPOCH
+                vocabulary::UnixTime::EPOCH
             ),
             Vec::new()
         );

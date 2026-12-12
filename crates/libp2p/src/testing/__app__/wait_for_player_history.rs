@@ -2,11 +2,11 @@ use bevy::ecs::message::MessageCursor;
 use bevy::prelude::Messages;
 
 use crate::testing;
-use leyline_protocols::p2p;
+use vocabulary;
 
 pub fn wait_for_player_history<Payload: vocabulary::GamePayload>(
     swarms: &mut testing::Swarms<Payload>,
-    players: &[(usize, &p2p::HistoryKeyPrefix)],
+    players: &[(usize, &vocabulary::HistoryKeyPrefix)],
     rounds: usize,
 ) -> Result<(), String> {
     let mut cursors = Vec::with_capacity(players.len());
@@ -42,7 +42,7 @@ pub fn wait_for_player_history<Payload: vocabulary::GamePayload>(
                     );
                 }
                 if let vocabulary::NetEvent::HistoryRecordStored {
-                    id: p2p::ZoneHistoryRecordKind::Manifest(stored),
+                    id: vocabulary::ZoneHistoryRecordKind::Manifest(stored),
                 } = event
                     && stored == *prefix
                     && let Some(history_seen) = seen.get_mut(index)

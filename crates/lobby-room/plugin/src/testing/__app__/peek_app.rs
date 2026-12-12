@@ -3,7 +3,6 @@ use std::time::Duration;
 use bevy::prelude::{Assets, Image};
 
 use crate::discovery;
-use crate::p2p;
 use crate::peek;
 use crate::testing;
 use crate::ui;
@@ -26,7 +25,7 @@ pub fn peek_app(me: &str, rooms: &[(&str, u64)]) -> testing::TestApp {
         .with_lobby(lobby)
         .build();
     let mut app = testing::TestApp::new().with_frame(Duration::from_millis(50));
-    app.add_message::<p2p::NetCommand>();
+    app.add_message::<vocabulary::NetCommand>();
     app.insert_resource(ui::discovery::SelectedRoom::default());
     app.insert_resource(ui::discovery::StreamedRoom::default());
     app.insert_resource(state);

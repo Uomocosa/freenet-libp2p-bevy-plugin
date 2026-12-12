@@ -1,11 +1,11 @@
 use crate::direct_dial;
-use crate::p2p;
+use vocabulary;
 
-impl From<&direct_dial::state_machine::Output> for Option<p2p::NetCommand> {
+impl From<&direct_dial::state_machine::Output> for Option<vocabulary::NetCommand> {
     fn from(output: &direct_dial::state_machine::Output) -> Self {
         match output {
             direct_dial::state_machine::Output::Dial(peer) => {
-                Some(p2p::NetCommand::Dial(peer.clone()))
+                Some(vocabulary::NetCommand::Dial(peer.clone()))
             }
             direct_dial::state_machine::Output::SavePeerBook(_) => None,
         }
@@ -15,7 +15,6 @@ impl From<&direct_dial::state_machine::Output> for Option<p2p::NetCommand> {
 #[cfg(test)]
 mod tests {
     use crate::direct_dial;
-    use crate::p2p;
     use vocabulary;
 
     #[test]
@@ -25,11 +24,11 @@ mod tests {
             addrs: vec![vocabulary::PeerAddr::from("/ip4/127.0.0.1/tcp/4001")],
         });
         assert!(matches!(
-            Option::<p2p::NetCommand>::from(&dial),
-            Some(p2p::NetCommand::Dial(peer)) if peer.id == vocabulary::PeerId::from("alice")
+            Option::<vocabulary::NetCommand>::from(&dial),
+            Some(vocabulary::NetCommand::Dial(peer)) if peer.id == vocabulary::PeerId::from("alice")
         ));
         let save =
             direct_dial::state_machine::Output::SavePeerBook(direct_dial::PeerBook::default());
-        assert_eq!(Option::<p2p::NetCommand>::from(&save), None);
+        assert_eq!(Option::<vocabulary::NetCommand>::from(&save), None);
     }
 }

@@ -1,6 +1,5 @@
 use bevy::prelude::MessageWriter;
 
-use crate::p2p;
 use crate::replica_sync;
 use crate::spectator;
 use vocabulary;
@@ -10,10 +9,10 @@ pub fn carry_out_network_output<S: replica_sync::traits::ReplicatedState>(
     slot: spectator::SpectateSlot,
     output: &spectator::state_machine::SpectateOutput<S::Op, Vec<u8>>,
     game: &spectator::SpectatorGame,
-    network: &mut MessageWriter<p2p::NetCommand>,
+    network: &mut MessageWriter<vocabulary::NetCommand>,
 ) {
-    use p2p::NetCommand;
     use spectator::state_machine::SpectateOutput;
+    use vocabulary::NetCommand;
     match output {
         SpectateOutput::Subscribe(topic) => {
             network.write(NetCommand::Subscribe {
@@ -80,18 +79,16 @@ pub fn carry_out_network_output<S: replica_sync::traits::ReplicatedState>(
 
 #[cfg(test)]
 mod tests {
-    use bevy::ecs::system::RunSystemOnce;
-    use bevy::prelude::*;
-
-    use crate::p2p;
     use crate::spectator;
     use crate::testing;
+    use bevy::ecs::system::RunSystemOnce;
+    use bevy::prelude::*;
     use vocabulary;
 
     #[test]
     fn test_usage() {
         let mut app = testing::TestApp::new();
-        app.add_message::<p2p::NetCommand>();
+        app.add_message::<vocabulary::NetCommand>();
         app.insert_resource(testing::machine());
         app.insert_resource(spectator::SpectatorGame(vocabulary::GameId::from("game")));
         let zone = vocabulary::ZoneName::from("zone");
@@ -100,7 +97,7 @@ mod tests {
                 |input: In<spectator::state_machine::SpectateOutput<u8, Vec<u8>>>,
                  machine: Res<spectator::Machine<u8>>,
                  game: Res<spectator::SpectatorGame>,
-                 mut network: MessageWriter<p2p::NetCommand>| {
+                 mut network: MessageWriter<vocabulary::NetCommand>| {
                     let In(output) = input;
                     machine.carry_out_network_output::<testing::FakeMachineState>(
                         spectator::SpectateSlot::Preview,
@@ -113,15 +110,15 @@ mod tests {
             )
             .expect("run");
         assert_eq!(
-            testing::written_messages::<p2p::NetCommand>(&mut app).expect("written"),
-            vec![p2p::NetCommand::WatchZone { zone }]
+            testing::written_messages::<vocabulary::NetCommand>(&mut app).expect("written"),
+            vec![vocabulary::NetCommand::WatchZone { zone }]
         );
     }
 
     #[test]
     fn state_outputs_write_nothing() {
         let mut app = testing::TestApp::new();
-        app.add_message::<p2p::NetCommand>();
+        app.add_message::<vocabulary::NetCommand>();
         app.insert_resource(testing::machine());
         app.insert_resource(spectator::SpectatorGame(vocabulary::GameId::from("game")));
         app.world_mut()
@@ -129,7 +126,7 @@ mod tests {
                 |input: In<spectator::state_machine::SpectateOutput<u8, Vec<u8>>>,
                  machine: Res<spectator::Machine<u8>>,
                  game: Res<spectator::SpectatorGame>,
-                 mut network: MessageWriter<p2p::NetCommand>| {
+                 mut network: MessageWriter<vocabulary::NetCommand>| {
                     let In(output) = input;
                     machine.carry_out_network_output::<testing::FakeMachineState>(
                         spectator::SpectateSlot::Preview,
@@ -142,7 +139,7 @@ mod tests {
             )
             .expect("run");
         assert_eq!(
-            testing::written_messages::<p2p::NetCommand>(&mut app).expect("written"),
+            testing::written_messages::<vocabulary::NetCommand>(&mut app).expect("written"),
             Vec::new()
         );
     }

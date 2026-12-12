@@ -3,7 +3,7 @@ use lele_bevy_state_machine::Now;
 
 use crate::discovery;
 use crate::p2p;
-use crate::time;
+use vocabulary;
 
 pub fn discovery_app_with_swarm() -> App {
     let mut app = App::new();
@@ -11,7 +11,7 @@ pub fn discovery_app_with_swarm() -> App {
     app.insert_resource(vocabulary::EngineMailbox::<u8>(Box::new(
         leyline_protocols::testing::CaptureMailbox::default(),
     )));
-    let frozen = time::UnixTime::from_secs(2_000_000_000);
+    let frozen = vocabulary::UnixTime::from_secs(2_000_000_000);
     app.insert_resource(Now(frozen));
     app.add_systems(
         Last,
@@ -26,6 +26,7 @@ pub fn discovery_app_with_swarm() -> App {
 mod tests {
 
     use super::discovery_app_with_swarm;
+    use vocabulary;
 
     #[test]
     fn test_usage() {

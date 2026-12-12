@@ -8,7 +8,7 @@ use atomic_delegate_macros::atomic_delegates;
 pub struct ReplicaState<Op> {
     pub zone: Option<vocabulary::ZoneName>,
     pub phase: replica_sync::state_machine::Phase,
-    pub buffered_ops: Vec<(replica_sync::OpMeta, Op)>,
+    pub buffered_ops: Vec<(vocabulary::OpMeta, Op)>,
     pub member_snapshot: replica_sync::state_machine::MemberSnapshotFetchState,
     pub slice_anti_entropy: replica_sync::state_machine::SliceAntiEntropyState,
     pub kademlia_history: replica_sync::state_machine::KademliaHistoryState,
@@ -30,7 +30,7 @@ impl<Op> Default for ReplicaState<Op> {
             kademlia_history: replica_sync::state_machine::KademliaHistoryState {
                 is_enabled: false,
                 prefix: None,
-                liveness: replica_sync::state_machine::ZoneLiveness::default(),
+                liveness: vocabulary::ZoneLiveness::default(),
                 fetch_retries: 0,
                 max_fetch_retries: history_defaults.max_fetch_retries,
                 per_zone_bytes: history_defaults.per_zone_bytes,
@@ -47,63 +47,63 @@ impl<Op> ReplicaState<Op> {
     pub fn finish_member_fetch(&mut self) -> Vec<replica_sync::state_machine::Output<Op>> {}
     pub fn handle_fetch(
         &self,
-        id: p2p::ReplyId,
+        id: vocabulary::ReplyId,
         zone: vocabulary::ZoneName,
     ) -> Vec<replica_sync::state_machine::Output<Op>> {
     }
     pub fn handle_history_record_not_found(
         &mut self,
-        id: &p2p::ZoneHistoryRecordKind,
+        id: &vocabulary::ZoneHistoryRecordKind,
     ) -> Vec<replica_sync::state_machine::Output<Op>> {
     }
     pub fn handle_joined(
         &mut self,
         zone: vocabulary::ZoneName,
-        prefix: p2p::HistoryKeyPrefix,
+        prefix: vocabulary::HistoryKeyPrefix,
         members: Vec<vocabulary::PeerId>,
-        liveness: replica_sync::state_machine::ZoneLiveness,
+        liveness: vocabulary::ZoneLiveness,
     ) -> Vec<replica_sync::state_machine::Output<Op>> {
     }
     pub fn handle_members(
         &mut self,
         members: Vec<vocabulary::PeerId>,
-        prefix: p2p::HistoryKeyPrefix,
-        liveness: replica_sync::state_machine::ZoneLiveness,
+        prefix: vocabulary::HistoryKeyPrefix,
+        liveness: vocabulary::ZoneLiveness,
     ) -> Vec<replica_sync::state_machine::Output<Op>> {
     }
     pub fn handle_remote(
         &mut self,
         zone: &vocabulary::ZoneName,
-        meta: replica_sync::OpMeta,
+        meta: vocabulary::OpMeta,
         op: Op,
     ) -> Vec<replica_sync::state_machine::Output<Op>> {
     }
     pub fn handle_remote_slice_content_hashes(
         &self,
         from: &vocabulary::PeerId,
-        local: &replica_sync::ReplicaSliceContentHashes,
-        remote: &replica_sync::ReplicaSliceContentHashes,
+        local: &vocabulary::ReplicaSliceContentHashes,
+        remote: &vocabulary::ReplicaSliceContentHashes,
     ) -> Vec<replica_sync::state_machine::Output<Op>> {
     }
     pub fn handle_replica_slice_received(
         &mut self,
         from: &vocabulary::PeerId,
         zone: &vocabulary::ZoneName,
-        index: replica_sync::ReplicaSliceIndex,
+        index: vocabulary::ReplicaSliceIndex,
         data: Vec<u8>,
     ) -> Vec<replica_sync::state_machine::Output<Op>> {
     }
     pub fn handle_replica_slice_request_failed(
         &mut self,
         from: &vocabulary::PeerId,
-        index: replica_sync::ReplicaSliceIndex,
+        index: vocabulary::ReplicaSliceIndex,
     ) -> Vec<replica_sync::state_machine::Output<Op>> {
     }
     pub fn handle_replica_slice_requested(
         &self,
-        id: p2p::ReplyId,
+        id: vocabulary::ReplyId,
         zone: vocabulary::ZoneName,
-        index: replica_sync::ReplicaSliceIndex,
+        index: vocabulary::ReplicaSliceIndex,
     ) -> Vec<replica_sync::state_machine::Output<Op>> {
     }
     pub fn handle_replica_received(
@@ -115,7 +115,7 @@ impl<Op> ReplicaState<Op> {
     pub fn handle_snapshot_missing(&mut self) -> Vec<replica_sync::state_machine::Output<Op>> {}
     pub fn publish_slice_content_hashes(
         &self,
-        local: replica_sync::ReplicaSliceContentHashes,
+        local: vocabulary::ReplicaSliceContentHashes,
     ) -> Vec<replica_sync::state_machine::Output<Op>> {
     }
     pub fn retry_fetch(&mut self) -> Vec<replica_sync::state_machine::Output<Op>> {}
@@ -130,7 +130,7 @@ impl<Op> ReplicaState<Op> {
     }
     pub fn handle_history_record_found(
         &mut self,
-        id: &p2p::ZoneHistoryRecordKind,
+        id: &vocabulary::ZoneHistoryRecordKind,
         value: Vec<u8>,
     ) -> Vec<replica_sync::state_machine::Output<Op>> {
     }
@@ -217,7 +217,7 @@ impl<Op> ReplicaState<Op> {
             return Vec::new();
         };
         tracing::debug!(target: "replica_sync", "history record request expired");
-        self.handle_history_record_not_found(&p2p::ZoneHistoryRecordKind::Manifest(prefix))
+        self.handle_history_record_not_found(&vocabulary::ZoneHistoryRecordKind::Manifest(prefix))
     }
 }
 
@@ -239,13 +239,13 @@ impl<Op> ReplicaState<Op> {
     ) -> Vec<replica_sync::state_machine::Output<Op>> {
     }
     pub(crate) fn mismatched_slices(
-        local: &replica_sync::ReplicaSliceContentHashes,
-        remote: &replica_sync::ReplicaSliceContentHashes,
-    ) -> Vec<replica_sync::ReplicaSliceIndex> {
+        local: &vocabulary::ReplicaSliceContentHashes,
+        remote: &vocabulary::ReplicaSliceContentHashes,
+    ) -> Vec<vocabulary::ReplicaSliceIndex> {
     }
     pub(crate) fn complete_history_fetch(
         &mut self,
-        prefix: p2p::HistoryKeyPrefix,
+        prefix: vocabulary::HistoryKeyPrefix,
         manifest: p2p::HistoryManifest,
         bytes: Vec<u8>,
     ) -> Vec<replica_sync::state_machine::Output<Op>> {
@@ -269,16 +269,17 @@ mod tests {
     use crate::p2p;
     use crate::replica_sync;
     use crate::replica_sync::state_machine::{
-        Input, Output, PendingHistoryFetch, Phase, ReplicaState, ZoneLiveness,
+        Input, Output, PendingHistoryFetch, Phase, ReplicaState,
     };
     use crate::testing;
     use std::collections::BTreeMap;
     use vocabulary;
+    use vocabulary::ZoneLiveness;
 
     #[test]
     fn test_usage() {
         let mut state = ReplicaState::<u8>::default();
-        let prefix = p2p::HistoryKeyPrefix::from("abc");
+        let prefix = vocabulary::HistoryKeyPrefix::from("abc");
         state.zone = Some(vocabulary::ZoneName::from("r"));
         state.phase = Phase::FetchingHistoryFromKademlia;
         state.kademlia_history.is_enabled = true;
@@ -292,13 +293,13 @@ mod tests {
         let split = p2p::ChunkedSnapshot::try_from_payload(&[1, 2, 3], 4).expect("split");
         let manifest_bytes = bincode::serialize(&split.manifest).expect("manifest");
         let manifest_out = state.handle_history_record_found(
-            &p2p::ZoneHistoryRecordKind::Manifest(prefix.clone()),
+            &vocabulary::ZoneHistoryRecordKind::Manifest(prefix.clone()),
             manifest_bytes,
         );
-        let chunk_kind = p2p::ZoneHistoryRecordKind::Chunk(p2p::HistoryChunkId {
+        let chunk_kind = vocabulary::ZoneHistoryRecordKind::Chunk(vocabulary::HistoryChunkId {
             prefix,
             content_hash: split.manifest.content_hash,
-            chunk: p2p::ChunkIndex(0),
+            chunk: vocabulary::ChunkIndex(0),
         });
         assert_eq!(
             manifest_out,
@@ -323,7 +324,7 @@ mod tests {
         let outputs = state.update(
             Input::Joined {
                 zone: zone.clone(),
-                prefix: p2p::HistoryKeyPrefix::from("prefix"),
+                prefix: vocabulary::HistoryKeyPrefix::from("prefix"),
                 members: vec![vocabulary::PeerId::from("a")],
                 liveness: testing::alive_zone_liveness(),
             },
@@ -371,7 +372,7 @@ mod tests {
         state.update(
             Input::Joined {
                 zone: zone.clone(),
-                prefix: p2p::HistoryKeyPrefix::from("prefix"),
+                prefix: vocabulary::HistoryKeyPrefix::from("prefix"),
                 members: vec![first.clone(), second.clone()],
                 liveness: testing::alive_zone_liveness(),
             },
@@ -395,7 +396,7 @@ mod tests {
         let outputs = joiner.update(
             Input::Joined {
                 zone: zone.clone(),
-                prefix: p2p::HistoryKeyPrefix::from("prefix"),
+                prefix: vocabulary::HistoryKeyPrefix::from("prefix"),
                 members: vec![peer.clone()],
                 liveness: testing::alive_zone_liveness(),
             },
@@ -445,7 +446,7 @@ mod tests {
         state.update(
             Input::Joined {
                 zone: zone.clone(),
-                prefix: p2p::HistoryKeyPrefix::from("prefix"),
+                prefix: vocabulary::HistoryKeyPrefix::from("prefix"),
                 members: vec![vocabulary::PeerId::from("a")],
                 liveness: testing::alive_zone_liveness(),
             },
@@ -551,7 +552,7 @@ mod tests {
             Input::ReplicaSliceReceived {
                 from: peer.clone(),
                 zone,
-                index: replica_sync::ReplicaSliceIndex(3),
+                index: vocabulary::ReplicaSliceIndex(3),
                 data: vec![7],
             },
             testing::at_secs(0),
@@ -586,7 +587,7 @@ mod tests {
         state.update(
             Input::ReplicaSliceRequestFailed {
                 from: peer.clone(),
-                index: replica_sync::ReplicaSliceIndex(0),
+                index: vocabulary::ReplicaSliceIndex(0),
             },
             testing::at_secs(0),
         );
@@ -641,7 +642,7 @@ mod tests {
         state.update(
             Input::Joined {
                 zone,
-                prefix: p2p::HistoryKeyPrefix::from("prefix"),
+                prefix: vocabulary::HistoryKeyPrefix::from("prefix"),
                 members: vec![peer.clone()],
                 liveness: testing::alive_zone_liveness(),
             },
@@ -667,13 +668,15 @@ mod tests {
         let first = state.update(
             Input::Joined {
                 zone: zone.clone(),
-                prefix: p2p::HistoryKeyPrefix::from("prefix"),
+                prefix: vocabulary::HistoryKeyPrefix::from("prefix"),
                 members: Vec::new(),
                 liveness: testing::alive_zone_liveness(),
             },
             testing::at_secs(0),
         );
-        let manifest = p2p::ZoneHistoryRecordKind::Manifest(p2p::HistoryKeyPrefix::from("prefix"));
+        let manifest = vocabulary::ZoneHistoryRecordKind::Manifest(
+            vocabulary::HistoryKeyPrefix::from("prefix"),
+        );
         assert_eq!(
             first,
             vec![Output::GetHistoryRecord {
@@ -707,7 +710,7 @@ mod tests {
         let mut state = ReplicaState::<u8>::default();
         let zone = vocabulary::ZoneName::from("r");
         let peer = vocabulary::PeerId::from("a");
-        let prefix = p2p::HistoryKeyPrefix::from("abc");
+        let prefix = vocabulary::HistoryKeyPrefix::from("abc");
         state.zone = Some(zone.clone());
         state.phase = Phase::FetchingSnapshotFromZoneMember;
         state.kademlia_history.pending_fetch = Some(PendingHistoryFetch {
@@ -723,12 +726,12 @@ mod tests {
                 zone: zone.clone(),
             },
             Output::GetHistoryRecord {
-                id: p2p::ZoneHistoryRecordKind::Manifest(prefix),
+                id: vocabulary::ZoneHistoryRecordKind::Manifest(prefix),
             },
             Output::FetchReplicaSlice {
                 peer: peer.clone(),
                 zone,
-                index: replica_sync::ReplicaSliceIndex(3),
+                index: vocabulary::ReplicaSliceIndex(3),
             },
         ];
         state.record_request_send_times(&outputs, send_now);
@@ -746,7 +749,7 @@ mod tests {
                 .slice_anti_entropy
                 .fetches_awaiting_reply
                 .get(&peer)
-                .and_then(|awaiting| awaiting.get(&replica_sync::ReplicaSliceIndex(3)).copied()),
+                .and_then(|awaiting| awaiting.get(&vocabulary::ReplicaSliceIndex(3)).copied()),
             Some(send_now)
         );
     }
@@ -800,7 +803,7 @@ mod tests {
                     testing::joined_input(vec![peer]),
                     Input::Members {
                         members: Vec::new(),
-                        prefix: p2p::HistoryKeyPrefix::from("prefix"),
+                        prefix: vocabulary::HistoryKeyPrefix::from("prefix"),
                         liveness: ZoneLiveness::default(),
                     },
                 ],
@@ -831,7 +834,7 @@ mod tests {
     fn an_overdue_history_record_request_retries_or_fails() {
         let mut state = ReplicaState::<u8>::default();
         let zone = vocabulary::ZoneName::from("r");
-        let prefix_value = p2p::HistoryKeyPrefix::from("prefix");
+        let prefix_value = vocabulary::HistoryKeyPrefix::from("prefix");
         state.zone = Some(zone);
         state.phase = Phase::FetchingHistoryFromKademlia;
         state.kademlia_history.is_enabled = true;
@@ -848,7 +851,7 @@ mod tests {
         assert_eq!(
             outputs,
             vec![Output::GetHistoryRecord {
-                id: p2p::ZoneHistoryRecordKind::Manifest(prefix_value),
+                id: vocabulary::ZoneHistoryRecordKind::Manifest(prefix_value),
             }]
         );
     }

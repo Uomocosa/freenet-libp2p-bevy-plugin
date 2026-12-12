@@ -5,6 +5,7 @@ use derive_more::{Deref, DerefMut};
 
 use crate::replica_sync;
 use crate::testing;
+use vocabulary;
 
 #[derive(Resource, Default, Debug, Clone, PartialEq, Eq, Deref, DerefMut)]
 pub struct KeyValueMap {
@@ -15,7 +16,7 @@ impl replica_sync::traits::ReplicatedState for KeyValueMap {
     type Op = testing::KeyValueOp;
     type Snapshot = Vec<(u8, u32)>;
 
-    fn apply(&mut self, _meta: replica_sync::OpMeta, op: &Self::Op) {
+    fn apply(&mut self, _meta: vocabulary::OpMeta, op: &Self::Op) {
         let testing::KeyValueOp { key, value } = *op;
         self.entries.insert(key, value);
     }
@@ -31,15 +32,15 @@ impl replica_sync::traits::ReplicatedState for KeyValueMap {
         }
     }
 
-    fn slice_content_hashes(&self) -> replica_sync::ReplicaSliceContentHashes {
+    fn slice_content_hashes(&self) -> vocabulary::ReplicaSliceContentHashes {
         let hash = u64::try_from(self.entries.len()).unwrap_or_default();
         vec![(
-            replica_sync::ReplicaSliceIndex(0),
-            replica_sync::ReplicaSliceContentHash(hash),
+            vocabulary::ReplicaSliceIndex(0),
+            vocabulary::ReplicaSliceContentHash(hash),
         )]
     }
 
-    fn slice_snapshot(&self, _index: replica_sync::ReplicaSliceIndex) -> Self::Snapshot {
+    fn slice_snapshot(&self, _index: vocabulary::ReplicaSliceIndex) -> Self::Snapshot {
         let entries = self.entries.clone();
         entries.into_iter().collect()
     }
@@ -47,11 +48,11 @@ impl replica_sync::traits::ReplicatedState for KeyValueMap {
 
 #[cfg(test)]
 mod tests {
-    use crate::replica_sync;
     use crate::replica_sync::traits::ReplicatedState;
     use crate::testing;
 
     use super::KeyValueMap;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
@@ -61,7 +62,7 @@ mod tests {
         map.merge(vec![(2, 20)]);
         assert_eq!(map.entries.get(&2), Some(&20));
         map.apply(
-            replica_sync::OpMeta {
+            vocabulary::OpMeta {
                 lamport: 1,
                 author: vocabulary::Author(1),
             },
@@ -70,7 +71,7 @@ mod tests {
         assert_eq!(map.entries.get(&3), Some(&30));
         assert_eq!(map.slice_content_hashes().len(), 1);
         assert_eq!(
-            map.slice_snapshot(replica_sync::ReplicaSliceIndex(0)),
+            map.slice_snapshot(vocabulary::ReplicaSliceIndex(0)),
             vec![(1, 10), (2, 20), (3, 30)]
         );
     }

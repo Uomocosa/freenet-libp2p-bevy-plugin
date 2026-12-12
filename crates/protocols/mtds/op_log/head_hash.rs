@@ -1,4 +1,5 @@
 use crate::replica_sync;
+use vocabulary;
 
 #[must_use]
 pub fn head_hash<A>(log: &replica_sync::OpLog<A>) -> replica_sync::LogHeadHash
@@ -30,7 +31,7 @@ mod tests {
         let author = vocabulary::PeerId::from("a");
         let entry = log.author(&author, 7);
         log.apply(
-            replica_sync::OpMeta {
+            vocabulary::OpMeta {
                 lamport: 1,
                 author: vocabulary::Author(0),
             },

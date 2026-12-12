@@ -22,9 +22,9 @@ pub fn held_rooms_by_room(
 #[cfg(test)]
 mod tests {
     use crate::discovery;
-    use crate::time;
 
     use super::held_rooms_by_room;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
@@ -33,7 +33,7 @@ mod tests {
             .get(&discovery::RoomName::from("alpha"))
             .copied()
             .expect("alpha is held");
-        assert_eq!(history.created_at, time::UnixTime::EPOCH);
-        assert_eq!(history.left_at, time::UnixTime::from_secs(20));
+        assert_eq!(history.created_at, vocabulary::UnixTime::EPOCH);
+        assert_eq!(history.left_at, vocabulary::UnixTime::from_secs(20));
     }
 }

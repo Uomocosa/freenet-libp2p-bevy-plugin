@@ -1,21 +1,21 @@
 use crate::swarm;
-use leyline_protocols::p2p;
 
 pub fn remove_history_records<Payload: vocabulary::GamePayload>(
     state: &mut swarm::LoopState<Payload>,
-    prefix: &p2p::HistoryKeyPrefix,
+    prefix: &vocabulary::HistoryKeyPrefix,
 ) {
     use libp2p::kad::store::RecordStore;
+    use vocabulary;
     let store = state.swarm.behaviour_mut().kademlia.store_mut();
     let doomed: Vec<_> = store
         .records()
         .filter(|record| {
             matches!(
-                p2p::ZoneHistoryRecordKind::parse_history_record_key(record.key.as_ref()),
-                Some(p2p::ZoneHistoryRecordKind::Manifest(ref found)) if found == prefix
+                vocabulary::ZoneHistoryRecordKind::parse_history_record_key(record.key.as_ref()),
+                Some(vocabulary::ZoneHistoryRecordKind::Manifest(ref found)) if found == prefix
             ) || matches!(
-                p2p::ZoneHistoryRecordKind::parse_history_record_key(record.key.as_ref()),
-                Some(p2p::ZoneHistoryRecordKind::Chunk(ref chunk)) if chunk.prefix == *prefix
+                vocabulary::ZoneHistoryRecordKind::parse_history_record_key(record.key.as_ref()),
+                Some(vocabulary::ZoneHistoryRecordKind::Chunk(ref chunk)) if chunk.prefix == *prefix
             )
         })
         .map(|record| record.key.clone())
@@ -30,16 +30,16 @@ mod tests {
     use super::remove_history_records;
 
     use crate::testing;
-    use leyline_protocols::p2p;
+    use vocabulary;
 
     #[tokio::test]
     async fn test_usage() {
         let (mut state, _rx) = testing::loop_state::<u32>().expect("swarm loop state");
-        let gone = p2p::HistoryKeyPrefix::from("gone");
-        let kept = p2p::HistoryKeyPrefix::from("kept");
+        let gone = vocabulary::HistoryKeyPrefix::from("gone");
+        let kept = vocabulary::HistoryKeyPrefix::from("kept");
         for prefix in [&gone, &kept] {
             state.put_history_record(
-                &p2p::ZoneHistoryRecordKind::Manifest(prefix.clone()),
+                &vocabulary::ZoneHistoryRecordKind::Manifest(prefix.clone()),
                 vec![1],
                 std::time::Duration::from_secs(90),
             );

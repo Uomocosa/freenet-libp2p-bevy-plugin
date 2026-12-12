@@ -10,6 +10,7 @@ use crate::replica_sync;
 use bevy::prelude::*;
 use discovery::Config;
 use lele_bevy_state_machine::{StateMachinePlugin, StateMachineSystems};
+use vocabulary;
 
 #[derive(Deref)]
 pub struct Plugin(pub Config);
@@ -27,9 +28,9 @@ impl bevy::prelude::Plugin for Plugin {
         app.insert_resource(config);
         app.add_message::<discovery::Command>();
         app.add_message::<discovery::Event>();
-        app.add_message::<p2p::NetCommand>();
+        app.add_message::<vocabulary::NetCommand>();
         app.add_message::<vocabulary::NetEvent>();
-        app.init_resource::<p2p::LocalPeer>();
+        app.init_resource::<vocabulary::LocalPeer>();
         app.init_resource::<p2p::ObservedAddr>();
         app.add_plugins(
             StateMachinePlugin::<discovery::state_machine::DiscoveryState>::default()
@@ -37,7 +38,7 @@ impl bevy::prelude::Plugin for Plugin {
                 .also_update_in(Last)
                 .input_from::<discovery::Command>()
                 .output_into::<discovery::Event>()
-                .output_into::<p2p::NetCommand>(),
+                .output_into::<vocabulary::NetCommand>(),
         );
         app.add_systems(
             Update,
@@ -134,12 +135,10 @@ mod build_plugin_tests {
     use bevy::prelude::*;
 
     use crate::discovery;
-    use crate::p2p;
     use crate::peers;
     use crate::presence;
     use crate::replica_sync;
     use crate::testing;
-    use crate::time;
     use vocabulary;
 
     #[tokio::test]
@@ -159,7 +158,7 @@ mod build_plugin_tests {
         app.insert_resource(discovery::LocalPeerSender(std::sync::Mutex::new(Some(
             ready_tx,
         ))));
-        app.insert_resource(p2p::LocalPeer(None));
+        app.insert_resource(vocabulary::LocalPeer(None));
         app.add_systems(
             Update,
             discovery::bevy_systems::send_local_peer_to_lobby_task
@@ -175,7 +174,8 @@ mod build_plugin_tests {
             id: vocabulary::PeerId::from("me"),
             addrs: vec![vocabulary::PeerAddr::from("/ip4/1.2.3.4/tcp/4001")],
         };
-        *app.world_mut().resource_mut::<p2p::LocalPeer>() = p2p::LocalPeer(Some(peer.clone()));
+        *app.world_mut().resource_mut::<vocabulary::LocalPeer>() =
+            vocabulary::LocalPeer(Some(peer.clone()));
         app.update();
         assert_eq!(ready_rx.try_recv().ok(), Some(peer));
     }
@@ -190,7 +190,8 @@ mod build_plugin_tests {
             id: vocabulary::PeerId::from("me"),
             addrs: vec![vocabulary::PeerAddr::from("/ip4/1.2.3.4/tcp/4001")],
         };
-        *app.world_mut().resource_mut::<p2p::LocalPeer>() = p2p::LocalPeer(Some(peer));
+        *app.world_mut().resource_mut::<vocabulary::LocalPeer>() =
+            vocabulary::LocalPeer(Some(peer));
         app.update();
         app.update();
         let room = discovery::RoomName::from("room-a");
@@ -205,7 +206,7 @@ mod build_plugin_tests {
         for command in mailbox_handle.take_outbox() {
             if matches!(
                 &command,
-                vocabulary::Outgoing::Net(p2p::NetCommand::SubscribeZone { zone: joined })
+                vocabulary::Outgoing::Net(vocabulary::NetCommand::SubscribeZone { zone: joined })
                     if *joined == *room
             ) {
                 saw_subscribe = true;
@@ -236,7 +237,8 @@ mod build_plugin_tests {
             id: vocabulary::PeerId::from("me"),
             addrs: vec![vocabulary::PeerAddr::from("/ip4/1.2.3.4/tcp/4001")],
         };
-        *app.world_mut().resource_mut::<p2p::LocalPeer>() = p2p::LocalPeer(Some(peer));
+        *app.world_mut().resource_mut::<vocabulary::LocalPeer>() =
+            vocabulary::LocalPeer(Some(peer));
         app.update();
         app.update();
         let state = app
@@ -252,7 +254,8 @@ mod build_plugin_tests {
             id: vocabulary::PeerId::from("me"),
             addrs: vec![vocabulary::PeerAddr::from("/ip4/1.2.3.4/tcp/4001")],
         };
-        *app.world_mut().resource_mut::<p2p::LocalPeer>() = p2p::LocalPeer(Some(peer));
+        *app.world_mut().resource_mut::<vocabulary::LocalPeer>() =
+            vocabulary::LocalPeer(Some(peer));
         app.update();
         app.update();
         let mailbox = leyline_protocols::testing::CaptureMailbox::<u8>::default();
@@ -262,7 +265,9 @@ mod build_plugin_tests {
             .resource_mut::<Messages<discovery::state_machine::Input>>()
             .write(discovery::state_machine::Input::NetEvent(
                 vocabulary::NetEvent::HistoryRecordStored {
-                    id: p2p::ZoneHistoryRecordKind::Manifest(p2p::HistoryKeyPrefix::from("abc")),
+                    id: vocabulary::ZoneHistoryRecordKind::Manifest(
+                        vocabulary::HistoryKeyPrefix::from("abc"),
+                    ),
                 },
             ));
         app.update();
@@ -272,7 +277,7 @@ mod build_plugin_tests {
         for command in mailbox_handle.take_outbox() {
             if matches!(
                 command,
-                vocabulary::Outgoing::Net(p2p::NetCommand::MeasureHistoryStore)
+                vocabulary::Outgoing::Net(vocabulary::NetCommand::MeasureHistoryStore)
             ) {
                 measurements += 1;
             }
@@ -287,7 +292,8 @@ mod build_plugin_tests {
             id: vocabulary::PeerId::from("me"),
             addrs: vec![vocabulary::PeerAddr::from("/ip4/1.2.3.4/tcp/4001")],
         };
-        *app.world_mut().resource_mut::<p2p::LocalPeer>() = p2p::LocalPeer(Some(peer));
+        *app.world_mut().resource_mut::<vocabulary::LocalPeer>() =
+            vocabulary::LocalPeer(Some(peer));
         app.update();
         app.update();
         app.world_mut()
@@ -317,7 +323,7 @@ mod build_plugin_tests {
         for command in mailbox_handle.take_outbox() {
             if matches!(
                 &command,
-                vocabulary::Outgoing::Net(p2p::NetCommand::PeerExchange { peer_id, .. })
+                vocabulary::Outgoing::Net(vocabulary::NetCommand::PeerExchange { peer_id, .. })
                     if *peer_id == alice
             ) {
                 saw_handshake = true;
@@ -351,7 +357,7 @@ mod build_plugin_tests {
             room.clone(),
             discovery::Room {
                 room_size: discovery::RoomSize::DEFAULT,
-                created_at: time::UnixTime::EPOCH,
+                created_at: vocabulary::UnixTime::EPOCH,
                 members: std::collections::BTreeMap::from([(
                     peer.clone(),
                     discovery::RoomMember {
@@ -360,7 +366,7 @@ mod build_plugin_tests {
                             addrs: Vec::new(),
                         },
                         display_name: Some(vocabulary::Username::from("Bob")),
-                        updated_at: time::UnixTime::EPOCH,
+                        updated_at: vocabulary::UnixTime::EPOCH,
                         membership: discovery::RoomMembership::Occupant,
                     },
                 )]),
@@ -389,7 +395,7 @@ mod build_plugin_tests {
             discovery::RoomName::from("room-7"),
             discovery::Room {
                 room_size: discovery::RoomSize::DEFAULT,
-                created_at: time::UnixTime::EPOCH,
+                created_at: vocabulary::UnixTime::EPOCH,
                 members: std::collections::BTreeMap::from([(
                     vocabulary::PeerId::from("bob"),
                     discovery::RoomMember {
@@ -398,7 +404,7 @@ mod build_plugin_tests {
                             addrs: Vec::new(),
                         },
                         display_name: Some(vocabulary::Username::from("Bob")),
-                        updated_at: time::UnixTime::EPOCH,
+                        updated_at: vocabulary::UnixTime::EPOCH,
                         membership: discovery::RoomMembership::HistoryHolder,
                     },
                 )]),
@@ -423,7 +429,7 @@ mod build_plugin_tests {
                 discovery::RoomName::from(room),
                 discovery::Room {
                     room_size: discovery::RoomSize::DEFAULT,
-                    created_at: time::UnixTime::EPOCH,
+                    created_at: vocabulary::UnixTime::EPOCH,
                     members: std::collections::BTreeMap::from([(
                         peer.clone(),
                         discovery::RoomMember {
@@ -432,7 +438,7 @@ mod build_plugin_tests {
                                 addrs: Vec::new(),
                             },
                             display_name: Some(vocabulary::Username::from("Bob")),
-                            updated_at: time::UnixTime::EPOCH,
+                            updated_at: vocabulary::UnixTime::EPOCH,
                             membership: discovery::RoomMembership::Occupant,
                         },
                     )]),
@@ -472,7 +478,7 @@ mod build_plugin_tests {
             room.clone(),
             discovery::Room {
                 room_size: discovery::RoomSize::DEFAULT,
-                created_at: time::UnixTime::from_secs(10),
+                created_at: vocabulary::UnixTime::from_secs(10),
                 members: std::collections::BTreeMap::from([(
                     vocabulary::PeerId::from("alice"),
                     discovery::RoomMember {
@@ -481,7 +487,7 @@ mod build_plugin_tests {
                             addrs: Vec::new(),
                         },
                         display_name: None,
-                        updated_at: time::UnixTime::from_secs(10),
+                        updated_at: vocabulary::UnixTime::from_secs(10),
                         membership: discovery::RoomMembership::Occupant,
                     },
                 )]),
@@ -505,12 +511,11 @@ mod build_plugin_tests {
             .map(|(entity, _)| entity)
             .expect("room entity");
         assert_eq!(
-            app.world().get::<p2p::HistoryKeyPrefix>(room_entity),
+            app.world().get::<vocabulary::HistoryKeyPrefix>(room_entity),
             Some(&expected_prefix)
         );
         assert_eq!(
-            app.world()
-                .get::<replica_sync::state_machine::ZoneLiveness>(room_entity),
+            app.world().get::<vocabulary::ZoneLiveness>(room_entity),
             Some(&expected_liveness)
         );
     }
@@ -525,7 +530,7 @@ mod build_plugin_tests {
             room.clone(),
             discovery::Room {
                 room_size: discovery::RoomSize::DEFAULT,
-                created_at: time::UnixTime::from_secs(10),
+                created_at: vocabulary::UnixTime::from_secs(10),
                 members: std::collections::BTreeMap::from([(
                     vocabulary::PeerId::from("alice"),
                     discovery::RoomMember {
@@ -534,7 +539,7 @@ mod build_plugin_tests {
                             addrs: Vec::new(),
                         },
                         display_name: None,
-                        updated_at: time::UnixTime::from_secs(10),
+                        updated_at: vocabulary::UnixTime::from_secs(10),
                         membership: discovery::RoomMembership::Occupant,
                     },
                 )]),
@@ -579,7 +584,7 @@ mod build_plugin_tests {
             room,
             discovery::Room {
                 room_size: discovery::RoomSize::DEFAULT,
-                created_at: time::UnixTime::from_secs(10),
+                created_at: vocabulary::UnixTime::from_secs(10),
                 members: std::collections::BTreeMap::from([(
                     alice.clone(),
                     discovery::RoomMember {
@@ -588,7 +593,7 @@ mod build_plugin_tests {
                             addrs: Vec::new(),
                         },
                         display_name: None,
-                        updated_at: time::UnixTime::from_secs(10),
+                        updated_at: vocabulary::UnixTime::from_secs(10),
                         membership: discovery::RoomMembership::Occupant,
                     },
                 )]),
@@ -633,7 +638,7 @@ mod build_plugin_tests {
                 discovery::RoomName::from(room),
                 discovery::Room {
                     room_size: discovery::RoomSize::DEFAULT,
-                    created_at: time::UnixTime::from_secs(10),
+                    created_at: vocabulary::UnixTime::from_secs(10),
                     members: std::collections::BTreeMap::from([(
                         alice.clone(),
                         discovery::RoomMember {
@@ -642,7 +647,7 @@ mod build_plugin_tests {
                                 addrs: Vec::new(),
                             },
                             display_name: None,
-                            updated_at: time::UnixTime::from_secs(10),
+                            updated_at: vocabulary::UnixTime::from_secs(10),
                             membership: discovery::RoomMembership::HistoryHolder,
                         },
                     )]),
@@ -707,7 +712,7 @@ mod build_plugin_tests {
             room.clone(),
             discovery::Room {
                 room_size: discovery::RoomSize::DEFAULT,
-                created_at: time::UnixTime::from_secs(10),
+                created_at: vocabulary::UnixTime::from_secs(10),
                 members: std::collections::BTreeMap::from([(
                     alice.clone(),
                     discovery::RoomMember {
@@ -716,7 +721,7 @@ mod build_plugin_tests {
                             addrs: Vec::new(),
                         },
                         display_name: None,
-                        updated_at: time::UnixTime::from_secs(10),
+                        updated_at: vocabulary::UnixTime::from_secs(10),
                         membership: discovery::RoomMembership::HistoryHolder,
                     },
                 )]),

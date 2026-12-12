@@ -2,13 +2,12 @@ use std::collections::BTreeMap;
 use std::time::Duration;
 
 use crate::spectator;
-use crate::time;
 use vocabulary;
 
 #[derive(Default)]
 pub struct InZone {
     pub my_zone: Option<vocabulary::ZoneName>,
-    pub leases: BTreeMap<vocabulary::PeerId, time::UnixTime>,
+    pub leases: BTreeMap<vocabulary::PeerId, vocabulary::UnixTime>,
     pub last_reported_count: usize,
 }
 
@@ -16,7 +15,7 @@ impl InZone {
     pub fn update(
         &mut self,
         input: spectator::InZoneInput,
-        now: time::UnixTime,
+        now: vocabulary::UnixTime,
     ) -> Vec<spectator::InZoneOutput> {
         match input {
             spectator::InZoneInput::MyZone(zone) => self.handle_my_zone(zone),
@@ -50,8 +49,8 @@ impl InZone {
         &mut self,
         zone: &vocabulary::ZoneName,
         peer: &vocabulary::PeerId,
-        until: time::UnixTime,
-        now: time::UnixTime,
+        until: vocabulary::UnixTime,
+        now: vocabulary::UnixTime,
     ) -> Vec<spectator::InZoneOutput> {
         if self.my_zone.as_ref() != Some(zone) {
             return Vec::new();
@@ -63,7 +62,10 @@ impl InZone {
         }
         self.expire_leases(now)
     }
-    pub(crate) fn expire_leases(&mut self, now: time::UnixTime) -> Vec<spectator::InZoneOutput> {
+    pub(crate) fn expire_leases(
+        &mut self,
+        now: vocabulary::UnixTime,
+    ) -> Vec<spectator::InZoneOutput> {
         self.leases.retain(|_, until| *until > now);
         self.report_count(self.spectator_count())
     }
@@ -94,7 +96,6 @@ impl InZone {
 mod tests {
     use super::InZone;
     use crate::spectator;
-    use crate::time;
     use vocabulary;
 
     #[test]
@@ -102,15 +103,15 @@ mod tests {
         let mut zone = InZone::default();
         zone.update(
             spectator::InZoneInput::MyZone(Some(vocabulary::ZoneName::from("home"))),
-            time::UnixTime::EPOCH,
+            vocabulary::UnixTime::EPOCH,
         );
         let outputs = zone.update(
             spectator::InZoneInput::Lease {
                 zone: vocabulary::ZoneName::from("home"),
                 spectator: vocabulary::PeerId::from("a"),
-                until: time::UnixTime::from_secs(10),
+                until: vocabulary::UnixTime::from_secs(10),
             },
-            time::UnixTime::from_secs(1),
+            vocabulary::UnixTime::from_secs(1),
         );
         assert_eq!(
             outputs,
@@ -129,9 +130,9 @@ mod tests {
             spectator::InZoneInput::Lease {
                 zone: vocabulary::ZoneName::from("foreign"),
                 spectator: vocabulary::PeerId::from("a"),
-                until: time::UnixTime::from_secs(10),
+                until: vocabulary::UnixTime::from_secs(10),
             },
-            time::UnixTime::from_secs(1),
+            vocabulary::UnixTime::from_secs(1),
         );
         assert_eq!(outputs, Vec::new());
         assert_eq!(zone.spectator_count(), 0);
@@ -147,26 +148,26 @@ mod tests {
             spectator::InZoneInput::Lease {
                 zone: vocabulary::ZoneName::from("home"),
                 spectator: vocabulary::PeerId::from("a"),
-                until: time::UnixTime::from_secs(1),
+                until: vocabulary::UnixTime::from_secs(1),
             },
-            time::UnixTime::from_secs(1),
+            vocabulary::UnixTime::from_secs(1),
         );
         assert_eq!(expired, Vec::new());
         zone.update(
             spectator::InZoneInput::Lease {
                 zone: vocabulary::ZoneName::from("home"),
                 spectator: vocabulary::PeerId::from("a"),
-                until: time::UnixTime::from_secs(10),
+                until: vocabulary::UnixTime::from_secs(10),
             },
-            time::UnixTime::from_secs(1),
+            vocabulary::UnixTime::from_secs(1),
         );
         let removed = zone.update(
             spectator::InZoneInput::Lease {
                 zone: vocabulary::ZoneName::from("home"),
                 spectator: vocabulary::PeerId::from("a"),
-                until: time::UnixTime::from_secs(2),
+                until: vocabulary::UnixTime::from_secs(2),
             },
-            time::UnixTime::from_secs(2),
+            vocabulary::UnixTime::from_secs(2),
         );
         assert_eq!(
             removed,
@@ -181,18 +182,29 @@ mod tests {
             my_zone: Some(vocabulary::ZoneName::from("home")),
             ..Default::default()
         };
-        zone.leases
-            .insert(vocabulary::PeerId::from("a"), time::UnixTime::from_secs(10));
+        zone.leases.insert(
+            vocabulary::PeerId::from("a"),
+            vocabulary::UnixTime::from_secs(10),
+        );
         assert_eq!(
-            zone.update(spectator::InZoneInput::Tick, time::UnixTime::from_secs(5)),
+            zone.update(
+                spectator::InZoneInput::Tick,
+                vocabulary::UnixTime::from_secs(5)
+            ),
             vec![spectator::InZoneOutput::SpectatorCountChanged(1)]
         );
         assert_eq!(
-            zone.update(spectator::InZoneInput::Tick, time::UnixTime::from_secs(6)),
+            zone.update(
+                spectator::InZoneInput::Tick,
+                vocabulary::UnixTime::from_secs(6)
+            ),
             Vec::new()
         );
         assert_eq!(
-            zone.update(spectator::InZoneInput::Tick, time::UnixTime::from_secs(11)),
+            zone.update(
+                spectator::InZoneInput::Tick,
+                vocabulary::UnixTime::from_secs(11)
+            ),
             vec![spectator::InZoneOutput::SpectatorCountChanged(0)]
         );
     }
@@ -201,13 +213,17 @@ mod tests {
     fn the_same_zone_changes_nothing_and_a_new_zone_resets_the_count() {
         let mut zone = InZone {
             my_zone: Some(vocabulary::ZoneName::from("home")),
-            leases: [(vocabulary::PeerId::from("a"), time::UnixTime::from_secs(10))].into(),
+            leases: [(
+                vocabulary::PeerId::from("a"),
+                vocabulary::UnixTime::from_secs(10),
+            )]
+            .into(),
             last_reported_count: 1,
         };
         assert_eq!(
             zone.update(
                 spectator::InZoneInput::MyZone(Some(vocabulary::ZoneName::from("home"))),
-                time::UnixTime::from_secs(1),
+                vocabulary::UnixTime::from_secs(1),
             ),
             Vec::new()
         );
@@ -215,7 +231,7 @@ mod tests {
         assert_eq!(
             zone.update(
                 spectator::InZoneInput::MyZone(Some(vocabulary::ZoneName::from("new"))),
-                time::UnixTime::from_secs(1),
+                vocabulary::UnixTime::from_secs(1),
             ),
             vec![spectator::InZoneOutput::SpectatorCountChanged(0)]
         );
@@ -229,7 +245,7 @@ mod tests {
         for index in 0..300 {
             zone.leases.insert(
                 vocabulary::PeerId::from(format!("spectator-{index}")),
-                time::UnixTime::from_secs(10_000),
+                vocabulary::UnixTime::from_secs(10_000),
             );
         }
         assert_eq!(

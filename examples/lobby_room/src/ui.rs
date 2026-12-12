@@ -326,8 +326,6 @@ mod tests {
     use discovery::state_machine::DiscoveryState;
     use lobby_room_plugin::discovery;
 
-    use lobby_room_plugin::time;
-
     fn preview_build(app: &mut App) {
         app.add_message::<discovery::Command>();
         app.insert_resource(preview_snapshot());
@@ -340,7 +338,7 @@ mod tests {
             discovery::RoomName::from("alpha"),
             discovery::Room {
                 room_size: discovery::RoomSize::DEFAULT,
-                created_at: time::UnixTime::EPOCH,
+                created_at: lobby_room_plugin::vocabulary::UnixTime::EPOCH,
                 members: std::collections::BTreeMap::new(),
             },
         );
@@ -357,7 +355,7 @@ mod tests {
             discovery::RoomName::from("gamma"),
             discovery::Room {
                 room_size: discovery::RoomSize::try_from(4).expect("fixture room size is non-zero"),
-                created_at: time::UnixTime::EPOCH,
+                created_at: lobby_room_plugin::vocabulary::UnixTime::EPOCH,
                 members: std::collections::BTreeMap::new(),
             },
         );

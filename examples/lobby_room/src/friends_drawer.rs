@@ -32,12 +32,14 @@ mod tests {
         app.init_resource::<discovery::LobbyRows>();
         app.init_resource::<discovery::RoomRoster>();
         app.insert_resource(in_room_state());
-        app.insert_resource(p2p::LocalPeer(Some(vocabulary::Peer {
-            id: vocabulary::PeerId::from(PEER_ID),
-            addrs: vec![vocabulary::PeerAddr::from(format!(
-                "/ip4/127.0.0.1/tcp/4001/p2p/{PEER_ID}"
-            ))],
-        })));
+        app.insert_resource(lobby_room_plugin::vocabulary::LocalPeer(Some(
+            vocabulary::Peer {
+                id: vocabulary::PeerId::from(PEER_ID),
+                addrs: vec![vocabulary::PeerAddr::from(format!(
+                    "/ip4/127.0.0.1/tcp/4001/p2p/{PEER_ID}"
+                ))],
+            },
+        )));
         app.insert_resource(p2p::ObservedAddr(None));
         app.add_plugins(direct_dial::FriendsPlugin::new(direct_dial::Config::from(
             None,
@@ -64,7 +66,7 @@ mod tests {
         lobby_room_plugin::testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from("me"))
             .in_room(discovery::JoinedRoom {
                 name: discovery::RoomName::from("gamma"),
-                created_at: lobby_room_plugin::time::UnixTime::EPOCH,
+                created_at: lobby_room_plugin::vocabulary::UnixTime::EPOCH,
                 phase: discovery::JoinPhase::Ready,
                 members: discovery::Members::new(),
                 how_entered: discovery::HowRoomWasEntered::Created,

@@ -3,13 +3,12 @@ use tokio::sync::mpsc::UnboundedSender;
 use tokio::sync::watch::Receiver;
 
 use crate::discovery;
-use crate::time;
 use vocabulary;
 
 #[derive(Debug, Clone, PartialEq, Eq, Reflect)]
 pub struct JoinedRoom {
     pub name: discovery::RoomName,
-    pub created_at: time::UnixTime,
+    pub created_at: vocabulary::UnixTime,
     pub phase: discovery::JoinPhase,
     pub members: discovery::Members,
     pub how_entered: discovery::HowRoomWasEntered,

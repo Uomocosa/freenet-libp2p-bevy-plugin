@@ -1,12 +1,11 @@
-use crate::p2p;
 use crate::spectator;
-use crate::time;
+use vocabulary;
 
 pub fn route_snapshot<Op: Clone>(
     machine: &mut spectator::Machine<Op>,
-    history_prefix: &p2p::HistoryKeyPrefix,
+    history_prefix: &vocabulary::HistoryKeyPrefix,
     snapshot: Vec<u8>,
-    now: time::UnixTime,
+    now: vocabulary::UnixTime,
 ) -> Vec<spectator::MachineOutput<Op, Vec<u8>>> {
     let slot = machine
         .sessions
@@ -29,17 +28,16 @@ pub fn route_snapshot<Op: Clone>(
 #[cfg(test)]
 mod tests {
     use super::route_snapshot;
-    use crate::p2p;
     use crate::spectator;
     use crate::testing;
-    use crate::time;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
         let mut machine = testing::machine();
-        let prefix = p2p::HistoryKeyPrefix::from("prefix");
+        let prefix = vocabulary::HistoryKeyPrefix::from("prefix");
         assert_eq!(
-            route_snapshot(&mut machine, &prefix, vec![1], time::UnixTime::EPOCH),
+            route_snapshot(&mut machine, &prefix, vec![1], vocabulary::UnixTime::EPOCH),
             Vec::new()
         );
     }
@@ -52,8 +50,8 @@ mod tests {
             "prefix",
             spectator::state_machine::MIN_LEASE_INTERVAL,
         );
-        let prefix = p2p::HistoryKeyPrefix::from("prefix");
-        let outputs = route_snapshot(&mut machine, &prefix, vec![7], time::UnixTime::EPOCH);
+        let prefix = vocabulary::HistoryKeyPrefix::from("prefix");
+        let outputs = route_snapshot(&mut machine, &prefix, vec![7], vocabulary::UnixTime::EPOCH);
         assert!(matches!(
             outputs.as_slice(),
             [spectator::MachineOutput::Session {

@@ -1,8 +1,8 @@
-use crate::replica_sync;
+use vocabulary;
 
 #[must_use]
-pub const fn meta(lamport: u32, author: u16) -> replica_sync::OpMeta {
-    replica_sync::OpMeta {
+pub const fn meta(lamport: u32, author: u16) -> vocabulary::OpMeta {
+    vocabulary::OpMeta {
         lamport,
         author: vocabulary::Author(author),
     }
@@ -11,6 +11,7 @@ pub const fn meta(lamport: u32, author: u16) -> replica_sync::OpMeta {
 #[cfg(test)]
 mod tests {
     use super::meta;
+    use vocabulary;
 
     #[test]
     fn test_usage() {

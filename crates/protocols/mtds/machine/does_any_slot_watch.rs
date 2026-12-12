@@ -14,9 +14,7 @@ pub fn does_any_slot_watch<Op: Clone>(
 #[cfg(test)]
 mod tests {
     use super::does_any_slot_watch;
-    use crate::p2p;
     use crate::spectator;
-    use crate::time;
     use vocabulary;
 
     #[test]
@@ -30,8 +28,8 @@ mod tests {
             spectator::state_machine::SpectatorState::new(vocabulary::GameId::from("game"));
         session.start_spectating(
             &vocabulary::ZoneName::from("shared"),
-            p2p::HistoryKeyPrefix::from("prefix"),
-            time::UnixTime::EPOCH,
+            vocabulary::HistoryKeyPrefix::from("prefix"),
+            vocabulary::UnixTime::EPOCH,
             spectator::state_machine::MIN_LEASE_INTERVAL,
         );
         machine

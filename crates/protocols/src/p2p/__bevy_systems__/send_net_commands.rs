@@ -1,10 +1,9 @@
 use bevy::prelude::*;
 
-use crate::p2p;
 use vocabulary;
 
 pub fn send_net_commands<Payload: vocabulary::GamePayload>(
-    mut commands: MessageReader<p2p::NetCommand>,
+    mut commands: MessageReader<vocabulary::NetCommand>,
     mailbox: Option<ResMut<vocabulary::EngineMailbox<Payload>>>,
 ) {
     let Some(mut mailbox) = mailbox else {

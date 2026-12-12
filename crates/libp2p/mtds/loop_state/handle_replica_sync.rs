@@ -110,7 +110,6 @@ mod tests {
     use super::handle_replica_sync;
     use crate::swarm;
     use crate::testing;
-    use leyline_protocols::p2p;
     use vocabulary;
 
     #[tokio::test]
@@ -153,7 +152,7 @@ mod tests {
         let from = vocabulary::PeerId::from("peer-a");
         let zone = vocabulary::ZoneName::from("zone-1");
         let data = vec![7u8; 120 * 1024];
-        let id = p2p::ReplyId(7);
+        let id = vocabulary::ReplyId(7);
         state
             .outbound_replica_pages
             .remember(id, from.clone(), zone.clone());

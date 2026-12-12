@@ -18,7 +18,6 @@ mod tests {
 
     use super::desired_rooms;
     use crate::discovery;
-    use crate::time;
     use discovery::state_machine::DiscoveryState;
     use vocabulary;
 
@@ -30,7 +29,7 @@ mod tests {
             room.clone(),
             discovery::Room {
                 room_size: discovery::RoomSize::DEFAULT,
-                created_at: time::UnixTime::from_secs(10),
+                created_at: vocabulary::UnixTime::from_secs(10),
                 members: BTreeMap::new(),
             },
         );

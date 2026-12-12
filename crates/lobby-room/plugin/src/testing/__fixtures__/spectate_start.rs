@@ -1,8 +1,7 @@
 use crate::discovery;
-use crate::p2p;
 use crate::spectator;
 use crate::testing;
-use crate::time;
+use vocabulary;
 
 #[must_use]
 pub fn spectate_start(
@@ -14,10 +13,10 @@ pub fn spectate_start(
     spectator::SpectateCommand::Start {
         slot,
         zone: (*room).clone(),
-        history_prefix: p2p::HistoryKeyPrefix::new(
+        history_prefix: vocabulary::HistoryKeyPrefix::new(
             &testing::peek_game(),
             &room,
-            time::UnixTime::from_secs(created_at),
+            vocabulary::UnixTime::from_secs(created_at),
         ),
     }
 }
@@ -25,10 +24,8 @@ pub fn spectate_start(
 #[cfg(test)]
 mod tests {
     use crate::discovery;
-    use crate::p2p;
     use crate::spectator;
     use crate::testing;
-    use crate::time;
     use vocabulary;
 
     use super::spectate_start;
@@ -41,10 +38,10 @@ mod tests {
             spectator::SpectateCommand::Start {
                 slot: spectator::SpectateSlot::Preview,
                 zone: vocabulary::ZoneName::from("alpha"),
-                history_prefix: p2p::HistoryKeyPrefix::new(
+                history_prefix: vocabulary::HistoryKeyPrefix::new(
                     &testing::peek_game(),
                     &discovery::RoomName::from("alpha"),
-                    time::UnixTime::from_secs(10),
+                    vocabulary::UnixTime::from_secs(10),
                 ),
             }
         );

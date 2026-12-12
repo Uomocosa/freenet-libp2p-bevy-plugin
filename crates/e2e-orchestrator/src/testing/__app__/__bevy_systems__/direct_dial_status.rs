@@ -4,13 +4,12 @@ use serde_json::Value;
 
 use crate::testing;
 use leyline_protocols::direct_dial;
-use leyline_protocols::p2p;
 use leyline_protocols::peers;
 use vocabulary;
 
 pub fn direct_dial_status(
     In(_params): In<Option<Value>>,
-    local_peer: Option<Res<p2p::LocalPeer>>,
+    local_peer: Option<Res<vocabulary::LocalPeer>>,
     dial: Option<Res<direct_dial::state_machine::DialState>>,
     connected: Query<&peers::Peer, With<peers::Connected>>,
 ) -> BrpResult {

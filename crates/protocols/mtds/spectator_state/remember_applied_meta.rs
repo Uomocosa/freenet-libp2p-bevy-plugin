@@ -1,9 +1,9 @@
-use crate::replica_sync;
 use crate::spectator;
+use vocabulary;
 
 pub fn remember_applied_meta<Op, Snap>(
     state: &mut spectator::state_machine::SpectatorState<Op, Snap>,
-    meta: replica_sync::OpMeta,
+    meta: vocabulary::OpMeta,
 ) {
     state.applied_metas.push(meta);
     if state.applied_metas.len() > spectator::state_machine::MAX_APPLIED_METAS {

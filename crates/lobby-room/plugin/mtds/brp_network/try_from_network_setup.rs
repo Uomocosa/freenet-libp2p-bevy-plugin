@@ -3,13 +3,13 @@ use std::path::Path;
 use leyline_e2e_orchestrator::testing::harness as core_harness;
 
 use crate::testing;
-use crate::time;
+use vocabulary;
 
 pub async fn try_from_network_setup(
     network: testing::Network,
     setup: testing::harness::LobbySetup,
 ) -> Result<testing::harness::BrpNetwork, String> {
-    let stamp = time::UnixTime::now().as_secs();
+    let stamp = vocabulary::UnixTime::now().as_secs();
     let run_dir = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../..")
         .join(".local-run")

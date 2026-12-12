@@ -11,10 +11,8 @@ mod tests {
     use bevy::prelude::*;
     use bevy::ui::Pressed;
     use discovery::state_machine::DiscoveryState;
-
-    use lobby_room_plugin::time;
+    use lobby_room_plugin::vocabulary;
     use lobby_room_plugin::{discovery, ui};
-    use lobby_room_plugin::{p2p, vocabulary};
 
     use lobby_room::local_user;
     use lobby_room::overlay;
@@ -58,10 +56,12 @@ mod tests {
         app.init_resource::<discovery::LobbyRows>();
         app.init_resource::<discovery::RoomFriendNames>();
         app.init_resource::<discovery::RoomRoster>();
-        app.insert_resource(p2p::LocalPeer(Some(vocabulary::Peer {
-            id: vocabulary::PeerId::from("me"),
-            addrs: Vec::new(),
-        })));
+        app.insert_resource(lobby_room_plugin::vocabulary::LocalPeer(Some(
+            vocabulary::Peer {
+                id: vocabulary::PeerId::from("me"),
+                addrs: Vec::new(),
+            },
+        )));
         app.add_plugins((
             ui::discovery::LobbyRoomUiPlugin,
             ui::discovery::PreviewFriendsCardPlugin,
@@ -185,7 +185,7 @@ mod tests {
                 discovery::Command::Join(name) => {
                     state.room = Some(discovery::JoinedRoom {
                         name: name.clone(),
-                        created_at: time::UnixTime::EPOCH,
+                        created_at: lobby_room_plugin::vocabulary::UnixTime::EPOCH,
                         phase: discovery::JoinPhase::Ready,
                         members: discovery::Members::new(),
                         how_entered: discovery::HowRoomWasEntered::Created,
@@ -216,7 +216,7 @@ mod tests {
                 discovery::Room {
                     room_size: discovery::RoomSize::try_from(room_size)
                         .expect("fixture room size is non-zero"),
-                    created_at: time::UnixTime::EPOCH,
+                    created_at: lobby_room_plugin::vocabulary::UnixTime::EPOCH,
                     members: std::collections::BTreeMap::new(),
                 },
             );
@@ -255,7 +255,7 @@ mod tests {
                     id: vocabulary::PeerId::from(*peer),
                     addrs: Vec::new(),
                 },
-                updated_at: time::UnixTime::EPOCH,
+                updated_at: lobby_room_plugin::vocabulary::UnixTime::EPOCH,
                 display_name: Some(vocabulary::Username::from(*name)),
                 membership: discovery::RoomMembership::Occupant,
             },
@@ -277,7 +277,7 @@ mod tests {
         lobby_listed(world);
         world.resource_mut::<DiscoveryState>().room = Some(discovery::JoinedRoom {
             name: discovery::RoomName::from(JOIN_ROOM),
-            created_at: time::UnixTime::EPOCH,
+            created_at: lobby_room_plugin::vocabulary::UnixTime::EPOCH,
             phase: discovery::JoinPhase::Ready,
             members: discovery::Members::new(),
             how_entered: discovery::HowRoomWasEntered::Created,

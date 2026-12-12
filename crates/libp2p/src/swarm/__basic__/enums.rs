@@ -1,6 +1,5 @@
 use serde::{Deserialize, Serialize};
 
-use leyline_protocols::replica_sync;
 use vocabulary;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -16,7 +15,7 @@ pub enum ReplicaWireResponse {
     },
     Slice {
         zone: vocabulary::ZoneName,
-        index: replica_sync::ReplicaSliceIndex,
+        index: vocabulary::ReplicaSliceIndex,
         data: Vec<u8>,
     },
 }

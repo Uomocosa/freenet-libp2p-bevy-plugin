@@ -1,11 +1,11 @@
 use bevy::prelude::*;
 
 use crate::discovery;
-use crate::p2p;
+use vocabulary;
 
 pub fn rebuild_room_roster(
     state: Option<Res<discovery::state_machine::DiscoveryState>>,
-    local_peer: Res<p2p::LocalPeer>,
+    local_peer: Res<vocabulary::LocalPeer>,
     mut roster: ResMut<discovery::RoomRoster>,
 ) {
     let is_swarm_ready = local_peer.into_inner().is_some();

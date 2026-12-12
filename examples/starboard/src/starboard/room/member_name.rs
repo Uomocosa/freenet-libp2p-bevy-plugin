@@ -28,7 +28,6 @@ mod tests {
 
     use discovery::state_machine::DiscoveryState;
     use lobby_room_plugin::discovery;
-    use lobby_room_plugin::time;
     use lobby_room_plugin::vocabulary;
 
     use super::member_name;
@@ -39,7 +38,7 @@ mod tests {
                 id: vocabulary::PeerId::from(peer),
                 addrs: Vec::new(),
             },
-            updated_at: time::UnixTime::EPOCH,
+            updated_at: vocabulary::UnixTime::EPOCH,
             display_name: Some(vocabulary::Username::from(name)),
             membership: discovery::RoomMembership::Occupant,
         }
@@ -52,7 +51,7 @@ mod tests {
             discovery::RoomName::from("beta"),
             discovery::Room {
                 room_size: discovery::RoomSize::DEFAULT,
-                created_at: time::UnixTime::EPOCH,
+                created_at: vocabulary::UnixTime::EPOCH,
                 members: members.clone(),
             },
         )]);
@@ -60,7 +59,7 @@ mod tests {
             .with_lobby(lobby)
             .in_room(discovery::JoinedRoom {
                 name: discovery::RoomName::from("alpha"),
-                created_at: time::UnixTime::EPOCH,
+                created_at: vocabulary::UnixTime::EPOCH,
                 phase: discovery::JoinPhase::Ready,
                 members,
                 how_entered: discovery::HowRoomWasEntered::Created,

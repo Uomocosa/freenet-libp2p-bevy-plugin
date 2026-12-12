@@ -1,19 +1,20 @@
-use crate::p2p;
+use vocabulary;
 
 #[must_use]
-pub fn manifest(prefix: &str) -> p2p::ZoneHistoryRecordKind {
-    p2p::ZoneHistoryRecordKind::Manifest(p2p::HistoryKeyPrefix::from(prefix))
+pub fn manifest(prefix: &str) -> vocabulary::ZoneHistoryRecordKind {
+    vocabulary::ZoneHistoryRecordKind::Manifest(vocabulary::HistoryKeyPrefix::from(prefix))
 }
 
 #[cfg(test)]
 mod tests {
     use super::manifest;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
         assert!(matches!(
             manifest("abc"),
-            crate::p2p::ZoneHistoryRecordKind::Manifest(_)
+            vocabulary::ZoneHistoryRecordKind::Manifest(_)
         ));
     }
 }

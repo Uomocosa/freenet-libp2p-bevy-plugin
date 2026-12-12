@@ -1,10 +1,10 @@
 use crate::spectator;
-use crate::time;
+use vocabulary;
 
 pub fn stop_slot<Op: Clone>(
     machine: &mut spectator::Machine<Op>,
     slot: spectator::SpectateSlot,
-    now: time::UnixTime,
+    now: vocabulary::UnixTime,
 ) -> Vec<spectator::MachineOutput<Op, Vec<u8>>> {
     let Some(mut session) = machine.sessions.remove(&slot) else {
         return Vec::new();
@@ -17,10 +17,8 @@ pub fn stop_slot<Op: Clone>(
 mod tests {
     use super::stop_slot;
     use crate::mtds::machine::start_slot;
-    use crate::p2p;
     use crate::spectator;
     use crate::testing;
-    use crate::time;
     use vocabulary;
 
     #[test]
@@ -32,13 +30,13 @@ mod tests {
             &mut machine,
             spectator::SpectateSlot::Stream,
             &zone,
-            p2p::HistoryKeyPrefix::from("prefix"),
-            time::UnixTime::from_secs(10),
+            vocabulary::HistoryKeyPrefix::from("prefix"),
+            vocabulary::UnixTime::from_secs(10),
         );
         let outputs = stop_slot(
             &mut machine,
             spectator::SpectateSlot::Stream,
-            time::UnixTime::from_secs(20),
+            vocabulary::UnixTime::from_secs(20),
         );
         assert_eq!(
             testing::count_session_outputs(&outputs, |output| matches!(
@@ -58,20 +56,20 @@ mod tests {
             &mut machine,
             spectator::SpectateSlot::Stream,
             &vocabulary::ZoneName::from("stream-zone"),
-            p2p::HistoryKeyPrefix::from("stream-prefix"),
-            time::UnixTime::from_secs(10),
+            vocabulary::HistoryKeyPrefix::from("stream-prefix"),
+            vocabulary::UnixTime::from_secs(10),
         );
         start_slot(
             &mut machine,
             spectator::SpectateSlot::Preview,
             &vocabulary::ZoneName::from("preview-zone"),
-            p2p::HistoryKeyPrefix::from("preview-prefix"),
-            time::UnixTime::from_secs(11),
+            vocabulary::HistoryKeyPrefix::from("preview-prefix"),
+            vocabulary::UnixTime::from_secs(11),
         );
         let outputs = stop_slot(
             &mut machine,
             spectator::SpectateSlot::Preview,
-            time::UnixTime::from_secs(20),
+            vocabulary::UnixTime::from_secs(20),
         );
         assert_eq!(
             testing::count_session_outputs(&outputs, |output| matches!(
@@ -104,20 +102,20 @@ mod tests {
             &mut machine,
             spectator::SpectateSlot::Preview,
             &zone,
-            p2p::HistoryKeyPrefix::from("prefix"),
-            time::UnixTime::from_secs(10),
+            vocabulary::HistoryKeyPrefix::from("prefix"),
+            vocabulary::UnixTime::from_secs(10),
         );
         start_slot(
             &mut machine,
             spectator::SpectateSlot::Stream,
             &zone,
-            p2p::HistoryKeyPrefix::from("prefix"),
-            time::UnixTime::from_secs(11),
+            vocabulary::HistoryKeyPrefix::from("prefix"),
+            vocabulary::UnixTime::from_secs(11),
         );
         let still_shared = stop_slot(
             &mut machine,
             spectator::SpectateSlot::Preview,
-            time::UnixTime::from_secs(20),
+            vocabulary::UnixTime::from_secs(20),
         );
         assert_eq!(
             testing::count_session_outputs(&still_shared, |output| matches!(
@@ -137,7 +135,7 @@ mod tests {
         let last = stop_slot(
             &mut machine,
             spectator::SpectateSlot::Stream,
-            time::UnixTime::from_secs(21),
+            vocabulary::UnixTime::from_secs(21),
         );
         assert_eq!(
             testing::count_session_outputs(&last, |output| matches!(

@@ -1,19 +1,19 @@
 use std::collections::BTreeMap;
 
 use crate::discovery;
-use crate::p2p;
-use crate::time;
 use discovery::state_machine::{DiscoveryState, Output};
+use vocabulary;
 
 pub fn evict_held_rooms_over_history_limit(
     state: &mut DiscoveryState,
-    bytes_by_prefix: &BTreeMap<p2p::HistoryKeyPrefix, vocabulary::HistoryByteCount>,
+    bytes_by_prefix: &BTreeMap<vocabulary::HistoryKeyPrefix, vocabulary::HistoryByteCount>,
 ) -> Vec<Output> {
-    let prefix_of = |room: &discovery::RoomName, created_at: time::UnixTime| {
-        p2p::HistoryKeyPrefix::new(&state.game, room, created_at)
+    let prefix_of = |room: &discovery::RoomName, created_at: vocabulary::UnixTime| {
+        vocabulary::HistoryKeyPrefix::new(&state.game, room, created_at)
     };
-    let bytes_at =
-        |prefix: &p2p::HistoryKeyPrefix| bytes_by_prefix.get(prefix).copied().unwrap_or_default();
+    let bytes_at = |prefix: &vocabulary::HistoryKeyPrefix| {
+        bytes_by_prefix.get(prefix).copied().unwrap_or_default()
+    };
     let current_room_history_bytes = state
         .room
         .as_ref()
@@ -35,9 +35,11 @@ pub fn evict_held_rooms_over_history_limit(
             continue;
         };
         tracing::warn!(target: "discovery", room = %room.as_str(), "history over the size limit: evicted held room");
-        outputs.push(Output::NetCommand(p2p::NetCommand::RemoveHistoryRecords {
-            prefix: prefix_of(&room, held.created_at),
-        }));
+        outputs.push(Output::NetCommand(
+            vocabulary::NetCommand::RemoveHistoryRecords {
+                prefix: prefix_of(&room, held.created_at),
+            },
+        ));
         state.evicted_rooms.insert(room, held.created_at);
     }
     outputs
@@ -48,10 +50,9 @@ mod tests {
 
     use super::evict_held_rooms_over_history_limit;
     use crate::discovery;
-    use crate::p2p;
     use crate::testing;
-    use crate::time;
     use discovery::state_machine::Output;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
@@ -68,14 +69,18 @@ mod tests {
     fn evicted_history_publishes_departed_and_removes_records() {
         let room = discovery::RoomName::from("r");
         let mut state = testing::held_room_state("r", 10);
-        let prefix = p2p::HistoryKeyPrefix::new(&state.game, &room, time::UnixTime::from_secs(1));
+        let prefix = vocabulary::HistoryKeyPrefix::new(
+            &state.game,
+            &room,
+            vocabulary::UnixTime::from_secs(1),
+        );
         let measured = BTreeMap::from([(prefix.clone(), vocabulary::HistoryByteCount(11))]);
         let outputs = evict_held_rooms_over_history_limit(&mut state, &measured);
         assert_eq!(
             outputs,
-            vec![Output::NetCommand(p2p::NetCommand::RemoveHistoryRecords {
-                prefix
-            })]
+            vec![Output::NetCommand(
+                vocabulary::NetCommand::RemoveHistoryRecords { prefix }
+            )]
         );
         assert!(state.held_rooms.is_empty());
         let targets = state.heartbeat_targets();

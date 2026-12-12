@@ -89,9 +89,8 @@ mod tests {
     use bevy::window::PrimaryWindow;
     use leyline_libp2p::testing::Swarms;
     use lobby_room_plugin::discovery;
-    use lobby_room_plugin::replica_sync::{OpMeta, PendingOps, traits::ReplicatedState};
-    use lobby_room_plugin::time;
-    use lobby_room_plugin::vocabulary;
+    use lobby_room_plugin::replica_sync::{PendingOps, traits::ReplicatedState};
+    use lobby_room_plugin::vocabulary::{self, OpMeta};
 
     use rstest::rstest;
 
@@ -103,7 +102,7 @@ mod tests {
         lobby_room_plugin::testing::DiscoveryStateBuilder::new(me.clone())
             .in_room(discovery::JoinedRoom {
                 name: discovery::RoomName::from("alpha"),
-                created_at: time::UnixTime::EPOCH,
+                created_at: lobby_room_plugin::vocabulary::UnixTime::EPOCH,
                 phase: discovery::JoinPhase::Ready,
                 members: discovery::Members::new(),
                 how_entered: discovery::HowRoomWasEntered::Created,

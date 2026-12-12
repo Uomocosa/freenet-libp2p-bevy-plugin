@@ -1,11 +1,11 @@
 use crate::discovery;
-use crate::time;
 use discovery::state_machine::{DiscoveryState, Output};
+use vocabulary;
 
 pub fn handle_lobby(
     state: &mut DiscoveryState,
     mut lobby: discovery::Lobby,
-    now: time::UnixTime,
+    now: vocabulary::UnixTime,
 ) -> Vec<Output> {
     state.record_lobby_heartbeats(&lobby, now);
     state.lease_limits.drop_members_whose_lease_lapsed(
@@ -50,8 +50,6 @@ mod tests {
 
     use super::handle_lobby;
     use crate::discovery;
-    use crate::p2p;
-    use crate::time;
     use discovery::state_machine::{DiscoveryState, Output};
 
     #[test]
@@ -62,7 +60,7 @@ mod tests {
         });
         state.room = Some(discovery::JoinedRoom {
             name: discovery::RoomName::from("r"),
-            created_at: time::UnixTime::EPOCH,
+            created_at: vocabulary::UnixTime::EPOCH,
             phase: discovery::JoinPhase::Ready,
             members: discovery::Members::new(),
             how_entered: discovery::HowRoomWasEntered::Created,
@@ -76,7 +74,7 @@ mod tests {
                         id: vocabulary::PeerId::from(peer),
                         addrs: vec![vocabulary::PeerAddr::from("/ip4/1")],
                     },
-                    updated_at: time::UnixTime::from_secs(3),
+                    updated_at: vocabulary::UnixTime::from_secs(3),
                     display_name: None,
                     membership: discovery::RoomMembership::Occupant,
                 },
@@ -87,18 +85,22 @@ mod tests {
             discovery::RoomName::from("r"),
             discovery::Room {
                 room_size: discovery::RoomSize::DEFAULT,
-                created_at: time::UnixTime::EPOCH,
+                created_at: vocabulary::UnixTime::EPOCH,
                 members,
             },
         );
         assert_eq!(
-            handle_lobby(&mut state, lobby.clone(), time::UnixTime::from_secs(10)),
+            handle_lobby(
+                &mut state,
+                lobby.clone(),
+                vocabulary::UnixTime::from_secs(10)
+            ),
             vec![
-                Output::NetCommand(p2p::NetCommand::AddReachablePeer(vocabulary::Peer {
+                Output::NetCommand(vocabulary::NetCommand::AddReachablePeer(vocabulary::Peer {
                     id: vocabulary::PeerId::from("a"),
                     addrs: vec![vocabulary::PeerAddr::from("/ip4/1")],
                 })),
-                Output::NetCommand(p2p::NetCommand::Dial(vocabulary::Peer {
+                Output::NetCommand(vocabulary::NetCommand::Dial(vocabulary::Peer {
                     id: vocabulary::PeerId::from("a"),
                     addrs: vec![vocabulary::PeerAddr::from("/ip4/1")],
                 })),
@@ -107,7 +109,7 @@ mod tests {
         );
         assert_eq!(state.candidates.len(), 1);
         assert_eq!(
-            handle_lobby(&mut state, lobby, time::UnixTime::from_secs(10)),
+            handle_lobby(&mut state, lobby, vocabulary::UnixTime::from_secs(10)),
             Vec::new()
         );
     }
@@ -120,7 +122,7 @@ mod tests {
         });
         state.room = Some(discovery::JoinedRoom {
             name: discovery::RoomName::from("r"),
-            created_at: time::UnixTime::EPOCH,
+            created_at: vocabulary::UnixTime::EPOCH,
             phase: discovery::JoinPhase::Ready,
             members: discovery::Members::new(),
             how_entered: discovery::HowRoomWasEntered::Created,
@@ -136,7 +138,7 @@ mod tests {
                                 id: vocabulary::PeerId::from(*peer),
                                 addrs: vec![vocabulary::PeerAddr::from("/ip4/1")],
                             },
-                            updated_at: time::UnixTime::from_secs(3),
+                            updated_at: vocabulary::UnixTime::from_secs(3),
                             display_name: None,
                             membership: discovery::RoomMembership::Occupant,
                         },
@@ -148,19 +150,19 @@ mod tests {
                 discovery::RoomName::from("r"),
                 discovery::Room {
                     room_size: discovery::RoomSize::DEFAULT,
-                    created_at: time::UnixTime::EPOCH,
+                    created_at: vocabulary::UnixTime::EPOCH,
                     members,
                 },
             );
             lobby
         };
-        let now = time::UnixTime::from_secs(10);
+        let now = vocabulary::UnixTime::from_secs(10);
         handle_lobby(&mut state, lobby_with(&["me", "a"]), now);
         let outputs = handle_lobby(&mut state, lobby_with(&["me", "a", "b"]), now);
         let dialed: Vec<_> = outputs
             .iter()
             .filter_map(|output| match output {
-                Output::NetCommand(p2p::NetCommand::Dial(peer)) => {
+                Output::NetCommand(vocabulary::NetCommand::Dial(peer)) => {
                     Some(peer.id.as_str().to_owned())
                 }
                 _ => None,

@@ -15,7 +15,6 @@ pub fn requested_replica_slice_indices(
 
 #[cfg(test)]
 mod tests {
-    use crate::replica_sync;
     use crate::spectator;
     use vocabulary;
 
@@ -26,7 +25,7 @@ mod tests {
         let outputs = [
             spectator::state_machine::SpectateOutput::RequestSlice {
                 from: vocabulary::PeerId::from("holder"),
-                index: replica_sync::ReplicaSliceIndex(1),
+                index: vocabulary::ReplicaSliceIndex(1),
             },
             spectator::state_machine::SpectateOutput::Merge(Vec::new()),
         ];

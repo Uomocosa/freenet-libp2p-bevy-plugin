@@ -1,13 +1,12 @@
 use bevy::prelude::*;
 use discovery::state_machine::DiscoveryState;
-use lobby_room_plugin::p2p;
 use lobby_room_plugin::{discovery, spectator};
 
 use crate::starboard;
 
 pub fn draw_cursor_labels(
     state: Option<Res<DiscoveryState>>,
-    local_peer: Option<Res<p2p::LocalPeer>>,
+    local_peer: Option<Res<lobby_room_plugin::vocabulary::LocalPeer>>,
     spectated: Query<&spectator::Spectated<starboard::canvas::Canvas>>,
     cursors: Query<
         (
@@ -70,7 +69,6 @@ pub fn draw_cursor_labels(
 mod tests {
     use bevy::prelude::*;
     use discovery::state_machine::DiscoveryState;
-    use lobby_room_plugin::time;
     use lobby_room_plugin::vocabulary;
     use lobby_room_plugin::{discovery, spectator};
 
@@ -83,7 +81,7 @@ mod tests {
                 id: vocabulary::PeerId::from(peer),
                 addrs: Vec::new(),
             },
-            updated_at: time::UnixTime::EPOCH,
+            updated_at: lobby_room_plugin::vocabulary::UnixTime::EPOCH,
             display_name: Some(vocabulary::Username::from(name)),
             membership: discovery::RoomMembership::Occupant,
         }
@@ -102,7 +100,7 @@ mod tests {
             discovery::RoomName::from("beta"),
             discovery::Room {
                 room_size: discovery::RoomSize::DEFAULT,
-                created_at: time::UnixTime::EPOCH,
+                created_at: lobby_room_plugin::vocabulary::UnixTime::EPOCH,
                 members: lobby_members,
             },
         )]);
@@ -110,7 +108,7 @@ mod tests {
             .with_lobby(lobby)
             .in_room(discovery::JoinedRoom {
                 name: discovery::RoomName::from("alpha"),
-                created_at: time::UnixTime::EPOCH,
+                created_at: lobby_room_plugin::vocabulary::UnixTime::EPOCH,
                 phase: discovery::JoinPhase::Ready,
                 members,
                 how_entered: discovery::HowRoomWasEntered::Created,

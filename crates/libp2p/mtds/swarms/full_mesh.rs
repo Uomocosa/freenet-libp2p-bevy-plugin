@@ -4,7 +4,6 @@ use bevy::ecs::message::MessageCursor;
 use bevy::prelude::Messages;
 
 use crate::testing;
-use leyline_protocols::p2p;
 use vocabulary;
 
 const CONNECT_ROUNDS: usize = 800;
@@ -32,11 +31,11 @@ pub fn full_mesh<Payload: vocabulary::GamePayload>(
                     app.world_mut()
                         .resource_mut::<vocabulary::EngineMailbox<Payload>>()
                         .send(vocabulary::Outgoing::Net(
-                            p2p::NetCommand::AddReachablePeer(right_peer.clone()),
+                            vocabulary::NetCommand::AddReachablePeer(right_peer.clone()),
                         ));
                     app.world_mut()
                         .resource_mut::<vocabulary::EngineMailbox<Payload>>()
-                        .send(vocabulary::Outgoing::Net(p2p::NetCommand::Dial(
+                        .send(vocabulary::Outgoing::Net(vocabulary::NetCommand::Dial(
                             right_peer.clone(),
                         )));
                 }
@@ -44,7 +43,7 @@ pub fn full_mesh<Payload: vocabulary::GamePayload>(
                     app.world_mut()
                         .resource_mut::<vocabulary::EngineMailbox<Payload>>()
                         .send(vocabulary::Outgoing::Net(
-                            p2p::NetCommand::AddReachablePeer(left_peer.clone()),
+                            vocabulary::NetCommand::AddReachablePeer(left_peer.clone()),
                         ));
                 }
             }

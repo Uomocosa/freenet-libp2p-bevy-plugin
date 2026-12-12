@@ -36,7 +36,6 @@ mod tests {
     use crate::discovery as core_discovery;
     use crate::testing;
     use bevy::prelude::*;
-    use leyline_protocols::time;
     use vocabulary;
 
     #[test]
@@ -50,9 +49,9 @@ mod tests {
                     testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from("me"))
                         .in_room(core_discovery::JoinedRoom {
                             name: core_discovery::RoomName::from("alpha"),
-                            created_at: time::UnixTime::EPOCH,
+                            created_at: vocabulary::UnixTime::EPOCH,
                             phase: core_discovery::JoinPhase::Joining {
-                                since: time::UnixTime::EPOCH,
+                                since: vocabulary::UnixTime::EPOCH,
                             },
                             members: core_discovery::Members::new(),
                             how_entered: core_discovery::HowRoomWasEntered::Created,

@@ -8,7 +8,6 @@ use bevy::prelude::Resource;
 use bevy::prelude::With;
 use derive_more::{Deref, DerefMut};
 
-use crate::p2p;
 use crate::peers;
 use crate::replica_sync;
 use vocabulary;
@@ -31,7 +30,7 @@ impl<Op> SyncState<Op> {
         zone_details: &Query<replica_sync::ZoneDetails<'_>>,
         member_peers: &Query<(&peers::Peer, Has<peers::Connected>, Has<peers::Me>)>,
     ) -> (
-        Vec<p2p::NetCommand>,
+        Vec<vocabulary::NetCommand>,
         Vec<replica_sync::state_machine::Input<Op>>,
     ) {
     }
@@ -41,7 +40,7 @@ impl<Op> SyncState<Op> {
         clock: replica_sync::LamportClock,
         per_zone_bytes: vocabulary::HistoryByteCount,
         record_ttl: Duration,
-        pending: &mut Vec<p2p::NetCommand>,
+        pending: &mut Vec<vocabulary::NetCommand>,
         failures: &mut Option<MessageWriter<replica_sync::JoinFailure>>,
         game: &vocabulary::GameId,
     ) {
@@ -68,13 +67,13 @@ impl<Op> SyncState<Op> {
     pub(crate) fn replica_frame<Replica: replica_sync::traits::ReplicatedState>(
         zone: &Replica,
         zone_name: vocabulary::ZoneName,
-    ) -> p2p::ReplicaResponse {
+    ) -> vocabulary::ReplicaResponse {
         match bincode::serialize(&zone.snapshot()) {
-            Ok(data) => p2p::ReplicaResponse::Replica {
+            Ok(data) => vocabulary::ReplicaResponse::Replica {
                 zone: zone_name,
                 data,
             },
-            Err(_) => p2p::ReplicaResponse::Missing { zone: zone_name },
+            Err(_) => vocabulary::ReplicaResponse::Missing { zone: zone_name },
         }
     }
 }

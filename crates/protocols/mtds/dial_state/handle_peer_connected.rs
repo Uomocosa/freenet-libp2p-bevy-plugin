@@ -16,7 +16,6 @@ pub fn handle_peer_connected(
 mod tests {
     use super::handle_peer_connected;
     use crate::direct_dial;
-    use crate::time;
     use vocabulary;
 
     #[test]
@@ -39,7 +38,7 @@ mod tests {
 
     #[test]
     fn existing_entry_emits_no_save() {
-        let now = time::UnixTime::from_secs(5);
+        let now = vocabulary::UnixTime::from_secs(5);
         let mut book = direct_dial::PeerBook::default();
         assert!(book.add_friend(vocabulary::Peer {
             id: vocabulary::PeerId::from("alice"),

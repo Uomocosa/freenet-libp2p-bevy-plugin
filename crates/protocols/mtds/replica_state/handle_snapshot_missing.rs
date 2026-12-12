@@ -10,10 +10,10 @@ pub const fn handle_snapshot_missing<Op>(
 #[cfg(test)]
 mod tests {
     use super::handle_snapshot_missing;
-    use crate::p2p;
     use crate::replica_sync;
-    use crate::replica_sync::state_machine::{Input, Output, Phase, ReplicaState, ZoneLiveness};
+    use crate::replica_sync::state_machine::{Input, Output, Phase, ReplicaState};
     use vocabulary;
+    use vocabulary::ZoneLiveness;
 
     #[test]
     fn test_usage() {
@@ -31,7 +31,7 @@ mod tests {
         state.update(
             Input::Joined {
                 zone: zone.clone(),
-                prefix: p2p::HistoryKeyPrefix::from("prefix"),
+                prefix: vocabulary::HistoryKeyPrefix::from("prefix"),
                 members: vec![first, second.clone()],
                 liveness: ZoneLiveness::default(),
             },

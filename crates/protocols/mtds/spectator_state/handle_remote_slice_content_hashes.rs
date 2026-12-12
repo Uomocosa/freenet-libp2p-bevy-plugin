@@ -1,15 +1,14 @@
 use crate::replica_sync;
 use crate::spectator;
-use crate::time;
 use vocabulary;
 
 pub fn handle_remote_slice_content_hashes<Op, Snap>(
     state: &mut spectator::state_machine::SpectatorState<Op, Snap>,
     from: &vocabulary::PeerId,
     zone: &vocabulary::ZoneName,
-    local: &replica_sync::ReplicaSliceContentHashes,
-    remote: &replica_sync::ReplicaSliceContentHashes,
-    now: time::UnixTime,
+    local: &vocabulary::ReplicaSliceContentHashes,
+    remote: &vocabulary::ReplicaSliceContentHashes,
+    now: vocabulary::UnixTime,
 ) -> Vec<spectator::state_machine::SpectateOutput<Op, Snap>> {
     if state.phase != spectator::state_machine::SpectatePhase::Live
         || state.zone.as_ref() != Some(zone)
@@ -48,10 +47,8 @@ pub fn handle_remote_slice_content_hashes<Op, Snap>(
 #[cfg(test)]
 mod tests {
     use super::handle_remote_slice_content_hashes;
-    use crate::replica_sync;
     use crate::spectator;
     use crate::testing;
-    use crate::time;
     use vocabulary;
 
     #[test]
@@ -64,21 +61,21 @@ mod tests {
             &vocabulary::ZoneName::from("zone"),
             &testing::hashes(&[(0, 1)]),
             &testing::hashes(&[(0, 1), (1, 2)]),
-            time::UnixTime::from_secs(1),
+            vocabulary::UnixTime::from_secs(1),
         );
         assert_eq!(testing::requested_replica_slice_indices(&outputs), vec![1]);
         assert_eq!(
             outputs[0],
             spectator::state_machine::SpectateOutput::RequestSlice {
                 from: vocabulary::PeerId::from("holder"),
-                index: replica_sync::ReplicaSliceIndex(1),
+                index: vocabulary::ReplicaSliceIndex(1),
             }
         );
         assert_eq!(
             state
                 .pending_slice_requests
-                .get(&replica_sync::ReplicaSliceIndex(1)),
-            Some(&time::UnixTime::from_secs(1))
+                .get(&vocabulary::ReplicaSliceIndex(1)),
+            Some(&vocabulary::UnixTime::from_secs(1))
         );
     }
 
@@ -93,7 +90,7 @@ mod tests {
             &vocabulary::ZoneName::from("zone"),
             &testing::hashes(&[(0, 1)]),
             &testing::hashes(&[(0, 9)]),
-            time::UnixTime::from_secs(1),
+            vocabulary::UnixTime::from_secs(1),
         );
         assert_eq!(outputs, Vec::new());
     }
@@ -112,7 +109,7 @@ mod tests {
             &zone,
             &local,
             &remote,
-            time::UnixTime::from_secs(1),
+            vocabulary::UnixTime::from_secs(1),
         );
         let repeated = handle_remote_slice_content_hashes(
             &mut state,
@@ -120,7 +117,7 @@ mod tests {
             &zone,
             &local,
             &remote,
-            time::UnixTime::from_secs(2),
+            vocabulary::UnixTime::from_secs(2),
         );
         assert_eq!(repeated, Vec::new());
         let later = handle_remote_slice_content_hashes(
@@ -129,7 +126,7 @@ mod tests {
             &zone,
             &local,
             &remote,
-            time::UnixTime::from_secs(10),
+            vocabulary::UnixTime::from_secs(10),
         );
         assert_eq!(testing::requested_replica_slice_indices(&later), vec![0]);
     }
@@ -145,7 +142,7 @@ mod tests {
             &vocabulary::ZoneName::from("zone"),
             &testing::hashes(&[]),
             &testing::hashes(&[(0, 9)]),
-            time::UnixTime::from_secs(1),
+            vocabulary::UnixTime::from_secs(1),
         );
         assert_eq!(outputs, Vec::new());
     }
@@ -161,7 +158,7 @@ mod tests {
             &vocabulary::ZoneName::from("zone"),
             &testing::hashes(&[]),
             &remote,
-            time::UnixTime::from_secs(1),
+            vocabulary::UnixTime::from_secs(1),
         );
         assert_eq!(
             testing::requested_replica_slice_indices(&outputs).len(),

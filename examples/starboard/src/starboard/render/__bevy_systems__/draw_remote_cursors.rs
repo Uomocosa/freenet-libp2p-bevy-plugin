@@ -37,7 +37,6 @@ pub fn draw_remote_cursors(
 mod tests {
     use bevy::prelude::*;
     use lobby_room_plugin::discovery;
-    use lobby_room_plugin::time;
     use lobby_room_plugin::vocabulary;
 
     use super::draw_remote_cursors;
@@ -53,7 +52,7 @@ mod tests {
                         id: vocabulary::PeerId::from(*peer),
                         addrs: Vec::new(),
                     },
-                    updated_at: time::UnixTime::EPOCH,
+                    updated_at: lobby_room_plugin::vocabulary::UnixTime::EPOCH,
                     display_name: None,
                     membership: discovery::RoomMembership::Occupant,
                 },
@@ -65,8 +64,8 @@ mod tests {
     fn room_brushes(members: &discovery::Members) -> starboard::room::RoomBrushes {
         starboard::room::RoomBrushes(starboard::identity::room_brushes(
             members.keys(),
-            time::UnixTime::EPOCH,
-            time::UnixTime::from_secs(1),
+            lobby_room_plugin::vocabulary::UnixTime::EPOCH,
+            lobby_room_plugin::vocabulary::UnixTime::from_secs(1),
         ))
     }
 

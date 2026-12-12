@@ -1,21 +1,19 @@
 use std::time::Duration;
 
-use crate::p2p;
 use crate::spectator;
-use crate::time;
 use vocabulary;
 
 #[must_use]
 pub fn spectating_state(
     me: Option<&str>,
-    started_at: time::UnixTime,
+    started_at: vocabulary::UnixTime,
     lease_interval: Duration,
 ) -> spectator::state_machine::SpectatorState<u8, Vec<u8>> {
     let mut state = spectator::state_machine::SpectatorState::new(vocabulary::GameId::from("game"));
     state.me = me.map(vocabulary::PeerId::from);
     state.start_spectating(
         &vocabulary::ZoneName::from("zone"),
-        p2p::HistoryKeyPrefix::from("prefix"),
+        vocabulary::HistoryKeyPrefix::from("prefix"),
         started_at,
         lease_interval,
     );
@@ -24,9 +22,7 @@ pub fn spectating_state(
 
 #[cfg(test)]
 mod tests {
-    use crate::p2p;
     use crate::spectator;
-    use crate::time;
     use vocabulary;
 
     use super::spectating_state;
@@ -35,14 +31,14 @@ mod tests {
     fn test_usage() {
         let state = spectating_state(
             Some("me"),
-            time::UnixTime::from_secs(10),
+            vocabulary::UnixTime::from_secs(10),
             std::time::Duration::from_secs(1),
         );
         assert_eq!(state.me, Some(vocabulary::PeerId::from("me")));
         assert_eq!(state.zone, Some(vocabulary::ZoneName::from("zone")));
         assert_eq!(
             state.history_prefix,
-            Some(p2p::HistoryKeyPrefix::from("prefix"))
+            Some(vocabulary::HistoryKeyPrefix::from("prefix"))
         );
         assert_eq!(
             state.phase,

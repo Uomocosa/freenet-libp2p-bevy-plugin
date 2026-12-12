@@ -1,11 +1,10 @@
 use crate::discovery;
-use crate::time;
 use vocabulary;
 
 pub fn add_candidates(
     state: &mut discovery::state_machine::DiscoveryState,
     peers: impl IntoIterator<Item = vocabulary::Peer>,
-    now: time::UnixTime,
+    now: vocabulary::UnixTime,
 ) {
     for peer in peers {
         if peer.id == state.me.id || peer.id.is_empty() || peer.addrs.is_empty() {
@@ -26,7 +25,6 @@ mod tests {
     use super::add_candidates;
     use crate::discovery;
     use crate::testing;
-    use crate::time;
     use vocabulary;
 
     #[test]
@@ -40,7 +38,7 @@ mod tests {
                 testing::peer("ghost", &[]),
                 testing::peer("alice", &[addr]),
             ],
-            time::UnixTime::from_secs(1),
+            vocabulary::UnixTime::from_secs(1),
         );
         assert_eq!(state.candidates.len(), 1);
         assert!(

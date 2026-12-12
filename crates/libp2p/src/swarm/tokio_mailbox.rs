@@ -2,6 +2,7 @@ use std::sync::Mutex;
 
 use atomic_delegate_macros::atomic_delegates;
 use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender};
+use vocabulary;
 
 pub struct TokioMailbox<Payload: vocabulary::GamePayload> {
     pub commands: UnboundedSender<vocabulary::Outgoing<Payload>>,
@@ -10,13 +11,12 @@ pub struct TokioMailbox<Payload: vocabulary::GamePayload> {
 
 #[atomic_delegates]
 impl<Payload: vocabulary::GamePayload> vocabulary::Mailbox<Payload> for TokioMailbox<Payload> {
-    fn send(&mut self, command: vocabulary::Outgoing<Payload>) {}
+    fn send(&mut self, outgoing: vocabulary::Outgoing<Payload>) {}
     fn drain(&mut self) -> Vec<vocabulary::Incoming<Payload>> {}
 }
 
 #[cfg(test)]
 mod tests {
-    use leyline_protocols::p2p;
     use vocabulary::Mailbox;
 
     use super::TokioMailbox;
@@ -30,7 +30,7 @@ mod tests {
             events: std::sync::Mutex::new(Some(events)),
         };
         mailbox.send(vocabulary::Outgoing::Net(
-            p2p::NetCommand::MeasureHistoryStore,
+            vocabulary::NetCommand::MeasureHistoryStore,
         ));
         assert!(received.try_recv().is_ok());
         sent.send(vocabulary::Incoming::Error("boom".to_string()))

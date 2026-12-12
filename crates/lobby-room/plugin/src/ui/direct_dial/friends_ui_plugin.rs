@@ -418,7 +418,6 @@ mod build_plugin_tests {
     use lele_bevy_state_machine::traits::StateMachine;
 
     use leyline_protocols::direct_dial as protocols_direct_dial;
-    use leyline_protocols::time;
     use vocabulary;
 
     #[test]
@@ -478,7 +477,7 @@ mod build_plugin_tests {
             .resource_mut::<protocols_direct_dial::state_machine::DialState>()
             .update(
                 protocols_direct_dial::state_machine::Input::FriendAdded(peer),
-                time::UnixTime::from_secs(10),
+                vocabulary::UnixTime::from_secs(10),
             );
         app.update();
         app.update();

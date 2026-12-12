@@ -1,11 +1,10 @@
 use crate::direct_dial;
-use crate::time;
 use vocabulary;
 
 pub fn handle_friend_added(
     state: &mut direct_dial::state_machine::DialState,
     peer: vocabulary::Peer,
-    now: time::UnixTime,
+    now: vocabulary::UnixTime,
 ) -> Vec<direct_dial::state_machine::Output> {
     let mut book_changed = false;
     if let Some(entry) = state
@@ -24,7 +23,7 @@ pub fn handle_friend_added(
             entry.peer.addrs = peer.addrs;
         }
         entry.failed_attempts = 0;
-        entry.next_attempt = time::Deadline::at(now);
+        entry.next_attempt = vocabulary::Deadline::at(now);
     } else {
         state
             .entries
@@ -32,7 +31,7 @@ pub fn handle_friend_added(
                 peer,
                 kind: direct_dial::KnownPeerKind::Friend,
                 failed_attempts: 0,
-                next_attempt: time::Deadline::at(now),
+                next_attempt: vocabulary::Deadline::at(now),
             });
         book_changed = true;
     }
@@ -49,12 +48,11 @@ pub fn handle_friend_added(
 mod tests {
     use super::handle_friend_added;
     use crate::direct_dial;
-    use crate::time;
     use vocabulary;
 
     #[test]
     fn test_usage() {
-        let now = time::UnixTime::from_secs(5);
+        let now = vocabulary::UnixTime::from_secs(5);
         let mut state = direct_dial::state_machine::DialState::default();
         let outputs = handle_friend_added(
             &mut state,
@@ -70,7 +68,7 @@ mod tests {
 
     #[test]
     fn adding_a_friend_saves_the_book() {
-        let now = time::UnixTime::from_secs(5);
+        let now = vocabulary::UnixTime::from_secs(5);
         let mut state = direct_dial::state_machine::DialState::default();
         let outputs = handle_friend_added(
             &mut state,

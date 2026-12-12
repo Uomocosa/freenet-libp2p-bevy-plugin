@@ -1,8 +1,8 @@
 use crate::discovery;
-use crate::time;
 use discovery::state_machine::DiscoveryState;
+use vocabulary;
 
-pub fn drop_expired_candidates(state: &mut DiscoveryState, now: time::UnixTime) {
+pub fn drop_expired_candidates(state: &mut DiscoveryState, now: vocabulary::UnixTime) {
     let ttl = state.lease_limits.lease_ttl;
     state
         .candidates
@@ -12,7 +12,6 @@ pub fn drop_expired_candidates(state: &mut DiscoveryState, now: time::UnixTime) 
 mod tests {
     use super::drop_expired_candidates;
     use crate::discovery;
-    use crate::time;
     use discovery::state_machine::DiscoveryState;
     use vocabulary;
 
@@ -27,11 +26,11 @@ mod tests {
                 vocabulary::PeerId::from(peer),
                 discovery::state_machine::Candidate {
                     addrs: vec![vocabulary::PeerAddr::from("/ip4/1")],
-                    seen_at: time::UnixTime::from_secs(seen_at),
+                    seen_at: vocabulary::UnixTime::from_secs(seen_at),
                 },
             );
         }
-        drop_expired_candidates(&mut state, time::UnixTime::from_secs(100));
+        drop_expired_candidates(&mut state, vocabulary::UnixTime::from_secs(100));
         let left: Vec<_> = state.candidates.keys().cloned().collect();
         assert_eq!(left, vec![vocabulary::PeerId::from("fresh")]);
     }

@@ -3,7 +3,6 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 use bevy::prelude::*;
 
 use crate::discovery;
-use crate::p2p;
 use crate::peers;
 use crate::replica_sync;
 use discovery::state_machine::DiscoveryState;
@@ -12,8 +11,8 @@ use vocabulary;
 type RoomRow<'a> = (
     Entity,
     &'a vocabulary::ZoneName,
-    Option<&'a p2p::HistoryKeyPrefix>,
-    Option<&'a replica_sync::state_machine::ZoneLiveness>,
+    Option<&'a vocabulary::HistoryKeyPrefix>,
+    Option<&'a vocabulary::ZoneLiveness>,
 );
 
 type PeerRow<'a> = (Entity, &'a peers::Peer, Option<&'a peers::InZone>);

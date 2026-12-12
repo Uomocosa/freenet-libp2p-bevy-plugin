@@ -1,9 +1,9 @@
-use crate::p2p;
 use crate::replica_sync;
+use vocabulary;
 
 pub fn handle_history_record_not_found<Op>(
     state: &mut replica_sync::state_machine::ReplicaState<Op>,
-    id: &p2p::ZoneHistoryRecordKind,
+    id: &vocabulary::ZoneHistoryRecordKind,
 ) -> Vec<replica_sync::state_machine::Output<Op>> {
     let prefix = id.record_prefix().clone();
     if state
@@ -58,17 +58,15 @@ mod tests {
     use std::collections::BTreeMap;
 
     use super::handle_history_record_not_found;
-    use crate::p2p;
-    use crate::replica_sync::state_machine::{
-        Output, PendingHistoryFetch, Phase, ReplicaState, ZoneLiveness,
-    };
+    use crate::replica_sync::state_machine::{Output, PendingHistoryFetch, Phase, ReplicaState};
     use vocabulary;
+    use vocabulary::ZoneLiveness;
 
     #[test]
     fn test_usage() {
         let mut state = ReplicaState::<u8>::default();
         let zone = vocabulary::ZoneName::from("r");
-        let prefix = p2p::HistoryKeyPrefix::from("abc");
+        let prefix = vocabulary::HistoryKeyPrefix::from("abc");
         state.zone = Some(zone.clone());
         state.phase = Phase::FetchingHistoryFromKademlia;
         state.kademlia_history.is_enabled = true;
@@ -85,7 +83,7 @@ mod tests {
         });
         let outputs = handle_history_record_not_found(
             &mut state,
-            &p2p::ZoneHistoryRecordKind::Manifest(prefix),
+            &vocabulary::ZoneHistoryRecordKind::Manifest(prefix),
         );
         assert_eq!(state.phase, Phase::Failed);
         assert_eq!(outputs, vec![Output::ZoneGone { zone }]);

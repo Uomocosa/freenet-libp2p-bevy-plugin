@@ -1,6 +1,5 @@
 use std::collections::{BTreeMap, BTreeSet};
 
-use lobby_room_plugin::time;
 use lobby_room_plugin::vocabulary;
 
 use crate::starboard;
@@ -8,8 +7,8 @@ use crate::starboard;
 #[must_use]
 pub fn room_brushes<'a>(
     members: impl IntoIterator<Item = &'a vocabulary::PeerId>,
-    created_at: time::UnixTime,
-    now: time::UnixTime,
+    created_at: vocabulary::UnixTime,
+    now: vocabulary::UnixTime,
 ) -> BTreeMap<vocabulary::PeerId, starboard::identity::DailyBrush> {
     let sorted_peers: BTreeSet<&vocabulary::PeerId> = members.into_iter().collect();
     let mut taken = BTreeSet::new();
@@ -48,8 +47,8 @@ pub fn room_brushes<'a>(
 mod tests {
     use std::collections::BTreeSet;
 
-    use lobby_room_plugin::time::UnixTime;
     use lobby_room_plugin::vocabulary::PeerId;
+    use lobby_room_plugin::vocabulary::UnixTime;
 
     use super::room_brushes;
     use crate::starboard;

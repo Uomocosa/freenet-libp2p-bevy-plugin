@@ -2,8 +2,7 @@ use bevy::input::mouse::AccumulatedMouseScroll;
 use bevy::prelude::*;
 use discovery::state_machine::DiscoveryState;
 use lobby_room_plugin::discovery;
-use lobby_room_plugin::time;
-use lobby_room_plugin::{p2p, replica_sync, vocabulary};
+use lobby_room_plugin::{replica_sync, vocabulary};
 
 use crate::starboard;
 
@@ -41,7 +40,7 @@ pub fn room_status(
                     id: peer,
                     addrs: Vec::new(),
                 },
-                updated_at: time::UnixTime::EPOCH,
+                updated_at: vocabulary::UnixTime::EPOCH,
                 display_name: None,
                 membership: discovery::RoomMembership::Occupant,
             },
@@ -51,7 +50,7 @@ pub fn room_status(
         .with_connected(connected)
         .in_room(discovery::JoinedRoom {
             name: room.clone(),
-            created_at: time::UnixTime::from_secs(1),
+            created_at: vocabulary::UnixTime::from_secs(1),
             phase: discovery::JoinPhase::Ready,
             members: room_members,
             how_entered: discovery::HowRoomWasEntered::Created,
@@ -68,7 +67,7 @@ pub fn join(app: &mut App, room: &discovery::RoomName, members: Vec<vocabulary::
 }
 
 pub fn ready(app: &App) -> Option<vocabulary::Peer> {
-    (**app.world().resource::<p2p::LocalPeer>()).clone()
+    (**app.world().resource::<vocabulary::LocalPeer>()).clone()
 }
 
 // no test_usage necessary

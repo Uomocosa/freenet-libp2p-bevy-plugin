@@ -1,5 +1,4 @@
 use crate::discovery;
-use crate::p2p;
 use discovery::state_machine::{DiscoveryState, Output};
 use vocabulary;
 
@@ -23,12 +22,12 @@ pub fn collect_room_peers_from_lobby(state: &mut DiscoveryState) -> Vec<Output> 
         .collect();
     let mut outputs = Vec::new();
     for (peer, room_member) in seeds {
-        outputs.push(Output::NetCommand(p2p::NetCommand::AddReachablePeer(
-            vocabulary::Peer {
+        outputs.push(Output::NetCommand(
+            vocabulary::NetCommand::AddReachablePeer(vocabulary::Peer {
                 id: peer.clone(),
                 addrs: room_member.peer.addrs.clone(),
-            },
-        )));
+            }),
+        ));
         if room_member.membership != discovery::RoomMembership::Occupant {
             continue;
         }
@@ -54,8 +53,6 @@ mod tests {
 
     use super::collect_room_peers_from_lobby;
     use crate::discovery;
-    use crate::p2p;
-    use crate::time;
     use discovery::state_machine::{DiscoveryState, Output};
     use vocabulary;
 
@@ -68,7 +65,7 @@ mod tests {
         let room = discovery::RoomName::from("r");
         state.room = Some(discovery::JoinedRoom {
             name: room.clone(),
-            created_at: time::UnixTime::EPOCH,
+            created_at: vocabulary::UnixTime::EPOCH,
             phase: discovery::JoinPhase::Ready,
             members: discovery::Members::new(),
             how_entered: discovery::HowRoomWasEntered::Created,
@@ -78,7 +75,7 @@ mod tests {
                 id: vocabulary::PeerId::from("me"),
                 addrs: vec![vocabulary::PeerAddr::from("/ip4/1")],
             },
-            updated_at: time::UnixTime::from_secs(5),
+            updated_at: vocabulary::UnixTime::from_secs(5),
             display_name: None,
             membership: discovery::RoomMembership::Occupant,
         };
@@ -87,7 +84,7 @@ mod tests {
                 id: vocabulary::PeerId::from("holder"),
                 addrs: vec![vocabulary::PeerAddr::from("/ip4/2")],
             },
-            updated_at: time::UnixTime::from_secs(5),
+            updated_at: vocabulary::UnixTime::from_secs(5),
             display_name: None,
             membership: discovery::RoomMembership::HistoryHolder,
         };
@@ -100,7 +97,7 @@ mod tests {
             room,
             discovery::Room {
                 room_size: discovery::RoomSize::DEFAULT,
-                created_at: time::UnixTime::EPOCH,
+                created_at: vocabulary::UnixTime::EPOCH,
                 members,
             },
         );
@@ -110,11 +107,11 @@ mod tests {
         assert_eq!(
             outputs,
             vec![
-                Output::NetCommand(p2p::NetCommand::AddReachablePeer(vocabulary::Peer {
+                Output::NetCommand(vocabulary::NetCommand::AddReachablePeer(vocabulary::Peer {
                     id: vocabulary::PeerId::from("a"),
                     addrs: vec![vocabulary::PeerAddr::from("/ip4/1")],
                 })),
-                Output::NetCommand(p2p::NetCommand::AddReachablePeer(vocabulary::Peer {
+                Output::NetCommand(vocabulary::NetCommand::AddReachablePeer(vocabulary::Peer {
                     id: vocabulary::PeerId::from("holder"),
                     addrs: vec![vocabulary::PeerAddr::from("/ip4/2")],
                 })),

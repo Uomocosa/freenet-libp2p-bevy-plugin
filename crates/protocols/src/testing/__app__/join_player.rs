@@ -1,18 +1,20 @@
 use bevy::prelude::App;
 
-use crate::p2p;
 use crate::peers;
-use crate::replica_sync;
 use crate::testing;
 use vocabulary;
 
-pub fn join_player(app: &mut App, zone: &vocabulary::ZoneName, prefix: &p2p::HistoryKeyPrefix) {
+pub fn join_player(
+    app: &mut App,
+    zone: &vocabulary::ZoneName,
+    prefix: &vocabulary::HistoryKeyPrefix,
+) {
     let zone_entity = app
         .world_mut()
         .spawn((
             zone.clone(),
             prefix.clone(),
-            replica_sync::state_machine::ZoneLiveness {
+            vocabulary::ZoneLiveness {
                 is_zone_still_listed: true,
                 has_other_history_holders: false,
             },
@@ -29,11 +31,9 @@ pub fn join_player(app: &mut App, zone: &vocabulary::ZoneName, prefix: &p2p::His
 
 #[cfg(test)]
 mod tests {
-    use bevy::prelude::With;
-
-    use crate::p2p;
     use crate::peers;
     use crate::testing;
+    use bevy::prelude::With;
     use vocabulary;
 
     use super::join_player;
@@ -44,7 +44,7 @@ mod tests {
         join_player(
             &mut app,
             &vocabulary::ZoneName::from("zone"),
-            &p2p::HistoryKeyPrefix::from("prefix"),
+            &vocabulary::HistoryKeyPrefix::from("prefix"),
         );
         assert_eq!(
             testing::count_matching::<(), With<peers::Me>>(app.world_mut()),

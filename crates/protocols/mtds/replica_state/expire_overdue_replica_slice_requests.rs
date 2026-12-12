@@ -25,11 +25,11 @@ pub fn expire_overdue_replica_slice_requests<Op>(
 #[cfg(test)]
 mod tests {
     use super::expire_overdue_replica_slice_requests;
-    use crate::p2p;
     use crate::replica_sync;
-    use crate::replica_sync::state_machine::{Input, ReplicaState, ZoneLiveness};
+    use crate::replica_sync::state_machine::{Input, ReplicaState};
     use crate::testing;
     use vocabulary;
+    use vocabulary::ZoneLiveness;
 
     #[test]
     fn test_usage() {
@@ -48,7 +48,7 @@ mod tests {
         joiner.update(
             Input::Joined {
                 zone,
-                prefix: p2p::HistoryKeyPrefix::from("prefix"),
+                prefix: vocabulary::HistoryKeyPrefix::from("prefix"),
                 members: Vec::new(),
                 liveness: ZoneLiveness::default(),
             },
@@ -56,7 +56,7 @@ mod tests {
         );
         joiner.update(Input::SnapshotMissingFromZoneMember, testing::at_secs(0));
         let peer = vocabulary::PeerId::from("a");
-        let index = replica_sync::ReplicaSliceIndex(2);
+        let index = vocabulary::ReplicaSliceIndex(2);
         joiner
             .slice_anti_entropy
             .fetches_awaiting_reply
@@ -65,7 +65,7 @@ mod tests {
             .insert(index, testing::at_secs(0));
         let remote = Input::Remote {
             zone: vocabulary::ZoneName::from("other"),
-            meta: replica_sync::OpMeta {
+            meta: vocabulary::OpMeta {
                 lamport: 1,
                 author: vocabulary::Author(1),
             },

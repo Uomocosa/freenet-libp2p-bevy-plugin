@@ -79,7 +79,6 @@ mod tests {
     use bevy::prelude::*;
 
     use lobby_room_plugin::discovery;
-    use lobby_room_plugin::time;
     use lobby_room_plugin::{p2p, vocabulary};
 
     use super::{IsRoomPingEnabled, PingPayload, log_room_messages, publish_room_ping};
@@ -99,7 +98,7 @@ mod tests {
                     id: vocabulary::PeerId::from("peer-b"),
                     addrs: Vec::new(),
                 },
-                updated_at: time::UnixTime::EPOCH,
+                updated_at: vocabulary::UnixTime::EPOCH,
                 display_name: Some(vocabulary::Username::from("bob")),
                 membership: discovery::RoomMembership::Occupant,
             },
@@ -108,7 +107,7 @@ mod tests {
             lobby_room_plugin::testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from("me"))
                 .in_room(discovery::JoinedRoom {
                     name: discovery::RoomName::from("alpha"),
-                    created_at: time::UnixTime::EPOCH,
+                    created_at: vocabulary::UnixTime::EPOCH,
                     phase: discovery::JoinPhase::Ready,
                     members,
                     how_entered: discovery::HowRoomWasEntered::Created,

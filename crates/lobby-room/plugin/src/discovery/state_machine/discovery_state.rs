@@ -2,8 +2,6 @@ use std::time::Duration;
 
 use crate::discovery;
 use crate::p2p;
-use crate::replica_sync;
-use crate::time;
 use bevy::prelude::Resource;
 use discovery::state_machine::{Handshake, HeartbeatTarget, Input, ObservedLobbyHeartbeat, Output};
 use std::collections::{BTreeMap, BTreeSet};
@@ -18,14 +16,14 @@ pub struct DiscoveryState {
     pub room: Option<discovery::JoinedRoom>,
     pub connected: BTreeSet<vocabulary::PeerId>,
     pub candidates: BTreeMap<vocabulary::PeerId, discovery::state_machine::Candidate>,
-    pub redial_after: BTreeMap<vocabulary::PeerId, time::Deadline>,
-    pub next_handshake: time::Deadline,
+    pub redial_after: BTreeMap<vocabulary::PeerId, vocabulary::Deadline>,
+    pub next_handshake: vocabulary::Deadline,
     pub freenet_peers: Vec<leyline_freenet::FreenetPeer>,
     pub is_lobby_fetched: bool,
     pub display_name: vocabulary::Username,
     pub game: vocabulary::GameId,
     pub held_rooms: BTreeMap<discovery::RoomName, discovery::state_machine::HeldRoomHistory>,
-    pub evicted_rooms: BTreeMap<discovery::RoomName, time::UnixTime>,
+    pub evicted_rooms: BTreeMap<discovery::RoomName, vocabulary::UnixTime>,
     pub history_size_limits: discovery::HistorySizeLimits,
     pub lease_limits: discovery::LobbyLeaseLimits,
     pub observed_lobby_heartbeats:
@@ -53,7 +51,7 @@ impl DiscoveryState {
             connected: BTreeSet::new(),
             candidates: BTreeMap::new(),
             redial_after: BTreeMap::new(),
-            next_handshake: time::Deadline::at(time::UnixTime::EPOCH),
+            next_handshake: vocabulary::Deadline::at(vocabulary::UnixTime::EPOCH),
             freenet_peers: Vec::new(),
             is_lobby_fetched: false,
             display_name: vocabulary::Username(String::new()),
@@ -74,7 +72,7 @@ impl DiscoveryState {
 impl lele_bevy_state_machine::traits::StateMachine for DiscoveryState {
     type Input = Input;
     type Output = Output;
-    type Now = time::UnixTime;
+    type Now = vocabulary::UnixTime;
     #[atomic_delegate(DiscoveryState, StateMachine)]
     fn update(&mut self, input: Self::Input, now: Self::Now) -> Vec<Self::Output> {}
 }
@@ -90,40 +88,49 @@ impl DiscoveryState {
     pub fn add_candidates(
         &mut self,
         peers: impl IntoIterator<Item = vocabulary::Peer>,
-        now: time::UnixTime,
+        now: vocabulary::UnixTime,
     ) {
     }
     pub fn align_room_created_at(&mut self) {}
     pub fn broadcast_handshake(&self) -> Vec<Output> {}
     pub fn collect_room_peers_from_lobby(&mut self) -> Vec<Output> {}
-    pub fn dial_candidates(&mut self, now: time::UnixTime) -> Vec<Output> {}
-    pub fn drop_expired_candidates(&mut self, now: time::UnixTime) {}
-    pub fn drop_lobby_members_whose_lease_lapsed(&mut self, now: time::UnixTime) -> Vec<Output> {}
+    pub fn dial_candidates(&mut self, now: vocabulary::UnixTime) -> Vec<Output> {}
+    pub fn drop_expired_candidates(&mut self, now: vocabulary::UnixTime) {}
+    pub fn drop_lobby_members_whose_lease_lapsed(
+        &mut self,
+        now: vocabulary::UnixTime,
+    ) -> Vec<Output> {
+    }
     pub fn drop_member_who_left_room(&mut self, peer: &vocabulary::PeerId) -> Vec<Output> {}
-    pub fn drop_members_past_grace(&mut self, now: time::UnixTime) -> Vec<Output> {}
+    pub fn drop_members_past_grace(&mut self, now: vocabulary::UnixTime) -> Vec<Output> {}
     pub fn evict_held_rooms_over_history_limit(
         &mut self,
-        bytes_by_prefix: &BTreeMap<p2p::HistoryKeyPrefix, vocabulary::HistoryByteCount>,
+        bytes_by_prefix: &BTreeMap<vocabulary::HistoryKeyPrefix, vocabulary::HistoryByteCount>,
     ) -> Vec<Output> {
     }
     pub fn handle_handshake(
         &mut self,
         from: &vocabulary::PeerId,
         data: &[u8],
-        now: time::UnixTime,
+        now: vocabulary::UnixTime,
     ) -> Vec<Output> {
     }
-    pub fn handle_lobby(&mut self, lobby: discovery::Lobby, now: time::UnixTime) -> Vec<Output> {}
+    pub fn handle_lobby(
+        &mut self,
+        lobby: discovery::Lobby,
+        now: vocabulary::UnixTime,
+    ) -> Vec<Output> {
+    }
     pub fn handshake(&self) -> Handshake {}
     pub fn heartbeat_targets(&self) -> Vec<HeartbeatTarget> {}
     pub fn join(
         &mut self,
         room: discovery::RoomName,
         how_entered: discovery::HowRoomWasEntered,
-        now: time::UnixTime,
+        now: vocabulary::UnixTime,
     ) -> Vec<Output> {
     }
-    pub fn leave(&mut self, now: time::UnixTime) -> Vec<Output> {}
+    pub fn leave(&mut self, now: vocabulary::UnixTime) -> Vec<Output> {}
     pub fn lobby_rows(&self, friend_ids: &[vocabulary::PeerId]) -> Vec<discovery::LobbyRow> {}
     pub fn room_friend_names(
         &self,
@@ -143,12 +150,13 @@ impl DiscoveryState {
     ) -> Vec<discovery::RoomName> {
     }
     pub fn occupants(&self) -> Vec<vocabulary::PeerId> {}
-    pub fn record_lobby_heartbeats(&mut self, lobby: &discovery::Lobby, now: time::UnixTime) {}
+    pub fn record_lobby_heartbeats(&mut self, lobby: &discovery::Lobby, now: vocabulary::UnixTime) {
+    }
     pub fn room_roster(&self, is_swarm_ready: bool) -> discovery::RoomRoster {}
     pub fn send_handshake(&self, peer: &vocabulary::PeerId) -> Vec<Output> {}
-    pub fn tick(&mut self, now: time::UnixTime) -> Vec<Output> {}
-    pub fn wait_for_contract_self_heal(&mut self, now: time::UnixTime) -> Vec<Output> {}
-    pub fn watch(&mut self, room: discovery::RoomName, now: time::UnixTime) -> Vec<Output> {}
+    pub fn tick(&mut self, now: vocabulary::UnixTime) -> Vec<Output> {}
+    pub fn wait_for_contract_self_heal(&mut self, now: vocabulary::UnixTime) -> Vec<Output> {}
+    pub fn watch(&mut self, room: discovery::RoomName, now: vocabulary::UnixTime) -> Vec<Output> {}
 }
 
 impl DiscoveryState {
@@ -171,7 +179,7 @@ impl DiscoveryState {
     pub fn handle_command(
         &mut self,
         command: discovery::Command,
-        now: time::UnixTime,
+        now: vocabulary::UnixTime,
     ) -> Vec<Output> {
         let (room, how_entered) = match command {
             discovery::Command::Create(room) => (room, discovery::HowRoomWasEntered::Created),
@@ -190,7 +198,7 @@ impl DiscoveryState {
     pub fn handle_net_event(
         &mut self,
         event: vocabulary::NetEvent,
-        now: time::UnixTime,
+        now: vocabulary::UnixTime,
     ) -> Vec<Output> {
         let mut outputs = match event {
             vocabulary::NetEvent::PeerConnected(peer) => {
@@ -205,7 +213,9 @@ impl DiscoveryState {
                 self.handle_handshake(&from, &data, now)
             }
             vocabulary::NetEvent::HistoryRecordStored { .. } => {
-                return vec![Output::NetCommand(p2p::NetCommand::MeasureHistoryStore)];
+                return vec![Output::NetCommand(
+                    vocabulary::NetCommand::MeasureHistoryStore,
+                )];
             }
             vocabulary::NetEvent::HistoryStoreMeasured { bytes_by_prefix } => {
                 return self.evict_held_rooms_over_history_limit(&bytes_by_prefix);
@@ -215,7 +225,7 @@ impl DiscoveryState {
         outputs.extend(self.dial_candidates(now));
         outputs
     }
-    pub(crate) fn quit(&mut self, now: time::UnixTime) -> Vec<Output> {
+    pub(crate) fn quit(&mut self, now: vocabulary::UnixTime) -> Vec<Output> {
         let outputs = self.leave(now);
         self.is_quitting = true;
         outputs
@@ -223,7 +233,7 @@ impl DiscoveryState {
     pub(crate) fn refresh_grace(
         &mut self,
         peer: &vocabulary::PeerId,
-        now: time::UnixTime,
+        now: vocabulary::UnixTime,
     ) -> Vec<Output> {
         let Some(member) = self
             .room
@@ -253,10 +263,7 @@ impl DiscoveryState {
         state: Option<&Self>,
         game: &vocabulary::GameId,
         room_name: &discovery::RoomName,
-    ) -> (
-        p2p::HistoryKeyPrefix,
-        replica_sync::state_machine::ZoneLiveness,
-    ) {
+    ) -> (vocabulary::HistoryKeyPrefix, vocabulary::ZoneLiveness) {
     }
 }
 
@@ -265,8 +272,6 @@ mod tests {
 
     use super::DiscoveryState;
     use crate::discovery;
-    use crate::p2p;
-    use crate::time;
     use discovery::state_machine::{Input, Output};
     use lele_bevy_state_machine::traits::StateMachine;
     use vocabulary;
@@ -300,7 +305,7 @@ mod tests {
                 addrs: Vec::new(),
             },
         ];
-        state.add_candidates(peers, time::UnixTime::from_secs(1));
+        state.add_candidates(peers, vocabulary::UnixTime::from_secs(1));
         assert_eq!(state.candidates.len(), 1);
         assert!(
             state
@@ -319,18 +324,20 @@ mod tests {
         let room = discovery::RoomName::from("r");
         let mut outputs = state.handle_command(
             discovery::Command::Create(room),
-            time::UnixTime::from_secs(1),
+            vocabulary::UnixTime::from_secs(1),
         );
         assert!(state.room.is_some());
-        outputs
-            .extend(state.handle_command(discovery::Command::Leave, time::UnixTime::from_secs(2)));
+        outputs.extend(state.handle_command(
+            discovery::Command::Leave,
+            vocabulary::UnixTime::from_secs(2),
+        ));
         assert!(state.room.is_none());
         assert!(matches!(
             outputs.as_slice(),
             [
-                Output::NetCommand(p2p::NetCommand::PeerExchange { .. }),
+                Output::NetCommand(vocabulary::NetCommand::PeerExchange { .. }),
                 Output::Notify(discovery::Event::Joined(_)),
-                Output::NetCommand(p2p::NetCommand::PeerExchange { .. }),
+                Output::NetCommand(vocabulary::NetCommand::PeerExchange { .. }),
                 Output::Notify(discovery::Event::Left(_)),
             ]
         ));
@@ -344,7 +351,7 @@ mod tests {
         });
         let outputs = state.handle_command(
             discovery::Command::Create(discovery::RoomName::from("   ")),
-            time::UnixTime::from_secs(1),
+            vocabulary::UnixTime::from_secs(1),
         );
         assert_eq!(outputs.len(), 0);
         assert!(state.room.is_none());
@@ -361,13 +368,13 @@ mod tests {
             room.clone(),
             discovery::Room {
                 room_size: discovery::RoomSize::DEFAULT,
-                created_at: time::UnixTime::from_secs(3),
+                created_at: vocabulary::UnixTime::from_secs(3),
                 members: std::collections::BTreeMap::new(),
             },
         );
         let outputs = state.handle_command(
             discovery::Command::Watch(room.clone()),
-            time::UnixTime::from_secs(4),
+            vocabulary::UnixTime::from_secs(4),
         );
         assert_eq!(outputs, Vec::new());
         assert!(state.held_rooms.contains_key(&room));
@@ -381,16 +388,16 @@ mod tests {
         });
         let outputs = state.handle_net_event(
             vocabulary::NetEvent::PeerConnected(vocabulary::PeerId::from("a")),
-            time::UnixTime::from_secs(1),
+            vocabulary::UnixTime::from_secs(1),
         );
         assert!(state.connected.contains(&vocabulary::PeerId::from("a")));
         assert!(matches!(
             outputs.as_slice(),
-            [Output::NetCommand(p2p::NetCommand::PeerExchange { peer_id, .. })] if peer_id.as_str() == "a"
+            [Output::NetCommand(vocabulary::NetCommand::PeerExchange { peer_id, .. })] if peer_id.as_str() == "a"
         ));
         let _ = state.handle_net_event(
             vocabulary::NetEvent::PeerDisconnected(vocabulary::PeerId::from("a")),
-            time::UnixTime::from_secs(2),
+            vocabulary::UnixTime::from_secs(2),
         );
         assert!(state.connected.is_empty());
     }
@@ -416,7 +423,7 @@ mod tests {
         let room = discovery::RoomName::from("r");
         let outputs = state.update(
             Input::Command(discovery::Command::Join(room.clone())),
-            time::UnixTime::from_secs(1),
+            vocabulary::UnixTime::from_secs(1),
         );
         assert_eq!(
             outputs,
@@ -433,7 +440,7 @@ mod tests {
         let addrs = vec![vocabulary::PeerAddr::from("/ip4/2")];
         state.update(
             Input::OwnAddrsChanged(addrs.clone()),
-            time::UnixTime::from_secs(1),
+            vocabulary::UnixTime::from_secs(1),
         );
         assert_eq!(state.me.addrs, addrs);
     }

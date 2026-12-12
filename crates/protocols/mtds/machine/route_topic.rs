@@ -1,11 +1,11 @@
 use crate::replica_sync;
 use crate::spectator;
-use crate::time;
+use vocabulary;
 
 pub fn route_topic<Op: Clone>(
     machine: &mut spectator::Machine<Op>,
     message: replica_sync::ReplicaSyncTopicMessage<Op>,
-    now: time::UnixTime,
+    now: vocabulary::UnixTime,
 ) -> Vec<spectator::MachineOutput<Op, Vec<u8>>> {
     match message {
         replica_sync::ReplicaSyncTopicMessage::ApplyThisOp { zone, meta, op } => {
@@ -40,7 +40,6 @@ mod tests {
     use crate::replica_sync;
     use crate::spectator;
     use crate::testing;
-    use crate::time;
     use vocabulary;
 
     #[test]
@@ -51,13 +50,13 @@ mod tests {
                 &mut machine,
                 replica_sync::ReplicaSyncTopicMessage::ApplyThisOp {
                     zone: vocabulary::ZoneName::from("zone"),
-                    meta: replica_sync::OpMeta {
+                    meta: vocabulary::OpMeta {
                         lamport: 1,
                         author: vocabulary::Author(1),
                     },
                     op: 1_u8,
                 },
-                time::UnixTime::EPOCH,
+                vocabulary::UnixTime::EPOCH,
             ),
             Vec::new()
         );
@@ -72,9 +71,9 @@ mod tests {
             replica_sync::ReplicaSyncTopicMessage::SpectatorLease {
                 zone: vocabulary::ZoneName::from("home"),
                 spectator: vocabulary::PeerId::from("watcher"),
-                until: time::UnixTime::from_secs(10),
+                until: vocabulary::UnixTime::from_secs(10),
             },
-            time::UnixTime::from_secs(1),
+            vocabulary::UnixTime::from_secs(1),
         );
         assert_eq!(
             outputs,

@@ -1,11 +1,10 @@
 use crate::spectator;
-use crate::time;
 use vocabulary;
 
 pub fn update_players<Op: Clone>(
     machine: &mut spectator::Machine<Op>,
     players: Vec<vocabulary::PeerId>,
-    now: time::UnixTime,
+    now: vocabulary::UnixTime,
 ) -> Vec<spectator::MachineOutput<Op, Vec<u8>>> {
     let slots: Vec<spectator::SpectateSlot> = machine.sessions.keys().copied().collect();
     let Some((last, leading)) = slots.split_last() else {
@@ -31,7 +30,6 @@ pub fn update_players<Op: Clone>(
 mod tests {
     use super::update_players;
     use crate::spectator;
-    use crate::time;
     use vocabulary;
 
     #[test]
@@ -41,7 +39,7 @@ mod tests {
             update_players(
                 &mut machine,
                 vec![vocabulary::PeerId::from("a")],
-                time::UnixTime::EPOCH
+                vocabulary::UnixTime::EPOCH
             ),
             Vec::new()
         );

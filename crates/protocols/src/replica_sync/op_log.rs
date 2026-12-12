@@ -36,7 +36,7 @@ where
     type Op = replica_sync::LogEntry<A>;
     type Snapshot = Vec<replica_sync::LogEntry<A>>;
 
-    fn apply(&mut self, meta: replica_sync::OpMeta, op: &Self::Op) {
+    fn apply(&mut self, meta: vocabulary::OpMeta, op: &Self::Op) {
         let key = replica_sync::LogEntryKey {
             lamport: meta.lamport,
             author: op.key.author.clone(),
@@ -66,10 +66,10 @@ where
     }
 
     #[rustfmt::skip]
-    fn slice_content_hashes(&self) -> replica_sync::ReplicaSliceContentHashes { self.replicated_state_slice_content_hashes() }
+    fn slice_content_hashes(&self) -> vocabulary::ReplicaSliceContentHashes { self.replicated_state_slice_content_hashes() }
 
     #[rustfmt::skip]
-    fn slice_snapshot(&self, index: replica_sync::ReplicaSliceIndex) -> Self::Snapshot { self.entries_for_slice(index) }
+    fn slice_snapshot(&self, index: vocabulary::ReplicaSliceIndex) -> Self::Snapshot { self.entries_for_slice(index) }
 }
 
 impl<A> OpLog<A>
@@ -115,17 +115,17 @@ where
 {
     pub(crate) fn slice_index_for_key(
         key: &replica_sync::LogEntryKey,
-    ) -> replica_sync::ReplicaSliceIndex {
+    ) -> vocabulary::ReplicaSliceIndex {
     }
     pub(crate) fn entries_for_slice(
         &self,
-        index: replica_sync::ReplicaSliceIndex,
+        index: vocabulary::ReplicaSliceIndex,
     ) -> Vec<replica_sync::LogEntry<A>> {
     }
     pub(crate) fn replicated_state_snapshot(&self) -> Vec<replica_sync::LogEntry<A>> {}
     pub(crate) fn replicated_state_slice_content_hashes(
         &self,
-    ) -> replica_sync::ReplicaSliceContentHashes {
+    ) -> vocabulary::ReplicaSliceContentHashes {
     }
 }
 
@@ -143,7 +143,7 @@ mod tests {
         let author = vocabulary::PeerId::from("a");
         let entry = log.author(&author, 7);
         log.apply(
-            replica_sync::OpMeta {
+            vocabulary::OpMeta {
                 lamport: 1,
                 author: vocabulary::Author(0),
             },
@@ -159,7 +159,7 @@ mod tests {
         let mut log = OpLog::<u32>::default();
         let author = vocabulary::PeerId::from("a");
         let entry = log.author(&author, 9);
-        let meta = replica_sync::OpMeta {
+        let meta = vocabulary::OpMeta {
             lamport: 3,
             author: vocabulary::Author(0),
         };
@@ -182,14 +182,14 @@ mod tests {
         let left_a = left.author(&a, 10);
         let left_b = left.author(&b, 20);
         left.apply(
-            replica_sync::OpMeta {
+            vocabulary::OpMeta {
                 lamport: 1,
                 author: vocabulary::Author(1),
             },
             &left_a,
         );
         left.apply(
-            replica_sync::OpMeta {
+            vocabulary::OpMeta {
                 lamport: 2,
                 author: vocabulary::Author(2),
             },
@@ -213,14 +213,14 @@ mod tests {
             action: 20_u32,
         };
         right.apply(
-            replica_sync::OpMeta {
+            vocabulary::OpMeta {
                 lamport: 2,
                 author: vocabulary::Author(2),
             },
             &right_b,
         );
         right.apply(
-            replica_sync::OpMeta {
+            vocabulary::OpMeta {
                 lamport: 1,
                 author: vocabulary::Author(1),
             },
@@ -240,14 +240,14 @@ mod tests {
         let left_a = left.author(&a, 10);
         let left_b = left.author(&b, 20);
         left.apply(
-            replica_sync::OpMeta {
+            vocabulary::OpMeta {
                 lamport: 1,
                 author: vocabulary::Author(1),
             },
             &left_a,
         );
         left.apply(
-            replica_sync::OpMeta {
+            vocabulary::OpMeta {
                 lamport: 2,
                 author: vocabulary::Author(2),
             },
@@ -271,14 +271,14 @@ mod tests {
             action: 20_u32,
         };
         right.apply(
-            replica_sync::OpMeta {
+            vocabulary::OpMeta {
                 lamport: 2,
                 author: vocabulary::Author(2),
             },
             &right_b,
         );
         right.apply(
-            replica_sync::OpMeta {
+            vocabulary::OpMeta {
                 lamport: 1,
                 author: vocabulary::Author(1),
             },
@@ -289,7 +289,7 @@ mod tests {
 
         let extra = right.author(&a, 30);
         right.apply(
-            replica_sync::OpMeta {
+            vocabulary::OpMeta {
                 lamport: 3,
                 author: vocabulary::Author(1),
             },

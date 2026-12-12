@@ -27,7 +27,7 @@ mod tests {
     use discovery::state_machine::DiscoveryState;
     use lobby_room_plugin::discovery;
     use lobby_room_plugin::ui;
-    use lobby_room_plugin::{time, vocabulary};
+    use lobby_room_plugin::vocabulary;
 
     use super::refresh_member_icons;
     use crate::starboard;
@@ -42,7 +42,7 @@ mod tests {
                         id: vocabulary::PeerId::from(format!("peer-{index}").as_str()),
                         addrs: Vec::new(),
                     },
-                    updated_at: time::UnixTime::EPOCH,
+                    updated_at: lobby_room_plugin::vocabulary::UnixTime::EPOCH,
                     display_name: Some(vocabulary::Username::from(format!("user{index}").as_str())),
                     membership: discovery::RoomMembership::Occupant,
                 },
@@ -51,7 +51,7 @@ mod tests {
         lobby_room_plugin::testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from("me"))
             .in_room(discovery::JoinedRoom {
                 name: discovery::RoomName::from("alpha"),
-                created_at: time::UnixTime::from_secs(1),
+                created_at: lobby_room_plugin::vocabulary::UnixTime::from_secs(1),
                 phase: discovery::JoinPhase::Ready,
                 members,
                 how_entered: discovery::HowRoomWasEntered::Created,
@@ -63,11 +63,13 @@ mod tests {
         let created_at = state
             .room
             .as_ref()
-            .map_or(time::UnixTime::EPOCH, |room| room.created_at);
+            .map_or(lobby_room_plugin::vocabulary::UnixTime::EPOCH, |room| {
+                room.created_at
+            });
         starboard::room::RoomBrushes(starboard::identity::room_brushes(
             state.occupants().as_slice(),
             created_at,
-            time::UnixTime::from_secs(2),
+            lobby_room_plugin::vocabulary::UnixTime::from_secs(2),
         ))
     }
 

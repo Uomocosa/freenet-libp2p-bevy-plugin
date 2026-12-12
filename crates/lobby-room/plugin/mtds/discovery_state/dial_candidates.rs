@@ -1,11 +1,9 @@
 use crate::discovery;
-use crate::p2p;
-use crate::time;
 use discovery::state_machine::{DiscoveryState, Output};
 use vocabulary;
 
 #[must_use]
-pub fn dial_candidates(state: &mut DiscoveryState, now: time::UnixTime) -> Vec<Output> {
+pub fn dial_candidates(state: &mut DiscoveryState, now: vocabulary::UnixTime) -> Vec<Output> {
     if state.room.is_none() {
         return Vec::new();
     }
@@ -36,9 +34,9 @@ pub fn dial_candidates(state: &mut DiscoveryState, now: time::UnixTime) -> Vec<O
         tracing::debug!(target: "discovery", peer = %peer.id.as_str(), "discovery dial candidate");
         state.redial_after.insert(
             peer.id.clone(),
-            time::Deadline::from_now_plus(now, redial_interval),
+            vocabulary::Deadline::from_now_plus(now, redial_interval),
         );
-        outputs.push(Output::NetCommand(p2p::NetCommand::Dial(peer)));
+        outputs.push(Output::NetCommand(vocabulary::NetCommand::Dial(peer)));
     }
     outputs
 }
@@ -46,8 +44,6 @@ pub fn dial_candidates(state: &mut DiscoveryState, now: time::UnixTime) -> Vec<O
 mod tests {
     use super::dial_candidates;
     use crate::discovery;
-    use crate::p2p;
-    use crate::time;
     use discovery::state_machine::{DiscoveryState, Output};
     use vocabulary;
 
@@ -59,7 +55,7 @@ mod tests {
         });
         state.room = Some(discovery::JoinedRoom {
             name: discovery::RoomName::from("r"),
-            created_at: time::UnixTime::EPOCH,
+            created_at: vocabulary::UnixTime::EPOCH,
             phase: discovery::JoinPhase::Ready,
             members: discovery::Members::new(),
             how_entered: discovery::HowRoomWasEntered::Created,
@@ -74,16 +70,19 @@ mod tests {
                 addrs: vec![vocabulary::PeerAddr::from("/ip4/2")],
             },
         ];
-        state.add_candidates(peers, time::UnixTime::from_secs(1));
+        state.add_candidates(peers, vocabulary::UnixTime::from_secs(1));
         state.connected.insert(vocabulary::PeerId::from("b"));
-        let mut outputs = dial_candidates(&mut state, time::UnixTime::from_secs(10));
-        outputs.extend(dial_candidates(&mut state, time::UnixTime::from_secs(10)));
+        let mut outputs = dial_candidates(&mut state, vocabulary::UnixTime::from_secs(10));
+        outputs.extend(dial_candidates(
+            &mut state,
+            vocabulary::UnixTime::from_secs(10),
+        ));
         assert!(matches!(
             outputs.as_slice(),
-            [Output::NetCommand(p2p::NetCommand::Dial(peer))] if peer.id.as_str() == "a"
+            [Output::NetCommand(vocabulary::NetCommand::Dial(peer))] if peer.id.as_str() == "a"
         ));
         assert_eq!(
-            dial_candidates(&mut state, time::UnixTime::from_secs(12)).len(),
+            dial_candidates(&mut state, vocabulary::UnixTime::from_secs(12)).len(),
             1
         );
     }

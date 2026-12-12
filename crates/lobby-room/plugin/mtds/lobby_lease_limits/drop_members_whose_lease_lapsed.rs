@@ -1,7 +1,6 @@
 use std::collections::BTreeMap;
 
 use crate::discovery;
-use crate::time;
 use vocabulary;
 
 pub fn drop_members_whose_lease_lapsed(
@@ -11,7 +10,7 @@ pub fn drop_members_whose_lease_lapsed(
         (discovery::RoomName, vocabulary::PeerId),
         discovery::state_machine::ObservedLobbyHeartbeat,
     >,
-    now: time::UnixTime,
+    now: vocabulary::UnixTime,
 ) {
     let stale = limits
         .lease_ttl
@@ -44,13 +43,12 @@ mod tests {
     use super::drop_members_whose_lease_lapsed;
     use crate::discovery;
     use crate::testing;
-    use crate::time;
     use vocabulary;
 
     #[test]
     fn test_usage() {
         let member = discovery::RoomMember {
-            updated_at: time::UnixTime::from_secs(190),
+            updated_at: vocabulary::UnixTime::from_secs(190),
             ..testing::room_member("p", None, discovery::RoomMembership::Occupant, &[])
         };
         let mut lobby = testing::lobby_with(vec![(
@@ -61,15 +59,15 @@ mod tests {
             &testing::lease_limits(Duration::from_secs(90), Duration::from_secs(600)),
             &mut lobby,
             &BTreeMap::new(),
-            time::UnixTime::from_secs(200),
+            vocabulary::UnixTime::from_secs(200),
         );
         assert_eq!(lobby.len(), 1);
     }
 
     #[test]
     fn holder_with_skewed_clock_dies_one_lease_after_its_last_observed_heartbeat() {
-        let remote_updated_at = time::UnixTime::from_secs(1000);
-        let first_seen = time::UnixTime::from_secs(700);
+        let remote_updated_at = vocabulary::UnixTime::from_secs(1000);
+        let first_seen = vocabulary::UnixTime::from_secs(700);
         let observed = BTreeMap::from([(
             (
                 discovery::RoomName::from("r"),
@@ -92,22 +90,22 @@ mod tests {
             &testing::lease_limits(Duration::from_secs(90), Duration::from_secs(600)),
             &mut lobby,
             &observed,
-            time::UnixTime::from_secs(789),
+            vocabulary::UnixTime::from_secs(789),
         );
         assert_eq!(lobby.len(), 1);
         drop_members_whose_lease_lapsed(
             &testing::lease_limits(Duration::from_secs(90), Duration::from_secs(600)),
             &mut lobby,
             &observed,
-            time::UnixTime::from_secs(791),
+            vocabulary::UnixTime::from_secs(791),
         );
         assert!(lobby.is_empty());
     }
 
     #[test]
     fn holder_five_minutes_behind_that_keeps_advancing_stays_alive() {
-        let now = time::UnixTime::from_secs(1000);
-        let remote_updated_at = time::UnixTime::from_secs(700);
+        let now = vocabulary::UnixTime::from_secs(1000);
+        let remote_updated_at = vocabulary::UnixTime::from_secs(700);
         let observed = BTreeMap::from([(
             (
                 discovery::RoomName::from("r"),
@@ -137,9 +135,9 @@ mod tests {
 
     #[test]
     fn first_sighting_of_a_timestamp_older_than_lease_plus_margin_is_dropped_at_once() {
-        let now = time::UnixTime::from_secs(1000);
+        let now = vocabulary::UnixTime::from_secs(1000);
         let member = discovery::RoomMember {
-            updated_at: time::UnixTime::EPOCH,
+            updated_at: vocabulary::UnixTime::EPOCH,
             ..testing::room_member("p", None, discovery::RoomMembership::HistoryHolder, &[])
         };
         let mut lobby = testing::lobby_with(vec![(

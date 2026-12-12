@@ -1,11 +1,10 @@
 use crate::direct_dial;
-use crate::time;
 use vocabulary;
 
 pub fn handle_peer_listen_addrs(
     state: &mut direct_dial::state_machine::DialState,
     peer: &vocabulary::Peer,
-    now: time::UnixTime,
+    now: vocabulary::UnixTime,
 ) -> Vec<direct_dial::state_machine::Output> {
     if peer.addrs.is_empty() {
         return Vec::new();
@@ -32,7 +31,7 @@ pub fn handle_peer_listen_addrs(
             peer: peer.clone(),
             kind: direct_dial::KnownPeerKind::PreviouslyConnected,
             failed_attempts: 0,
-            next_attempt: time::Deadline::at(now),
+            next_attempt: vocabulary::Deadline::at(now),
         });
     vec![direct_dial::state_machine::Output::SavePeerBook(
         state.to_peer_book(),
@@ -43,12 +42,11 @@ mod tests {
     use super::handle_peer_listen_addrs;
     use crate::direct_dial;
     use crate::testing;
-    use crate::time;
     use vocabulary;
 
     #[test]
     fn test_usage() {
-        let now = time::UnixTime::from_secs(5);
+        let now = vocabulary::UnixTime::from_secs(5);
         let mut state = direct_dial::state_machine::DialState::default();
         let _ = state.handle_peer_connected(&vocabulary::PeerId::from("alice"));
         let outputs = handle_peer_listen_addrs(
@@ -64,7 +62,7 @@ mod tests {
 
     #[test]
     fn connect_then_quit_before_identify_never_saves_an_addressless_peer() {
-        let now = time::UnixTime::from_secs(5);
+        let now = vocabulary::UnixTime::from_secs(5);
         let mut state = direct_dial::state_machine::DialState::default();
         let connected = state.handle_peer_connected(&vocabulary::PeerId::from("bob"));
         let disconnected = state.handle_peer_disconnected(&vocabulary::PeerId::from("bob"), now);
@@ -75,7 +73,7 @@ mod tests {
 
     #[test]
     fn connect_then_identify_saves_one_previously_connected_entry_with_addrs() {
-        let now = time::UnixTime::from_secs(5);
+        let now = vocabulary::UnixTime::from_secs(5);
         let mut state = direct_dial::state_machine::DialState::default();
         let _ = state.handle_peer_connected(&vocabulary::PeerId::from("bob"));
         let outputs = state
@@ -95,7 +93,7 @@ mod tests {
 
     #[test]
     fn identify_before_connect_is_dropped_then_connect_saves_nothing() {
-        let now = time::UnixTime::from_secs(5);
+        let now = vocabulary::UnixTime::from_secs(5);
         let mut state = direct_dial::state_machine::DialState::default();
         let early = state
             .handle_peer_listen_addrs(&testing::peer("bob", &["/ip4/127.0.0.1/tcp/4002"]), now);

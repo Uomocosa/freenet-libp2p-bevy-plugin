@@ -1,10 +1,9 @@
 use crate::spectator;
-use crate::time;
 use vocabulary;
 
 pub fn stop_spectating<Op, Snap>(
     state: &mut spectator::state_machine::SpectatorState<Op, Snap>,
-    now: time::UnixTime,
+    now: vocabulary::UnixTime,
 ) -> Vec<spectator::state_machine::SpectateOutput<Op, Snap>> {
     let Some(zone) = state.zone.take() else {
         return Vec::new();
@@ -23,7 +22,7 @@ pub fn stop_spectating<Op, Snap>(
     state.applied_metas.clear();
     state.last_slice_request_at.clear();
     state.pending_slice_requests.clear();
-    state.next_lease_at = time::UnixTime::EPOCH;
+    state.next_lease_at = vocabulary::UnixTime::EPOCH;
     outputs.push(spectator::state_machine::SpectateOutput::Unsubscribe(
         vocabulary::Topic::from_replica_sync(&state.game, &zone),
     ));
@@ -36,7 +35,6 @@ mod tests {
     use super::stop_spectating;
     use crate::spectator;
     use crate::testing;
-    use crate::time;
     use vocabulary;
 
     #[test]
@@ -45,7 +43,7 @@ mod tests {
             testing::spectator_state(Some("zone"), spectator::state_machine::SpectatePhase::Live);
         state.me = Some(vocabulary::PeerId::from("me"));
         state.buffered_ops.push((testing::meta(1, 1), 2_u8));
-        let now = time::UnixTime::from_secs(50);
+        let now = vocabulary::UnixTime::from_secs(50);
         let outputs = stop_spectating(&mut state, now);
         assert_eq!(
             outputs,
@@ -76,7 +74,7 @@ mod tests {
         let mut state =
             testing::spectator_state(None, spectator::state_machine::SpectatePhase::Idle);
         assert_eq!(
-            stop_spectating(&mut state, time::UnixTime::from_secs(1)),
+            stop_spectating(&mut state, vocabulary::UnixTime::from_secs(1)),
             Vec::new()
         );
     }
@@ -85,7 +83,7 @@ mod tests {
     fn stopping_without_a_known_id_skips_the_lease_but_still_unwatches() {
         let mut state =
             testing::spectator_state(Some("zone"), spectator::state_machine::SpectatePhase::Live);
-        let outputs = stop_spectating(&mut state, time::UnixTime::from_secs(50));
+        let outputs = stop_spectating(&mut state, vocabulary::UnixTime::from_secs(50));
         assert_eq!(
             outputs,
             vec![

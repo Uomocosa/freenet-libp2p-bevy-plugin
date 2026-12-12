@@ -3,11 +3,11 @@ use lobby_room_shared::Lobby;
 use serde::{Deserialize, Serialize};
 
 use crate::discovery;
-use crate::time;
+use vocabulary;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Reflect)]
 pub enum JoinPhase {
-    Joining { since: time::UnixTime },
+    Joining { since: vocabulary::UnixTime },
     Ready,
 }
 

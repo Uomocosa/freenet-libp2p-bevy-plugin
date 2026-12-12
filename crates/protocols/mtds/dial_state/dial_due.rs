@@ -1,10 +1,9 @@
 use crate::direct_dial;
-use crate::time;
 use vocabulary;
 
 pub fn dial_due(
     state: &mut direct_dial::state_machine::DialState,
-    now: time::UnixTime,
+    now: vocabulary::UnixTime,
 ) -> Vec<direct_dial::state_machine::Output> {
     let mut due_ids: Vec<vocabulary::PeerId> = Vec::new();
     for entry in &state.entries {
@@ -30,12 +29,11 @@ pub fn dial_due(
 mod tests {
     use super::dial_due;
     use crate::testing;
-    use crate::time;
     use vocabulary;
 
     #[test]
     fn test_usage() {
-        let now = time::UnixTime::from_secs(10);
+        let now = vocabulary::UnixTime::from_secs(10);
         let mut state = testing::dial_state_with_friend(now);
         let outputs = dial_due(&mut state, now);
         assert_eq!(outputs.len(), 1);

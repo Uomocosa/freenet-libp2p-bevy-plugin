@@ -19,7 +19,6 @@ mod tests {
 
     use super::align_room_created_at;
     use crate::discovery;
-    use crate::time;
     use discovery::state_machine::DiscoveryState;
     use vocabulary;
 
@@ -32,9 +31,9 @@ mod tests {
         let room = discovery::RoomName::from("r");
         state.room = Some(discovery::JoinedRoom {
             name: room.clone(),
-            created_at: time::UnixTime::from_secs(500),
+            created_at: vocabulary::UnixTime::from_secs(500),
             phase: discovery::JoinPhase::Joining {
-                since: time::UnixTime::EPOCH,
+                since: vocabulary::UnixTime::EPOCH,
             },
             members: discovery::Members::new(),
             how_entered: discovery::HowRoomWasEntered::Created,
@@ -43,14 +42,14 @@ mod tests {
             room,
             discovery::Room {
                 room_size: discovery::RoomSize::DEFAULT,
-                created_at: time::UnixTime::from_secs(100),
+                created_at: vocabulary::UnixTime::from_secs(100),
                 members: BTreeMap::new(),
             },
         );
         align_room_created_at(&mut state);
         assert_eq!(
             state.room.as_ref().map(|room| room.created_at),
-            Some(time::UnixTime::from_secs(100))
+            Some(vocabulary::UnixTime::from_secs(100))
         );
     }
 
@@ -62,9 +61,9 @@ mod tests {
         });
         state.room = Some(discovery::JoinedRoom {
             name: discovery::RoomName::from("r"),
-            created_at: time::UnixTime::from_secs(500),
+            created_at: vocabulary::UnixTime::from_secs(500),
             phase: discovery::JoinPhase::Joining {
-                since: time::UnixTime::EPOCH,
+                since: vocabulary::UnixTime::EPOCH,
             },
             members: discovery::Members::new(),
             how_entered: discovery::HowRoomWasEntered::Created,
@@ -72,7 +71,7 @@ mod tests {
         align_room_created_at(&mut state);
         assert_eq!(
             state.room.as_ref().map(|room| room.created_at),
-            Some(time::UnixTime::from_secs(500))
+            Some(vocabulary::UnixTime::from_secs(500))
         );
     }
 }

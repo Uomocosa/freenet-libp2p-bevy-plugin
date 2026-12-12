@@ -1,9 +1,10 @@
-use lobby_room_plugin::time;
-
 use crate::starboard;
 
 #[must_use]
-pub fn day_index(created_at: time::UnixTime, now: time::UnixTime) -> u64 {
+pub fn day_index(
+    created_at: lobby_room_plugin::vocabulary::UnixTime,
+    now: lobby_room_plugin::vocabulary::UnixTime,
+) -> u64 {
     now.elapsed_since(created_at)
         .as_secs()
         .checked_div(starboard::identity::SECONDS_PER_DAY)
@@ -12,7 +13,7 @@ pub fn day_index(created_at: time::UnixTime, now: time::UnixTime) -> u64 {
 
 #[cfg(test)]
 mod tests {
-    use lobby_room_plugin::time::UnixTime;
+    use lobby_room_plugin::vocabulary::UnixTime;
 
     use super::day_index;
 

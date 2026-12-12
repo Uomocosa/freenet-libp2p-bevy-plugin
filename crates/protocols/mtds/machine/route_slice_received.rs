@@ -1,14 +1,12 @@
-use crate::replica_sync;
 use crate::spectator;
-use crate::time;
 use vocabulary;
 
 pub fn route_slice_received<Op: Clone>(
     machine: &mut spectator::Machine<Op>,
     zone: &vocabulary::ZoneName,
-    index: replica_sync::ReplicaSliceIndex,
+    index: vocabulary::ReplicaSliceIndex,
     snapshot: Vec<u8>,
-    now: time::UnixTime,
+    now: vocabulary::UnixTime,
 ) -> Vec<spectator::MachineOutput<Op, Vec<u8>>> {
     machine.update_sessions_on_zone(
         zone,
@@ -24,9 +22,7 @@ pub fn route_slice_received<Op: Clone>(
 #[cfg(test)]
 mod tests {
     use super::route_slice_received;
-    use crate::replica_sync;
     use crate::spectator;
-    use crate::time;
     use vocabulary;
 
     #[test]
@@ -36,9 +32,9 @@ mod tests {
             route_slice_received(
                 &mut machine,
                 &vocabulary::ZoneName::from("zone"),
-                replica_sync::ReplicaSliceIndex(0),
+                vocabulary::ReplicaSliceIndex(0),
                 Vec::new(),
-                time::UnixTime::EPOCH,
+                vocabulary::UnixTime::EPOCH,
             ),
             Vec::new()
         );

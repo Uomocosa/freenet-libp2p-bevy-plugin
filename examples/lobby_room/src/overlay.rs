@@ -105,7 +105,7 @@ mod tests {
     use discovery::state_machine::DiscoveryState;
 
     use lobby_room_plugin::discovery;
-    use lobby_room_plugin::{time, vocabulary};
+    use lobby_room_plugin::vocabulary;
 
     use super::{Overlay, RoomBar, display_for};
 
@@ -124,7 +124,7 @@ mod tests {
     fn join_first_room(world: &mut World) {
         world.resource_mut::<DiscoveryState>().room = Some(discovery::JoinedRoom {
             name: discovery::RoomName::from("alpha"),
-            created_at: time::UnixTime::EPOCH,
+            created_at: lobby_room_plugin::vocabulary::UnixTime::EPOCH,
             phase: discovery::JoinPhase::Ready,
             members: discovery::Members::new(),
             how_entered: discovery::HowRoomWasEntered::Created,
@@ -136,7 +136,7 @@ mod tests {
     fn rename_room(world: &mut World) {
         world.resource_mut::<DiscoveryState>().room = Some(discovery::JoinedRoom {
             name: discovery::RoomName::from("gamma"),
-            created_at: time::UnixTime::EPOCH,
+            created_at: lobby_room_plugin::vocabulary::UnixTime::EPOCH,
             phase: discovery::JoinPhase::Ready,
             members: discovery::Members::new(),
             how_entered: discovery::HowRoomWasEntered::Created,

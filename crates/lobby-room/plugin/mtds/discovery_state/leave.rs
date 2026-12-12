@@ -1,8 +1,8 @@
 use crate::discovery;
-use crate::time;
 use discovery::state_machine::{DiscoveryState, Output};
+use vocabulary;
 
-pub fn leave(state: &mut DiscoveryState, now: time::UnixTime) -> Vec<Output> {
+pub fn leave(state: &mut DiscoveryState, now: vocabulary::UnixTime) -> Vec<Output> {
     let Some(room) = state.room.take() else {
         return Vec::new();
     };
@@ -23,7 +23,6 @@ pub fn leave(state: &mut DiscoveryState, now: time::UnixTime) -> Vec<Output> {
 mod tests {
     use super::leave;
     use crate::discovery;
-    use crate::time;
     use discovery::state_machine::DiscoveryState;
     use vocabulary;
 
@@ -33,15 +32,18 @@ mod tests {
             id: vocabulary::PeerId::from("me"),
             addrs: Vec::new(),
         });
-        assert_eq!(leave(&mut state, time::UnixTime::from_secs(1)), Vec::new());
+        assert_eq!(
+            leave(&mut state, vocabulary::UnixTime::from_secs(1)),
+            Vec::new()
+        );
         state.room = Some(discovery::JoinedRoom {
             name: discovery::RoomName::from("r"),
-            created_at: time::UnixTime::EPOCH,
+            created_at: vocabulary::UnixTime::EPOCH,
             phase: discovery::JoinPhase::Ready,
             members: discovery::Members::new(),
             how_entered: discovery::HowRoomWasEntered::Created,
         });
-        let outputs = leave(&mut state, time::UnixTime::from_secs(2));
+        let outputs = leave(&mut state, vocabulary::UnixTime::from_secs(2));
         assert!(state.room.is_none());
         assert_eq!(outputs.len(), 1);
         assert!(matches!(

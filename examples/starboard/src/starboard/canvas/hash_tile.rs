@@ -1,14 +1,14 @@
-use lobby_room_plugin::replica_sync;
-
 use crate::starboard;
 
 #[must_use]
-pub fn hash_tile(tile: &starboard::canvas::Tile) -> replica_sync::ReplicaSliceContentHash {
+pub fn hash_tile(
+    tile: &starboard::canvas::Tile,
+) -> lobby_room_plugin::vocabulary::ReplicaSliceContentHash {
     let mut bytes = Vec::with_capacity(starboard::canvas::CELLS_PER_TILE.saturating_mul(24));
     for cell in tile.iter() {
         bytes.extend_from_slice(&bincode::serialize(cell).unwrap_or_default());
     }
-    replica_sync::ReplicaSliceContentHash::from(bytes.as_slice())
+    lobby_room_plugin::vocabulary::ReplicaSliceContentHash::from(bytes.as_slice())
 }
 
 #[cfg(test)]

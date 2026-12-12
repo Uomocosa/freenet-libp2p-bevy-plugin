@@ -1,5 +1,5 @@
 use crate::discovery;
-use crate::time;
+use vocabulary;
 
 #[must_use]
 pub fn room(
@@ -9,7 +9,7 @@ pub fn room(
 ) -> discovery::Room {
     discovery::Room {
         room_size,
-        created_at: time::UnixTime::from_secs(created_at),
+        created_at: vocabulary::UnixTime::from_secs(created_at),
         members: members
             .into_iter()
             .map(|member| (member.peer.id.clone(), member))
@@ -21,7 +21,6 @@ pub fn room(
 mod tests {
     use crate::discovery;
     use crate::testing;
-    use crate::time;
     use vocabulary;
 
     use super::room;
@@ -39,7 +38,7 @@ mod tests {
             )],
         );
         assert_eq!(fixture.room_size, discovery::RoomSize::DEFAULT);
-        assert_eq!(fixture.created_at, time::UnixTime::from_secs(7));
+        assert_eq!(fixture.created_at, vocabulary::UnixTime::from_secs(7));
         assert_eq!(fixture.members.len(), 1);
         assert!(fixture.members.contains_key(&vocabulary::PeerId::from("a")));
     }

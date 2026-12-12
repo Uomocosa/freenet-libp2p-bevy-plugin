@@ -89,7 +89,6 @@ pub fn net_event_to_input<Replica: replica_sync::traits::ReplicatedState>(
 #[cfg(test)]
 mod tests {
     use super::net_event_to_input;
-    use crate::p2p;
     use crate::replica_sync;
     use crate::testing;
     use vocabulary;
@@ -115,7 +114,9 @@ mod tests {
             Some(replica_sync::state_machine::Input::SnapshotMissingFromZoneMember)
         ));
         let unrelated = vocabulary::NetEvent::HistoryRecordNotFound {
-            id: p2p::ZoneHistoryRecordKind::Manifest(p2p::HistoryKeyPrefix::from("prefix")),
+            id: vocabulary::ZoneHistoryRecordKind::Manifest(vocabulary::HistoryKeyPrefix::from(
+                "prefix",
+            )),
         };
         assert!(net_event_to_input(&unrelated, &state, &mut clock, &game, &replica).is_some());
     }

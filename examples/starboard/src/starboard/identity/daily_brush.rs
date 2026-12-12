@@ -1,5 +1,4 @@
 use bevy::prelude::Image;
-use lobby_room_plugin::time;
 use lobby_room_plugin::vocabulary;
 use serde::{Deserialize, Serialize};
 
@@ -15,8 +14,8 @@ impl DailyBrush {
     #[must_use]
     pub fn from_peer(
         peer_id: &vocabulary::PeerId,
-        created_at: time::UnixTime,
-        now: time::UnixTime,
+        created_at: vocabulary::UnixTime,
+        now: vocabulary::UnixTime,
     ) -> Self {
         let day = starboard::identity::day_index(created_at, now);
         let mut hasher = blake3::Hasher::new();
@@ -52,8 +51,8 @@ impl DailyBrush {
 mod tests {
     use std::collections::BTreeSet;
 
-    use lobby_room_plugin::time::UnixTime;
     use lobby_room_plugin::vocabulary::PeerId;
+    use lobby_room_plugin::vocabulary::UnixTime;
 
     use super::DailyBrush;
     use crate::starboard;

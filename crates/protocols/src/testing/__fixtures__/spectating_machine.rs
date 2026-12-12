@@ -1,9 +1,7 @@
 use std::time::Duration;
 
-use crate::p2p;
 use crate::spectator;
 use crate::testing;
-use crate::time;
 use vocabulary;
 
 #[must_use]
@@ -18,8 +16,8 @@ pub fn spectating_machine(
         let mut session = spectator::state_machine::SpectatorState::new(machine.game.clone());
         session.start_spectating(
             &vocabulary::ZoneName::from(zone),
-            p2p::HistoryKeyPrefix::from(prefix),
-            time::UnixTime::EPOCH,
+            vocabulary::HistoryKeyPrefix::from(prefix),
+            vocabulary::UnixTime::EPOCH,
             lease_interval,
         );
         machine.sessions.insert(*slot, session);

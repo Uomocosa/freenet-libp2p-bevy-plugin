@@ -76,7 +76,6 @@ mod tests {
     use bevy::window::PrimaryWindow;
     use discovery::state_machine::DiscoveryState;
     use lobby_room_plugin::discovery;
-    use lobby_room_plugin::time;
     use lobby_room_plugin::vocabulary;
 
     use super::follow_brush;
@@ -86,7 +85,7 @@ mod tests {
         lobby_room_plugin::testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from("me"))
             .in_room(discovery::JoinedRoom {
                 name: discovery::RoomName::from("alpha"),
-                created_at: time::UnixTime::EPOCH,
+                created_at: lobby_room_plugin::vocabulary::UnixTime::EPOCH,
                 phase: discovery::JoinPhase::Ready,
                 members: discovery::Members::new(),
                 how_entered: discovery::HowRoomWasEntered::Created,

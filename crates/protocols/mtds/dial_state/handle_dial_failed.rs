@@ -1,11 +1,10 @@
 use crate::direct_dial;
-use crate::time;
 use vocabulary;
 
 pub fn handle_dial_failed(
     state: &mut direct_dial::state_machine::DialState,
     id: &vocabulary::PeerId,
-    now: time::UnixTime,
+    now: vocabulary::UnixTime,
 ) -> Vec<direct_dial::state_machine::Output> {
     state.dial_in_flight.remove(id);
     if state.connected.contains(id) {
@@ -34,7 +33,7 @@ pub fn handle_dial_failed(
     }
     let wait = state.backoff_for(kind, failed_attempts);
     if let Some(entry) = state.entries.iter_mut().find(|entry| entry.peer.id == *id) {
-        entry.next_attempt = time::Deadline::from_now_plus(now, wait);
+        entry.next_attempt = vocabulary::Deadline::from_now_plus(now, wait);
     }
     Vec::new()
 }
@@ -42,12 +41,11 @@ pub fn handle_dial_failed(
 mod tests {
     use super::handle_dial_failed;
     use crate::direct_dial;
-    use crate::time;
     use vocabulary;
 
     #[test]
     fn test_usage() {
-        let now = time::UnixTime::from_secs(5);
+        let now = vocabulary::UnixTime::from_secs(5);
         let mut state = direct_dial::state_machine::DialState::default();
         let peer = vocabulary::Peer {
             id: vocabulary::PeerId::from("alice"),
@@ -62,7 +60,7 @@ mod tests {
 
     #[test]
     fn unknown_id_logs_and_returns_no_output() {
-        let now = time::UnixTime::from_secs(5);
+        let now = vocabulary::UnixTime::from_secs(5);
         let mut state = direct_dial::state_machine::DialState::default();
         let outputs = handle_dial_failed(&mut state, &vocabulary::PeerId::from("ghost"), now);
         assert_eq!(outputs, Vec::new());

@@ -1,5 +1,4 @@
 use crate::discovery;
-use crate::time;
 use vocabulary;
 
 #[must_use]
@@ -18,7 +17,7 @@ pub fn room_member(
                 .collect(),
         },
         display_name: display_name.map(vocabulary::Username::from),
-        updated_at: time::UnixTime::EPOCH,
+        updated_at: vocabulary::UnixTime::EPOCH,
         membership,
     }
 }
@@ -26,7 +25,6 @@ pub fn room_member(
 #[cfg(test)]
 mod tests {
     use crate::discovery;
-    use crate::time;
     use vocabulary;
 
     use super::room_member;
@@ -48,7 +46,7 @@ mod tests {
             member.display_name,
             Some(vocabulary::Username::from("Alice"))
         );
-        assert_eq!(member.updated_at, time::UnixTime::EPOCH);
+        assert_eq!(member.updated_at, vocabulary::UnixTime::EPOCH);
         assert_eq!(member.membership, discovery::RoomMembership::Occupant);
     }
 }

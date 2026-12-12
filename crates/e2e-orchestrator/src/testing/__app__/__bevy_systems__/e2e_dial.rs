@@ -2,7 +2,6 @@ use bevy::prelude::*;
 use bevy::remote::{BrpError, BrpResult};
 use serde_json::Value;
 
-use leyline_protocols::p2p;
 use vocabulary;
 
 pub fn e2e_dial<Payload: vocabulary::GamePayload>(
@@ -27,6 +26,8 @@ pub fn e2e_dial<Payload: vocabulary::GamePayload>(
     let Some(mut mailbox) = mailbox else {
         return Err(BrpError::internal("no p2p mailbox"));
     };
-    mailbox.send(vocabulary::Outgoing::Net(p2p::NetCommand::Dial(peer)));
+    mailbox.send(vocabulary::Outgoing::Net(vocabulary::NetCommand::Dial(
+        peer,
+    )));
     Ok(Value::Null)
 }

@@ -1,11 +1,11 @@
 use crate::swarm;
-use leyline_protocols::p2p;
 use libp2p::kad;
 use std::time::Duration;
+use vocabulary;
 
 pub fn put_history_record<Payload: vocabulary::GamePayload>(
     state: &mut swarm::LoopState<Payload>,
-    id: &p2p::ZoneHistoryRecordKind,
+    id: &vocabulary::ZoneHistoryRecordKind,
     value: Vec<u8>,
     ttl: Duration,
 ) {
@@ -44,6 +44,7 @@ mod tests {
     use leyline_protocols::testing as protocols_testing;
     use libp2p::kad;
     use libp2p::kad::store::RecordStore;
+    use vocabulary;
 
     #[tokio::test]
     async fn test_usage() {

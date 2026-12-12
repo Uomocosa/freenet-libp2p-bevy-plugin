@@ -1,6 +1,4 @@
-use crate::p2p;
 use crate::spectator;
-use crate::time;
 use vocabulary;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
@@ -19,9 +17,9 @@ pub enum SpectateFreshness {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum BootstrapOutcome {
-    RequestChunks(Vec<p2p::ZoneHistoryRecordKind>),
+    RequestChunks(Vec<vocabulary::ZoneHistoryRecordKind>),
     Snapshot {
-        history_prefix: p2p::HistoryKeyPrefix,
+        history_prefix: vocabulary::HistoryKeyPrefix,
         snapshot: Vec<u8>,
     },
     Ignored,
@@ -33,7 +31,7 @@ pub enum InZoneInput {
     Lease {
         zone: vocabulary::ZoneName,
         spectator: vocabulary::PeerId,
-        until: time::UnixTime,
+        until: vocabulary::UnixTime,
     },
     Tick,
 }
@@ -51,7 +49,7 @@ pub enum MachineInput<Op, Snap> {
     Lease {
         zone: vocabulary::ZoneName,
         spectator: vocabulary::PeerId,
-        until: time::UnixTime,
+        until: vocabulary::UnixTime,
     },
 }
 

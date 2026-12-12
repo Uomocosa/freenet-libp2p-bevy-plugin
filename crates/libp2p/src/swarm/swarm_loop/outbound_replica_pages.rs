@@ -3,21 +3,20 @@ use std::collections::HashMap;
 use atomic_delegate_macros::atomic_delegates;
 
 use crate::swarm;
-use leyline_protocols::p2p;
 use vocabulary;
 
 #[derive(Default)]
 pub struct OutboundReplicaPages {
     pub(crate) pages:
         HashMap<(vocabulary::PeerId, vocabulary::ZoneName), swarm::swarm_loop::ReplicaPages>,
-    pub(crate) requesters: HashMap<p2p::ReplyId, (vocabulary::PeerId, vocabulary::ZoneName)>,
+    pub(crate) requesters: HashMap<vocabulary::ReplyId, (vocabulary::PeerId, vocabulary::ZoneName)>,
 }
 
 #[atomic_delegates]
 impl OutboundReplicaPages {
     pub fn cache(
         &mut self,
-        id: p2p::ReplyId,
+        id: vocabulary::ReplyId,
         zone: &vocabulary::ZoneName,
         data: &[u8],
     ) -> Option<vocabulary::PeerId> {
@@ -35,19 +34,18 @@ impl OutboundReplicaPages {
 impl OutboundReplicaPages {
     pub fn forget(&mut self, from: &vocabulary::PeerId, zone: &vocabulary::ZoneName) { self.pages.remove(&(from.clone(), zone.clone())); }
     pub fn page(&self, from: &vocabulary::PeerId, zone: &vocabulary::ZoneName) -> Option<swarm::swarm_loop::ReplicaPages> { self.pages.get(&(from.clone(), zone.clone())).cloned() }
-    pub fn remember(&mut self, id: p2p::ReplyId, from: vocabulary::PeerId, zone: vocabulary::ZoneName) { self.requesters.insert(id, (from, zone)); }
+    pub fn remember(&mut self, id: vocabulary::ReplyId, from: vocabulary::PeerId, zone: vocabulary::ZoneName) { self.requesters.insert(id, (from, zone)); }
 }
 
 #[cfg(test)]
 mod tests {
     use crate::swarm;
-    use leyline_protocols::p2p;
     use vocabulary;
 
     #[test]
     fn test_usage() {
         let mut pages = swarm::swarm_loop::OutboundReplicaPages::default();
-        let id = p2p::ReplyId(1);
+        let id = vocabulary::ReplyId(1);
         let from = vocabulary::PeerId::from("peer");
         let zone = vocabulary::ZoneName::from("zone");
         pages.remember(id, from.clone(), zone.clone());

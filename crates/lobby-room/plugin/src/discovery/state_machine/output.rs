@@ -1,7 +1,7 @@
 use crate::discovery;
-use crate::p2p;
+use vocabulary;
 
-impl From<&discovery::state_machine::Output> for Option<p2p::NetCommand> {
+impl From<&discovery::state_machine::Output> for Option<vocabulary::NetCommand> {
     fn from(output: &discovery::state_machine::Output) -> Self {
         match output {
             discovery::state_machine::Output::NetCommand(command) => Some(command.clone()),
@@ -23,7 +23,7 @@ impl From<&discovery::state_machine::Output> for Option<discovery::Event> {
 mod tests {
     use crate::discovery;
     use crate::discovery::state_machine::Output;
-    use crate::p2p;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
@@ -32,18 +32,18 @@ mod tests {
             Option::<discovery::Event>::from(&notify),
             Some(discovery::Event::LobbyUpdated)
         );
-        let command = Output::NetCommand(p2p::NetCommand::MeasureHistoryStore);
+        let command = Output::NetCommand(vocabulary::NetCommand::MeasureHistoryStore);
         assert_eq!(Option::<discovery::Event>::from(&command), None);
     }
 
     #[test]
     fn net_command_outputs_forward_their_command() {
-        let command = Output::NetCommand(p2p::NetCommand::MeasureHistoryStore);
+        let command = Output::NetCommand(vocabulary::NetCommand::MeasureHistoryStore);
         assert_eq!(
-            Option::<p2p::NetCommand>::from(&command),
-            Some(p2p::NetCommand::MeasureHistoryStore)
+            Option::<vocabulary::NetCommand>::from(&command),
+            Some(vocabulary::NetCommand::MeasureHistoryStore)
         );
         let notify = Output::Notify(discovery::Event::LobbyUpdated);
-        assert_eq!(Option::<p2p::NetCommand>::from(&notify), None);
+        assert_eq!(Option::<vocabulary::NetCommand>::from(&notify), None);
     }
 }

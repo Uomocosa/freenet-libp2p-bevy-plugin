@@ -81,7 +81,7 @@ impl<Payload: vocabulary::GamePayload> LoopState<Payload> {
     pub fn log_mesh_snapshot(&self) {}
     pub fn measure_history_store(
         &mut self,
-    ) -> BTreeMap<p2p::HistoryKeyPrefix, vocabulary::HistoryByteCount> {
+    ) -> BTreeMap<vocabulary::HistoryKeyPrefix, vocabulary::HistoryByteCount> {
     }
     pub fn publish_zone(
         &mut self,
@@ -92,12 +92,12 @@ impl<Payload: vocabulary::GamePayload> LoopState<Payload> {
     }
     pub fn put_history_record(
         &mut self,
-        id: &p2p::ZoneHistoryRecordKind,
+        id: &vocabulary::ZoneHistoryRecordKind,
         value: Vec<u8>,
         ttl: Duration,
     ) {
     }
-    pub fn remove_history_records(&mut self, prefix: &p2p::HistoryKeyPrefix) {}
+    pub fn remove_history_records(&mut self, prefix: &vocabulary::HistoryKeyPrefix) {}
     pub fn seed_kad_peer(&mut self, peer_id: &vocabulary::PeerId, addrs: &[vocabulary::PeerAddr]) {}
     pub fn send_replica_sync_request(
         &mut self,
@@ -110,7 +110,7 @@ impl<Payload: vocabulary::GamePayload> LoopState<Payload> {
     pub fn watch_zone(&mut self, zone: vocabulary::ZoneName) {}
     pub fn unwatch_zone(&mut self, zone: &vocabulary::ZoneName) {}
     pub fn dial_mdns_peers(&mut self, peers: Vec<(libp2p::PeerId, libp2p::Multiaddr)>) {}
-    pub fn dispatch_net_command(&mut self, command: p2p::NetCommand) {}
+    pub fn dispatch_net_command(&mut self, command: vocabulary::NetCommand) {}
     pub fn subscribe_gossip(&mut self, topic: &vocabulary::Topic) {}
     pub fn unsubscribe_gossip(&mut self, topic: &vocabulary::Topic) {}
     pub fn handle_gossipsub(&mut self, gossip_event: gossipsub::Event) {}
@@ -347,7 +347,6 @@ mod tests {
     use crate::plugin;
     use crate::testing;
     use leyline_protocols::p2p;
-    use leyline_protocols::replica_sync;
     use libp2p::gossipsub;
     use libp2p::gossipsub::IdentTopic;
     use libp2p::swarm::DialError;
@@ -356,7 +355,7 @@ mod tests {
     async fn test_usage() {
         let (mut state, _rx) = testing::loop_state::<u32>().expect("swarm loop state");
         let topic = vocabulary::Topic::from("global/topic");
-        state.dispatch_net_command(p2p::NetCommand::Subscribe {
+        state.dispatch_net_command(vocabulary::NetCommand::Subscribe {
             topic: topic.clone(),
         });
         let hash = IdentTopic::new(topic.as_str()).hash();
@@ -376,7 +375,7 @@ mod tests {
         let zone = vocabulary::ZoneName::from("zone-a");
         let topic = state.subscriptions.zone_topic(&zone);
         let hash = gossipsub::IdentTopic::new(topic.as_str()).hash();
-        state.dispatch_net_command(p2p::NetCommand::SubscribeZone { zone: zone.clone() });
+        state.dispatch_net_command(vocabulary::NetCommand::SubscribeZone { zone: zone.clone() });
         assert_eq!(state.subscriptions.zone(&topic), Some(&zone));
         assert!(
             state
@@ -386,7 +385,7 @@ mod tests {
                 .topics()
                 .any(|t| *t == hash)
         );
-        state.dispatch_net_command(p2p::NetCommand::UnsubscribeZone { zone });
+        state.dispatch_net_command(vocabulary::NetCommand::UnsubscribeZone { zone });
         assert!(state.subscriptions.zone(&topic).is_none());
         assert!(
             !state
@@ -403,13 +402,13 @@ mod tests {
         let (mut state, _rx) = testing::loop_state::<u32>().expect("swarm loop state");
         let topic = vocabulary::Topic::from("global/topic");
         let hash = IdentTopic::new(topic.as_str()).hash();
-        state.dispatch_net_command(p2p::NetCommand::Subscribe {
+        state.dispatch_net_command(vocabulary::NetCommand::Subscribe {
             topic: topic.clone(),
         });
-        state.dispatch_net_command(p2p::NetCommand::Subscribe {
+        state.dispatch_net_command(vocabulary::NetCommand::Subscribe {
             topic: topic.clone(),
         });
-        state.dispatch_net_command(p2p::NetCommand::Unsubscribe {
+        state.dispatch_net_command(vocabulary::NetCommand::Unsubscribe {
             topic: topic.clone(),
         });
         assert!(
@@ -421,7 +420,7 @@ mod tests {
                 .any(|t| *t == hash),
             "still subscribed after one of two holds was released"
         );
-        state.dispatch_net_command(p2p::NetCommand::Unsubscribe { topic });
+        state.dispatch_net_command(vocabulary::NetCommand::Unsubscribe { topic });
         assert!(
             !state
                 .swarm
@@ -520,7 +519,7 @@ mod tests {
         let (mut state, mut rx) = testing::loop_state::<u32>().expect("swarm loop state");
         let peer = vocabulary::PeerId::from("not-a-peer-id");
         let zone = vocabulary::ZoneName::from("r");
-        state.dispatch_net_command(p2p::NetCommand::FetchReplica {
+        state.dispatch_net_command(vocabulary::NetCommand::FetchReplica {
             peer_id: peer.clone(),
             zone: zone.clone(),
         });
@@ -540,8 +539,8 @@ mod tests {
         let (mut state, mut rx) = testing::loop_state::<u32>().expect("swarm loop state");
         let peer = vocabulary::PeerId::from("not-a-peer-id");
         let zone = vocabulary::ZoneName::from("r");
-        let index = replica_sync::ReplicaSliceIndex(2);
-        state.dispatch_net_command(p2p::NetCommand::FetchReplicaSlice {
+        let index = vocabulary::ReplicaSliceIndex(2);
+        state.dispatch_net_command(vocabulary::NetCommand::FetchReplicaSlice {
             peer_id: peer.clone(),
             zone: zone.clone(),
             index,

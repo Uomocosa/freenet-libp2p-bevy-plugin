@@ -1,4 +1,4 @@
-use lobby_room_plugin::time::UnixTime;
+use lobby_room_plugin::vocabulary::UnixTime;
 use rstest::rstest;
 
 use crate::brp::{BrpNetwork, LobbyRoomPeer, Network};

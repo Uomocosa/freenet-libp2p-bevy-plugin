@@ -1,7 +1,6 @@
 use bevy::prelude::*;
 use discovery::state_machine::DiscoveryState;
 use lobby_room_plugin::discovery;
-use lobby_room_plugin::time;
 
 use crate::starboard;
 
@@ -23,7 +22,7 @@ pub fn refresh_room_brushes(
     let Some(joined) = status.room.as_ref() else {
         return;
     };
-    let now = time::UnixTime::now();
+    let now = lobby_room_plugin::vocabulary::UnixTime::now();
     let next =
         starboard::identity::room_brushes(status.occupants().as_slice(), joined.created_at, now);
     if next != brushes.0 {
@@ -42,7 +41,6 @@ mod tests {
     use bevy::prelude::*;
     use discovery::state_machine::DiscoveryState;
     use lobby_room_plugin::discovery;
-    use lobby_room_plugin::time;
     use lobby_room_plugin::vocabulary;
 
     use super::refresh_room_brushes;
@@ -54,7 +52,7 @@ mod tests {
                 id: vocabulary::PeerId::from(peer),
                 addrs: Vec::new(),
             },
-            updated_at: time::UnixTime::EPOCH,
+            updated_at: lobby_room_plugin::vocabulary::UnixTime::EPOCH,
             display_name: None,
             membership: discovery::RoomMembership::Occupant,
         }
@@ -72,7 +70,7 @@ mod tests {
         });
         state.room = Some(discovery::JoinedRoom {
             name: discovery::RoomName::from("alpha"),
-            created_at: time::UnixTime::from_secs(1),
+            created_at: lobby_room_plugin::vocabulary::UnixTime::from_secs(1),
             phase: discovery::JoinPhase::Ready,
             members: room_members,
             how_entered: discovery::HowRoomWasEntered::Created,

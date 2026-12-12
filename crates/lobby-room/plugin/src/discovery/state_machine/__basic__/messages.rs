@@ -1,10 +1,10 @@
 use bevy::prelude::Message;
 
 use crate::discovery;
-use crate::p2p;
+use vocabulary;
 
 #[derive(Message, Debug, Clone, PartialEq, Eq)]
 pub enum Output {
     Notify(discovery::Event),
-    NetCommand(p2p::NetCommand),
+    NetCommand(vocabulary::NetCommand),
 }

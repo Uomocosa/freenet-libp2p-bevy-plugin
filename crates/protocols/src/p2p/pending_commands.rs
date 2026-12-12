@@ -1,6 +1,7 @@
 use bevy::prelude::Resource;
 use derive_more::{Deref, DerefMut};
 use serde::Serialize;
+use vocabulary;
 
 #[derive(Resource, Deref, DerefMut, Serialize)]
 pub struct PendingCommands<Payload: vocabulary::GamePayload>(
@@ -23,14 +24,13 @@ impl<Payload: vocabulary::GamePayload> PendingCommands<Payload> {
 #[cfg(test)]
 mod tests {
     use super::PendingCommands;
-    use crate::p2p;
     use vocabulary;
 
     #[test]
     fn test_usage() {
         let mut c = PendingCommands::<()>::default();
         assert!(c.is_empty());
-        c.push(vocabulary::Outgoing::Net(p2p::NetCommand::Dial(
+        c.push(vocabulary::Outgoing::Net(vocabulary::NetCommand::Dial(
             vocabulary::Peer {
                 id: vocabulary::PeerId::from("p"),
                 addrs: vec![],

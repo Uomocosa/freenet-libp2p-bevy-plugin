@@ -1,5 +1,4 @@
 use crate::discovery;
-use crate::time;
 use discovery::state_machine::{DiscoveryState, Handshake, Output};
 use vocabulary;
 
@@ -7,7 +6,7 @@ pub fn handle_handshake(
     state: &mut DiscoveryState,
     from: &vocabulary::PeerId,
     data: &[u8],
-    now: time::UnixTime,
+    now: vocabulary::UnixTime,
 ) -> Vec<Output> {
     let Ok(handshake) = bincode::deserialize::<Handshake>(data) else {
         tracing::warn!(
@@ -62,9 +61,7 @@ pub fn handle_handshake(
 mod tests {
     use super::handle_handshake;
     use crate::discovery;
-    use crate::p2p;
     use crate::testing;
-    use crate::time;
     use discovery::state_machine::{Handshake, Output};
     use vocabulary;
 
@@ -83,18 +80,19 @@ mod tests {
             display_name: vocabulary::Username::from("a"),
         };
         let data = bincode::serialize(&handshake).unwrap_or_default();
-        let outputs = handle_handshake(&mut state, &peer, &data, time::UnixTime::from_secs(1));
+        let outputs =
+            handle_handshake(&mut state, &peer, &data, vocabulary::UnixTime::from_secs(1));
         assert_eq!(state.room.as_ref().map_or(0, |room| room.members.len()), 1);
         assert_eq!(state.candidates.len(), 2);
         assert!(matches!(
             outputs.as_slice(),
             [
                 Output::Notify(discovery::Event::RoomMembersUpdated),
-                Output::NetCommand(p2p::NetCommand::PeerExchange { .. }),
+                Output::NetCommand(vocabulary::NetCommand::PeerExchange { .. }),
             ]
         ));
         let left = bincode::serialize(&Handshake::default()).unwrap_or_default();
-        let _ = handle_handshake(&mut state, &peer, &left, time::UnixTime::from_secs(2));
+        let _ = handle_handshake(&mut state, &peer, &left, vocabulary::UnixTime::from_secs(2));
         assert_eq!(state.room.as_ref().map_or(0, |room| room.members.len()), 0);
     }
 
@@ -110,7 +108,12 @@ mod tests {
             display_name: vocabulary::Username::from("a"),
         };
         let data = bincode::serialize(&handshake).unwrap_or_default();
-        let _ = handle_handshake(&mut state, &joiner, &data, time::UnixTime::from_secs(1));
+        let _ = handle_handshake(
+            &mut state,
+            &joiner,
+            &data,
+            vocabulary::UnixTime::from_secs(1),
+        );
         let is_member = state
             .room
             .as_ref()

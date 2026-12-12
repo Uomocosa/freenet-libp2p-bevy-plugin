@@ -1,13 +1,12 @@
-use crate::p2p;
 use crate::replica_sync;
 use vocabulary;
 
 pub fn handle_joined<Op>(
     state: &mut replica_sync::state_machine::ReplicaState<Op>,
     zone: vocabulary::ZoneName,
-    prefix: p2p::HistoryKeyPrefix,
+    prefix: vocabulary::HistoryKeyPrefix,
     members: Vec<vocabulary::PeerId>,
-    liveness: replica_sync::state_machine::ZoneLiveness,
+    liveness: vocabulary::ZoneLiveness,
 ) -> Vec<replica_sync::state_machine::Output<Op>> {
     state.zone = Some(zone);
     state.phase = replica_sync::state_machine::Phase::FetchingSnapshotFromZoneMember;
@@ -50,10 +49,10 @@ pub fn handle_joined<Op>(
 #[cfg(test)]
 mod tests {
     use super::handle_joined;
-    use crate::p2p;
     use crate::replica_sync;
-    use crate::replica_sync::state_machine::{ReplicaState, ZoneLiveness};
+    use crate::replica_sync::state_machine::ReplicaState;
     use vocabulary;
+    use vocabulary::ZoneLiveness;
 
     #[test]
     fn test_usage() {
@@ -61,7 +60,7 @@ mod tests {
         let outputs = handle_joined(
             &mut state,
             vocabulary::ZoneName::from("zone"),
-            p2p::HistoryKeyPrefix::from("prefix"),
+            vocabulary::HistoryKeyPrefix::from("prefix"),
             vec![vocabulary::PeerId::from("peer")],
             ZoneLiveness::default(),
         );
@@ -79,13 +78,13 @@ mod tests {
         let outputs = handle_joined(
             &mut state,
             zone.clone(),
-            p2p::HistoryKeyPrefix::from("prefix"),
+            vocabulary::HistoryKeyPrefix::from("prefix"),
             Vec::new(),
             ZoneLiveness::default(),
         );
         assert_eq!(outputs, Vec::new());
         assert_eq!(state.phase, replica_sync::state_machine::Phase::Ready);
-        let meta = replica_sync::OpMeta {
+        let meta = vocabulary::OpMeta {
             lamport: 1,
             author: vocabulary::Author(2),
         };

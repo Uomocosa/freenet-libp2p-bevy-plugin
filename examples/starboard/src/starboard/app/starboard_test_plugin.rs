@@ -39,7 +39,7 @@ mod tests {
     use bevy::time::TimeUpdateStrategy;
     use discovery::state_machine::DiscoveryState;
     use lobby_room_plugin::discovery;
-    use lobby_room_plugin::{time, vocabulary};
+    use lobby_room_plugin::vocabulary;
 
     use super::StarboardTestPlugin;
     use crate::starboard;
@@ -49,7 +49,7 @@ mod tests {
         lobby_room_plugin::testing::DiscoveryStateBuilder::new(me.clone())
             .in_room(discovery::JoinedRoom {
                 name: discovery::RoomName::from("alpha"),
-                created_at: time::UnixTime::EPOCH,
+                created_at: lobby_room_plugin::vocabulary::UnixTime::EPOCH,
                 phase: discovery::JoinPhase::Ready,
                 members: discovery::Members::new(),
                 how_entered: discovery::HowRoomWasEntered::Created,
@@ -83,8 +83,8 @@ mod tests {
         let status = ready_status(&me);
         let brushes = starboard::identity::room_brushes(
             status.occupants().as_slice(),
-            time::UnixTime::EPOCH,
-            time::UnixTime::now(),
+            lobby_room_plugin::vocabulary::UnixTime::EPOCH,
+            lobby_room_plugin::vocabulary::UnixTime::now(),
         );
         let expected = brushes.get(&me).copied().expect("me is an occupant");
         let planted = starboard::identity::DailyBrush {

@@ -1,13 +1,12 @@
 use bevy::prelude::Res;
 
-use crate::p2p;
 use crate::testing;
-use crate::time;
+use vocabulary;
 
 pub fn pump_freenet_seam(
     seam: Res<testing::FreenetSeam>,
     outbox: Res<testing::FreenetOutbox>,
-    local_peer: Option<Res<p2p::LocalPeer>>,
+    local_peer: Option<Res<vocabulary::LocalPeer>>,
 ) {
     let seam = seam.into_inner();
     let outbox = outbox.into_inner();
@@ -37,7 +36,7 @@ pub fn pump_freenet_seam(
     drop(targets_rx);
     let pushed = targets.len();
     for target in targets {
-        let lobby = target.build_lobby_delta(me, seam.room_size, time::UnixTime::now());
+        let lobby = target.build_lobby_delta(me, seam.room_size, vocabulary::UnixTime::now());
         tracing::debug!(
             target: "testing",
             room = %target.room.as_str(),

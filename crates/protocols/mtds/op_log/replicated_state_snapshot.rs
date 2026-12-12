@@ -1,4 +1,5 @@
 use crate::replica_sync;
+use vocabulary;
 
 #[must_use]
 pub fn replicated_state_snapshot<A>(log: &replica_sync::OpLog<A>) -> Vec<replica_sync::LogEntry<A>>
@@ -28,7 +29,7 @@ mod tests {
         let author = vocabulary::PeerId::from("a");
         let entry = log.author(&author, 7);
         log.apply(
-            replica_sync::OpMeta {
+            vocabulary::OpMeta {
                 lamport: 1,
                 author: vocabulary::Author(0),
             },

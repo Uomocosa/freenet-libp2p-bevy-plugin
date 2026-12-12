@@ -1,10 +1,10 @@
 use crate::discovery;
-use crate::time;
+use vocabulary;
 
 pub fn state_machine_update(
     discovery_state: &mut discovery::state_machine::DiscoveryState,
     input: discovery::state_machine::Input,
-    now: time::UnixTime,
+    now: vocabulary::UnixTime,
 ) -> Vec<discovery::state_machine::Output> {
     match input {
         discovery::state_machine::Input::Command(command) => {
@@ -32,7 +32,6 @@ pub fn state_machine_update(
 mod tests {
     use super::state_machine_update;
     use crate::discovery;
-    use crate::time;
     use vocabulary;
 
     #[test]
@@ -49,7 +48,7 @@ mod tests {
         let outputs = state_machine_update(
             &mut state,
             discovery::state_machine::Input::FreenetPeers(peers.clone()),
-            time::UnixTime::from_secs(1),
+            vocabulary::UnixTime::from_secs(1),
         );
         assert_eq!(outputs.len(), 0);
         assert_eq!(state.freenet_peers, peers);

@@ -6,7 +6,7 @@ use vocabulary;
 #[derive(Resource)]
 pub struct FakeReplica<Op, Snapshot> {
     pub stored_snapshot: Snapshot,
-    pub applied: Vec<(replica_sync::OpMeta, Op)>,
+    pub applied: Vec<(vocabulary::OpMeta, Op)>,
 }
 
 impl<Op, Snapshot: Default> Default for FakeReplica<Op, Snapshot> {
@@ -27,30 +27,30 @@ where
     type Op = Op;
     type Snapshot = Snapshot;
 
-    fn apply(&mut self, meta: replica_sync::OpMeta, op: &Op) { self.applied.push((meta, op.clone())); }
+    fn apply(&mut self, meta: vocabulary::OpMeta, op: &Op) { self.applied.push((meta, op.clone())); }
 
     fn snapshot(&self) -> Snapshot { self.stored_snapshot.clone() }
 
     fn merge(&mut self, snapshot: Snapshot) { self.stored_snapshot = snapshot; }
 
-    fn slice_content_hashes(&self) -> replica_sync::ReplicaSliceContentHashes { Vec::new() }
+    fn slice_content_hashes(&self) -> vocabulary::ReplicaSliceContentHashes { Vec::new() }
 
-    fn slice_snapshot(&self, _index: replica_sync::ReplicaSliceIndex) -> Snapshot { self.stored_snapshot.clone() }
+    fn slice_snapshot(&self, _index: vocabulary::ReplicaSliceIndex) -> Snapshot { self.stored_snapshot.clone() }
 }
 
 #[cfg(test)]
 mod tests {
-    use crate::replica_sync;
     use crate::replica_sync::traits::ReplicatedState;
 
     use super::FakeReplica;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
         let mut replica = FakeReplica::<u8, Vec<u8>>::default();
         replica.merge(vec![1, 2, 3]);
         replica.apply(
-            replica_sync::OpMeta {
+            vocabulary::OpMeta {
                 lamport: 1,
                 author: vocabulary::Author(1),
             },
@@ -60,7 +60,7 @@ mod tests {
         assert_eq!(replica.applied.len(), 1);
         assert_eq!(replica.slice_content_hashes().len(), 0);
         assert_eq!(
-            replica.slice_snapshot(replica_sync::ReplicaSliceIndex(0)),
+            replica.slice_snapshot(vocabulary::ReplicaSliceIndex(0)),
             vec![1, 2, 3]
         );
     }

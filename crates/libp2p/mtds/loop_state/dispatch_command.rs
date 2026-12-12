@@ -1,5 +1,6 @@
 use crate::plugin;
 use crate::swarm;
+use vocabulary;
 
 pub fn dispatch_command<Payload: vocabulary::GamePayload>(
     state: &mut swarm::LoopState<Payload>,
@@ -36,13 +37,12 @@ mod tests {
 
     use crate::plugin;
     use crate::testing;
-    use leyline_protocols::p2p;
     use vocabulary;
 
     #[tokio::test]
     async fn test_usage() {
         let (mut state, _rx) = testing::loop_state::<Vec<u8>>().expect("swarm loop state");
-        let subscribe = vocabulary::Outgoing::Net(p2p::NetCommand::Subscribe {
+        let subscribe = vocabulary::Outgoing::Net(vocabulary::NetCommand::Subscribe {
             topic: vocabulary::Topic::from("global/topic"),
         });
         assert!(dispatch_command(
@@ -63,7 +63,7 @@ mod tests {
         let (mut state, _rx) = testing::loop_state::<Vec<u8>>().expect("swarm loop state");
         let zone = vocabulary::ZoneName::from("zone-a");
         let command =
-            vocabulary::Outgoing::Net(p2p::NetCommand::SubscribeZone { zone: zone.clone() });
+            vocabulary::Outgoing::Net(vocabulary::NetCommand::SubscribeZone { zone: zone.clone() });
         assert!(dispatch_command(
             &mut state,
             &plugin::GossipsubConfig::default(),

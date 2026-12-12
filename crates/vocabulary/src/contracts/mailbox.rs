@@ -8,7 +8,7 @@ use crate::{GamePayload, Incoming, Outgoing};
 /// implementation (libp2p swarm behind tokio channels in production, an in-memory
 /// capture in tests) as the `EngineMailbox` resource.
 pub trait Mailbox<Payload: GamePayload>: Send + Sync + 'static {
-    fn send(&mut self, command: Outgoing<Payload>);
+    fn send(&mut self, outgoing: Outgoing<Payload>);
     fn drain(&mut self) -> Vec<Incoming<Payload>>;
 }
 
@@ -26,8 +26,8 @@ mod tests {
         }
 
         impl Mailbox<()> for DummyMailbox {
-            fn send(&mut self, command: Outgoing<()>) {
-                self.sent.push(command);
+            fn send(&mut self, outgoing: Outgoing<()>) {
+                self.sent.push(outgoing);
             }
 
             fn drain(&mut self) -> Vec<Incoming<()>> {

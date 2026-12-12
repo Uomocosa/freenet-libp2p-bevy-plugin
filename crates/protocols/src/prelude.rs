@@ -6,14 +6,12 @@ pub use crate::{
         FriendsView, KnownPeerKind, OwnAddress, OwnShareAddress,
     },
     p2p::{
-        Held, LocalPeer, NetPlugin, ObservedAddr, PendingEvents, REPLICA_PAGE_BYTES, Released,
-        ZoneHolder, ZoneSubscriptions,
+        Held, NetPlugin, ObservedAddr, PendingEvents, REPLICA_PAGE_BYTES, Released, ZoneHolder,
+        ZoneSubscriptions,
     },
     peers::TrackingPlugin,
     presence::PeerPresence,
-    replica_sync::{
-        HistoryConfig, JoinFailure, OpLog, OpMeta, PendingOps, ReplicaSyncSet, SyncPlugin,
-    },
+    replica_sync::{HistoryConfig, JoinFailure, OpLog, PendingOps, ReplicaSyncSet, SyncPlugin},
     spectator::{
         SpectateCommand, SpectateFreshness, SpectateSlot, Spectated, SpectatorCount,
         SpectatorPlugin,

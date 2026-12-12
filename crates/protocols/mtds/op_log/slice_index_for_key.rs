@@ -1,10 +1,11 @@
 use crate::replica_sync;
+use vocabulary;
 
 const OP_LOG_SLICE_COUNT: u32 = 16;
 
 #[must_use]
-pub fn slice_index_for_key(key: &replica_sync::LogEntryKey) -> replica_sync::ReplicaSliceIndex {
-    replica_sync::ReplicaSliceIndex(
+pub fn slice_index_for_key(key: &replica_sync::LogEntryKey) -> vocabulary::ReplicaSliceIndex {
+    vocabulary::ReplicaSliceIndex(
         u32::try_from(
             u64::from_be_bytes(
                 <[u8; 8]>::try_from(

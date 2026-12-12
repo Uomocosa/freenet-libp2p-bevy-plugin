@@ -1,13 +1,14 @@
 use crate::p2p;
 use crate::replica_sync;
+use vocabulary;
 
 pub fn handle_history_record_found<Op>(
     state: &mut replica_sync::state_machine::ReplicaState<Op>,
-    id: &p2p::ZoneHistoryRecordKind,
+    id: &vocabulary::ZoneHistoryRecordKind,
     value: Vec<u8>,
 ) -> Vec<replica_sync::state_machine::Output<Op>> {
     match id {
-        p2p::ZoneHistoryRecordKind::Manifest(prefix) => {
+        vocabulary::ZoneHistoryRecordKind::Manifest(prefix) => {
             let Some(pending) = state.kademlia_history.pending_fetch.as_mut() else {
                 return Vec::new();
             };
@@ -23,10 +24,10 @@ pub fn handle_history_record_found<Op>(
             let outputs: Vec<_> = (0..manifest.chunk_count)
                 .map(
                     |index| replica_sync::state_machine::Output::GetHistoryRecord {
-                        id: p2p::ZoneHistoryRecordKind::Chunk(p2p::HistoryChunkId {
+                        id: vocabulary::ZoneHistoryRecordKind::Chunk(vocabulary::HistoryChunkId {
                             prefix: prefix.clone(),
                             content_hash: manifest.content_hash.clone(),
-                            chunk: p2p::ChunkIndex::from(index),
+                            chunk: vocabulary::ChunkIndex::from(index),
                         }),
                     },
                 )
@@ -35,7 +36,7 @@ pub fn handle_history_record_found<Op>(
             pending.received_chunks.clear();
             outputs
         }
-        p2p::ZoneHistoryRecordKind::Chunk(chunk_id) => {
+        vocabulary::ZoneHistoryRecordKind::Chunk(chunk_id) => {
             let Some(pending) = state.kademlia_history.pending_fetch.as_mut() else {
                 return Vec::new();
             };
@@ -66,13 +67,15 @@ pub fn handle_history_record_found<Op>(
 #[cfg(test)]
 mod tests {
     use super::handle_history_record_found;
-    use crate::p2p;
     use crate::replica_sync::state_machine::ReplicaState;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
         let mut state = ReplicaState::<u8>::default();
-        let id = p2p::ZoneHistoryRecordKind::Manifest(p2p::HistoryKeyPrefix::from("prefix"));
+        let id = vocabulary::ZoneHistoryRecordKind::Manifest(vocabulary::HistoryKeyPrefix::from(
+            "prefix",
+        ));
         assert_eq!(
             handle_history_record_found(&mut state, &id, Vec::new()),
             Vec::new()

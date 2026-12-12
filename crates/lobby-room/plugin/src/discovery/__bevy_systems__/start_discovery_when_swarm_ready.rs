@@ -1,11 +1,11 @@
 use bevy::prelude::*;
 
 use crate::discovery;
-use crate::p2p;
+use vocabulary;
 
 pub fn start_discovery_when_swarm_ready(
     mut commands: Commands,
-    local_peer: Res<p2p::LocalPeer>,
+    local_peer: Res<vocabulary::LocalPeer>,
     config: Option<Res<discovery::Config>>,
 ) {
     let local_peer = local_peer.into_inner();

@@ -1,10 +1,10 @@
 use bevy::prelude::*;
 
 use crate::discovery;
-use crate::p2p;
+use vocabulary;
 
 pub fn send_local_peer_to_lobby_task(
-    local_peer: Res<p2p::LocalPeer>,
+    local_peer: Res<vocabulary::LocalPeer>,
     sender: Res<discovery::LocalPeerSender>,
 ) {
     let local_peer = local_peer.into_inner();

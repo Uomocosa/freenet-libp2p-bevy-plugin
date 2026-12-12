@@ -1,8 +1,6 @@
 use bevy::prelude::{App, Entity};
 
-use crate::p2p;
 use crate::peers;
-use crate::replica_sync;
 use vocabulary;
 
 #[must_use]
@@ -10,8 +8,8 @@ pub fn spawn_joined_zone(
     app: &mut App,
     zone: &vocabulary::ZoneName,
     members: Vec<vocabulary::PeerId>,
-    prefix: p2p::HistoryKeyPrefix,
-    liveness: replica_sync::state_machine::ZoneLiveness,
+    prefix: vocabulary::HistoryKeyPrefix,
+    liveness: vocabulary::ZoneLiveness,
 ) -> Entity {
     let zone_entity = app.world_mut().spawn((zone.clone(), prefix, liveness)).id();
     app.world_mut().spawn((
@@ -31,8 +29,6 @@ pub fn spawn_joined_zone(
 
 #[cfg(test)]
 mod tests {
-    use crate::p2p;
-    use crate::replica_sync;
     use crate::testing;
     use vocabulary;
 
@@ -45,8 +41,8 @@ mod tests {
             &mut app,
             &vocabulary::ZoneName::from("zone"),
             vec![vocabulary::PeerId::from("member")],
-            p2p::HistoryKeyPrefix::from("prefix"),
-            replica_sync::state_machine::ZoneLiveness {
+            vocabulary::HistoryKeyPrefix::from("prefix"),
+            vocabulary::ZoneLiveness {
                 is_zone_still_listed: true,
                 has_other_history_holders: false,
             },

@@ -1,11 +1,11 @@
 use bevy::prelude::*;
 
-use crate::p2p;
 use crate::peers;
+use vocabulary;
 
 pub fn spawn_me_on_ready(
     mut commands: Commands,
-    local_peer: Res<p2p::LocalPeer>,
+    local_peer: Res<vocabulary::LocalPeer>,
     me_entities: Query<Entity, With<peers::Me>>,
     found_peers: Query<(Entity, &peers::Peer)>,
 ) {

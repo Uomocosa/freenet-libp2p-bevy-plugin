@@ -1,12 +1,12 @@
 use bevy::prelude::*;
 
 use crate::discovery;
-use crate::p2p;
 use crate::peek;
 use crate::spectator;
 use crate::ui;
 
 use ui::discovery::{SelectedRoom, StreamedRoom};
+use vocabulary;
 
 pub fn peek_selected_room(
     selection: Option<Res<SelectedRoom>>,
@@ -17,7 +17,7 @@ pub fn peek_selected_room(
     mut started_room: Local<Option<discovery::RoomName>>,
     mut cleared_for_secs: Local<Option<f32>>,
     mut spectate: MessageWriter<spectator::SpectateCommand>,
-    network: Option<MessageWriter<p2p::NetCommand>>,
+    network: Option<MessageWriter<vocabulary::NetCommand>>,
 ) {
     let Some(selection) = selection else {
         return;
@@ -55,7 +55,7 @@ pub fn peek_selected_room(
     let Some(room_record) = state.lobby.get(&room) else {
         return;
     };
-    let history_prefix = p2p::HistoryKeyPrefix::new(game, &room, room_record.created_at);
+    let history_prefix = vocabulary::HistoryKeyPrefix::new(game, &room, room_record.created_at);
     *started_room = Some(room.clone());
     if let Some(mut network) = network
         && let Some(member) = room_record.rendezvous_preview_dial(&state.me.id)
@@ -66,8 +66,10 @@ pub fn peek_selected_room(
             peer = %member.peer.id.as_str(),
             "preview: announcing and dialing rendezvous member"
         );
-        network.write(p2p::NetCommand::AddReachablePeer(member.peer.clone()));
-        network.write(p2p::NetCommand::Dial(member.peer.clone()));
+        network.write(vocabulary::NetCommand::AddReachablePeer(
+            member.peer.clone(),
+        ));
+        network.write(vocabulary::NetCommand::Dial(member.peer.clone()));
     }
     spectate.write(spectator::SpectateCommand::Start {
         slot: spectator::SpectateSlot::Preview,

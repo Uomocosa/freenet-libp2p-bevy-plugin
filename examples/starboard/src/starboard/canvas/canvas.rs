@@ -24,7 +24,7 @@ impl replica_sync::traits::ReplicatedState for Canvas {
     type Op = starboard::canvas::DrawOp;
     type Snapshot = starboard::canvas::CanvasSnapshot;
 
-    fn apply(&mut self, meta: replica_sync::OpMeta, op: &Self::Op) {
+    fn apply(&mut self, meta: lobby_room_plugin::vocabulary::OpMeta, op: &Self::Op) {
         let color = match op.action {
             starboard::canvas::DrawAction::Paint(palette_color) => Some(palette_color),
             starboard::canvas::DrawAction::Erase => None,
@@ -62,18 +62,23 @@ impl replica_sync::traits::ReplicatedState for Canvas {
         }
     }
 
-    fn slice_content_hashes(&self) -> replica_sync::ReplicaSliceContentHashes {
+    fn slice_content_hashes(&self) -> lobby_room_plugin::vocabulary::ReplicaSliceContentHashes {
         let mut hashes = Vec::new();
         for (idx, maybe_tile) in self.tiles.iter().enumerate() {
             if let Some(tile) = maybe_tile {
-                let slice_idx = replica_sync::ReplicaSliceIndex(u32::try_from(idx).unwrap_or(0));
+                let slice_idx = lobby_room_plugin::vocabulary::ReplicaSliceIndex(
+                    u32::try_from(idx).unwrap_or(0),
+                );
                 hashes.push((slice_idx, starboard::canvas::hash_tile(tile)));
             }
         }
         hashes
     }
 
-    fn slice_snapshot(&self, index: replica_sync::ReplicaSliceIndex) -> Self::Snapshot {
+    fn slice_snapshot(
+        &self,
+        index: lobby_room_plugin::vocabulary::ReplicaSliceIndex,
+    ) -> Self::Snapshot {
         let idx = usize::try_from(*index).unwrap_or(starboard::canvas::TILE_COUNT);
         let mut touched = Vec::new();
         if let Some(Some(tile)) = self.tiles.get(idx) {
@@ -88,8 +93,8 @@ impl replica_sync::traits::ReplicatedState for Canvas {
 
 #[cfg(test)]
 mod tests {
-    use lobby_room_plugin::replica_sync::{OpMeta, ReplicaSliceIndex, traits::ReplicatedState};
-    use lobby_room_plugin::vocabulary;
+    use lobby_room_plugin::replica_sync::traits::ReplicatedState;
+    use lobby_room_plugin::vocabulary::{self, OpMeta, ReplicaSliceIndex};
 
     use std::collections::BTreeSet;
 

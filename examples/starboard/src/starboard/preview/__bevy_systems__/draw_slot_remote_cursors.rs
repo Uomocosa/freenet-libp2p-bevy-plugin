@@ -3,7 +3,6 @@ use std::collections::BTreeMap;
 use bevy::camera::visibility::RenderLayers;
 use bevy::prelude::*;
 use discovery::state_machine::DiscoveryState;
-use lobby_room_plugin::time;
 use lobby_room_plugin::{discovery, spectator};
 
 use crate::starboard;
@@ -37,7 +36,7 @@ pub fn draw_slot_remote_cursors(
                 starboard::identity::room_brushes(
                     room.members.keys(),
                     room.created_at,
-                    time::UnixTime::now(),
+                    lobby_room_plugin::vocabulary::UnixTime::now(),
                 )
             });
         let slot_brushes = room_brushes.as_ref().unwrap_or(brushes);
@@ -61,7 +60,6 @@ pub fn draw_slot_remote_cursors(
 mod tests {
     use bevy::prelude::*;
     use discovery::state_machine::DiscoveryState;
-    use lobby_room_plugin::time;
     use lobby_room_plugin::vocabulary;
     use lobby_room_plugin::{discovery, spectator};
 
@@ -74,7 +72,7 @@ mod tests {
                 id: vocabulary::PeerId::from(peer),
                 addrs: Vec::new(),
             },
-            updated_at: time::UnixTime::EPOCH,
+            updated_at: lobby_room_plugin::vocabulary::UnixTime::EPOCH,
             display_name: Some(vocabulary::Username::from(name)),
             membership: discovery::RoomMembership::Occupant,
         }
@@ -86,7 +84,7 @@ mod tests {
                 discovery::RoomName::from("alpha"),
                 discovery::Room {
                     room_size: discovery::RoomSize::DEFAULT,
-                    created_at: time::UnixTime::EPOCH,
+                    created_at: lobby_room_plugin::vocabulary::UnixTime::EPOCH,
                     members: discovery::Members::from([(
                         vocabulary::PeerId::from("peer-a"),
                         member("peer-a", "preview-ada"),
@@ -97,7 +95,7 @@ mod tests {
                 discovery::RoomName::from("beta"),
                 discovery::Room {
                     room_size: discovery::RoomSize::DEFAULT,
-                    created_at: time::UnixTime::EPOCH,
+                    created_at: lobby_room_plugin::vocabulary::UnixTime::EPOCH,
                     members: discovery::Members::from([(
                         vocabulary::PeerId::from("peer-a"),
                         member("peer-a", "stream-ada"),

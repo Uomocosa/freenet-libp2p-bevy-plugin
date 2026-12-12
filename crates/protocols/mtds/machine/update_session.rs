@@ -1,11 +1,11 @@
 use crate::spectator;
-use crate::time;
+use vocabulary;
 
 pub fn update_session<Op: Clone>(
     machine: &mut spectator::Machine<Op>,
     slot: spectator::SpectateSlot,
     input: spectator::state_machine::SpectateInput<Op, Vec<u8>>,
-    now: time::UnixTime,
+    now: vocabulary::UnixTime,
 ) -> Vec<spectator::MachineOutput<Op, Vec<u8>>> {
     let lease_interval = machine.in_zone.lease_interval();
     let Some(session) = machine.sessions.get_mut(&slot) else {
@@ -19,7 +19,6 @@ pub fn update_session<Op: Clone>(
 mod tests {
     use super::update_session;
     use crate::spectator;
-    use crate::time;
     use vocabulary;
 
     #[test]
@@ -30,7 +29,7 @@ mod tests {
                 &mut machine,
                 spectator::SpectateSlot::Preview,
                 spectator::state_machine::SpectateInput::Tick,
-                time::UnixTime::EPOCH,
+                vocabulary::UnixTime::EPOCH,
             ),
             Vec::new()
         );

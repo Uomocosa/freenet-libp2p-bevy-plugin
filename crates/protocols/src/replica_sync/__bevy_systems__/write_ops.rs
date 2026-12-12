@@ -1,6 +1,5 @@
 use bevy::prelude::*;
 
-use crate::p2p;
 use crate::peers;
 use crate::replica_sync;
 use vocabulary;
@@ -8,12 +7,12 @@ use vocabulary;
 pub fn write_ops<Replica: replica_sync::traits::ReplicatedState>(
     mut writer: ResMut<replica_sync::PendingOps<Replica>>,
     mut clock: ResMut<replica_sync::LamportClock>,
-    local_peer: Res<p2p::LocalPeer>,
+    local_peer: Res<vocabulary::LocalPeer>,
     me_zones: Query<&peers::InZone, With<peers::Me>>,
     zone_names: Query<&vocabulary::ZoneName>,
     game: Res<replica_sync::SyncGame>,
     mut zone: ResMut<Replica>,
-    mut commands: MessageWriter<p2p::NetCommand>,
+    mut commands: MessageWriter<vocabulary::NetCommand>,
 ) {
     let local_peer = local_peer.into_inner();
     let game = game.into_inner();
@@ -33,7 +32,7 @@ pub fn write_ops<Replica: replica_sync::traits::ReplicatedState>(
     let author = vocabulary::Author::from(&me.id);
     let topic = vocabulary::Topic::from_replica_sync(game, &zone_name);
     for op in ops {
-        let meta = replica_sync::OpMeta {
+        let meta = vocabulary::OpMeta {
             lamport: clock.tick(),
             author,
         };
@@ -46,7 +45,7 @@ pub fn write_ops<Replica: replica_sync::traits::ReplicatedState>(
         let Ok(data) = bincode::serialize(&message) else {
             continue;
         };
-        commands.write(p2p::NetCommand::Publish {
+        commands.write(vocabulary::NetCommand::Publish {
             topic: topic.clone(),
             data,
         });

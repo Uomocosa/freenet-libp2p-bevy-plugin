@@ -1,5 +1,4 @@
 use crate::p2p;
-use crate::replica_sync;
 use vocabulary;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -16,18 +15,18 @@ pub enum Phase {
 pub enum Input<Op> {
     Joined {
         zone: vocabulary::ZoneName,
-        prefix: p2p::HistoryKeyPrefix,
+        prefix: vocabulary::HistoryKeyPrefix,
         members: Vec<vocabulary::PeerId>,
-        liveness: replica_sync::state_machine::ZoneLiveness,
+        liveness: vocabulary::ZoneLiveness,
     },
     Members {
         members: Vec<vocabulary::PeerId>,
-        prefix: p2p::HistoryKeyPrefix,
-        liveness: replica_sync::state_machine::ZoneLiveness,
+        prefix: vocabulary::HistoryKeyPrefix,
+        liveness: vocabulary::ZoneLiveness,
     },
     Remote {
         zone: vocabulary::ZoneName,
-        meta: replica_sync::OpMeta,
+        meta: vocabulary::OpMeta,
         op: Op,
     },
     ReplicaReceivedFromZoneMember {
@@ -35,7 +34,7 @@ pub enum Input<Op> {
         data: Vec<u8>,
     },
     ReplicaRequestedByZoneMember {
-        id: p2p::ReplyId,
+        id: vocabulary::ReplyId,
         zone: vocabulary::ZoneName,
     },
     SnapshotMissingFromZoneMember,
@@ -44,34 +43,34 @@ pub enum Input<Op> {
     },
     HistoryWriteTimerFired,
     HistoryRecordFound {
-        id: p2p::ZoneHistoryRecordKind,
+        id: vocabulary::ZoneHistoryRecordKind,
         value: Vec<u8>,
     },
     HistoryRecordNotFound {
-        id: p2p::ZoneHistoryRecordKind,
+        id: vocabulary::ZoneHistoryRecordKind,
     },
     AntiEntropyTimerFired {
-        local: replica_sync::ReplicaSliceContentHashes,
+        local: vocabulary::ReplicaSliceContentHashes,
     },
     RemoteSliceContentHashes {
         from: vocabulary::PeerId,
-        local: replica_sync::ReplicaSliceContentHashes,
-        remote: replica_sync::ReplicaSliceContentHashes,
+        local: vocabulary::ReplicaSliceContentHashes,
+        remote: vocabulary::ReplicaSliceContentHashes,
     },
     ReplicaSliceRequested {
-        id: p2p::ReplyId,
+        id: vocabulary::ReplyId,
         zone: vocabulary::ZoneName,
-        index: replica_sync::ReplicaSliceIndex,
+        index: vocabulary::ReplicaSliceIndex,
     },
     ReplicaSliceReceived {
         from: vocabulary::PeerId,
         zone: vocabulary::ZoneName,
-        index: replica_sync::ReplicaSliceIndex,
+        index: vocabulary::ReplicaSliceIndex,
         data: Vec<u8>,
     },
     ReplicaSliceRequestFailed {
         from: vocabulary::PeerId,
-        index: replica_sync::ReplicaSliceIndex,
+        index: vocabulary::ReplicaSliceIndex,
     },
 }
 
@@ -82,21 +81,21 @@ pub enum Output<Op> {
         zone: vocabulary::ZoneName,
     },
     SendReplicaToZoneMember {
-        id: p2p::ReplyId,
+        id: vocabulary::ReplyId,
         zone: vocabulary::ZoneName,
     },
     Merge {
         bytes: Vec<u8>,
     },
     Apply {
-        meta: replica_sync::OpMeta,
+        meta: vocabulary::OpMeta,
         op: Op,
     },
     GetHistoryRecord {
-        id: p2p::ZoneHistoryRecordKind,
+        id: vocabulary::ZoneHistoryRecordKind,
     },
     MergeAndWriteHistory {
-        prefix: p2p::HistoryKeyPrefix,
+        prefix: vocabulary::HistoryKeyPrefix,
         stored_manifest: Option<p2p::HistoryManifest>,
         stored_snapshot: Option<Vec<u8>>,
     },
@@ -108,16 +107,16 @@ pub enum Output<Op> {
     },
     PublishSliceContentHashes {
         zone: vocabulary::ZoneName,
-        hashes: replica_sync::ReplicaSliceContentHashes,
+        hashes: vocabulary::ReplicaSliceContentHashes,
     },
     FetchReplicaSlice {
         peer: vocabulary::PeerId,
         zone: vocabulary::ZoneName,
-        index: replica_sync::ReplicaSliceIndex,
+        index: vocabulary::ReplicaSliceIndex,
     },
     SendReplicaSlice {
-        id: p2p::ReplyId,
+        id: vocabulary::ReplyId,
         zone: vocabulary::ZoneName,
-        index: replica_sync::ReplicaSliceIndex,
+        index: vocabulary::ReplicaSliceIndex,
     },
 }

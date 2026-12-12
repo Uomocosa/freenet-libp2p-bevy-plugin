@@ -18,7 +18,6 @@ pub fn expire_overdue_replica_request<Op>(
 #[cfg(test)]
 mod tests {
     use super::expire_overdue_replica_request;
-    use crate::p2p;
     use crate::replica_sync;
     use crate::replica_sync::state_machine::{Input, Output, ReplicaState};
     use crate::testing;
@@ -40,7 +39,7 @@ mod tests {
         let joined = state.update(
             Input::Joined {
                 zone: zone.clone(),
-                prefix: p2p::HistoryKeyPrefix::from("prefix"),
+                prefix: vocabulary::HistoryKeyPrefix::from("prefix"),
                 members: vec![first.clone(), second.clone()],
                 liveness: testing::alive_zone_liveness(),
             },
@@ -71,7 +70,7 @@ mod tests {
         state.update(
             Input::Joined {
                 zone,
-                prefix: p2p::HistoryKeyPrefix::from("prefix"),
+                prefix: vocabulary::HistoryKeyPrefix::from("prefix"),
                 members: vec![vocabulary::PeerId::from("a"), vocabulary::PeerId::from("b")],
                 liveness: testing::alive_zone_liveness(),
             },

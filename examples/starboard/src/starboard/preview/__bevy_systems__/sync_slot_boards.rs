@@ -48,7 +48,6 @@ mod tests {
     use bevy::camera::visibility::RenderLayers;
     use bevy::prelude::*;
     use discovery::state_machine::DiscoveryState;
-    use lobby_room_plugin::time;
     use lobby_room_plugin::vocabulary;
     use lobby_room_plugin::{discovery, peek, spectator};
 
@@ -188,7 +187,7 @@ mod tests {
                 id: vocabulary::PeerId::from(peer),
                 addrs: Vec::new(),
             },
-            updated_at: time::UnixTime::EPOCH,
+            updated_at: lobby_room_plugin::vocabulary::UnixTime::EPOCH,
             display_name: Some(vocabulary::Username::from(name)),
             membership: discovery::RoomMembership::Occupant,
         }
@@ -200,7 +199,7 @@ mod tests {
                 discovery::RoomName::from("alpha"),
                 discovery::Room {
                     room_size: discovery::RoomSize::DEFAULT,
-                    created_at: time::UnixTime::EPOCH,
+                    created_at: lobby_room_plugin::vocabulary::UnixTime::EPOCH,
                     members: discovery::Members::from([(
                         vocabulary::PeerId::from("peer-a"),
                         member("peer-a", "preview-ada"),
@@ -211,7 +210,7 @@ mod tests {
                 discovery::RoomName::from("beta"),
                 discovery::Room {
                     room_size: discovery::RoomSize::DEFAULT,
-                    created_at: time::UnixTime::EPOCH,
+                    created_at: lobby_room_plugin::vocabulary::UnixTime::EPOCH,
                     members: discovery::Members::from([(
                         vocabulary::PeerId::from("peer-a"),
                         member("peer-a", "stream-ada"),

@@ -4,7 +4,6 @@ use atomic_delegate_macros::atomic_delegates;
 use bevy::prelude::App;
 
 use crate::plugin;
-use leyline_protocols::p2p;
 use leyline_protocols::testing as protocols_testing;
 use vocabulary;
 
@@ -70,7 +69,7 @@ impl<Payload: vocabulary::GamePayload> Swarms<Payload> {
     pub fn ready(&mut self) -> Result<&mut Self, String> {}
     pub fn dial(&mut self, from: usize, to: usize) -> Result<&mut Self, String> {}
     pub fn full_mesh(&mut self) -> Result<&mut Self, String> {}
-    pub fn join_all(&mut self, zone: &vocabulary::ZoneName) -> p2p::HistoryKeyPrefix {}
+    pub fn join_all(&mut self, zone: &vocabulary::ZoneName) -> vocabulary::HistoryKeyPrefix {}
     pub fn update_all(&mut self) {}
     pub fn run_until(
         &mut self,

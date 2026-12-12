@@ -3,7 +3,6 @@ use std::time::Duration;
 use bevy::prelude::MessageWriter;
 use tracing::{debug, warn};
 
-use crate::p2p;
 use crate::replica_sync;
 use crate::replica_sync::traits::HistoryRecordWrites;
 use vocabulary;
@@ -14,12 +13,12 @@ pub fn perform<Replica: replica_sync::traits::ReplicatedState>(
     clock: replica_sync::LamportClock,
     per_zone_bytes: vocabulary::HistoryByteCount,
     record_ttl: Duration,
-    pending: &mut Vec<p2p::NetCommand>,
+    pending: &mut Vec<vocabulary::NetCommand>,
     failures: &mut Option<MessageWriter<replica_sync::JoinFailure>>,
     game: &vocabulary::GameId,
 ) {
-    use p2p::NetCommand;
     use replica_sync::state_machine::Output;
+    use vocabulary::NetCommand;
     match output {
         Output::FetchReplicaFromZoneMember { peer, zone } => {
             pending.push(NetCommand::FetchReplica {
@@ -100,9 +99,9 @@ pub fn perform<Replica: replica_sync::traits::ReplicatedState>(
             let frame = bincode::serialize(&zone.slice_snapshot(index)).map_or_else(
                 |error| {
                     warn!(target: "replica_sync", error = %error, "slice encode failed");
-                    p2p::ReplicaResponse::Missing { zone: name.clone() }
+                    vocabulary::ReplicaResponse::Missing { zone: name.clone() }
                 },
-                |data| p2p::ReplicaResponse::Slice {
+                |data| vocabulary::ReplicaResponse::Slice {
                     zone: name.clone(),
                     index,
                     data,
@@ -119,7 +118,6 @@ pub fn perform<Replica: replica_sync::traits::ReplicatedState>(
 #[cfg(test)]
 mod tests {
     use super::perform;
-    use crate::p2p;
     use crate::replica_sync;
     use crate::replica_sync::traits::ReplicatedState;
     use crate::testing;
@@ -132,7 +130,9 @@ mod tests {
         let game = vocabulary::GameId::from("game");
         perform(
             replica_sync::state_machine::Output::GetHistoryRecord {
-                id: p2p::ZoneHistoryRecordKind::Manifest(p2p::HistoryKeyPrefix::from("abc")),
+                id: vocabulary::ZoneHistoryRecordKind::Manifest(
+                    vocabulary::HistoryKeyPrefix::from("abc"),
+                ),
             },
             &mut zone,
             replica_sync::LamportClock::default(),
@@ -156,7 +156,7 @@ mod tests {
         let frame = replica_sync::bevy_systems::SyncState::<u8>::replica_frame(&zone, name);
         assert_eq!(
             frame,
-            p2p::ReplicaResponse::Replica {
+            vocabulary::ReplicaResponse::Replica {
                 zone: vocabulary::ZoneName::from("zone"),
                 data: expected,
             }

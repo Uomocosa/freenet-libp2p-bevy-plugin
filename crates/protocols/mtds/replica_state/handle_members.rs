@@ -1,12 +1,11 @@
-use crate::p2p;
 use crate::replica_sync;
 use vocabulary;
 
 pub fn handle_members<Op>(
     state: &mut replica_sync::state_machine::ReplicaState<Op>,
     members: Vec<vocabulary::PeerId>,
-    prefix: p2p::HistoryKeyPrefix,
-    liveness: replica_sync::state_machine::ZoneLiveness,
+    prefix: vocabulary::HistoryKeyPrefix,
+    liveness: vocabulary::ZoneLiveness,
 ) -> Vec<replica_sync::state_machine::Output<Op>> {
     let mut members = members;
     members.sort();
@@ -62,11 +61,9 @@ mod tests {
     use std::collections::BTreeMap;
 
     use super::handle_members;
-    use crate::p2p;
-    use crate::replica_sync::state_machine::{
-        Output, PendingHistoryFetch, Phase, ReplicaState, ZoneLiveness,
-    };
+    use crate::replica_sync::state_machine::{Output, PendingHistoryFetch, Phase, ReplicaState};
     use vocabulary;
+    use vocabulary::ZoneLiveness;
 
     #[test]
     fn test_usage() {
@@ -74,7 +71,7 @@ mod tests {
         let outputs = handle_members(
             &mut state,
             vec![vocabulary::PeerId::from("peer")],
-            p2p::HistoryKeyPrefix::from("prefix"),
+            vocabulary::HistoryKeyPrefix::from("prefix"),
             ZoneLiveness::default(),
         );
         assert_eq!(outputs, Vec::new());
@@ -85,7 +82,7 @@ mod tests {
     fn a_member_connecting_during_the_kademlia_fetch_is_asked_for_the_board() {
         let mut state = ReplicaState::<u8>::default();
         let zone = vocabulary::ZoneName::from("r");
-        let prefix = p2p::HistoryKeyPrefix::from("prefix");
+        let prefix = vocabulary::HistoryKeyPrefix::from("prefix");
         let painter = vocabulary::PeerId::from("painter");
         state.zone = Some(zone.clone());
         state.phase = Phase::FetchingHistoryFromKademlia;
@@ -127,7 +124,7 @@ mod tests {
         let outputs = handle_members(
             &mut state,
             Vec::new(),
-            p2p::HistoryKeyPrefix::from("prefix"),
+            vocabulary::HistoryKeyPrefix::from("prefix"),
             ZoneLiveness {
                 is_zone_still_listed: false,
                 has_other_history_holders: false,

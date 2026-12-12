@@ -2,7 +2,6 @@ use std::time::Duration;
 
 use crate::plugin;
 use crate::testing;
-use leyline_protocols::p2p;
 use leyline_protocols::testing as protocols_testing;
 use vocabulary;
 
@@ -21,9 +20,9 @@ pub async fn three_swarms_receive_a_room_payload_exactly_once(
     let is_room_message = |event: &vocabulary::Incoming<protocols_testing::DummyMessage>| matches!(event, vocabulary::Incoming::ZoneMessage { zone: seen, .. } if seen == &room);
     for node in [&mut hub, &mut left, &mut right] {
         node.commands
-            .send(vocabulary::Outgoing::Net(p2p::NetCommand::SubscribeZone {
-                zone: room.clone(),
-            }))
+            .send(vocabulary::Outgoing::Net(
+                vocabulary::NetCommand::SubscribeZone { zone: room.clone() },
+            ))
             .map_err(|_| "subscribe command failed".to_owned())?;
     }
     let hub_peer = testing::wait_ready_node(&mut hub, READY_TIMEOUT)
@@ -36,13 +35,13 @@ pub async fn three_swarms_receive_a_room_payload_exactly_once(
         .await
         .ok_or("right did not become ready")?;
     left.commands
-        .send(vocabulary::Outgoing::Net(p2p::NetCommand::Dial(
+        .send(vocabulary::Outgoing::Net(vocabulary::NetCommand::Dial(
             protocols_testing::dialable(&hub_peer),
         )))
         .map_err(|_| "left dial command failed".to_owned())?;
     right
         .commands
-        .send(vocabulary::Outgoing::Net(p2p::NetCommand::Dial(
+        .send(vocabulary::Outgoing::Net(vocabulary::NetCommand::Dial(
             protocols_testing::dialable(&hub_peer),
         )))
         .map_err(|_| "right dial command failed".to_owned())?;

@@ -17,10 +17,12 @@ pub use archive::{
 #[cfg(feature = "bevy")]
 pub use contracts::{ChosenDriver, NetworkDriver};
 pub use contracts::{EngineMailbox, GamePayload, Incoming, Mailbox, Outgoing};
-pub use identity::{Peer, PeerAddr, PeerError, PeerId, ShortPeerId, Username};
+pub use identity::{LocalPeer, Peer, PeerAddr, PeerError, PeerId, ShortPeerId, Username};
 pub use lobby::{GameId, SessionEntry, SessionHeader, SessionStatus, SessionVersion};
-pub use scope::{Topic, Zone, ZoneName};
-pub use sync::{Author, ReplicaSliceContentHash, ReplicaSliceContentHashes, ReplicaSliceIndex};
+pub use scope::{Topic, Zone, ZoneLiveness, ZoneName};
+pub use sync::{
+    Author, OpMeta, ReplicaSliceContentHash, ReplicaSliceContentHashes, ReplicaSliceIndex,
+};
 pub use time::{Deadline, UnixTime};
 pub use wire::{ConnectionKind, NetCommand, NetEvent, ReplicaRequest, ReplicaResponse, ReplyId};
 

@@ -1,5 +1,5 @@
-use crate::p2p;
 use crate::testing;
+use vocabulary;
 
 #[must_use]
 pub fn dialed_member_ids(me: &str) -> Vec<String> {
@@ -7,10 +7,10 @@ pub fn dialed_member_ids(me: &str) -> Vec<String> {
     testing::rendezvous_room(&mut app);
     testing::select_room(&mut app, Some("alpha"));
     app.update();
-    testing::drained_messages::<p2p::NetCommand>(&mut app)
+    testing::drained_messages::<vocabulary::NetCommand>(&mut app)
         .into_iter()
         .filter_map(|command| match command {
-            p2p::NetCommand::Dial(peer) => Some(peer.id.as_str().to_string()),
+            vocabulary::NetCommand::Dial(peer) => Some(peer.id.as_str().to_string()),
             _ => None,
         })
         .collect()

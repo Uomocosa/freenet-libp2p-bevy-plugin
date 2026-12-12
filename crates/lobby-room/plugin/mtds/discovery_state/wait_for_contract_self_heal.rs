@@ -1,8 +1,11 @@
 use crate::discovery;
-use crate::time;
 use discovery::state_machine::{DiscoveryState, Output};
+use vocabulary;
 
-pub fn wait_for_contract_self_heal(state: &mut DiscoveryState, now: time::UnixTime) -> Vec<Output> {
+pub fn wait_for_contract_self_heal(
+    state: &mut DiscoveryState,
+    now: vocabulary::UnixTime,
+) -> Vec<Output> {
     let Some(room) = state.room.as_ref() else {
         return Vec::new();
     };
@@ -38,14 +41,14 @@ mod tests {
     use super::wait_for_contract_self_heal;
     use crate::discovery;
     use crate::testing;
-    use crate::time;
     use discovery::state_machine::Output;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
         let mut waiting = testing::joining_state("me", "r", 100);
         assert_eq!(
-            wait_for_contract_self_heal(&mut waiting, time::UnixTime::from_secs(1)),
+            wait_for_contract_self_heal(&mut waiting, vocabulary::UnixTime::from_secs(1)),
             Vec::new()
         );
         assert!(matches!(
@@ -58,7 +61,7 @@ mod tests {
             "r",
             testing::room(discovery::RoomSize::DEFAULT, 100, Vec::new()),
         )]);
-        let outputs = wait_for_contract_self_heal(&mut healed, time::UnixTime::from_secs(1));
+        let outputs = wait_for_contract_self_heal(&mut healed, vocabulary::UnixTime::from_secs(1));
         assert_eq!(
             outputs,
             vec![Output::Notify(discovery::Event::RoomReady(
@@ -76,7 +79,7 @@ mod tests {
         let mut state = testing::joining_state("me", "r", 100);
         let outputs = wait_for_contract_self_heal(
             &mut state,
-            time::UnixTime::from_secs(discovery::state_machine::JOIN_HEAL_TIMEOUT.as_secs()),
+            vocabulary::UnixTime::from_secs(discovery::state_machine::JOIN_HEAL_TIMEOUT.as_secs()),
         );
         assert_eq!(
             outputs,
@@ -101,7 +104,7 @@ mod tests {
             room.phase = discovery::JoinPhase::Ready;
         }
         assert_eq!(
-            wait_for_contract_self_heal(&mut state, time::UnixTime::from_secs(1)),
+            wait_for_contract_self_heal(&mut state, vocabulary::UnixTime::from_secs(1)),
             Vec::new()
         );
         assert_eq!(

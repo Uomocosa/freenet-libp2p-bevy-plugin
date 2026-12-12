@@ -26,7 +26,7 @@ mod tests {
             replica_sync::state_machine::Output::<u8>::FetchReplicaSlice {
                 peer: vocabulary::PeerId::from("a"),
                 zone: vocabulary::ZoneName::from("r"),
-                index: replica_sync::ReplicaSliceIndex(3),
+                index: vocabulary::ReplicaSliceIndex(3),
             },
             replica_sync::state_machine::Output::Merge { bytes: vec![1] },
         ];

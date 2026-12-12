@@ -1,11 +1,11 @@
 use crate::discovery;
-use crate::time;
 use discovery::state_machine::{DiscoveryState, Output};
+use vocabulary;
 
 pub fn watch(
     state: &mut DiscoveryState,
     room: discovery::RoomName,
-    now: time::UnixTime,
+    now: vocabulary::UnixTime,
 ) -> Vec<Output> {
     if state.room.is_some() {
         return Vec::new();
@@ -30,7 +30,6 @@ mod tests {
     use crate::discovery;
 
     use crate::testing;
-    use crate::time;
     use vocabulary;
 
     #[test]
@@ -45,7 +44,7 @@ mod tests {
             watch(
                 &mut state,
                 discovery::RoomName::from("alpha"),
-                time::UnixTime::from_secs(20)
+                vocabulary::UnixTime::from_secs(20)
             ),
             Vec::new()
         );
@@ -65,8 +64,12 @@ mod tests {
             )]))
             .build();
         let room = discovery::RoomName::from("alpha");
-        watch(&mut state, room.clone(), time::UnixTime::from_secs(20));
-        watch(&mut state, room, time::UnixTime::from_secs(30));
+        watch(
+            &mut state,
+            room.clone(),
+            vocabulary::UnixTime::from_secs(20),
+        );
+        watch(&mut state, room, vocabulary::UnixTime::from_secs(30));
         assert_eq!(
             testing::held_room(&state, "alpha").expect("alpha is held"),
             testing::held_room_history(10, 30)
@@ -90,7 +93,7 @@ mod tests {
         watch(
             &mut state,
             discovery::RoomName::from("alpha"),
-            time::UnixTime::from_secs(20),
+            vocabulary::UnixTime::from_secs(20),
         );
         assert!(state.held_rooms.is_empty());
     }
@@ -106,7 +109,7 @@ mod tests {
         watch(
             &mut state,
             discovery::RoomName::from("missing"),
-            time::UnixTime::from_secs(20),
+            vocabulary::UnixTime::from_secs(20),
         );
         assert!(state.held_rooms.is_empty());
     }
@@ -134,7 +137,7 @@ mod tests {
             watch(
                 &mut state,
                 discovery::RoomName::from(room),
-                time::UnixTime::from_secs(watched_at),
+                vocabulary::UnixTime::from_secs(watched_at),
             );
         }
         let bytes = testing::history_bytes_by_room(&[("a", 1), ("b", 1), ("c", 1)]);

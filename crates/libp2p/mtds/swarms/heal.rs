@@ -1,5 +1,5 @@
 use crate::testing;
-use leyline_protocols::p2p;
+use vocabulary;
 
 pub fn heal<Payload: vocabulary::GamePayload>(
     swarms: &mut testing::Swarms<Payload>,
@@ -28,7 +28,7 @@ pub fn heal<Payload: vocabulary::GamePayload>(
         a_app
             .world_mut()
             .resource_mut::<vocabulary::EngineMailbox<Payload>>()
-            .send(vocabulary::Outgoing::Net(p2p::NetCommand::Dial(
+            .send(vocabulary::Outgoing::Net(vocabulary::NetCommand::Dial(
                 b_peer.clone(),
             )));
         let Some(b_app) = apps.get_mut(b) else {
@@ -37,7 +37,7 @@ pub fn heal<Payload: vocabulary::GamePayload>(
         b_app
             .world_mut()
             .resource_mut::<vocabulary::EngineMailbox<Payload>>()
-            .send(vocabulary::Outgoing::Net(p2p::NetCommand::Dial(
+            .send(vocabulary::Outgoing::Net(vocabulary::NetCommand::Dial(
                 a_peer.clone(),
             )));
     }

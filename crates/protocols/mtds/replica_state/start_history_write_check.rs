@@ -1,7 +1,7 @@
 use std::collections::BTreeMap;
 
-use crate::p2p;
 use crate::replica_sync;
+use vocabulary;
 
 pub fn start_history_write_check<Op>(
     state: &mut replica_sync::state_machine::ReplicaState<Op>,
@@ -22,20 +22,20 @@ pub fn start_history_write_check<Op>(
         records_requested_at: None,
     });
     vec![replica_sync::state_machine::Output::GetHistoryRecord {
-        id: p2p::ZoneHistoryRecordKind::Manifest(prefix),
+        id: vocabulary::ZoneHistoryRecordKind::Manifest(prefix),
     }]
 }
 
 #[cfg(test)]
 mod tests {
     use super::start_history_write_check;
-    use crate::p2p;
     use crate::replica_sync::state_machine::{Output, Phase, ReplicaState};
+    use vocabulary;
 
     #[test]
     fn test_usage() {
         let mut state = ReplicaState::<u8>::default();
-        let prefix = p2p::HistoryKeyPrefix::from("abc");
+        let prefix = vocabulary::HistoryKeyPrefix::from("abc");
         state.phase = Phase::Ready;
         state.kademlia_history.is_enabled = true;
         state.kademlia_history.prefix = Some(prefix.clone());
@@ -43,7 +43,7 @@ mod tests {
         assert_eq!(
             outputs,
             vec![Output::GetHistoryRecord {
-                id: p2p::ZoneHistoryRecordKind::Manifest(prefix),
+                id: vocabulary::ZoneHistoryRecordKind::Manifest(prefix),
             }]
         );
         assert_eq!(start_history_write_check(&mut state), Vec::new());

@@ -1,8 +1,8 @@
-use crate::replica_sync;
+use vocabulary;
 
 #[must_use]
-pub const fn alive_zone_liveness() -> replica_sync::state_machine::ZoneLiveness {
-    replica_sync::state_machine::ZoneLiveness {
+pub const fn alive_zone_liveness() -> vocabulary::ZoneLiveness {
+    vocabulary::ZoneLiveness {
         is_zone_still_listed: true,
         has_other_history_holders: true,
     }

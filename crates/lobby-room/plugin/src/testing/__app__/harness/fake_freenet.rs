@@ -56,7 +56,6 @@ impl FakeFreenet {
 mod tests {
     use super::FakeFreenet;
     use crate::discovery;
-    use crate::time;
     use std::collections::BTreeMap;
     use vocabulary;
 
@@ -67,7 +66,7 @@ mod tests {
                 discovery::RoomName::from(room),
                 discovery::Room {
                     room_size: discovery::RoomSize::DEFAULT,
-                    created_at: time::UnixTime::from_secs(10),
+                    created_at: vocabulary::UnixTime::from_secs(10),
                     members: BTreeMap::from([(
                         vocabulary::PeerId::from(peer),
                         discovery::RoomMember {
@@ -75,7 +74,7 @@ mod tests {
                                 id: vocabulary::PeerId::from(peer),
                                 addrs: Vec::new(),
                             },
-                            updated_at: time::UnixTime::from_secs(20),
+                            updated_at: vocabulary::UnixTime::from_secs(20),
                             display_name: Some(vocabulary::Username(peer.to_owned())),
                             membership: discovery::RoomMembership::Occupant,
                         },

@@ -1,6 +1,5 @@
 use bevy::prelude::{MessageReader, MessageWriter, Query, Res, ResMut};
 
-use crate::p2p;
 use crate::replica_sync;
 use crate::spectator;
 use vocabulary;
@@ -12,7 +11,7 @@ pub fn route_topic_messages<S: replica_sync::traits::ReplicatedState>(
     mut bootstrap: ResMut<spectator::HistoryBootstrap<Vec<u8>>>,
     mut inputs: ResMut<spectator::SpectatorInputs<S::Op, Vec<u8>>>,
     spectated: Query<&spectator::Spectated<S>>,
-    mut network: MessageWriter<p2p::NetCommand>,
+    mut network: MessageWriter<vocabulary::NetCommand>,
 ) {
     let game = game.into_inner();
     let machine = machine.into_inner();
@@ -75,7 +74,7 @@ pub fn route_topic_messages<S: replica_sync::traits::ReplicatedState>(
                 match bootstrap.handle_history_record(&id, value) {
                     spectator::BootstrapOutcome::RequestChunks(ids) => {
                         for id in ids {
-                            network.write(p2p::NetCommand::GetHistoryRecord { id });
+                            network.write(vocabulary::NetCommand::GetHistoryRecord { id });
                         }
                     }
                     spectator::BootstrapOutcome::Snapshot {

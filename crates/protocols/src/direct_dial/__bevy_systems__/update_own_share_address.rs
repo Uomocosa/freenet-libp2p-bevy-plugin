@@ -5,7 +5,7 @@ use crate::p2p;
 use vocabulary;
 
 pub fn update_own_share_address(
-    local_peer: Res<p2p::LocalPeer>,
+    local_peer: Res<vocabulary::LocalPeer>,
     observed_addr: Res<p2p::ObservedAddr>,
     mut share: ResMut<direct_dial::OwnShareAddress>,
 ) {

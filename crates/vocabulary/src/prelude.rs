@@ -1,10 +1,10 @@
 pub use crate::{
     Author, ChunkIndex, ConnectionKind, ContentHash, Deadline, EngineMailbox, GameId, GamePayload,
-    HistoryByteCount, HistoryChunkId, HistoryKeyPrefix, HistoryRecordKey, Incoming, Mailbox,
-    NetCommand, NetEvent, Outgoing, Peer, PeerAddr, PeerError, PeerId, ReplicaRequest,
-    ReplicaResponse, ReplicaSliceContentHash, ReplicaSliceContentHashes, ReplicaSliceIndex,
-    ReplyId, SessionEntry, SessionHeader, SessionStatus, SessionVersion, ShortPeerId, Topic,
-    UnixTime, Username, Zone, ZoneHistoryRecordKind, ZoneName,
+    HistoryByteCount, HistoryChunkId, HistoryKeyPrefix, HistoryRecordKey, Incoming, LocalPeer,
+    Mailbox, NetCommand, NetEvent, OpMeta, Outgoing, Peer, PeerAddr, PeerError, PeerId,
+    ReplicaRequest, ReplicaResponse, ReplicaSliceContentHash, ReplicaSliceContentHashes,
+    ReplicaSliceIndex, ReplyId, SessionEntry, SessionHeader, SessionStatus, SessionVersion,
+    ShortPeerId, Topic, UnixTime, Username, Zone, ZoneHistoryRecordKind, ZoneLiveness, ZoneName,
 };
 
 #[cfg(feature = "bevy")]

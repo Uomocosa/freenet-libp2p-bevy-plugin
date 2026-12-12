@@ -1,7 +1,4 @@
 use crate::discovery;
-use crate::p2p;
-use crate::replica_sync;
-use crate::time;
 use discovery::state_machine::DiscoveryState;
 use vocabulary;
 
@@ -10,10 +7,7 @@ pub fn room_prefix_and_lobby_status(
     state: Option<&DiscoveryState>,
     game: &vocabulary::GameId,
     room_name: &discovery::RoomName,
-) -> (
-    p2p::HistoryKeyPrefix,
-    replica_sync::state_machine::ZoneLiveness,
-) {
+) -> (vocabulary::HistoryKeyPrefix, vocabulary::ZoneLiveness) {
     let created_at = state
         .and_then(|state| {
             state
@@ -28,10 +22,10 @@ pub fn room_prefix_and_lobby_status(
                         .map(|joined| joined.created_at)
                 })
         })
-        .unwrap_or(time::UnixTime::EPOCH);
-    let prefix = p2p::HistoryKeyPrefix::new(game, room_name, created_at);
+        .unwrap_or(vocabulary::UnixTime::EPOCH);
+    let prefix = vocabulary::HistoryKeyPrefix::new(game, room_name, created_at);
     let lobby_status = state.map_or(
-        replica_sync::state_machine::ZoneLiveness {
+        vocabulary::ZoneLiveness {
             is_zone_still_listed: true,
             has_other_history_holders: false,
         },
@@ -43,24 +37,24 @@ pub fn room_prefix_and_lobby_status(
                     .as_ref()
                     .filter(|joined| &joined.name == room_name);
                 let Some(joined) = joined else {
-                    return replica_sync::state_machine::ZoneLiveness {
+                    return vocabulary::ZoneLiveness {
                         is_zone_still_listed: false,
                         has_other_history_holders: false,
                     };
                 };
                 if joined.how_entered == discovery::HowRoomWasEntered::Created {
-                    return replica_sync::state_machine::ZoneLiveness {
+                    return vocabulary::ZoneLiveness {
                         is_zone_still_listed: true,
                         has_other_history_holders: false,
                     };
                 }
                 if !state.is_lobby_fetched {
-                    return replica_sync::state_machine::ZoneLiveness {
+                    return vocabulary::ZoneLiveness {
                         is_zone_still_listed: true,
                         has_other_history_holders: true,
                     };
                 }
-                return replica_sync::state_machine::ZoneLiveness {
+                return vocabulary::ZoneLiveness {
                     is_zone_still_listed: false,
                     has_other_history_holders: false,
                 };
@@ -89,7 +83,7 @@ pub fn room_prefix_and_lobby_status(
                 let is_other = *peer != self_peer_id;
                 is_other && room_member.membership == discovery::RoomMembership::HistoryHolder
             });
-            replica_sync::state_machine::ZoneLiveness {
+            vocabulary::ZoneLiveness {
                 is_zone_still_listed,
                 has_other_history_holders: other_live_count > 0 || has_other_history_holder,
             }
@@ -101,9 +95,7 @@ pub fn room_prefix_and_lobby_status(
 mod tests {
     use super::room_prefix_and_lobby_status;
     use crate::discovery;
-    use crate::p2p;
     use crate::testing;
-    use crate::time;
     use discovery::state_machine::DiscoveryState;
     use vocabulary;
 
@@ -114,7 +106,7 @@ mod tests {
         let (prefix, lobby_status) = room_prefix_and_lobby_status(None, &game, &room);
         assert_eq!(
             prefix,
-            p2p::HistoryKeyPrefix::new(&game, &room, time::UnixTime::EPOCH)
+            vocabulary::HistoryKeyPrefix::new(&game, &room, vocabulary::UnixTime::EPOCH)
         );
         assert!(lobby_status.is_zone_still_listed);
         assert!(!lobby_status.has_other_history_holders);
@@ -190,7 +182,7 @@ mod tests {
             .with_lobby(lobby)
             .in_room(discovery::JoinedRoom {
                 name: room.clone(),
-                created_at: time::UnixTime::EPOCH,
+                created_at: vocabulary::UnixTime::EPOCH,
                 phase: discovery::JoinPhase::Ready,
                 members: discovery::Members::new(),
                 how_entered: discovery::HowRoomWasEntered::Joined,
@@ -234,9 +226,9 @@ mod tests {
         let state = testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from("me"))
             .in_room(discovery::JoinedRoom {
                 name: room.clone(),
-                created_at: time::UnixTime::EPOCH,
+                created_at: vocabulary::UnixTime::EPOCH,
                 phase: discovery::JoinPhase::Joining {
-                    since: time::UnixTime::EPOCH,
+                    since: vocabulary::UnixTime::EPOCH,
                 },
                 members: discovery::Members::new(),
                 how_entered: discovery::HowRoomWasEntered::Joined,

@@ -4,7 +4,7 @@ use vocabulary;
 pub fn handle_remote<Op>(
     state: &mut replica_sync::state_machine::ReplicaState<Op>,
     zone: &vocabulary::ZoneName,
-    meta: replica_sync::OpMeta,
+    meta: vocabulary::OpMeta,
     op: Op,
 ) -> Vec<replica_sync::state_machine::Output<Op>> {
     if state.zone.as_ref() != Some(zone) {
@@ -21,7 +21,6 @@ pub fn handle_remote<Op>(
 #[cfg(test)]
 mod tests {
     use super::handle_remote;
-    use crate::replica_sync;
     use crate::replica_sync::state_machine::ReplicaState;
     use vocabulary;
 
@@ -31,7 +30,7 @@ mod tests {
         let outputs = handle_remote(
             &mut state,
             &vocabulary::ZoneName::from("zone"),
-            replica_sync::OpMeta {
+            vocabulary::OpMeta {
                 lamport: 1,
                 author: vocabulary::Author(2),
             },

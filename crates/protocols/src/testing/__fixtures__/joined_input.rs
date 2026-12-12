@@ -1,4 +1,3 @@
-use crate::p2p;
 use crate::replica_sync;
 use vocabulary;
 
@@ -8,9 +7,9 @@ pub fn joined_input<Op>(
 ) -> replica_sync::state_machine::Input<Op> {
     replica_sync::state_machine::Input::Joined {
         zone: vocabulary::ZoneName::from("r"),
-        prefix: p2p::HistoryKeyPrefix::from("prefix"),
+        prefix: vocabulary::HistoryKeyPrefix::from("prefix"),
         members,
-        liveness: replica_sync::state_machine::ZoneLiveness::default(),
+        liveness: vocabulary::ZoneLiveness::default(),
     }
 }
 

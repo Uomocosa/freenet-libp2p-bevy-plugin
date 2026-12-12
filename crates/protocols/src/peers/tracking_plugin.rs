@@ -1,7 +1,7 @@
-use crate::p2p;
 use crate::peers;
 use bevy::prelude::App;
 use bevy::prelude::*;
+use vocabulary;
 
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
 pub struct TrackingPlugin;
@@ -9,7 +9,7 @@ pub struct TrackingPlugin;
 impl bevy::prelude::Plugin for TrackingPlugin {
     fn build(&self, app: &mut App) {
         app.add_message::<vocabulary::NetEvent>();
-        app.init_resource::<p2p::LocalPeer>();
+        app.init_resource::<vocabulary::LocalPeer>();
         app.add_systems(
             Update,
             (
@@ -28,7 +28,6 @@ mod tests {
     use bevy::prelude::*;
 
     use super::TrackingPlugin;
-    use crate::p2p;
     use crate::peers;
     use vocabulary;
 
@@ -43,14 +42,18 @@ mod tests {
                 .get_resource::<Messages<vocabulary::NetEvent>>()
                 .is_some()
         );
-        assert!(app.world().get_resource::<p2p::LocalPeer>().is_some());
+        assert!(
+            app.world()
+                .get_resource::<vocabulary::LocalPeer>()
+                .is_some()
+        );
     }
 
     #[test]
     fn ready_peer_becomes_the_me_entity() {
         let mut app = App::new();
         app.add_plugins(MinimalPlugins);
-        app.insert_resource(p2p::LocalPeer(Some(vocabulary::Peer {
+        app.insert_resource(vocabulary::LocalPeer(Some(vocabulary::Peer {
             id: vocabulary::PeerId::from("me"),
             addrs: Vec::new(),
         })));
@@ -94,11 +97,10 @@ mod tests {
 
 #[cfg(test)]
 mod build_peers_plugin_tests {
+    use crate::peers;
     use bevy::prelude::Plugin;
     use bevy::prelude::*;
-
-    use crate::p2p;
-    use crate::peers;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
@@ -110,6 +112,10 @@ mod build_peers_plugin_tests {
                 .get_resource::<Messages<vocabulary::NetEvent>>()
                 .is_some()
         );
-        assert!(app.world().get_resource::<p2p::LocalPeer>().is_some());
+        assert!(
+            app.world()
+                .get_resource::<vocabulary::LocalPeer>()
+                .is_some()
+        );
     }
 }

@@ -4,10 +4,8 @@ use atomic_delegate_macros::atomic_delegates;
 use bevy::prelude::*;
 use lele_bevy_state_machine::Now;
 
-use crate::p2p;
 use crate::replica_sync;
 use crate::spectator;
-use crate::time;
 use vocabulary;
 
 pub struct SpectatorPlugin<S: replica_sync::traits::ReplicatedState> {
@@ -29,14 +27,14 @@ impl<S: replica_sync::traits::ReplicatedState> SpectatorPlugin<S> {
 impl<S: replica_sync::traits::ReplicatedState> bevy::prelude::Plugin for SpectatorPlugin<S> {
     fn build(&self, app: &mut App) {
         app.add_message::<vocabulary::NetEvent>();
-        app.add_message::<p2p::NetCommand>();
+        app.add_message::<vocabulary::NetCommand>();
         app.add_message::<spectator::SpectateCommand>();
-        if !app.world().contains_resource::<Now<time::UnixTime>>() {
-            app.insert_resource(Now(time::UnixTime::now()));
+        if !app.world().contains_resource::<Now<vocabulary::UnixTime>>() {
+            app.insert_resource(Now(vocabulary::UnixTime::now()));
             #[cfg(feature = "testing")]
             app.add_systems(
                 First,
-                lele_bevy_state_machine::bevy_systems::refresh_now::<time::UnixTime>.run_if(
+                lele_bevy_state_machine::bevy_systems::refresh_now::<vocabulary::UnixTime>.run_if(
                     not(resource_exists::<
                         lele_bevy_state_machine::testing::FrozenClock,
                     >),
@@ -45,7 +43,7 @@ impl<S: replica_sync::traits::ReplicatedState> bevy::prelude::Plugin for Spectat
             #[cfg(not(feature = "testing"))]
             app.add_systems(
                 First,
-                lele_bevy_state_machine::bevy_systems::refresh_now::<time::UnixTime>,
+                lele_bevy_state_machine::bevy_systems::refresh_now::<vocabulary::UnixTime>,
             );
         }
         app.insert_resource(spectator::SpectatorGame(self.game.clone()));

@@ -1,6 +1,5 @@
 use bevy::prelude::App;
 
-use crate::p2p;
 use crate::spectator;
 use vocabulary;
 
@@ -8,7 +7,7 @@ pub fn spectate(
     app: &mut App,
     slot: spectator::SpectateSlot,
     zone: vocabulary::ZoneName,
-    history_prefix: p2p::HistoryKeyPrefix,
+    history_prefix: vocabulary::HistoryKeyPrefix,
 ) {
     app.world_mut()
         .write_message(spectator::SpectateCommand::Start {
@@ -20,7 +19,6 @@ pub fn spectate(
 
 #[cfg(test)]
 mod tests {
-    use crate::p2p;
     use crate::spectator;
     use crate::testing;
     use vocabulary;
@@ -35,7 +33,7 @@ mod tests {
             &mut app,
             spectator::SpectateSlot::Preview,
             vocabulary::ZoneName::from("zone"),
-            p2p::HistoryKeyPrefix::from("prefix"),
+            vocabulary::HistoryKeyPrefix::from("prefix"),
         );
         assert_eq!(
             app.world()

@@ -1,11 +1,10 @@
 use crate::spectator;
-use crate::time;
 use vocabulary;
 
 pub fn handle_local_peer<Op, Snap>(
     state: &mut spectator::state_machine::SpectatorState<Op, Snap>,
     peer: Option<vocabulary::PeerId>,
-    now: time::UnixTime,
+    now: vocabulary::UnixTime,
     lease_interval: std::time::Duration,
 ) -> Vec<spectator::state_machine::SpectateOutput<Op, Snap>> {
     if state.me == peer {
@@ -24,7 +23,6 @@ mod tests {
     use super::handle_local_peer;
     use crate::spectator;
     use crate::testing;
-    use crate::time;
     use vocabulary;
 
     #[test]
@@ -34,7 +32,7 @@ mod tests {
         let outputs = handle_local_peer(
             &mut state,
             Some(vocabulary::PeerId::from("me")),
-            time::UnixTime::from_secs(10),
+            vocabulary::UnixTime::from_secs(10),
             spectator::state_machine::MIN_LEASE_INTERVAL,
         );
         assert_eq!(state.me, Some(vocabulary::PeerId::from("me")));
@@ -45,10 +43,10 @@ mod tests {
     fn learning_the_id_while_spectating_publishes_a_lease() {
         let mut state = testing::spectating_state(
             None,
-            time::UnixTime::from_secs(10),
+            vocabulary::UnixTime::from_secs(10),
             spectator::state_machine::MIN_LEASE_INTERVAL,
         );
-        let now = time::UnixTime::from_secs(20);
+        let now = vocabulary::UnixTime::from_secs(20);
         let outputs = handle_local_peer(
             &mut state,
             Some(vocabulary::PeerId::from("me")),
@@ -72,20 +70,20 @@ mod tests {
     fn repeating_the_same_id_publishes_nothing() {
         let mut state = testing::spectating_state(
             None,
-            time::UnixTime::from_secs(10),
+            vocabulary::UnixTime::from_secs(10),
             spectator::state_machine::MIN_LEASE_INTERVAL,
         );
         handle_local_peer(
             &mut state,
             Some(vocabulary::PeerId::from("me")),
-            time::UnixTime::from_secs(20),
+            vocabulary::UnixTime::from_secs(20),
             spectator::state_machine::MIN_LEASE_INTERVAL,
         );
         assert_eq!(
             handle_local_peer(
                 &mut state,
                 Some(vocabulary::PeerId::from("me")),
-                time::UnixTime::from_secs(30),
+                vocabulary::UnixTime::from_secs(30),
                 spectator::state_machine::MIN_LEASE_INTERVAL,
             ),
             Vec::new()

@@ -1,12 +1,13 @@
 use bevy::prelude::*;
 
 use crate::p2p;
+use vocabulary;
 
 pub fn poll_p2p_events<Payload: vocabulary::GamePayload>(
     mut events: ResMut<p2p::PendingEvents<Payload>>,
     mut commands: ResMut<p2p::PendingCommands<Payload>>,
     mailbox: Option<ResMut<vocabulary::EngineMailbox<Payload>>>,
-    mut local_peer: ResMut<p2p::LocalPeer>,
+    mut local_peer: ResMut<vocabulary::LocalPeer>,
     mut observed_addr: ResMut<p2p::ObservedAddr>,
     mut net_event_messages: MessageWriter<vocabulary::NetEvent>,
 ) {

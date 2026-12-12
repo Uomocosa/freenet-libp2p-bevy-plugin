@@ -1,6 +1,5 @@
 use serde::{Deserialize, Serialize};
 
-use leyline_protocols::replica_sync;
 use vocabulary;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -11,7 +10,7 @@ pub enum ReplicaWireRequest {
     },
     Slice {
         zone: vocabulary::ZoneName,
-        index: replica_sync::ReplicaSliceIndex,
+        index: vocabulary::ReplicaSliceIndex,
     },
 }
 
@@ -33,8 +32,6 @@ impl ReplicaWireRequest {
 #[cfg(test)]
 mod tests {
     use crate::swarm;
-
-    use leyline_protocols::replica_sync;
     use vocabulary;
 
     #[test]
@@ -48,7 +45,7 @@ mod tests {
             paged.engine_request(),
             vocabulary::ReplicaRequest::Replica { zone: zone.clone() }
         );
-        let index = replica_sync::ReplicaSliceIndex(3);
+        let index = vocabulary::ReplicaSliceIndex(3);
         let slice = swarm::ReplicaWireRequest::Slice {
             zone: zone.clone(),
             index,

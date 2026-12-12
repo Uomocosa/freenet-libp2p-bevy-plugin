@@ -1,8 +1,11 @@
 use crate::discovery;
-use crate::time;
 use discovery::state_machine::{DiscoveryState, Output};
+use vocabulary;
 
-pub fn drop_members_past_grace(state: &mut DiscoveryState, now: time::UnixTime) -> Vec<Output> {
+pub fn drop_members_past_grace(
+    state: &mut DiscoveryState,
+    now: vocabulary::UnixTime,
+) -> Vec<Output> {
     let grace = discovery::state_machine::MEMBER_GRACE;
     let connected = &state.connected;
     let Some(room) = state.room.as_mut() else {
@@ -30,7 +33,6 @@ pub fn drop_members_past_grace(state: &mut DiscoveryState, now: time::UnixTime) 
 mod tests {
     use super::drop_members_past_grace;
     use crate::discovery;
-    use crate::time;
     use discovery::state_machine::DiscoveryState;
     use vocabulary;
 
@@ -49,7 +51,7 @@ mod tests {
                         id: vocabulary::PeerId::from(peer),
                         addrs: Vec::new(),
                     },
-                    updated_at: time::UnixTime::EPOCH,
+                    updated_at: vocabulary::UnixTime::EPOCH,
                     display_name: None,
                     membership: discovery::RoomMembership::Occupant,
                 },
@@ -57,13 +59,13 @@ mod tests {
         }
         state.room = Some(discovery::JoinedRoom {
             name: discovery::RoomName::from("r"),
-            created_at: time::UnixTime::EPOCH,
+            created_at: vocabulary::UnixTime::EPOCH,
             phase: discovery::JoinPhase::Ready,
             members,
             how_entered: discovery::HowRoomWasEntered::Created,
         });
         state.connected.insert(vocabulary::PeerId::from("live"));
-        let _ = drop_members_past_grace(&mut state, time::UnixTime::from_secs(100));
+        let _ = drop_members_past_grace(&mut state, vocabulary::UnixTime::from_secs(100));
         let left: Vec<_> = state
             .room
             .as_ref()

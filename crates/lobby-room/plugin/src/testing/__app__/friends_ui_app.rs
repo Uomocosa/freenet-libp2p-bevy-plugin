@@ -1,8 +1,8 @@
 use bevy::prelude::*;
 use leyline_protocols::direct_dial;
-use leyline_protocols::time;
 
 use crate::ui;
+use vocabulary;
 
 pub fn friends_ui_app() -> App {
     let mut app = App::new();
@@ -11,7 +11,7 @@ pub fn friends_ui_app() -> App {
     app.add_message::<direct_dial::FriendAddressSubmitted>();
     app.insert_resource(direct_dial::state_machine::DialState::from_peer_book(
         &direct_dial::PeerBook::default(),
-        time::UnixTime::from_secs(10),
+        vocabulary::UnixTime::from_secs(10),
     ));
     app.insert_resource(direct_dial::FriendAddressError(None));
     app.init_resource::<direct_dial::FriendsView>();

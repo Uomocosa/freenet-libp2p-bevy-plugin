@@ -5,9 +5,9 @@ use crate::direct_dial;
 use crate::p2p;
 use crate::peers;
 use crate::presence;
-use crate::time;
 use bevy::prelude::*;
 use lele_bevy_state_machine::{Now, StateMachinePlugin, StateMachineSystems};
+use vocabulary;
 
 #[derive(Deref)]
 pub struct FriendsPlugin(pub direct_dial::Config);
@@ -68,19 +68,19 @@ impl bevy::prelude::Plugin for FriendsPlugin {
         app.insert_resource(direct_dial::FriendAddressError(startup_error));
         let now = app
             .world()
-            .get_resource::<Now<time::UnixTime>>()
-            .map_or_else(time::UnixTime::now, |now| **now);
+            .get_resource::<Now<vocabulary::UnixTime>>()
+            .map_or_else(vocabulary::UnixTime::now, |now| **now);
         app.insert_resource(direct_dial::state_machine::DialState::from_peer_book(
             &book, now,
         ));
-        app.add_message::<p2p::NetCommand>();
+        app.add_message::<vocabulary::NetCommand>();
         app.add_message::<vocabulary::NetEvent>();
-        app.init_resource::<p2p::LocalPeer>();
+        app.init_resource::<vocabulary::LocalPeer>();
         app.init_resource::<p2p::ObservedAddr>();
         app.add_plugins(
             StateMachinePlugin::<direct_dial::state_machine::DialState>::default()
                 .periodic()
-                .output_into::<p2p::NetCommand>(),
+                .output_into::<vocabulary::NetCommand>(),
         );
         app.add_systems(
             Update,
@@ -129,7 +129,6 @@ mod tests {
     use crate::direct_dial;
     use crate::p2p;
     use crate::testing;
-    use crate::time;
     use vocabulary;
 
     #[test]
@@ -138,7 +137,7 @@ mod tests {
         app.add_plugins(MinimalPlugins);
         app.add_plugins(FriendsPlugin::new(direct_dial::Config::from(None)));
         app.world_mut()
-            .insert_resource(p2p::LocalPeer(Some(vocabulary::Peer {
+            .insert_resource(vocabulary::LocalPeer(Some(vocabulary::Peer {
                 id: vocabulary::PeerId::from("me"),
                 addrs: Vec::new(),
             })));
@@ -221,7 +220,7 @@ mod tests {
         quarantined.push(".corrupt");
         let quarantined = std::path::PathBuf::from(quarantined);
         assert_eq!(std::fs::read(&quarantined).expect("read"), b"not json");
-        let now = time::UnixTime::from_secs(10);
+        let now = vocabulary::UnixTime::from_secs(10);
         app.world_mut()
             .resource_mut::<direct_dial::state_machine::DialState>()
             .update(
@@ -255,7 +254,7 @@ mod tests {
         app.update();
         assert!(
             !app.world()
-                .resource::<Messages<p2p::NetCommand>>()
+                .resource::<Messages<vocabulary::NetCommand>>()
                 .is_empty()
         );
     }
@@ -299,7 +298,7 @@ mod tests {
         app.world_mut()
             .write_message(vocabulary::NetEvent::ConnectionEstablished {
                 peer_id: mallory.clone(),
-                kind: p2p::ConnectionKind::Tcp,
+                kind: vocabulary::ConnectionKind::Tcp,
             });
         app.world_mut()
             .write_message(vocabulary::NetEvent::PeerConnected(mallory.clone()));

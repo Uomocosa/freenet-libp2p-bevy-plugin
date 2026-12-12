@@ -1,19 +1,21 @@
-use crate::p2p;
 use crate::replica_sync;
+use vocabulary;
 
 #[must_use]
 pub fn history_record_not_found_input<Op>() -> replica_sync::state_machine::Input<Op> {
     replica_sync::state_machine::Input::HistoryRecordNotFound {
-        id: p2p::ZoneHistoryRecordKind::Manifest(p2p::HistoryKeyPrefix::from("prefix")),
+        id: vocabulary::ZoneHistoryRecordKind::Manifest(vocabulary::HistoryKeyPrefix::from(
+            "prefix",
+        )),
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use crate::p2p;
     use crate::replica_sync;
 
     use super::history_record_not_found_input;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
@@ -23,7 +25,9 @@ mod tests {
         };
         assert_eq!(
             id,
-            p2p::ZoneHistoryRecordKind::Manifest(p2p::HistoryKeyPrefix::from("prefix"))
+            vocabulary::ZoneHistoryRecordKind::Manifest(vocabulary::HistoryKeyPrefix::from(
+                "prefix"
+            ))
         );
     }
 }

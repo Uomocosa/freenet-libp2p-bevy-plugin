@@ -4,24 +4,22 @@ use std::time::Duration;
 
 use atomic_delegate_macros::atomic_delegates;
 
-use crate::p2p;
 use crate::replica_sync;
 use crate::spectator;
-use crate::time;
 use vocabulary;
 
 pub struct SpectatorState<Op, Snap> {
     pub game: vocabulary::GameId,
     pub me: Option<vocabulary::PeerId>,
     pub zone: Option<vocabulary::ZoneName>,
-    pub history_prefix: Option<p2p::HistoryKeyPrefix>,
+    pub history_prefix: Option<vocabulary::HistoryKeyPrefix>,
     pub phase: spectator::state_machine::SpectatePhase,
-    pub buffered_ops: Vec<(replica_sync::OpMeta, Op)>,
-    pub applied_metas: Vec<replica_sync::OpMeta>,
+    pub buffered_ops: Vec<(vocabulary::OpMeta, Op)>,
+    pub applied_metas: Vec<vocabulary::OpMeta>,
     pub players: BTreeSet<vocabulary::PeerId>,
-    pub next_lease_at: time::UnixTime,
-    pub last_slice_request_at: BTreeMap<vocabulary::PeerId, time::UnixTime>,
-    pub pending_slice_requests: BTreeMap<replica_sync::ReplicaSliceIndex, time::UnixTime>,
+    pub next_lease_at: vocabulary::UnixTime,
+    pub last_slice_request_at: BTreeMap<vocabulary::PeerId, vocabulary::UnixTime>,
+    pub pending_slice_requests: BTreeMap<vocabulary::ReplicaSliceIndex, vocabulary::UnixTime>,
     pub _snap: PhantomData<Snap>,
 }
 
@@ -37,7 +35,7 @@ impl<Op, Snap> SpectatorState<Op, Snap> {
             buffered_ops: Vec::new(),
             applied_metas: Vec::new(),
             players: BTreeSet::new(),
-            next_lease_at: time::UnixTime::EPOCH,
+            next_lease_at: vocabulary::UnixTime::EPOCH,
             last_slice_request_at: BTreeMap::new(),
             pending_slice_requests: BTreeMap::new(),
             _snap: PhantomData,
@@ -49,7 +47,7 @@ impl<Op, Snap> SpectatorState<Op, Snap> {
     pub fn update(
         &mut self,
         input: spectator::state_machine::SpectateInput<Op, Snap>,
-        now: time::UnixTime,
+        now: vocabulary::UnixTime,
         lease_interval: Duration,
     ) -> Vec<spectator::state_machine::SpectateOutput<Op, Snap>> {
         match input {
@@ -86,7 +84,7 @@ impl<Op, Snap> SpectatorState<Op, Snap> {
 
     pub(crate) fn handle_slice_received(
         &mut self,
-        index: replica_sync::ReplicaSliceIndex,
+        index: vocabulary::ReplicaSliceIndex,
         snapshot: Snap,
     ) -> Vec<spectator::state_machine::SpectateOutput<Op, Snap>> {
         self.pending_slice_requests.remove(&index);
@@ -112,30 +110,30 @@ impl<Op, Snap> SpectatorState<Op, Snap> {
 
 #[atomic_delegates]
 impl<Op, Snap> SpectatorState<Op, Snap> {
-    pub(crate) fn has_seen_meta(&self, meta: replica_sync::OpMeta) -> bool {}
-    pub(crate) fn remember_applied_meta(&mut self, meta: replica_sync::OpMeta) {}
+    pub(crate) fn has_seen_meta(&self, meta: vocabulary::OpMeta) -> bool {}
+    pub(crate) fn remember_applied_meta(&mut self, meta: vocabulary::OpMeta) {}
     pub(crate) fn expire_slice_requests(
         &mut self,
-        now: time::UnixTime,
+        now: vocabulary::UnixTime,
     ) -> Vec<spectator::state_machine::SpectateOutput<Op, Snap>> {
     }
     pub(crate) fn handle_local_peer(
         &mut self,
         peer: Option<vocabulary::PeerId>,
-        now: time::UnixTime,
+        now: vocabulary::UnixTime,
         lease_interval: Duration,
     ) -> Vec<spectator::state_machine::SpectateOutput<Op, Snap>> {
     }
     pub(crate) fn handle_remote_op(
         &mut self,
         zone: &vocabulary::ZoneName,
-        meta: replica_sync::OpMeta,
+        meta: vocabulary::OpMeta,
         op: Op,
     ) -> Vec<spectator::state_machine::SpectateOutput<Op, Snap>> {
     }
     pub(crate) fn handle_tick(
         &mut self,
-        now: time::UnixTime,
+        now: vocabulary::UnixTime,
         lease_interval: Duration,
     ) -> Vec<spectator::state_machine::SpectateOutput<Op, Snap>> {
     }
@@ -143,9 +141,9 @@ impl<Op, Snap> SpectatorState<Op, Snap> {
         &mut self,
         from: &vocabulary::PeerId,
         zone: &vocabulary::ZoneName,
-        local: &replica_sync::ReplicaSliceContentHashes,
-        remote: &replica_sync::ReplicaSliceContentHashes,
-        now: time::UnixTime,
+        local: &vocabulary::ReplicaSliceContentHashes,
+        remote: &vocabulary::ReplicaSliceContentHashes,
+        now: vocabulary::UnixTime,
     ) -> Vec<spectator::state_machine::SpectateOutput<Op, Snap>> {
     }
     pub(crate) fn handle_snapshot(
@@ -155,31 +153,29 @@ impl<Op, Snap> SpectatorState<Op, Snap> {
     }
     pub(crate) fn publish_lease(
         &mut self,
-        now: time::UnixTime,
+        now: vocabulary::UnixTime,
         lease_interval: Duration,
     ) -> Vec<spectator::state_machine::SpectateOutput<Op, Snap>> {
     }
     pub(crate) fn start_spectating(
         &mut self,
         zone: &vocabulary::ZoneName,
-        history_prefix: p2p::HistoryKeyPrefix,
-        now: time::UnixTime,
+        history_prefix: vocabulary::HistoryKeyPrefix,
+        now: vocabulary::UnixTime,
         lease_interval: Duration,
     ) -> Vec<spectator::state_machine::SpectateOutput<Op, Snap>> {
     }
     pub(crate) fn stop_spectating(
         &mut self,
-        now: time::UnixTime,
+        now: vocabulary::UnixTime,
     ) -> Vec<spectator::state_machine::SpectateOutput<Op, Snap>> {
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use crate::replica_sync;
     use crate::spectator;
     use crate::testing;
-    use crate::time;
     use vocabulary;
 
     #[test]
@@ -189,7 +185,7 @@ mod tests {
         );
         let outputs = state.update(
             spectator::state_machine::SpectateInput::Tick,
-            time::UnixTime::EPOCH,
+            vocabulary::UnixTime::EPOCH,
             spectator::state_machine::MIN_LEASE_INTERVAL,
         );
         assert_eq!(outputs, Vec::new());
@@ -200,14 +196,14 @@ mod tests {
     fn a_lease_is_republished_every_half_interval() {
         let mut state = testing::spectating_state(
             Some("me"),
-            time::UnixTime::EPOCH,
+            vocabulary::UnixTime::EPOCH,
             spectator::state_machine::MIN_LEASE_INTERVAL,
         );
-        let half = time::UnixTime::from_millis(7_500);
+        let half = vocabulary::UnixTime::from_millis(7_500);
         assert_eq!(
             testing::lease_outputs(&state.update(
                 spectator::state_machine::SpectateInput::Tick,
-                time::UnixTime::from_millis(7_499),
+                vocabulary::UnixTime::from_millis(7_499),
                 spectator::state_machine::MIN_LEASE_INTERVAL,
             )),
             Vec::new()
@@ -226,10 +222,10 @@ mod tests {
     fn stop_publishes_a_lease_that_has_already_expired() {
         let mut state = testing::spectating_state(
             Some("me"),
-            time::UnixTime::EPOCH,
+            vocabulary::UnixTime::EPOCH,
             spectator::state_machine::MIN_LEASE_INTERVAL,
         );
-        let now = time::UnixTime::from_secs(30);
+        let now = vocabulary::UnixTime::from_secs(30);
         let outputs = state.stop_spectating(now);
         assert_eq!(testing::lease_outputs(&outputs), vec![now]);
         assert_eq!(state.phase, spectator::state_machine::SpectatePhase::Idle);
@@ -239,21 +235,21 @@ mod tests {
     fn a_received_slice_frees_its_pending_request() {
         let mut state = testing::spectating_state(
             Some("me"),
-            time::UnixTime::EPOCH,
+            vocabulary::UnixTime::EPOCH,
             spectator::state_machine::MIN_LEASE_INTERVAL,
         );
         state.phase = spectator::state_machine::SpectatePhase::Live;
-        let index = replica_sync::ReplicaSliceIndex(1);
+        let index = vocabulary::ReplicaSliceIndex(1);
         state
             .pending_slice_requests
-            .insert(index, time::UnixTime::EPOCH);
+            .insert(index, vocabulary::UnixTime::EPOCH);
         state.update(
             spectator::state_machine::SpectateInput::SliceReceived {
                 zone: vocabulary::ZoneName::from("zone"),
                 index,
                 snapshot: Vec::new(),
             },
-            time::UnixTime::EPOCH,
+            vocabulary::UnixTime::EPOCH,
             spectator::state_machine::MIN_LEASE_INTERVAL,
         );
         assert!(state.pending_slice_requests.is_empty());

@@ -1,9 +1,9 @@
-use crate::replica_sync;
 use crate::spectator;
+use vocabulary;
 
 pub fn has_seen_meta<Op, Snap>(
     state: &spectator::state_machine::SpectatorState<Op, Snap>,
-    meta: replica_sync::OpMeta,
+    meta: vocabulary::OpMeta,
 ) -> bool {
     state.applied_metas.contains(&meta)
         || state

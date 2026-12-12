@@ -1,4 +1,3 @@
-use crate::p2p;
 use crate::replica_sync;
 use crate::testing;
 use vocabulary;
@@ -11,7 +10,7 @@ pub fn ready_replica_state(
     state.update(
         replica_sync::state_machine::Input::Joined {
             zone: zone.clone(),
-            prefix: p2p::HistoryKeyPrefix::from("prefix"),
+            prefix: vocabulary::HistoryKeyPrefix::from("prefix"),
             members: Vec::new(),
             liveness: testing::alive_zone_liveness(),
         },

@@ -1,9 +1,9 @@
 use crate::spectator;
-use crate::time;
+use vocabulary;
 
 pub fn expire_slice_requests<Op, Snap>(
     state: &mut spectator::state_machine::SpectatorState<Op, Snap>,
-    now: time::UnixTime,
+    now: vocabulary::UnixTime,
 ) -> Vec<spectator::state_machine::SpectateOutput<Op, Snap>> {
     let before = state.pending_slice_requests.len();
     state.pending_slice_requests.retain(|_, requested| {
@@ -21,25 +21,25 @@ pub fn expire_slice_requests<Op, Snap>(
 #[cfg(test)]
 mod tests {
     use super::expire_slice_requests;
-    use crate::replica_sync;
     use crate::spectator;
     use crate::testing;
-    use crate::time;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
         let mut state =
             testing::spectator_state(None, spectator::state_machine::SpectatePhase::Live);
-        state
-            .pending_slice_requests
-            .insert(replica_sync::ReplicaSliceIndex(1), time::UnixTime::EPOCH);
+        state.pending_slice_requests.insert(
+            vocabulary::ReplicaSliceIndex(1),
+            vocabulary::UnixTime::EPOCH,
+        );
         assert_eq!(
-            expire_slice_requests(&mut state, time::UnixTime::from_secs(9)),
+            expire_slice_requests(&mut state, vocabulary::UnixTime::from_secs(9)),
             Vec::new()
         );
         assert_eq!(state.pending_slice_requests.len(), 1);
         assert_eq!(
-            expire_slice_requests(&mut state, time::UnixTime::from_secs(10)),
+            expire_slice_requests(&mut state, vocabulary::UnixTime::from_secs(10)),
             vec![spectator::state_machine::SpectateOutput::RepairFinished]
         );
         assert!(state.pending_slice_requests.is_empty());
@@ -49,15 +49,16 @@ mod tests {
     fn a_remaining_pending_request_keeps_the_repair_open() {
         let mut state =
             testing::spectator_state(None, spectator::state_machine::SpectatePhase::Live);
-        state
-            .pending_slice_requests
-            .insert(replica_sync::ReplicaSliceIndex(1), time::UnixTime::EPOCH);
         state.pending_slice_requests.insert(
-            replica_sync::ReplicaSliceIndex(2),
-            time::UnixTime::from_secs(9),
+            vocabulary::ReplicaSliceIndex(1),
+            vocabulary::UnixTime::EPOCH,
+        );
+        state.pending_slice_requests.insert(
+            vocabulary::ReplicaSliceIndex(2),
+            vocabulary::UnixTime::from_secs(9),
         );
         assert_eq!(
-            expire_slice_requests(&mut state, time::UnixTime::from_secs(10)),
+            expire_slice_requests(&mut state, vocabulary::UnixTime::from_secs(10)),
             Vec::new()
         );
         assert_eq!(state.pending_slice_requests.len(), 1);
@@ -68,7 +69,7 @@ mod tests {
         let mut state =
             testing::spectator_state(None, spectator::state_machine::SpectatePhase::Live);
         assert_eq!(
-            expire_slice_requests(&mut state, time::UnixTime::from_secs(10)),
+            expire_slice_requests(&mut state, vocabulary::UnixTime::from_secs(10)),
             Vec::new()
         );
     }

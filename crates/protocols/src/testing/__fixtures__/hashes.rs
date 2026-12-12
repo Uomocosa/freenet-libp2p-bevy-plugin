@@ -1,13 +1,13 @@
-use crate::replica_sync;
+use vocabulary;
 
 #[must_use]
-pub fn hashes(entries: &[(u32, u64)]) -> replica_sync::ReplicaSliceContentHashes {
+pub fn hashes(entries: &[(u32, u64)]) -> vocabulary::ReplicaSliceContentHashes {
     entries
         .iter()
         .map(|(index, hash)| {
             (
-                replica_sync::ReplicaSliceIndex(*index),
-                replica_sync::ReplicaSliceContentHash(*hash),
+                vocabulary::ReplicaSliceIndex(*index),
+                vocabulary::ReplicaSliceContentHash(*hash),
             )
         })
         .collect()
@@ -15,9 +15,9 @@ pub fn hashes(entries: &[(u32, u64)]) -> replica_sync::ReplicaSliceContentHashes
 
 #[cfg(test)]
 mod tests {
-    use crate::replica_sync;
 
     use super::hashes;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
@@ -25,12 +25,12 @@ mod tests {
             hashes(&[(0, 1), (2, 3)]),
             vec![
                 (
-                    replica_sync::ReplicaSliceIndex(0),
-                    replica_sync::ReplicaSliceContentHash(1),
+                    vocabulary::ReplicaSliceIndex(0),
+                    vocabulary::ReplicaSliceContentHash(1),
                 ),
                 (
-                    replica_sync::ReplicaSliceIndex(2),
-                    replica_sync::ReplicaSliceContentHash(3),
+                    vocabulary::ReplicaSliceIndex(2),
+                    vocabulary::ReplicaSliceContentHash(3),
                 ),
             ]
         );

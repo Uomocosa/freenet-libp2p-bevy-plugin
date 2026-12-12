@@ -1,9 +1,10 @@
 use std::collections::BTreeMap;
 
 use crate::p2p;
+use vocabulary;
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct PendingHistory {
     pub manifest: Option<p2p::HistoryManifest>,
-    pub chunks: BTreeMap<p2p::ChunkIndex, Vec<u8>>,
+    pub chunks: BTreeMap<vocabulary::ChunkIndex, Vec<u8>>,
 }

@@ -5,13 +5,13 @@ use derive_more::Deref;
 
 use vocabulary;
 
-type Mailbox<Payload> = (
+type Captured<Payload> = (
     Vec<vocabulary::Outgoing<Payload>>,
     Vec<vocabulary::Incoming<Payload>>,
 );
 
 #[derive(Clone, Deref)]
-pub struct CaptureMailbox<Payload: vocabulary::GamePayload>(pub Arc<Mutex<Mailbox<Payload>>>);
+pub struct CaptureMailbox<Payload: vocabulary::GamePayload>(pub Arc<Mutex<Captured<Payload>>>);
 
 impl<Payload: vocabulary::GamePayload> Default for CaptureMailbox<Payload> {
     fn default() -> Self {
@@ -21,7 +21,7 @@ impl<Payload: vocabulary::GamePayload> Default for CaptureMailbox<Payload> {
 
 #[atomic_delegates]
 impl<Payload: vocabulary::GamePayload> vocabulary::Mailbox<Payload> for CaptureMailbox<Payload> {
-    fn send(&mut self, command: vocabulary::Outgoing<Payload>) {}
+    fn send(&mut self, outgoing: vocabulary::Outgoing<Payload>) {}
     fn drain(&mut self) -> Vec<vocabulary::Incoming<Payload>> {}
 }
 
@@ -33,7 +33,6 @@ impl<Payload: vocabulary::GamePayload> CaptureMailbox<Payload> {
 
 #[cfg(test)]
 mod tests {
-    use crate::p2p;
     use crate::testing;
     use vocabulary::Mailbox;
 
@@ -41,7 +40,7 @@ mod tests {
     fn test_usage() {
         let mut mailbox = testing::CaptureMailbox::<()>::default();
         mailbox.send(vocabulary::Outgoing::Net(
-            p2p::NetCommand::MeasureHistoryStore,
+            vocabulary::NetCommand::MeasureHistoryStore,
         ));
         let outbox = mailbox.take_outbox();
         assert_eq!(outbox.len(), 1);

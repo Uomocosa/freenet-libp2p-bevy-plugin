@@ -1,8 +1,6 @@
 use crate::plugin;
 use crate::testing;
-use leyline_protocols::p2p;
 use leyline_protocols::testing as protocols_testing;
-use leyline_protocols::time;
 use vocabulary;
 
 pub fn stream_and_preview(
@@ -11,9 +9,9 @@ pub fn stream_and_preview(
     (
         testing::Swarms,
         vocabulary::ZoneName,
-        p2p::HistoryKeyPrefix,
+        vocabulary::HistoryKeyPrefix,
         vocabulary::ZoneName,
-        p2p::HistoryKeyPrefix,
+        vocabulary::HistoryKeyPrefix,
     ),
     String,
 > {
@@ -21,9 +19,9 @@ pub fn stream_and_preview(
     let preview_zone = vocabulary::ZoneName::from("zone-preview");
     let mut swarms = testing::spectator_swarms(mode, 3, &[0, 2], &[(1, 0), (1, 2)])?;
     let stream_prefix =
-        p2p::HistoryKeyPrefix::new(&swarms.game, &stream_zone, time::UnixTime::now());
+        vocabulary::HistoryKeyPrefix::new(&swarms.game, &stream_zone, vocabulary::UnixTime::now());
     let preview_prefix =
-        p2p::HistoryKeyPrefix::new(&swarms.game, &preview_zone, time::UnixTime::now());
+        vocabulary::HistoryKeyPrefix::new(&swarms.game, &preview_zone, vocabulary::UnixTime::now());
     for (player_index, zone, prefix) in [
         (0, &stream_zone, &stream_prefix),
         (2, &preview_zone, &preview_prefix),

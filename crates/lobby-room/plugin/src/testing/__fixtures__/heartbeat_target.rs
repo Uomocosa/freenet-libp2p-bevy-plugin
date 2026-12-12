@@ -1,5 +1,4 @@
 use crate::discovery;
-use crate::time;
 use vocabulary;
 
 #[must_use]
@@ -10,7 +9,7 @@ pub fn heartbeat_target(
 ) -> discovery::state_machine::HeartbeatTarget {
     discovery::state_machine::HeartbeatTarget {
         room: discovery::RoomName::from(room),
-        created_at: time::UnixTime::from_secs(created_at),
+        created_at: vocabulary::UnixTime::from_secs(created_at),
         addrs: vec![vocabulary::PeerAddr::from("/ip4/1/tcp/4001")],
         display_name: vocabulary::Username::from("someone"),
         membership,
@@ -20,15 +19,15 @@ pub fn heartbeat_target(
 #[cfg(test)]
 mod tests {
     use crate::discovery;
-    use crate::time;
 
     use super::heartbeat_target;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
         let target = heartbeat_target("room-a", 10, discovery::RoomMembership::Occupant);
         assert_eq!(target.room.as_str(), "room-a");
-        assert_eq!(target.created_at, time::UnixTime::from_secs(10));
+        assert_eq!(target.created_at, vocabulary::UnixTime::from_secs(10));
         assert_eq!(target.membership, discovery::RoomMembership::Occupant);
     }
 }

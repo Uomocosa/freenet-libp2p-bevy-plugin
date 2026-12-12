@@ -74,7 +74,7 @@ mod tests {
             seq: 0,
         };
         log.apply(
-            replica_sync::OpMeta {
+            vocabulary::OpMeta {
                 lamport: 1,
                 author: vocabulary::Author(0),
             },
@@ -105,7 +105,7 @@ mod tests {
             seq: 0,
         };
         log.apply(
-            replica_sync::OpMeta {
+            vocabulary::OpMeta {
                 lamport: 1,
                 author: vocabulary::Author(0),
             },
@@ -148,7 +148,7 @@ mod tests {
             participants,
         });
         log.apply(
-            replica_sync::OpMeta {
+            vocabulary::OpMeta {
                 lamport: 1,
                 author: vocabulary::Author(0),
             },
@@ -158,7 +158,7 @@ mod tests {
             },
         );
         log.apply(
-            replica_sync::OpMeta {
+            vocabulary::OpMeta {
                 lamport: 2,
                 author: vocabulary::Author(0),
             },
@@ -184,7 +184,7 @@ mod tests {
             seq: 0,
         };
         log.apply(
-            replica_sync::OpMeta {
+            vocabulary::OpMeta {
                 lamport: 1,
                 author: vocabulary::Author(0),
             },

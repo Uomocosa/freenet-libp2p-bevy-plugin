@@ -17,9 +17,9 @@ mod tests {
     use std::collections::BTreeMap;
 
     use crate::discovery;
-    use crate::time;
 
     use super::decode_lobby_snapshot;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
@@ -27,7 +27,7 @@ mod tests {
             discovery::RoomName::from("room-a"),
             discovery::Room {
                 room_size: discovery::RoomSize::DEFAULT,
-                created_at: time::UnixTime::EPOCH,
+                created_at: vocabulary::UnixTime::EPOCH,
                 members: BTreeMap::new(),
             },
         )]);

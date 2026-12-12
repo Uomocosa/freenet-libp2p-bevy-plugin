@@ -19,12 +19,11 @@ pub fn handle_friend_removed(
 mod tests {
     use super::handle_friend_removed;
     use crate::direct_dial;
-    use crate::time;
     use vocabulary;
 
     #[test]
     fn test_usage() {
-        let now = time::UnixTime::from_secs(5);
+        let now = vocabulary::UnixTime::from_secs(5);
         let mut state = direct_dial::state_machine::DialState::default();
         let peer = vocabulary::Peer {
             id: vocabulary::PeerId::from("alice"),

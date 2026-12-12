@@ -1,21 +1,19 @@
 use bevy::prelude::{Has, MessageWriter, Query, Res, ResMut};
 use lele_bevy_state_machine::Now;
 
-use crate::p2p;
 use crate::peers;
 use crate::replica_sync;
 use crate::spectator;
-use crate::time;
 use vocabulary;
 
 pub fn drive<S: replica_sync::traits::ReplicatedState>(
     game: Res<spectator::SpectatorGame>,
-    now: Res<Now<time::UnixTime>>,
+    now: Res<Now<vocabulary::UnixTime>>,
     mut machine: ResMut<spectator::Machine<S::Op>>,
     mut inputs: ResMut<spectator::SpectatorInputs<S::Op, Vec<u8>>>,
     mut count: ResMut<spectator::SpectatorCount>,
     mut bootstrap: ResMut<spectator::HistoryBootstrap<Vec<u8>>>,
-    mut network: MessageWriter<p2p::NetCommand>,
+    mut network: MessageWriter<vocabulary::NetCommand>,
     mut spectated: Query<&mut spectator::Spectated<S>>,
     players: Query<(&peers::Peer, Has<peers::InZone>, Has<peers::Me>)>,
 ) {
@@ -54,7 +52,7 @@ pub fn drive<S: replica_sync::traits::ReplicatedState>(
             }
         }
     }
-    let live_prefixes: Vec<&p2p::HistoryKeyPrefix> = machine
+    let live_prefixes: Vec<&vocabulary::HistoryKeyPrefix> = machine
         .sessions
         .values()
         .filter_map(|session| session.history_prefix.as_ref())

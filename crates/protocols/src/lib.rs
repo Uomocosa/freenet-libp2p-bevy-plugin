@@ -13,6 +13,5 @@ pub mod sealing;
 pub mod spectator;
 #[cfg(feature = "testing")]
 pub mod testing;
-pub mod time;
 #[cfg(feature = "ui")]
 pub mod ui;

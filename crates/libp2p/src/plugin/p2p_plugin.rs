@@ -5,6 +5,7 @@ use derive_more::Deref;
 use crate::plugin;
 use crate::swarm;
 use leyline_protocols::p2p;
+use vocabulary;
 
 #[derive(Deref)]
 pub struct P2PPlugin<Payload: vocabulary::GamePayload>(pub plugin::Config<Payload>);
@@ -68,7 +69,7 @@ mod tests {
         );
         assert!(
             app.world()
-                .get_resource::<Messages<p2p::NetCommand>>()
+                .get_resource::<Messages<vocabulary::NetCommand>>()
                 .is_some()
         );
         assert!(
@@ -76,7 +77,11 @@ mod tests {
                 .get_resource::<Messages<vocabulary::NetEvent>>()
                 .is_some()
         );
-        assert!(app.world().get_resource::<p2p::LocalPeer>().is_some());
+        assert!(
+            app.world()
+                .get_resource::<vocabulary::LocalPeer>()
+                .is_some()
+        );
         assert!(app.world().get_resource::<p2p::ObservedAddr>().is_some());
     }
 
@@ -234,9 +239,10 @@ mod tests {
             panic!("reader did not become ready");
         };
         for node in [&writer, &reader] {
-            let add =
-                vocabulary::Outgoing::Net(p2p::NetCommand::AddReachablePeer(middle_peer.clone()));
-            let dial = vocabulary::Outgoing::Net(p2p::NetCommand::Dial(middle_peer.clone()));
+            let add = vocabulary::Outgoing::Net(vocabulary::NetCommand::AddReachablePeer(
+                middle_peer.clone(),
+            ));
+            let dial = vocabulary::Outgoing::Net(vocabulary::NetCommand::Dial(middle_peer.clone()));
             node.commands.send(add).unwrap();
             node.commands.send(dial).unwrap();
         }
@@ -252,7 +258,7 @@ mod tests {
         let chunk_value: Vec<u8> = (0..60 * 1024).map(|i: u32| i.to_le_bytes()[0]).collect();
         let ttl = Duration::from_secs(90);
         for (id, value) in [(&manifest, vec![7, 7, 7]), (&chunk, chunk_value.clone())] {
-            let command = vocabulary::Outgoing::Net(p2p::NetCommand::PutHistoryRecord {
+            let command = vocabulary::Outgoing::Net(vocabulary::NetCommand::PutHistoryRecord {
                 id: id.clone(),
                 value,
                 ttl,
@@ -266,15 +272,14 @@ mod tests {
             .await
             .and_then(testing::net_event)
             .expect("no history record event arrived");
-            assert_eq!(
-                event,
-                vocabulary::NetEvent::HistoryRecordStored { id: id.clone() }
-            );
+            let stored = vocabulary::NetEvent::HistoryRecordStored { id: id.clone() };
+            assert_eq!(event, stored);
         }
         writer.handle.abort();
         for (id, value) in [(&manifest, vec![7, 7, 7]), (&chunk, chunk_value)] {
-            let command =
-                vocabulary::Outgoing::Net(p2p::NetCommand::GetHistoryRecord { id: id.clone() });
+            let command = vocabulary::Outgoing::Net(vocabulary::NetCommand::GetHistoryRecord {
+                id: id.clone(),
+            });
             reader.commands.send(command).unwrap();
             let event = testing::wait_for_message(
                 &mut reader.events,
@@ -293,7 +298,7 @@ mod tests {
             );
         }
         let unknown = testing::manifest("nope");
-        let command = vocabulary::Outgoing::Net(p2p::NetCommand::GetHistoryRecord {
+        let command = vocabulary::Outgoing::Net(vocabulary::NetCommand::GetHistoryRecord {
             id: unknown.clone(),
         });
         reader.commands.send(command).unwrap();
@@ -320,6 +325,7 @@ mod build_plugin_tests {
     use leyline_protocols::p2p;
 
     use leyline_protocols::testing;
+    use vocabulary;
 
     #[tokio::test]
     async fn test_usage() {

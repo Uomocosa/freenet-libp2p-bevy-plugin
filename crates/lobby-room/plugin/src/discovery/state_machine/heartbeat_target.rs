@@ -2,13 +2,12 @@ use atomic_delegate_macros::atomic_delegates;
 use serde::{Deserialize, Serialize};
 
 use crate::discovery;
-use crate::time;
 use vocabulary;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct HeartbeatTarget {
     pub room: discovery::RoomName,
-    pub created_at: time::UnixTime,
+    pub created_at: vocabulary::UnixTime,
     pub addrs: Vec<vocabulary::PeerAddr>,
     pub display_name: vocabulary::Username,
     pub membership: discovery::RoomMembership,
@@ -21,7 +20,7 @@ impl HeartbeatTarget {
         &self,
         me: &vocabulary::PeerId,
         room_size: discovery::RoomSize,
-        now: time::UnixTime,
+        now: vocabulary::UnixTime,
     ) -> discovery::Lobby {
     }
 }

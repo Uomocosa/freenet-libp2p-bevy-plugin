@@ -1,5 +1,5 @@
 use crate::discovery;
-use crate::time;
+use vocabulary;
 
 #[must_use]
 pub fn joined_room(
@@ -10,7 +10,7 @@ pub fn joined_room(
 ) -> discovery::JoinedRoom {
     discovery::JoinedRoom {
         name: discovery::RoomName::from(name),
-        created_at: time::UnixTime::from_secs(created_at),
+        created_at: vocabulary::UnixTime::from_secs(created_at),
         phase,
         members: members
             .into_iter()
@@ -24,7 +24,6 @@ pub fn joined_room(
 mod tests {
     use crate::discovery;
     use crate::testing;
-    use crate::time;
     use vocabulary;
 
     use super::joined_room;
@@ -43,7 +42,7 @@ mod tests {
             )],
         );
         assert_eq!(fixture.name, discovery::RoomName::from("alpha"));
-        assert_eq!(fixture.created_at, time::UnixTime::from_secs(3));
+        assert_eq!(fixture.created_at, vocabulary::UnixTime::from_secs(3));
         assert_eq!(fixture.phase, discovery::JoinPhase::Ready);
         assert_eq!(fixture.how_entered, discovery::HowRoomWasEntered::Created);
         assert!(fixture.members.contains_key(&vocabulary::PeerId::from("a")));

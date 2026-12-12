@@ -1,12 +1,12 @@
 use crate::discovery;
-use crate::time;
 use discovery::state_machine::{DiscoveryState, Output};
+use vocabulary;
 
 pub fn join(
     state: &mut DiscoveryState,
     room: discovery::RoomName,
     how_entered: discovery::HowRoomWasEntered,
-    now: time::UnixTime,
+    now: vocabulary::UnixTime,
 ) -> Vec<Output> {
     let mut outputs = state.leave(now);
     state.held_rooms.remove(&room);
@@ -38,7 +38,6 @@ pub fn join(
 mod tests {
     use super::join;
     use crate::discovery;
-    use crate::time;
     use discovery::state_machine::DiscoveryState;
     use vocabulary;
 
@@ -52,7 +51,7 @@ mod tests {
             &mut state,
             discovery::RoomName::from("r"),
             discovery::HowRoomWasEntered::Joined,
-            time::UnixTime::from_secs(1),
+            vocabulary::UnixTime::from_secs(1),
         );
         assert!(state.room.is_some());
         assert!(outputs.iter().any(|output| matches!(

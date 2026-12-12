@@ -17,10 +17,10 @@ pub fn update<Op>(
 #[cfg(test)]
 mod tests {
     use super::update;
-    use crate::p2p;
     use crate::replica_sync;
-    use crate::replica_sync::state_machine::{Input, Phase, ReplicaState, ZoneLiveness};
+    use crate::replica_sync::state_machine::{Input, Phase, ReplicaState};
     use vocabulary;
+    use vocabulary::ZoneLiveness;
 
     #[test]
     fn test_usage() {
@@ -30,7 +30,7 @@ mod tests {
             &mut state,
             Input::Joined {
                 zone: vocabulary::ZoneName::from("r"),
-                prefix: p2p::HistoryKeyPrefix::from("prefix"),
+                prefix: vocabulary::HistoryKeyPrefix::from("prefix"),
                 members: vec![vocabulary::PeerId::from("a")],
                 liveness: ZoneLiveness::default(),
             },

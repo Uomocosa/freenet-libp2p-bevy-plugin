@@ -26,7 +26,6 @@ mod tests {
     use crate::replica_sync;
     use crate::spectator;
     use crate::testing;
-    use crate::time;
     use vocabulary;
 
     #[test]
@@ -92,7 +91,7 @@ mod tests {
                     op: 9_u8,
                 },
             ),
-            time::UnixTime::EPOCH,
+            vocabulary::UnixTime::EPOCH,
             spectator::state_machine::MIN_LEASE_INTERVAL,
         );
         handle_snapshot(&mut state, vec![0]);
@@ -104,7 +103,7 @@ mod tests {
                     op: 9_u8,
                 },
             ),
-            time::UnixTime::EPOCH,
+            vocabulary::UnixTime::EPOCH,
             spectator::state_machine::MIN_LEASE_INTERVAL,
         );
         assert_eq!(repeated, Vec::new());

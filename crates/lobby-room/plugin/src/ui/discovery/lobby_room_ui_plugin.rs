@@ -149,7 +149,6 @@ mod tests {
     use bevy::time::TimeUpdateStrategy;
     use bevy::ui::Pressed;
     use bevy::window::{CursorIcon, PrimaryWindow, SystemCursorIcon};
-    use leyline_protocols::time;
     use vocabulary;
 
     #[test]
@@ -1252,7 +1251,7 @@ mod tests {
                         "alpha",
                         0,
                         core_discovery::JoinPhase::Joining {
-                            since: time::UnixTime::EPOCH,
+                            since: vocabulary::UnixTime::EPOCH,
                         },
                         Vec::new(),
                     ))
@@ -1628,7 +1627,6 @@ mod build_plugin_tests {
     use bevy::prelude::*;
     use bevy::state::app::StatesPlugin;
     use bevy::time::TimeUpdateStrategy;
-    use leyline_protocols::time;
     use std::time::Duration;
     use vocabulary;
 
@@ -1660,7 +1658,7 @@ mod build_plugin_tests {
             testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from("me"))
                 .in_room(core_discovery::JoinedRoom {
                     name: core_discovery::RoomName::from("alpha"),
-                    created_at: time::UnixTime::EPOCH,
+                    created_at: vocabulary::UnixTime::EPOCH,
                     phase: core_discovery::JoinPhase::Ready,
                     members: core_discovery::Members::new(),
                     how_entered: core_discovery::HowRoomWasEntered::Created,

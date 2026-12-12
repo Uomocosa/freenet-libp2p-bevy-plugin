@@ -1,13 +1,12 @@
-use crate::p2p;
 use crate::replica_sync;
 use vocabulary;
 
 #[must_use]
 pub fn handle_replica_slice_requested<Op>(
     state: &replica_sync::state_machine::ReplicaState<Op>,
-    id: p2p::ReplyId,
+    id: vocabulary::ReplyId,
     zone: vocabulary::ZoneName,
-    index: replica_sync::ReplicaSliceIndex,
+    index: vocabulary::ReplicaSliceIndex,
 ) -> Vec<replica_sync::state_machine::Output<Op>> {
     if state.zone.as_ref() != Some(&zone) {
         return Vec::new();
@@ -18,8 +17,6 @@ pub fn handle_replica_slice_requested<Op>(
 #[cfg(test)]
 mod tests {
     use super::handle_replica_slice_requested;
-    use crate::p2p;
-    use crate::replica_sync;
     use crate::replica_sync::state_machine::ReplicaState;
     use vocabulary;
 
@@ -28,9 +25,9 @@ mod tests {
         let state = ReplicaState::<u8>::default();
         let outputs = handle_replica_slice_requested(
             &state,
-            p2p::ReplyId(1),
+            vocabulary::ReplyId(1),
             vocabulary::ZoneName::from("zone"),
-            replica_sync::ReplicaSliceIndex(0),
+            vocabulary::ReplicaSliceIndex(0),
         );
         assert_eq!(outputs, Vec::new());
     }

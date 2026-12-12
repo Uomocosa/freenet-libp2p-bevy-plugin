@@ -4,7 +4,7 @@ use vocabulary;
 pub fn handle_replica_slice_request_failed<Op>(
     state: &mut replica_sync::state_machine::ReplicaState<Op>,
     from: &vocabulary::PeerId,
-    index: replica_sync::ReplicaSliceIndex,
+    index: vocabulary::ReplicaSliceIndex,
 ) -> Vec<replica_sync::state_machine::Output<Op>> {
     let should_remove_peer = state
         .slice_anti_entropy
@@ -31,7 +31,7 @@ mod tests {
     fn test_usage() {
         let mut state = ReplicaState::<u8>::default();
         let peer = vocabulary::PeerId::from("peer");
-        let index = replica_sync::ReplicaSliceIndex(0);
+        let index = vocabulary::ReplicaSliceIndex(0);
         state
             .slice_anti_entropy
             .fetches_awaiting_reply

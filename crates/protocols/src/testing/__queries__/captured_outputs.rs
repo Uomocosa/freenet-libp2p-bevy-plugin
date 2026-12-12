@@ -1,14 +1,14 @@
 use bevy::prelude::App;
 
-use crate::p2p;
 use crate::replica_sync;
 use crate::testing;
+use vocabulary;
 
 #[must_use]
 pub fn captured_outputs<Op: Clone + Send + Sync + 'static>(
     app: &App,
 ) -> (
-    Vec<p2p::NetCommand>,
+    Vec<vocabulary::NetCommand>,
     Vec<replica_sync::state_machine::Input<Op>>,
 ) {
     let captured = app.world().resource::<testing::CapturedOutputs<Op>>();

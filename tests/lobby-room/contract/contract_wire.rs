@@ -1,7 +1,6 @@
 use std::collections::BTreeMap;
 
 use lobby_room_plugin::discovery;
-use lobby_room_plugin::time;
 use lobby_room_plugin::vocabulary;
 
 // needed helper: one lobby with a named and an unnamed member, as the plugin writes it
@@ -15,7 +14,7 @@ fn plugin_lobby() -> discovery::Lobby {
                     id: vocabulary::PeerId::from(peer),
                     addrs: vec![vocabulary::PeerAddr::from("/ip4/127.0.0.1/tcp/1")],
                 },
-                updated_at: time::UnixTime::from_secs(7),
+                updated_at: vocabulary::UnixTime::from_secs(7),
                 display_name: name.map(vocabulary::Username::from),
                 membership: discovery::RoomMembership::Occupant,
             },
@@ -25,7 +24,7 @@ fn plugin_lobby() -> discovery::Lobby {
         discovery::RoomName::from("room-a"),
         discovery::Room {
             room_size: discovery::RoomSize::DEFAULT,
-            created_at: time::UnixTime::from_secs(7),
+            created_at: vocabulary::UnixTime::from_secs(7),
             members,
         },
     )])

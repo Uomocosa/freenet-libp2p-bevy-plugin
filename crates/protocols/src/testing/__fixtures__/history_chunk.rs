@@ -1,28 +1,32 @@
-use crate::p2p;
+use vocabulary;
 
 #[must_use]
-pub fn history_chunk(prefix: &str, content_hash: &str, chunk: u64) -> p2p::ZoneHistoryRecordKind {
-    p2p::ZoneHistoryRecordKind::Chunk(p2p::HistoryChunkId {
-        prefix: p2p::HistoryKeyPrefix::from(prefix),
-        content_hash: p2p::ContentHash::from(content_hash),
-        chunk: p2p::ChunkIndex(chunk),
+pub fn history_chunk(
+    prefix: &str,
+    content_hash: &str,
+    chunk: u64,
+) -> vocabulary::ZoneHistoryRecordKind {
+    vocabulary::ZoneHistoryRecordKind::Chunk(vocabulary::HistoryChunkId {
+        prefix: vocabulary::HistoryKeyPrefix::from(prefix),
+        content_hash: vocabulary::ContentHash::from(content_hash),
+        chunk: vocabulary::ChunkIndex(chunk),
     })
 }
 
 #[cfg(test)]
 mod tests {
-    use crate::p2p;
 
     use super::history_chunk;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
         let kind = history_chunk("abc", "def", 7);
-        let p2p::ZoneHistoryRecordKind::Chunk(id) = kind else {
+        let vocabulary::ZoneHistoryRecordKind::Chunk(id) = kind else {
             panic!("expected a chunk record");
         };
-        assert_eq!(id.prefix, p2p::HistoryKeyPrefix::from("abc"));
-        assert_eq!(id.content_hash, p2p::ContentHash::from("def"));
-        assert_eq!(id.chunk, p2p::ChunkIndex(7));
+        assert_eq!(id.prefix, vocabulary::HistoryKeyPrefix::from("abc"));
+        assert_eq!(id.content_hash, vocabulary::ContentHash::from("def"));
+        assert_eq!(id.chunk, vocabulary::ChunkIndex(7));
     }
 }

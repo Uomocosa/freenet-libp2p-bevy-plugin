@@ -44,7 +44,6 @@ pub fn heartbeat_targets(state: &DiscoveryState) -> Vec<HeartbeatTarget> {
 mod tests {
     use super::heartbeat_targets;
     use crate::discovery;
-    use crate::time;
     use discovery::state_machine::DiscoveryState;
     use vocabulary;
 
@@ -57,7 +56,7 @@ mod tests {
         assert_eq!(heartbeat_targets(&state), Vec::new());
         state.room = Some(discovery::JoinedRoom {
             name: discovery::RoomName::from("r"),
-            created_at: time::UnixTime::EPOCH,
+            created_at: vocabulary::UnixTime::EPOCH,
             phase: discovery::JoinPhase::Ready,
             members: discovery::Members::new(),
             how_entered: discovery::HowRoomWasEntered::Created,
@@ -65,13 +64,14 @@ mod tests {
         state.held_rooms.insert(
             discovery::RoomName::from("old"),
             discovery::state_machine::HeldRoomHistory {
-                created_at: time::UnixTime::EPOCH,
-                left_at: time::UnixTime::from_secs(5),
+                created_at: vocabulary::UnixTime::EPOCH,
+                left_at: vocabulary::UnixTime::from_secs(5),
             },
         );
-        state
-            .evicted_rooms
-            .insert(discovery::RoomName::from("gone"), time::UnixTime::EPOCH);
+        state.evicted_rooms.insert(
+            discovery::RoomName::from("gone"),
+            vocabulary::UnixTime::EPOCH,
+        );
         let presences: Vec<_> = heartbeat_targets(&state)
             .into_iter()
             .map(|target| (target.room, target.membership))

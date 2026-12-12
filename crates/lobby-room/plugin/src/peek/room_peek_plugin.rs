@@ -60,7 +60,6 @@ mod tests {
 
     use super::RoomPeekPlugin;
     use crate::discovery;
-    use crate::p2p;
     use crate::peek;
     use crate::spectator;
     use crate::testing;
@@ -280,20 +279,20 @@ mod tests {
         testing::select_room(&mut app, Some("alpha"));
         app.update();
         let _ = testing::drained_messages::<spectator::SpectateCommand>(&mut app);
-        let dials: Vec<_> = testing::drained_messages::<p2p::NetCommand>(&mut app)
+        let dials: Vec<_> = testing::drained_messages::<vocabulary::NetCommand>(&mut app)
             .into_iter()
             .filter(|command| {
                 matches!(
                     command,
-                    p2p::NetCommand::AddReachablePeer(_) | p2p::NetCommand::Dial(_)
+                    vocabulary::NetCommand::AddReachablePeer(_) | vocabulary::NetCommand::Dial(_)
                 )
             })
             .collect();
         assert_eq!(
             dials,
             vec![
-                p2p::NetCommand::AddReachablePeer(member.peer.clone()),
-                p2p::NetCommand::Dial(member.peer),
+                vocabulary::NetCommand::AddReachablePeer(member.peer.clone()),
+                vocabulary::NetCommand::Dial(member.peer),
             ]
         );
     }
@@ -491,20 +490,20 @@ mod tests {
         testing::stream_room(&mut app, Some("alpha"));
         app.update();
         let _ = testing::drained_messages::<spectator::SpectateCommand>(&mut app);
-        let dials: Vec<_> = testing::drained_messages::<p2p::NetCommand>(&mut app)
+        let dials: Vec<_> = testing::drained_messages::<vocabulary::NetCommand>(&mut app)
             .into_iter()
             .filter(|command| {
                 matches!(
                     command,
-                    p2p::NetCommand::AddReachablePeer(_) | p2p::NetCommand::Dial(_)
+                    vocabulary::NetCommand::AddReachablePeer(_) | vocabulary::NetCommand::Dial(_)
                 )
             })
             .collect();
         assert_eq!(
             dials,
             vec![
-                p2p::NetCommand::AddReachablePeer(member.peer.clone()),
-                p2p::NetCommand::Dial(member.peer),
+                vocabulary::NetCommand::AddReachablePeer(member.peer.clone()),
+                vocabulary::NetCommand::Dial(member.peer),
             ]
         );
     }
@@ -605,9 +604,9 @@ mod tests {
         );
         testing::select_room(&mut solo, Some("alpha"));
         solo.update();
-        let dials: Vec<_> = testing::drained_messages::<p2p::NetCommand>(&mut solo)
+        let dials: Vec<_> = testing::drained_messages::<vocabulary::NetCommand>(&mut solo)
             .into_iter()
-            .filter(|command| matches!(command, p2p::NetCommand::Dial(_)))
+            .filter(|command| matches!(command, vocabulary::NetCommand::Dial(_)))
             .collect();
         assert_eq!(dials, Vec::new(), "there is nobody else to dial");
     }

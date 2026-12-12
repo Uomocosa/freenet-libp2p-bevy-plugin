@@ -15,13 +15,9 @@ mod basic;
 
 pub use basic::constants::*;
 pub use basic::enums::{ChunkError, Held, P2PSet, PeerConnectionStatus, Released, ZoneHolder};
-pub use basic::resources::{LocalPeer, ObservedAddr};
+pub use basic::resources::ObservedAddr;
 pub use basic::structs::HistoryManifest;
 pub use basic::type_aliases::{HeldTopics, HeldZones};
-pub use vocabulary::{
-    ChunkIndex, ConnectionKind, ContentHash, HistoryChunkId, HistoryKeyPrefix, HistoryRecordKey,
-    NetCommand, ReplicaResponse, ReplyId, ZoneHistoryRecordKind,
-};
 
 pub mod pending_commands;
 pub use pending_commands::PendingCommands;

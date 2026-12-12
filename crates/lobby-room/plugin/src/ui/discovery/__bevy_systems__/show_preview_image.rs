@@ -92,7 +92,7 @@ mod tests {
             type Op = u8;
             type Snapshot = u8;
 
-            fn apply(&mut self, _meta: replica_sync::OpMeta, _op: &Self::Op) {}
+            fn apply(&mut self, _meta: vocabulary::OpMeta, _op: &Self::Op) {}
 
             fn snapshot(&self) -> Self::Snapshot {
                 0
@@ -100,11 +100,11 @@ mod tests {
 
             fn merge(&mut self, _snapshot: Self::Snapshot) {}
 
-            fn slice_content_hashes(&self) -> replica_sync::ReplicaSliceContentHashes {
+            fn slice_content_hashes(&self) -> vocabulary::ReplicaSliceContentHashes {
                 Vec::new()
             }
 
-            fn slice_snapshot(&self, _index: replica_sync::ReplicaSliceIndex) -> Self::Snapshot {
+            fn slice_snapshot(&self, _index: vocabulary::ReplicaSliceIndex) -> Self::Snapshot {
                 0
             }
         }

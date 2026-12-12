@@ -9,7 +9,7 @@ use crate::starboard;
 
 pub fn collect_remote_cursors(
     status: Option<Res<DiscoveryState>>,
-    local_peer: Option<Res<p2p::LocalPeer>>,
+    local_peer: Option<Res<vocabulary::LocalPeer>>,
     events: Option<ResMut<p2p::PendingEvents<starboard::room::CursorUpdate>>>,
     spectated: Query<&spectator::Spectated<starboard::canvas::Canvas>>,
     mut cursors: ResMut<starboard::room::RemoteCursors>,
@@ -84,7 +84,6 @@ mod tests {
 
     use bevy::prelude::*;
     use discovery::state_machine::DiscoveryState;
-    use lobby_room_plugin::time;
     use lobby_room_plugin::{discovery, spectator};
     use lobby_room_plugin::{p2p, vocabulary};
 
@@ -97,7 +96,7 @@ mod tests {
                 id: vocabulary::PeerId::from(peer),
                 addrs: Vec::new(),
             },
-            updated_at: time::UnixTime::EPOCH,
+            updated_at: vocabulary::UnixTime::EPOCH,
             display_name: None,
             membership: discovery::RoomMembership::Occupant,
         }
@@ -115,7 +114,7 @@ mod tests {
         lobby_room_plugin::testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from("me"))
             .in_room(discovery::JoinedRoom {
                 name: discovery::RoomName::from("alpha"),
-                created_at: time::UnixTime::EPOCH,
+                created_at: vocabulary::UnixTime::EPOCH,
                 phase: discovery::JoinPhase::Ready,
                 members: members(peers),
                 how_entered: discovery::HowRoomWasEntered::Created,
@@ -128,7 +127,7 @@ mod tests {
             discovery::RoomName::from(room),
             discovery::Room {
                 room_size: discovery::RoomSize::DEFAULT,
-                created_at: time::UnixTime::EPOCH,
+                created_at: vocabulary::UnixTime::EPOCH,
                 members: peers
                     .iter()
                     .map(|peer| (vocabulary::PeerId::from(*peer), member(peer)))
@@ -159,7 +158,7 @@ mod tests {
         let mut app = App::new();
         app.add_plugins(MinimalPlugins);
         app.insert_resource(status);
-        app.insert_resource(p2p::LocalPeer(Some(vocabulary::Peer {
+        app.insert_resource(vocabulary::LocalPeer(Some(vocabulary::Peer {
             id: vocabulary::PeerId::from("peer-a"),
             addrs: Vec::new(),
         })));

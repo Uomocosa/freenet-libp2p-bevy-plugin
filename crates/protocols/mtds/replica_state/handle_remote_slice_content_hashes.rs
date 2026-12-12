@@ -4,8 +4,8 @@ use vocabulary;
 pub fn handle_remote_slice_content_hashes<Op>(
     state: &replica_sync::state_machine::ReplicaState<Op>,
     from: &vocabulary::PeerId,
-    local: &replica_sync::ReplicaSliceContentHashes,
-    remote: &replica_sync::ReplicaSliceContentHashes,
+    local: &vocabulary::ReplicaSliceContentHashes,
+    remote: &vocabulary::ReplicaSliceContentHashes,
 ) -> Vec<replica_sync::state_machine::Output<Op>> {
     if state.phase != replica_sync::state_machine::Phase::Ready {
         tracing::debug!(
@@ -67,14 +67,13 @@ pub fn handle_remote_slice_content_hashes<Op>(
 #[cfg(test)]
 mod tests {
     use super::handle_remote_slice_content_hashes;
-    use crate::replica_sync;
     use crate::replica_sync::state_machine::ReplicaState;
     use vocabulary;
 
     #[test]
     fn test_usage() {
         let state = ReplicaState::<u8>::default();
-        let local = replica_sync::ReplicaSliceContentHashes::default();
+        let local = vocabulary::ReplicaSliceContentHashes::default();
         let outputs = handle_remote_slice_content_hashes(
             &state,
             &vocabulary::PeerId::from("peer"),

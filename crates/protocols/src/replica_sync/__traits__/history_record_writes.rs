@@ -2,29 +2,30 @@ use std::time::Duration;
 
 use crate::p2p;
 use crate::replica_sync;
+use vocabulary;
 
 pub trait HistoryRecordWrites: replica_sync::traits::ReplicatedState {
     fn merge_and_write_history_records(
         &mut self,
-        prefix: &p2p::HistoryKeyPrefix,
+        prefix: &vocabulary::HistoryKeyPrefix,
         stored_manifest: Option<&p2p::HistoryManifest>,
         stored_snapshot: Option<&[u8]>,
         lamport_max: u64,
         per_zone_bytes: vocabulary::HistoryByteCount,
         ttl: Duration,
-    ) -> Vec<p2p::NetCommand>;
+    ) -> Vec<vocabulary::NetCommand>;
 }
 
 impl<T: replica_sync::traits::ReplicatedState> HistoryRecordWrites for T {
     fn merge_and_write_history_records(
         &mut self,
-        prefix: &p2p::HistoryKeyPrefix,
+        prefix: &vocabulary::HistoryKeyPrefix,
         stored_manifest: Option<&p2p::HistoryManifest>,
         stored_snapshot: Option<&[u8]>,
         lamport_max: u64,
         per_zone_bytes: vocabulary::HistoryByteCount,
         ttl: Duration,
-    ) -> Vec<p2p::NetCommand> {
+    ) -> Vec<vocabulary::NetCommand> {
         let replica = self;
 
         if let Some(bytes) = stored_snapshot
@@ -81,18 +82,18 @@ impl<T: replica_sync::traits::ReplicatedState> HistoryRecordWrites for T {
             let Ok(chunk_index) = u64::try_from(index) else {
                 return Vec::new();
             };
-            commands.push(p2p::NetCommand::PutHistoryRecord {
-                id: p2p::ZoneHistoryRecordKind::Chunk(p2p::HistoryChunkId {
+            commands.push(vocabulary::NetCommand::PutHistoryRecord {
+                id: vocabulary::ZoneHistoryRecordKind::Chunk(vocabulary::HistoryChunkId {
                     prefix: prefix.clone(),
                     content_hash: chunked.manifest.content_hash.clone(),
-                    chunk: p2p::ChunkIndex(chunk_index),
+                    chunk: vocabulary::ChunkIndex(chunk_index),
                 }),
                 value: chunk,
                 ttl,
             });
         }
-        commands.push(p2p::NetCommand::PutHistoryRecord {
-            id: p2p::ZoneHistoryRecordKind::Manifest(prefix.clone()),
+        commands.push(vocabulary::NetCommand::PutHistoryRecord {
+            id: vocabulary::ZoneHistoryRecordKind::Manifest(prefix.clone()),
             value: manifest_bytes,
             ttl,
         });
@@ -105,15 +106,15 @@ mod tests {
     use std::time::Duration;
 
     use super::HistoryRecordWrites;
-    use crate::p2p;
     use crate::testing;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
         let mut replica = testing::KeyValueReplica::default();
         replica.stored_snapshot.push((1, 10));
         let stored = bincode::serialize(&vec![(2u8, 20u32)]).expect("serialize");
-        let prefix = p2p::HistoryKeyPrefix::from("prefix");
+        let prefix = vocabulary::HistoryKeyPrefix::from("prefix");
         let commands = replica.merge_and_write_history_records(
             &prefix,
             None,
@@ -126,8 +127,8 @@ mod tests {
         assert_eq!(commands.len(), 2);
         assert!(matches!(
             commands.last(),
-            Some(p2p::NetCommand::PutHistoryRecord {
-                id: p2p::ZoneHistoryRecordKind::Manifest(_),
+            Some(vocabulary::NetCommand::PutHistoryRecord {
+                id: vocabulary::ZoneHistoryRecordKind::Manifest(_),
                 ..
             })
         ));
@@ -139,7 +140,7 @@ mod tests {
             stored_snapshot: (0..50u8).map(|key| (key, u32::from(key))).collect(),
             ..Default::default()
         };
-        let prefix = p2p::HistoryKeyPrefix::from("prefix");
+        let prefix = vocabulary::HistoryKeyPrefix::from("prefix");
         let commands = replica.merge_and_write_history_records(
             &prefix,
             None,

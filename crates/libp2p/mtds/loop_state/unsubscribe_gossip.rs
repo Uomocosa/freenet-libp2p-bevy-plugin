@@ -30,7 +30,6 @@ mod tests {
     use super::unsubscribe_gossip;
 
     use crate::testing;
-    use leyline_protocols::p2p;
     use libp2p::gossipsub::IdentTopic;
     use vocabulary;
 
@@ -39,7 +38,7 @@ mod tests {
         let (mut state, _rx) = testing::loop_state::<u32>().expect("swarm loop state");
         let topic = vocabulary::Topic::from("global/topic");
         let hash = IdentTopic::new(topic.as_str()).hash();
-        state.dispatch_net_command(p2p::NetCommand::Subscribe {
+        state.dispatch_net_command(vocabulary::NetCommand::Subscribe {
             topic: topic.clone(),
         });
         unsubscribe_gossip(&mut state, &topic);

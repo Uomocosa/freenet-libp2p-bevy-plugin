@@ -1,10 +1,9 @@
 use crate::swarm;
-use leyline_protocols::p2p;
 use vocabulary;
 
 pub fn cache(
     pages: &mut swarm::swarm_loop::OutboundReplicaPages,
-    id: p2p::ReplyId,
+    id: vocabulary::ReplyId,
     zone: &vocabulary::ZoneName,
     data: &[u8],
 ) -> Option<vocabulary::PeerId> {
@@ -23,7 +22,6 @@ pub fn cache(
 mod tests {
     use super::cache;
     use crate::swarm;
-    use leyline_protocols::p2p;
     use vocabulary;
 
     #[test]
@@ -31,9 +29,9 @@ mod tests {
         let mut pages = swarm::swarm_loop::OutboundReplicaPages::default();
         let from = vocabulary::PeerId::from("peer");
         let zone = vocabulary::ZoneName::from("zone");
-        pages.remember(p2p::ReplyId(1), from.clone(), zone.clone());
+        pages.remember(vocabulary::ReplyId(1), from.clone(), zone.clone());
         assert_eq!(
-            cache(&mut pages, p2p::ReplyId(1), &zone, &[1, 2, 3]),
+            cache(&mut pages, vocabulary::ReplyId(1), &zone, &[1, 2, 3]),
             Some(from)
         );
     }

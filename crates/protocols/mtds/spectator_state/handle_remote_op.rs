@@ -1,11 +1,10 @@
-use crate::replica_sync;
 use crate::spectator;
 use vocabulary;
 
 pub fn handle_remote_op<Op, Snap>(
     state: &mut spectator::state_machine::SpectatorState<Op, Snap>,
     zone: &vocabulary::ZoneName,
-    meta: replica_sync::OpMeta,
+    meta: vocabulary::OpMeta,
     op: Op,
 ) -> Vec<spectator::state_machine::SpectateOutput<Op, Snap>> {
     if state.zone.as_ref() != Some(zone) || state.has_seen_meta(meta) {

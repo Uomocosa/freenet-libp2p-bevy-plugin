@@ -31,9 +31,9 @@ impl<Payload: vocabulary::GamePayload> bevy::prelude::Plugin for NetPlugin<Paylo
         }
         app.insert_resource(p2p::PendingEvents::<Payload>::default());
         app.insert_resource(p2p::PendingCommands::<Payload>::default());
-        app.add_message::<p2p::NetCommand>();
+        app.add_message::<vocabulary::NetCommand>();
         app.add_message::<vocabulary::NetEvent>();
-        app.insert_resource(p2p::LocalPeer::default());
+        app.insert_resource(vocabulary::LocalPeer::default());
         app.insert_resource(p2p::ObservedAddr::default());
         app.add_systems(
             PreUpdate,
@@ -74,7 +74,7 @@ mod tests {
         );
         assert!(
             app.world()
-                .get_resource::<Messages<p2p::NetCommand>>()
+                .get_resource::<Messages<vocabulary::NetCommand>>()
                 .is_some()
         );
         assert!(
@@ -82,7 +82,11 @@ mod tests {
                 .get_resource::<Messages<vocabulary::NetEvent>>()
                 .is_some()
         );
-        assert!(app.world().get_resource::<p2p::LocalPeer>().is_some());
+        assert!(
+            app.world()
+                .get_resource::<vocabulary::LocalPeer>()
+                .is_some()
+        );
         assert!(app.world().get_resource::<p2p::ObservedAddr>().is_some());
         assert!(
             app.world()

@@ -1,14 +1,13 @@
 use bevy::prelude::*;
 
 use crate::direct_dial;
-use crate::p2p;
 use vocabulary;
 
 pub fn validate_friend_submissions(
     mut submitted: MessageReader<direct_dial::FriendAddressSubmitted>,
     state: Res<direct_dial::state_machine::DialState>,
     mut inputs: MessageWriter<direct_dial::state_machine::Input>,
-    own: Res<p2p::LocalPeer>,
+    own: Res<vocabulary::LocalPeer>,
     mut error: ResMut<direct_dial::FriendAddressError>,
 ) {
     let state = state.into_inner();

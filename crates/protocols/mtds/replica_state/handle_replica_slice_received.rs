@@ -5,7 +5,7 @@ pub fn handle_replica_slice_received<Op>(
     state: &mut replica_sync::state_machine::ReplicaState<Op>,
     from: &vocabulary::PeerId,
     zone: &vocabulary::ZoneName,
-    index: replica_sync::ReplicaSliceIndex,
+    index: vocabulary::ReplicaSliceIndex,
     data: Vec<u8>,
 ) -> Vec<replica_sync::state_machine::Output<Op>> {
     tracing::debug!(target: "replica_sync", "anti-entropy slice from={from} index={} bytes={}", *index, data.len());
@@ -26,7 +26,6 @@ pub fn handle_replica_slice_received<Op>(
 #[cfg(test)]
 mod tests {
     use super::handle_replica_slice_received;
-    use crate::replica_sync;
     use crate::replica_sync::state_machine::ReplicaState;
     use vocabulary;
 
@@ -37,7 +36,7 @@ mod tests {
             &mut state,
             &vocabulary::PeerId::from("peer"),
             &vocabulary::ZoneName::from("zone"),
-            replica_sync::ReplicaSliceIndex(0),
+            vocabulary::ReplicaSliceIndex(0),
             Vec::new(),
         );
         assert_eq!(outputs, Vec::new());

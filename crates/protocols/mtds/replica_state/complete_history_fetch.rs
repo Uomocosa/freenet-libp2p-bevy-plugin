@@ -1,9 +1,10 @@
 use crate::p2p;
 use crate::replica_sync;
+use vocabulary;
 
 pub fn complete_history_fetch<Op>(
     state: &mut replica_sync::state_machine::ReplicaState<Op>,
-    prefix: p2p::HistoryKeyPrefix,
+    prefix: vocabulary::HistoryKeyPrefix,
     manifest: p2p::HistoryManifest,
     bytes: Vec<u8>,
 ) -> Vec<replica_sync::state_machine::Output<Op>> {
@@ -32,6 +33,7 @@ mod tests {
     use super::complete_history_fetch;
     use crate::p2p;
     use crate::replica_sync::state_machine::ReplicaState;
+    use vocabulary;
 
     #[test]
     fn test_usage() {
@@ -39,11 +41,11 @@ mod tests {
         let manifest = p2p::HistoryManifest {
             lamport_max: 0,
             chunk_count: 0,
-            content_hash: p2p::ContentHash::from("hash"),
+            content_hash: vocabulary::ContentHash::from("hash"),
         };
         let outputs = complete_history_fetch(
             &mut state,
-            p2p::HistoryKeyPrefix::from("prefix"),
+            vocabulary::HistoryKeyPrefix::from("prefix"),
             manifest,
             Vec::new(),
         );

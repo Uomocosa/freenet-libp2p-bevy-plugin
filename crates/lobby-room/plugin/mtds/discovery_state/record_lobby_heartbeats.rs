@@ -1,11 +1,11 @@
 use crate::discovery;
-use crate::time;
 use discovery::state_machine::DiscoveryState;
+use vocabulary;
 
 pub fn record_lobby_heartbeats(
     state: &mut DiscoveryState,
     lobby: &discovery::Lobby,
-    now: time::UnixTime,
+    now: vocabulary::UnixTime,
 ) {
     for (room_name, record) in lobby.iter() {
         for (peer_id, room_member) in &record.members {
@@ -38,7 +38,6 @@ mod tests {
     use super::record_lobby_heartbeats;
     use crate::discovery;
     use crate::testing;
-    use crate::time;
     use discovery::state_machine::DiscoveryState;
     use vocabulary;
 
@@ -56,7 +55,7 @@ mod tests {
                 testing::room_members(&[("p", None, discovery::RoomMembership::Occupant)]),
             ),
         )]);
-        record_lobby_heartbeats(&mut state, &lobby, time::UnixTime::from_secs(20));
+        record_lobby_heartbeats(&mut state, &lobby, vocabulary::UnixTime::from_secs(20));
         assert_eq!(state.observed_lobby_heartbeats.len(), 1);
     }
 }

@@ -1,12 +1,11 @@
 use bevy::prelude::App;
 
-use crate::p2p;
 use vocabulary;
 
 pub fn publish_zone_message(app: &mut App, topic: &vocabulary::Topic, data: &[u8]) {
     app.world_mut()
         .resource_mut::<vocabulary::EngineMailbox<u8>>()
-        .send(vocabulary::Outgoing::Net(p2p::NetCommand::Publish {
+        .send(vocabulary::Outgoing::Net(vocabulary::NetCommand::Publish {
             topic: topic.clone(),
             data: data.to_vec(),
         }));
@@ -14,7 +13,6 @@ pub fn publish_zone_message(app: &mut App, topic: &vocabulary::Topic, data: &[u8
 
 #[cfg(test)]
 mod tests {
-    use crate::p2p;
     use crate::testing;
     use vocabulary;
 
@@ -29,7 +27,7 @@ mod tests {
         publish_zone_message(&mut app, &topic, &[7]);
         assert!(matches!(
             mailbox.take_outbox().as_slice(),
-            [vocabulary::Outgoing::Net(p2p::NetCommand::Publish { topic: got, data })] if got == &topic && data.as_slice() == [7]
+            [vocabulary::Outgoing::Net(vocabulary::NetCommand::Publish { topic: got, data })] if got == &topic && data.as_slice() == [7]
         ));
     }
 }

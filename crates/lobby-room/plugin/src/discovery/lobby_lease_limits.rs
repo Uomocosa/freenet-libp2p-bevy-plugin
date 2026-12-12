@@ -3,7 +3,6 @@ use std::time::Duration;
 use atomic_delegate_macros::atomic_delegates;
 
 use crate::discovery;
-use crate::time;
 use vocabulary;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -21,7 +20,7 @@ impl LobbyLeaseLimits {
             (discovery::RoomName, vocabulary::PeerId),
             discovery::state_machine::ObservedLobbyHeartbeat,
         >,
-        now: time::UnixTime,
+        now: vocabulary::UnixTime,
     ) {
     }
 }

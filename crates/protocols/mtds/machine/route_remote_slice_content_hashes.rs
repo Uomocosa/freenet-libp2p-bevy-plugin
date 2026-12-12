@@ -1,15 +1,13 @@
-use crate::replica_sync;
 use crate::spectator;
-use crate::time;
 use vocabulary;
 
 pub fn route_remote_slice_content_hashes<Op: Clone>(
     machine: &mut spectator::Machine<Op>,
     from: &vocabulary::PeerId,
     zone: &vocabulary::ZoneName,
-    local: &replica_sync::ReplicaSliceContentHashes,
-    remote: &replica_sync::ReplicaSliceContentHashes,
-    now: time::UnixTime,
+    local: &vocabulary::ReplicaSliceContentHashes,
+    remote: &vocabulary::ReplicaSliceContentHashes,
+    now: vocabulary::UnixTime,
 ) -> Vec<spectator::MachineOutput<Op, Vec<u8>>> {
     machine.update_sessions_on_zone(
         zone,
@@ -27,7 +25,6 @@ pub fn route_remote_slice_content_hashes<Op: Clone>(
 mod tests {
     use super::route_remote_slice_content_hashes;
     use crate::spectator;
-    use crate::time;
     use vocabulary;
 
     #[test]
@@ -40,7 +37,7 @@ mod tests {
                 &vocabulary::ZoneName::from("zone"),
                 &Vec::new(),
                 &Vec::new(),
-                time::UnixTime::EPOCH,
+                vocabulary::UnixTime::EPOCH,
             ),
             Vec::new()
         );

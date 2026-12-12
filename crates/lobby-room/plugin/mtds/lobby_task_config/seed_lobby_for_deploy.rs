@@ -1,5 +1,4 @@
 use crate::discovery;
-use crate::time;
 use vocabulary;
 
 #[must_use]
@@ -16,7 +15,7 @@ pub fn seed_lobby_for_deploy(
             id: me.clone(),
             addrs: target.addrs.clone(),
         },
-        updated_at: time::UnixTime::now(),
+        updated_at: vocabulary::UnixTime::now(),
         display_name: Some(target.display_name.clone()),
         membership: target.membership,
     };
@@ -34,7 +33,6 @@ pub fn seed_lobby_for_deploy(
 mod tests {
     use super::seed_lobby_for_deploy;
     use crate::discovery;
-    use crate::time;
     use vocabulary;
 
     #[test]
@@ -47,7 +45,7 @@ mod tests {
             addrs: Vec::new(),
             display_name: vocabulary::Username::from("me"),
             membership: discovery::RoomMembership::Occupant,
-            created_at: time::UnixTime::from_secs(1),
+            created_at: vocabulary::UnixTime::from_secs(1),
         };
         let seeded = seed_lobby_for_deploy(&me, discovery::RoomSize::DEFAULT, Some(&target));
         assert_eq!(seeded.len(), 1);

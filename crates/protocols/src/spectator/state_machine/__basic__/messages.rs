@@ -1,6 +1,5 @@
 use bevy::prelude::Message;
 
-use crate::p2p;
 use crate::spectator;
 use vocabulary;
 
@@ -9,7 +8,7 @@ pub enum SpectateCommand {
     Start {
         slot: spectator::SpectateSlot,
         zone: vocabulary::ZoneName,
-        history_prefix: p2p::HistoryKeyPrefix,
+        history_prefix: vocabulary::HistoryKeyPrefix,
     },
     Stop {
         slot: spectator::SpectateSlot,

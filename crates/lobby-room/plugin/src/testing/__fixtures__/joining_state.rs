@@ -1,6 +1,5 @@
 use crate::discovery;
 use crate::testing;
-use crate::time;
 use vocabulary;
 
 #[must_use]
@@ -14,7 +13,7 @@ pub fn joining_state(
             room,
             created_at,
             discovery::JoinPhase::Joining {
-                since: time::UnixTime::EPOCH,
+                since: vocabulary::UnixTime::EPOCH,
             },
             Vec::new(),
         ))
@@ -24,7 +23,6 @@ pub fn joining_state(
 #[cfg(test)]
 mod tests {
     use crate::discovery;
-    use crate::time;
     use vocabulary;
 
     use super::joining_state;
@@ -35,11 +33,11 @@ mod tests {
         assert_eq!(state.me.id, vocabulary::PeerId::from("me"));
         let room = state.room.as_ref().expect("a joining room");
         assert_eq!(room.name, discovery::RoomName::from("alpha"));
-        assert_eq!(room.created_at, time::UnixTime::from_secs(10));
+        assert_eq!(room.created_at, vocabulary::UnixTime::from_secs(10));
         assert_eq!(
             room.phase,
             discovery::JoinPhase::Joining {
-                since: time::UnixTime::EPOCH
+                since: vocabulary::UnixTime::EPOCH
             }
         );
     }

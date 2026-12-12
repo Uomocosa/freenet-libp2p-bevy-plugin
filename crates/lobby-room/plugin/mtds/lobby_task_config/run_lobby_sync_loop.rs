@@ -3,7 +3,7 @@ use tokio::sync::watch::Receiver;
 use tokio::time::Instant;
 
 use crate::discovery;
-use crate::time;
+use vocabulary;
 
 pub async fn run_lobby_sync_loop(
     state: &discovery::LobbyTaskConfig,
@@ -84,7 +84,7 @@ pub async fn run_lobby_sync_loop(
                 let lobby = current.build_lobby_delta(
                     &state.me,
                     state.discovery.room_size,
-                    time::UnixTime::now(),
+                    vocabulary::UnixTime::now(),
                 );
                 match subscription.publish_heartbeat(&lobby) {
                     Ok(()) => {
