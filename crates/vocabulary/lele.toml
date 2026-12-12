@@ -13,7 +13,31 @@ folders = ["src"]
 cannot_use = ["tokio", "libp2p", "bevy::prelude", "bevy_app", "std::net", "std::fs"]
 
 [[flat_dir]]
-path = "src/terms"
+path = "src/identity"
+reason = "One term per file, companions inline."
+
+[[flat_dir]]
+path = "src/scope"
+reason = "One term per file, companions inline."
+
+[[flat_dir]]
+path = "src/lobby"
+reason = "One term per file, companions inline."
+
+[[flat_dir]]
+path = "src/wire"
+reason = "One term per file, companions inline."
+
+[[flat_dir]]
+path = "src/sync"
+reason = "One term per file, companions inline."
+
+[[flat_dir]]
+path = "src/archive"
+reason = "One term per file, companions inline."
+
+[[flat_dir]]
+path = "src/time"
 reason = "One term per file, companions inline."
 
 # LELECORE011 · No `#[allow(...)]`/`#[expect(...)]` unless whitelisted in `lele.toml` with the exact lint, file and…
@@ -55,7 +79,7 @@ workspace = true
 [rules.lint.test_usage]
 workspace = true
 mode = "branching-only"
-folders = ["src/terms", "mtds"]
+folders = ["src/identity", "src/scope", "src/lobby", "src/wire", "src/sync", "src/archive", "src/time", "mtds"]
 
 
 # LELETEST005 · A `#[cfg(test)]` module holds only test fns (`#[test]`, `#[rstest]`, `#[tokio::test]`), `use` and…
@@ -230,9 +254,9 @@ workspace = true
 # LELE046 · Every `pub`/`pub(crate)` struct, enum, trait, type alias and const under a `docs` folder has a…
 [rules.lint.docs]
 workspace = true
-folders = ["src/terms"]
+folders = ["src/identity", "src/scope", "src/lobby", "src/wire", "src/sync", "src/archive", "src/time"]
 
 # LELE048 · A type whose only user (workspace-wide) is one same-crate type lives in that user's file; a…
 [rules.lint.companion_colocation]
 workspace = true
-folders = ["src/terms"]
+folders = ["src/identity", "src/scope", "src/lobby", "src/wire", "src/sync", "src/archive", "src/time"]

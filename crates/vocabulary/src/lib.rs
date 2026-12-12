@@ -1,14 +1,24 @@
 pub mod prelude;
 
-mod terms;
+mod archive;
+mod identity;
+mod lobby;
+mod macros;
+mod scope;
+mod sync;
+mod time;
+mod wire;
 
-pub use terms::{
-    Author, ChunkIndex, ConnectionKind, ContentHash, Deadline, GameId, HistoryChunkId,
-    HistoryKeyPrefix, HistoryRecordKey, NetCommand, Peer, PeerAddr, PeerError, PeerId,
-    ReplicaResponse, ReplicaSliceContentHash, ReplicaSliceContentHashes, ReplicaSliceIndex,
-    ReplyId, SessionEntry, SessionHeader, SessionStatus, SessionVersion, ShortPeerId, Topic,
-    UnixTime, Username, Zone, ZoneHistoryRecordKind, ZoneName,
+pub use archive::{
+    ChunkIndex, ContentHash, HistoryChunkId, HistoryKeyPrefix, HistoryRecordKey,
+    ZoneHistoryRecordKind,
 };
+pub use identity::{Peer, PeerAddr, PeerError, PeerId, ShortPeerId, Username};
+pub use lobby::{GameId, SessionEntry, SessionHeader, SessionStatus, SessionVersion};
+pub use scope::{Topic, Zone, ZoneName};
+pub use sync::{Author, ReplicaSliceContentHash, ReplicaSliceContentHashes, ReplicaSliceIndex};
+pub use time::{Deadline, UnixTime};
+pub use wire::{ConnectionKind, NetCommand, ReplicaResponse, ReplyId};
 
 #[path = "../mtds/mod.rs"]
 mod mtds;

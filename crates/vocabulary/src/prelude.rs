@@ -1,6 +1,9 @@
 pub use crate::{
-    Author, GameId, Peer, PeerAddr, PeerId, SessionEntry, SessionHeader, SessionStatus,
-    SessionVersion, Topic, UnixTime, Username, Zone, ZoneName,
+    Author, ChunkIndex, ConnectionKind, ContentHash, Deadline, GameId, HistoryChunkId,
+    HistoryKeyPrefix, HistoryRecordKey, NetCommand, Peer, PeerAddr, PeerError, PeerId,
+    ReplicaResponse, ReplicaSliceContentHash, ReplicaSliceContentHashes, ReplicaSliceIndex,
+    ReplyId, SessionEntry, SessionHeader, SessionStatus, SessionVersion, ShortPeerId, Topic,
+    UnixTime, Username, Zone, ZoneHistoryRecordKind, ZoneName,
 };
 
 #[cfg(test)]
