@@ -67,7 +67,7 @@ mod tests {
             zone: vocabulary::ZoneName::from("other"),
             meta: replica_sync::OpMeta {
                 lamport: 1,
-                author: 1,
+                author: vocabulary::Author(1),
             },
             op: 1u8,
         };

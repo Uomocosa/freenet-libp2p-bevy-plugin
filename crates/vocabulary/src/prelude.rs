@@ -1,6 +1,6 @@
 pub use crate::{
-    GameId, Peer, PeerAddr, PeerId, SessionEntry, SessionHeader, SessionStatus, SessionVersion,
-    Topic, UnixTime, Username, Zone, ZoneName,
+    Author, GameId, Peer, PeerAddr, PeerId, SessionEntry, SessionHeader, SessionStatus,
+    SessionVersion, Topic, UnixTime, Username, Zone, ZoneName,
 };
 
 #[cfg(test)]

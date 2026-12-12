@@ -26,7 +26,7 @@ pub fn rendezvous_preview_dial<'a>(room: &'a Room, me: &PeerId) -> Option<&'a Ro
             let local = me.as_str();
             let remote = member.peer.id.as_str();
             let combined = PeerId::from(format!("{local}:{remote}"));
-            (combined.peer_author(), member)
+            (vocabulary::Author::from(&combined), member)
         })
         .max_by(|(one_score, one), (other_score, other)| {
             one_score

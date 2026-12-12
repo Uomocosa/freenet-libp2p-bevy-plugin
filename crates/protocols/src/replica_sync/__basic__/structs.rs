@@ -5,7 +5,7 @@ use vocabulary;
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct OpMeta {
     pub lamport: u32,
-    pub author: u16,
+    pub author: vocabulary::Author,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]

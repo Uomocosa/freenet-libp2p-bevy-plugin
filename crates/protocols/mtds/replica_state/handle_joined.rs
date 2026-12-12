@@ -87,7 +87,7 @@ mod tests {
         assert_eq!(state.phase, replica_sync::state_machine::Phase::Ready);
         let meta = replica_sync::OpMeta {
             lamport: 1,
-            author: 2,
+            author: vocabulary::Author(2),
         };
         let outputs = state.handle_remote(&zone, meta, 7_u8);
         assert_eq!(

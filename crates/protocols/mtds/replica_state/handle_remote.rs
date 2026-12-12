@@ -33,7 +33,7 @@ mod tests {
             &vocabulary::ZoneName::from("zone"),
             replica_sync::OpMeta {
                 lamport: 1,
-                author: 2,
+                author: vocabulary::Author(2),
             },
             7_u8,
         );

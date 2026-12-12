@@ -35,7 +35,7 @@ mod tests {
         log.apply(
             replica_sync::OpMeta {
                 lamport: 1,
-                author: 0,
+                author: vocabulary::Author(0),
             },
             &entry,
         );

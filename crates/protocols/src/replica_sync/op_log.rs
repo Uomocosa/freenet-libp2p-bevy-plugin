@@ -146,7 +146,7 @@ mod tests {
         log.apply(
             replica_sync::OpMeta {
                 lamport: 1,
-                author: 0,
+                author: vocabulary::Author(0),
             },
             &entry,
         );
@@ -162,7 +162,7 @@ mod tests {
         let entry = log.author(&author, 9);
         let meta = replica_sync::OpMeta {
             lamport: 3,
-            author: 0,
+            author: vocabulary::Author(0),
         };
         log.apply(meta, &entry);
         log.apply(meta, &entry);
@@ -185,14 +185,14 @@ mod tests {
         left.apply(
             replica_sync::OpMeta {
                 lamport: 1,
-                author: 1,
+                author: vocabulary::Author(1),
             },
             &left_a,
         );
         left.apply(
             replica_sync::OpMeta {
                 lamport: 2,
-                author: 2,
+                author: vocabulary::Author(2),
             },
             &left_b,
         );
@@ -216,14 +216,14 @@ mod tests {
         right.apply(
             replica_sync::OpMeta {
                 lamport: 2,
-                author: 2,
+                author: vocabulary::Author(2),
             },
             &right_b,
         );
         right.apply(
             replica_sync::OpMeta {
                 lamport: 1,
-                author: 1,
+                author: vocabulary::Author(1),
             },
             &right_a,
         );
@@ -243,14 +243,14 @@ mod tests {
         left.apply(
             replica_sync::OpMeta {
                 lamport: 1,
-                author: 1,
+                author: vocabulary::Author(1),
             },
             &left_a,
         );
         left.apply(
             replica_sync::OpMeta {
                 lamport: 2,
-                author: 2,
+                author: vocabulary::Author(2),
             },
             &left_b,
         );
@@ -274,14 +274,14 @@ mod tests {
         right.apply(
             replica_sync::OpMeta {
                 lamport: 2,
-                author: 2,
+                author: vocabulary::Author(2),
             },
             &right_b,
         );
         right.apply(
             replica_sync::OpMeta {
                 lamport: 1,
-                author: 1,
+                author: vocabulary::Author(1),
             },
             &right_a,
         );
@@ -292,7 +292,7 @@ mod tests {
         right.apply(
             replica_sync::OpMeta {
                 lamport: 3,
-                author: 1,
+                author: vocabulary::Author(1),
             },
             &extra,
         );

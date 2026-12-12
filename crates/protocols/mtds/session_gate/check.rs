@@ -76,7 +76,7 @@ mod tests {
         log.apply(
             replica_sync::OpMeta {
                 lamport: 1,
-                author: 0,
+                author: vocabulary::Author(0),
             },
             &replica_sync::LogEntry {
                 key,
@@ -107,7 +107,7 @@ mod tests {
         log.apply(
             replica_sync::OpMeta {
                 lamport: 1,
-                author: 0,
+                author: vocabulary::Author(0),
             },
             &replica_sync::LogEntry {
                 key,
@@ -150,7 +150,7 @@ mod tests {
         log.apply(
             replica_sync::OpMeta {
                 lamport: 1,
-                author: 0,
+                author: vocabulary::Author(0),
             },
             &replica_sync::LogEntry {
                 key: first,
@@ -160,7 +160,7 @@ mod tests {
         log.apply(
             replica_sync::OpMeta {
                 lamport: 2,
-                author: 0,
+                author: vocabulary::Author(0),
             },
             &replica_sync::LogEntry {
                 key: second,
@@ -186,7 +186,7 @@ mod tests {
         log.apply(
             replica_sync::OpMeta {
                 lamport: 1,
-                author: 0,
+                author: vocabulary::Author(0),
             },
             &replica_sync::LogEntry {
                 key,

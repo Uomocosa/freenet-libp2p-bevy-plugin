@@ -32,7 +32,7 @@ impl replica_sync::traits::ReplicatedState for Canvas {
         for covered in starboard::canvas::rasterize(op) {
             let write = starboard::canvas::Layer {
                 rank: op.stroke_rank,
-                author: meta.author,
+                author: *meta.author,
                 color,
                 mask: covered.mask,
             };
@@ -89,6 +89,7 @@ impl replica_sync::traits::ReplicatedState for Canvas {
 #[cfg(test)]
 mod tests {
     use lobby_room_plugin::replica_sync::{OpMeta, ReplicaSliceIndex, traits::ReplicatedState};
+    use lobby_room_plugin::vocabulary;
 
     use std::collections::BTreeSet;
 
@@ -150,7 +151,7 @@ mod tests {
                 (
                     OpMeta {
                         lamport: stroke_rank,
-                        author,
+                        author: vocabulary::Author(author),
                     },
                     op,
                 )
@@ -313,7 +314,7 @@ mod tests {
         };
         let meta = OpMeta {
             lamport: 1,
-            author: 1,
+            author: vocabulary::Author(1),
         };
         let single = canvas_from(&[(meta, whole.clone())]);
         for parts in [2_usize, 5, 20] {
@@ -409,7 +410,10 @@ mod tests {
             .copied()
             .unwrap_or(starboard::identity::Shape::Circle);
         (
-            OpMeta { lamport, author },
+            OpMeta {
+                lamport,
+                author: vocabulary::Author(author),
+            },
             starboard::canvas::DrawOp {
                 action,
                 shape,

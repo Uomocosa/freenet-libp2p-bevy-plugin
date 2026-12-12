@@ -30,7 +30,7 @@ pub fn write_ops<Replica: replica_sync::traits::ReplicatedState>(
         writer.restore(ops);
         return;
     };
-    let author = me.id.peer_author();
+    let author = vocabulary::Author::from(&me.id);
     let topic = vocabulary::Topic::from_replica_sync(game, &zone_name);
     for op in ops {
         let meta = replica_sync::OpMeta {

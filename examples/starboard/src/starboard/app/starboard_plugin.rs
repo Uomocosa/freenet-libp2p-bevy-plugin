@@ -194,7 +194,7 @@ mod tests {
         canvas.apply(
             OpMeta {
                 lamport: stroke_rank,
-                author,
+                author: vocabulary::Author(author),
             },
             &op,
         );
@@ -389,7 +389,7 @@ mod tests {
             canvas.apply(
                 OpMeta {
                     lamport: stroke_rank,
-                    author,
+                    author: vocabulary::Author(author),
                 },
                 &op,
             );
@@ -959,7 +959,7 @@ mod tests {
             canvas.apply(
                 OpMeta {
                     lamport: op.stroke_rank,
-                    author: 1,
+                    author: vocabulary::Author(1),
                 },
                 &op,
             );

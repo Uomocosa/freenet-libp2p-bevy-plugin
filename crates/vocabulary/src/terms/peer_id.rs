@@ -1,4 +1,3 @@
-use atomic_delegate_macros::atomic_delegates;
 use derive_more::{Deref, Display, From};
 use serde::{Deserialize, Serialize};
 
@@ -10,11 +9,6 @@ use serde::{Deserialize, Serialize};
 #[cfg_attr(feature = "bevy", reflect(Hash))]
 #[from(forward)]
 pub struct PeerId(pub String);
-
-#[atomic_delegates]
-impl PeerId {
-    pub fn peer_author(&self) -> u16 {}
-}
 
 #[cfg(test)]
 mod tests {

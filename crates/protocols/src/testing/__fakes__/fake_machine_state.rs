@@ -38,7 +38,7 @@ mod tests {
         state.apply(
             replica_sync::OpMeta {
                 lamport: 1,
-                author: 1,
+                author: vocabulary::Author(1),
             },
             &7,
         );

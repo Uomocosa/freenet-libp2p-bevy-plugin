@@ -1,3 +1,4 @@
+mod author;
 mod chunk_index;
 mod connection_kind;
 mod content_hash;
@@ -28,6 +29,7 @@ mod zone;
 mod zone_history_record_kind;
 mod zone_name;
 
+pub use author::Author;
 pub use chunk_index::ChunkIndex;
 pub use connection_kind::ConnectionKind;
 pub use content_hash::ContentHash;
