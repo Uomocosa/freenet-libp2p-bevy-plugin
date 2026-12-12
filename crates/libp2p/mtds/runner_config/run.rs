@@ -12,10 +12,10 @@ use leyline_protocols::p2p;
 use vocabulary;
 
 #[rustfmt::skip]
-pub async fn run<Payload: p2p::traits::Message>(
+pub async fn run<Payload: vocabulary::GamePayload>(
     config: &swarm::RunnerConfig,
-    mut cmd_rx: tokio::sync::mpsc::UnboundedReceiver<p2p::Command<Payload>>,
-    event_tx: tokio::sync::mpsc::UnboundedSender<p2p::Event<Payload>>,
+    mut cmd_rx: tokio::sync::mpsc::UnboundedReceiver<vocabulary::Outgoing<Payload>>,
+    event_tx: tokio::sync::mpsc::UnboundedSender<vocabulary::Incoming<Payload>>,
     keypair: Keypair,
     #[cfg(feature = "testing")] mut test_cmd_rx: Option<
         tokio::sync::mpsc::UnboundedReceiver<testing::TestCommand>,
@@ -33,7 +33,7 @@ pub async fn run<Payload: p2p::traits::Message>(
             mode,
         ),
         Err(e) => {
-            event_tx.send(p2p::Event::Error(e)).ok();
+            event_tx.send(vocabulary::Incoming::Error(e)).ok();
             return;
         }
     };
@@ -60,7 +60,7 @@ pub async fn run<Payload: p2p::traits::Message>(
             () = &mut ready_sleep, if state.ready_deadline.is_some() => {
                 let addrs = std::mem::take(&mut state.listen_addrs);
                 let me = vocabulary::Peer { id: own_peer_id.clone(), addrs };
-                state.event_tx.send(p2p::Event::Net(p2p::NetEvent::Ready(me))).ok();
+                state.event_tx.send(vocabulary::Incoming::Net(vocabulary::NetEvent::Ready(me))).ok();
                 state.ready_deadline = None;
             }
             () = &mut mesh_sleep => {

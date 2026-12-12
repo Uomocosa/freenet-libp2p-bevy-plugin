@@ -1,19 +1,18 @@
 use std::collections::BTreeMap;
 
 use crate::discovery;
-use crate::p2p;
 
 #[must_use]
 pub fn history_bytes_by_room(
     rooms: &[(&str, u64)],
-) -> BTreeMap<discovery::RoomName, p2p::HistoryByteCount> {
+) -> BTreeMap<discovery::RoomName, vocabulary::HistoryByteCount> {
     rooms
         .iter()
         .copied()
         .map(|(room, bytes)| {
             (
                 discovery::RoomName::from(room),
-                p2p::HistoryByteCount(bytes),
+                vocabulary::HistoryByteCount(bytes),
             )
         })
         .collect()
@@ -22,7 +21,6 @@ pub fn history_bytes_by_room(
 #[cfg(test)]
 mod tests {
     use crate::discovery;
-    use crate::p2p;
 
     use super::history_bytes_by_room;
 
@@ -31,7 +29,7 @@ mod tests {
         let bytes = history_bytes_by_room(&[("alpha", 10)]);
         assert_eq!(
             bytes.get(&discovery::RoomName::from("alpha")),
-            Some(&p2p::HistoryByteCount(10))
+            Some(&vocabulary::HistoryByteCount(10))
         );
     }
 }

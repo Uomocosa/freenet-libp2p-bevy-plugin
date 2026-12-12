@@ -1,9 +1,9 @@
 use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender};
 
-use crate::p2p;
+use vocabulary;
 
-pub struct Node<Payload: p2p::traits::Message> {
-    pub commands: UnboundedSender<p2p::Command<Payload>>,
-    pub events: UnboundedReceiver<p2p::Event<Payload>>,
+pub struct Node<Payload: vocabulary::GamePayload> {
+    pub commands: UnboundedSender<vocabulary::Outgoing<Payload>>,
+    pub events: UnboundedReceiver<vocabulary::Incoming<Payload>>,
     pub handle: tokio::task::JoinHandle<()>,
 }

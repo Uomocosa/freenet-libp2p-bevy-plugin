@@ -1,7 +1,7 @@
 use crate::testing;
-use leyline_protocols::p2p;
+use vocabulary;
 
-pub fn update_all<Payload: p2p::traits::Message>(swarms: &mut testing::Swarms<Payload>) {
+pub fn update_all<Payload: vocabulary::GamePayload>(swarms: &mut testing::Swarms<Payload>) {
     for app in &mut swarms.apps {
         app.update();
     }

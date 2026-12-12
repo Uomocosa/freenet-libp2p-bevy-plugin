@@ -7,7 +7,7 @@ use vocabulary;
 
 pub fn route_topic_messages<S: replica_sync::traits::ReplicatedState>(
     game: Res<spectator::SpectatorGame>,
-    mut net_events: MessageReader<p2p::NetEvent>,
+    mut net_events: MessageReader<vocabulary::NetEvent>,
     machine: Res<spectator::Machine<S::Op>>,
     mut bootstrap: ResMut<spectator::HistoryBootstrap<Vec<u8>>>,
     mut inputs: ResMut<spectator::SpectatorInputs<S::Op, Vec<u8>>>,
@@ -18,10 +18,10 @@ pub fn route_topic_messages<S: replica_sync::traits::ReplicatedState>(
     let machine = machine.into_inner();
     for event in net_events.read() {
         match event.clone() {
-            p2p::NetEvent::Ready(peer) => inputs.push(spectator::MachineInput::Session(
+            vocabulary::NetEvent::Ready(peer) => inputs.push(spectator::MachineInput::Session(
                 spectator::state_machine::SpectateInput::LocalPeer(Some(peer.id)),
             )),
-            p2p::NetEvent::Gossip { topic, from, data } => {
+            vocabulary::NetEvent::Gossip { topic, from, data } => {
                 let Ok(message) =
                     bincode::deserialize::<replica_sync::ReplicaSyncTopicMessage<S::Op>>(&data)
                 else {
@@ -71,7 +71,7 @@ pub fn route_topic_messages<S: replica_sync::traits::ReplicatedState>(
                     }),
                 }
             }
-            p2p::NetEvent::HistoryRecordFound { id, value } => {
+            vocabulary::NetEvent::HistoryRecordFound { id, value } => {
                 match bootstrap.handle_history_record(&id, value) {
                     spectator::BootstrapOutcome::RequestChunks(ids) => {
                         for id in ids {
@@ -90,7 +90,7 @@ pub fn route_topic_messages<S: replica_sync::traits::ReplicatedState>(
                     spectator::BootstrapOutcome::Ignored => {}
                 }
             }
-            p2p::NetEvent::ReplicaSlice {
+            vocabulary::NetEvent::ReplicaSlice {
                 zone, index, data, ..
             } if machine.does_any_slot_watch(&zone) => {
                 inputs.push(spectator::MachineInput::Session(

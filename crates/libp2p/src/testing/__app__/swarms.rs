@@ -8,7 +8,7 @@ use leyline_protocols::p2p;
 use leyline_protocols::testing as protocols_testing;
 use vocabulary;
 
-pub struct Swarms<Payload: p2p::traits::Message = protocols_testing::DummyMessage> {
+pub struct Swarms<Payload: vocabulary::GamePayload = protocols_testing::DummyMessage> {
     pub apps: Vec<protocols_testing::TestApp>,
     pub game: vocabulary::GameId,
     pub peers: Vec<Option<vocabulary::Peer>>,
@@ -16,7 +16,7 @@ pub struct Swarms<Payload: p2p::traits::Message = protocols_testing::DummyMessag
     pub marker: PhantomData<Payload>,
 }
 
-impl<Payload: p2p::traits::Message> Swarms<Payload> {
+impl<Payload: vocabulary::GamePayload> Swarms<Payload> {
     #[must_use]
     pub fn new(
         game: &vocabulary::GameId,
@@ -66,7 +66,7 @@ impl<Payload: p2p::traits::Message> Swarms<Payload> {
 }
 
 #[atomic_delegates]
-impl<Payload: p2p::traits::Message> Swarms<Payload> {
+impl<Payload: vocabulary::GamePayload> Swarms<Payload> {
     pub fn ready(&mut self) -> Result<&mut Self, String> {}
     pub fn dial(&mut self, from: usize, to: usize) -> Result<&mut Self, String> {}
     pub fn full_mesh(&mut self) -> Result<&mut Self, String> {}

@@ -1,8 +1,7 @@
 use crate::swarm;
-use leyline_protocols::p2p;
 use libp2p::swarm::dial_opts::{DialOpts, PeerCondition};
 
-pub fn dial_mdns_peers<Payload: p2p::traits::Message>(
+pub fn dial_mdns_peers<Payload: vocabulary::GamePayload>(
     state: &mut swarm::LoopState<Payload>,
     peers: Vec<(libp2p::PeerId, libp2p::Multiaddr)>,
 ) {

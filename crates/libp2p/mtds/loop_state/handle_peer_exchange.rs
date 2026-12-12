@@ -1,9 +1,8 @@
 use crate::swarm;
-use leyline_protocols::p2p;
 use libp2p::request_response;
 use vocabulary;
 
-pub fn handle_peer_exchange<Payload: p2p::traits::Message>(
+pub fn handle_peer_exchange<Payload: vocabulary::GamePayload>(
     state: &mut swarm::LoopState<Payload>,
     peer: &libp2p::PeerId,
     message: request_response::Message<Vec<u8>, Vec<u8>>,
@@ -14,10 +13,12 @@ pub fn handle_peer_exchange<Payload: p2p::traits::Message>(
     {
         state
             .event_tx
-            .send(p2p::Event::Net(p2p::NetEvent::PeerExchange {
-                from: vocabulary::PeerId(peer.to_string()),
-                data: request,
-            }))
+            .send(vocabulary::Incoming::Net(
+                vocabulary::NetEvent::PeerExchange {
+                    from: vocabulary::PeerId(peer.to_string()),
+                    data: request,
+                },
+            ))
             .ok();
         let _ = state
             .swarm

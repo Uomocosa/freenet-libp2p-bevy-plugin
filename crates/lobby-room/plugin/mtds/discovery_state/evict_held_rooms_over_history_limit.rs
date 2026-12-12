@@ -7,7 +7,7 @@ use discovery::state_machine::{DiscoveryState, Output};
 
 pub fn evict_held_rooms_over_history_limit(
     state: &mut DiscoveryState,
-    bytes_by_prefix: &BTreeMap<p2p::HistoryKeyPrefix, p2p::HistoryByteCount>,
+    bytes_by_prefix: &BTreeMap<p2p::HistoryKeyPrefix, vocabulary::HistoryByteCount>,
 ) -> Vec<Output> {
     let prefix_of = |room: &discovery::RoomName, created_at: time::UnixTime| {
         p2p::HistoryKeyPrefix::new(&state.game, room, created_at)
@@ -17,7 +17,7 @@ pub fn evict_held_rooms_over_history_limit(
     let current_room_history_bytes = state
         .room
         .as_ref()
-        .map_or_else(p2p::HistoryByteCount::default, |room| {
+        .map_or_else(vocabulary::HistoryByteCount::default, |room| {
             bytes_at(&prefix_of(&room.name, room.created_at))
         });
     let history_bytes_by_held_room = state
@@ -69,7 +69,7 @@ mod tests {
         let room = discovery::RoomName::from("r");
         let mut state = testing::held_room_state("r", 10);
         let prefix = p2p::HistoryKeyPrefix::new(&state.game, &room, time::UnixTime::from_secs(1));
-        let measured = BTreeMap::from([(prefix.clone(), p2p::HistoryByteCount(11))]);
+        let measured = BTreeMap::from([(prefix.clone(), vocabulary::HistoryByteCount(11))]);
         let outputs = evict_held_rooms_over_history_limit(&mut state, &measured);
         assert_eq!(
             outputs,

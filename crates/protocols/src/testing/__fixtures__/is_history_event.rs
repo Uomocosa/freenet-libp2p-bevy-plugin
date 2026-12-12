@@ -1,33 +1,35 @@
-use crate::p2p;
+use vocabulary;
 
 #[must_use]
-pub const fn is_history_event<Payload>(event: &p2p::Event<Payload>) -> bool {
+pub const fn is_history_event<Payload>(event: &vocabulary::Incoming<Payload>) -> bool {
     matches!(
         event,
-        p2p::Event::Net(
-            p2p::NetEvent::HistoryRecordStored { .. }
-                | p2p::NetEvent::HistoryRecordPutFailed { .. }
-                | p2p::NetEvent::HistoryRecordFound { .. }
-                | p2p::NetEvent::HistoryRecordNotFound { .. }
-                | p2p::NetEvent::HistoryStoreMeasured { .. }
+        vocabulary::Incoming::Net(
+            vocabulary::NetEvent::HistoryRecordStored { .. }
+                | vocabulary::NetEvent::HistoryRecordPutFailed { .. }
+                | vocabulary::NetEvent::HistoryRecordFound { .. }
+                | vocabulary::NetEvent::HistoryRecordNotFound { .. }
+                | vocabulary::NetEvent::HistoryStoreMeasured { .. }
         )
     )
 }
 
 #[cfg(test)]
 mod tests {
-    use crate::p2p;
+
     use crate::testing;
 
     use super::is_history_event;
 
     #[test]
     fn test_usage() {
-        assert!(is_history_event::<u8>(&p2p::Event::Net(
-            p2p::NetEvent::HistoryRecordStored {
+        assert!(is_history_event::<u8>(&vocabulary::Incoming::Net(
+            vocabulary::NetEvent::HistoryRecordStored {
                 id: testing::manifest("abc")
             }
         )));
-        assert!(!is_history_event::<u8>(&p2p::Event::Error("e".to_string())));
+        assert!(!is_history_event::<u8>(&vocabulary::Incoming::Error(
+            "e".to_string()
+        )));
     }
 }

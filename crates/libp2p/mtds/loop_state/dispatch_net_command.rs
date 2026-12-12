@@ -2,7 +2,7 @@ use crate::swarm;
 use leyline_protocols::p2p;
 use libp2p::swarm::dial_opts::PeerCondition;
 
-pub fn dispatch_net_command<Payload: p2p::traits::Message>(
+pub fn dispatch_net_command<Payload: vocabulary::GamePayload>(
     state: &mut swarm::LoopState<Payload>,
     command: p2p::NetCommand,
 ) {
@@ -24,7 +24,9 @@ pub fn dispatch_net_command<Payload: p2p::traits::Message>(
         }
         p2p::NetCommand::MeasureHistoryStore => {
             let bytes_by_prefix = state.measure_history_store();
-            let event = p2p::Event::Net(p2p::NetEvent::HistoryStoreMeasured { bytes_by_prefix });
+            let event = vocabulary::Incoming::Net(vocabulary::NetEvent::HistoryStoreMeasured {
+                bytes_by_prefix,
+            });
             if state.event_tx.send(event).is_err() {
                 tracing::debug!(target: "p2p", dropped = "history store measurement", "p2p event channel closed");
             }

@@ -1,17 +1,16 @@
 use libp2p::kad;
 
 use crate::swarm;
-use leyline_protocols::p2p;
 
 #[must_use]
-pub fn net_event_from_kademlia_result<Payload: p2p::traits::Message>(
+pub fn net_event_from_kademlia_result<Payload: vocabulary::GamePayload>(
     state: &swarm::LoopState<Payload>,
-    rx: &mut tokio::sync::mpsc::UnboundedReceiver<p2p::Event<Payload>>,
+    rx: &mut tokio::sync::mpsc::UnboundedReceiver<vocabulary::Incoming<Payload>>,
     result: kad::QueryResult,
-) -> Option<p2p::NetEvent> {
+) -> Option<vocabulary::NetEvent> {
     state.handle_kademlia_query_result(result);
     match rx.try_recv() {
-        Ok(p2p::Event::Net(event)) => Some(event),
+        Ok(vocabulary::Incoming::Net(event)) => Some(event),
         _ => None,
     }
 }
@@ -21,7 +20,7 @@ mod tests {
     use libp2p::kad;
 
     use crate::testing;
-    use leyline_protocols::p2p;
+
     use leyline_protocols::testing as protocols_testing;
 
     use super::net_event_from_kademlia_result;
@@ -36,7 +35,7 @@ mod tests {
                 &mut rx,
                 testing::kademlia_record_found(chunk.history_record_key())
             ),
-            Some(p2p::NetEvent::HistoryRecordFound {
+            Some(vocabulary::NetEvent::HistoryRecordFound {
                 id: chunk,
                 value: vec![1, 2, 3],
             })

@@ -6,8 +6,8 @@ pub use crate::{
         FriendsView, KnownPeerKind, OwnAddress, OwnShareAddress,
     },
     p2p::{
-        Held, HistoryByteCount, Link, LocalPeer, NetEvent, NetPlugin, ObservedAddr, PendingEvents,
-        REPLICA_PAGE_BYTES, Released, ReplicaRequest, ZoneHolder, ZoneSubscriptions,
+        Held, LocalPeer, NetPlugin, ObservedAddr, PendingEvents, REPLICA_PAGE_BYTES, Released,
+        ZoneHolder, ZoneSubscriptions,
     },
     peers::TrackingPlugin,
     presence::PeerPresence,

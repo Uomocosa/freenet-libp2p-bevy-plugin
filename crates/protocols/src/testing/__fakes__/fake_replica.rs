@@ -1,7 +1,7 @@
 use bevy::prelude::Resource;
 
-use crate::p2p;
 use crate::replica_sync;
+use vocabulary;
 
 #[derive(Resource)]
 pub struct FakeReplica<Op, Snapshot> {
@@ -21,8 +21,8 @@ impl<Op, Snapshot: Default> Default for FakeReplica<Op, Snapshot> {
 #[rustfmt::skip]
 impl<Op, Snapshot> replica_sync::traits::ReplicatedState for FakeReplica<Op, Snapshot>
 where
-    Op: p2p::traits::Message,
-    Snapshot: p2p::traits::Message + Default,
+    Op: vocabulary::GamePayload,
+    Snapshot: vocabulary::GamePayload + Default,
 {
     type Op = Op;
     type Snapshot = Snapshot;

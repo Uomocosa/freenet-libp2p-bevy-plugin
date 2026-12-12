@@ -1,11 +1,11 @@
-use crate::p2p;
 use crate::replica_sync;
+use vocabulary;
 
 pub trait ReplicatedState:
     Default + bevy_ecs::resource::Resource<Mutability = bevy_ecs::component::Mutable>
 {
-    type Op: p2p::traits::Message;
-    type Snapshot: p2p::traits::Message;
+    type Op: vocabulary::GamePayload;
+    type Snapshot: vocabulary::GamePayload;
 
     fn apply(&mut self, meta: replica_sync::OpMeta, op: &Self::Op);
     fn snapshot(&self) -> Self::Snapshot;

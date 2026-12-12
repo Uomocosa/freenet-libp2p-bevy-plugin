@@ -4,7 +4,7 @@ use bevy::prelude::Messages;
 use crate::testing;
 use leyline_protocols::p2p;
 
-pub fn wait_for_player_history<Payload: p2p::traits::Message>(
+pub fn wait_for_player_history<Payload: vocabulary::GamePayload>(
     swarms: &mut testing::Swarms<Payload>,
     players: &[(usize, &p2p::HistoryKeyPrefix)],
     rounds: usize,
@@ -18,10 +18,10 @@ pub fn wait_for_player_history<Payload: p2p::traits::Message>(
             rounds,
             "waiting for this player's history manifest"
         );
-        let cursor: MessageCursor<p2p::NetEvent> = swarms
+        let cursor: MessageCursor<vocabulary::NetEvent> = swarms
             .app(player_index)?
             .world()
-            .resource::<Messages<p2p::NetEvent>>()
+            .resource::<Messages<vocabulary::NetEvent>>()
             .get_cursor();
         cursors.push((player_index, prefix, cursor));
     }
@@ -31,9 +31,9 @@ pub fn wait_for_player_history<Payload: p2p::traits::Message>(
             let Some(player) = swarms.app(*player_index).ok() else {
                 continue;
             };
-            let messages = player.world().resource::<Messages<p2p::NetEvent>>();
+            let messages = player.world().resource::<Messages<vocabulary::NetEvent>>();
             for event in cursor.read(messages) {
-                if let p2p::NetEvent::HistoryRecordStored { id } = event {
+                if let vocabulary::NetEvent::HistoryRecordStored { id } = event {
                     tracing::debug!(
                         stage = "wait_for_player_history",
                         player_index,
@@ -41,7 +41,7 @@ pub fn wait_for_player_history<Payload: p2p::traits::Message>(
                         "HistoryRecordStored seen"
                     );
                 }
-                if let p2p::NetEvent::HistoryRecordStored {
+                if let vocabulary::NetEvent::HistoryRecordStored {
                     id: p2p::ZoneHistoryRecordKind::Manifest(stored),
                 } = event
                     && stored == *prefix

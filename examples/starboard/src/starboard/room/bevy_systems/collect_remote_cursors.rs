@@ -39,7 +39,7 @@ pub fn collect_remote_cursors(
     }
     if let Some(mut events) = events {
         for event in events.take_all() {
-            if let p2p::Event::ZoneMessage {
+            if let vocabulary::Incoming::ZoneMessage {
                 zone: message_zone,
                 from,
                 payload,
@@ -173,7 +173,7 @@ mod tests {
     fn zone_message(app: &mut App, zone: &str, from: &str, x: u16) {
         app.world_mut()
             .resource_mut::<p2p::PendingEvents<starboard::room::CursorUpdate>>()
-            .push(p2p::Event::ZoneMessage {
+            .push(vocabulary::Incoming::ZoneMessage {
                 zone: vocabulary::ZoneName::from(zone),
                 from: vocabulary::PeerId::from(from),
                 payload: cursor(x),

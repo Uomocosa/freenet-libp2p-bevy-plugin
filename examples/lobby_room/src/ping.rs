@@ -43,7 +43,7 @@ pub fn publish_room_ping(
     *accumulator = 0.0;
     let is_connected_in_room = state.connected_members().next().is_some();
     if is_connected_in_room {
-        commands.push(p2p::Command::PublishInJoinedZone {
+        commands.push(vocabulary::Outgoing::PublishInJoinedZone {
             payload: PingPayload(user.0.clone()),
         });
     }
@@ -54,7 +54,7 @@ pub fn log_room_messages(
     mut senders: ResMut<RoomMessageSenders>,
 ) {
     for event in events.take_all() {
-        if let p2p::Event::ZoneMessage {
+        if let vocabulary::Incoming::ZoneMessage {
             zone: room,
             from,
             payload,
@@ -117,11 +117,13 @@ mod tests {
                 .build();
         app.insert_resource(state);
         app.insert_resource(p2p::PendingCommands::<PingPayload>::default());
-        app.insert_resource(p2p::PendingEvents(vec![p2p::Event::ZoneMessage {
-            zone: vocabulary::ZoneName::from("alpha"),
-            from: vocabulary::PeerId::from("peer-b"),
-            payload: PingPayload(vocabulary::Username::from("bob")),
-        }]));
+        app.insert_resource(p2p::PendingEvents(vec![
+            vocabulary::Incoming::ZoneMessage {
+                zone: vocabulary::ZoneName::from("alpha"),
+                from: vocabulary::PeerId::from("peer-b"),
+                payload: PingPayload(vocabulary::Username::from("bob")),
+            },
+        ]));
         app.init_resource::<super::RoomMessageSenders>();
         app.add_systems(Update, (publish_room_ping, log_room_messages));
         app.world_mut()

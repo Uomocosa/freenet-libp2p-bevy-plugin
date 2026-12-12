@@ -2,20 +2,20 @@ use bevy::prelude::Resource;
 use derive_more::{Deref, DerefMut};
 use serde::Serialize;
 
-use crate::p2p;
-
 #[derive(Resource, Deref, DerefMut, Serialize)]
-pub struct PendingCommands<Payload: p2p::traits::Message>(pub Vec<p2p::Command<Payload>>);
+pub struct PendingCommands<Payload: vocabulary::GamePayload>(
+    pub Vec<vocabulary::Outgoing<Payload>>,
+);
 
-impl<Payload: p2p::traits::Message> Default for PendingCommands<Payload> {
+impl<Payload: vocabulary::GamePayload> Default for PendingCommands<Payload> {
     fn default() -> Self {
         Self(Vec::new())
     }
 }
 
 #[rustfmt::skip]
-impl<Payload: p2p::traits::Message> PendingCommands<Payload> {
-    pub fn take_all(&mut self) -> Vec<p2p::Command<Payload>> {
+impl<Payload: vocabulary::GamePayload> PendingCommands<Payload> {
+    pub fn take_all(&mut self) -> Vec<vocabulary::Outgoing<Payload>> {
         self.split_off(0)
     }
 }
@@ -30,10 +30,12 @@ mod tests {
     fn test_usage() {
         let mut c = PendingCommands::<()>::default();
         assert!(c.is_empty());
-        c.push(p2p::Command::Net(p2p::NetCommand::Dial(vocabulary::Peer {
-            id: vocabulary::PeerId::from("p"),
-            addrs: vec![],
-        })));
+        c.push(vocabulary::Outgoing::Net(p2p::NetCommand::Dial(
+            vocabulary::Peer {
+                id: vocabulary::PeerId::from("p"),
+                addrs: vec![],
+            },
+        )));
         assert_eq!(c.take_all().len(), 1);
         assert!(c.is_empty());
     }

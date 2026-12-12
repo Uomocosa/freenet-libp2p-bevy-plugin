@@ -5,7 +5,6 @@ use bevy::prelude::World;
 use crate::swarm;
 #[cfg(feature = "testing")]
 use crate::testing;
-use leyline_protocols::p2p;
 use vocabulary;
 
 pub struct Libp2pDriver {
@@ -13,22 +12,24 @@ pub struct Libp2pDriver {
     pub keypair: libp2p::identity::Keypair,
 }
 
-impl<Payload: p2p::traits::Message> p2p::traits::SwarmDriver<Payload> for Libp2pDriver {
+impl<Payload: vocabulary::GamePayload> vocabulary::NetworkDriver<Payload> for Libp2pDriver {
     fn start(self: Box<Self>, _game: vocabulary::GameId, world: &mut World) {
         let Self { config, keypair } = *self;
         let ((commands, command_rx), (event_tx, event_rx)) = (
-            tokio::sync::mpsc::unbounded_channel::<p2p::Command<Payload>>(),
-            tokio::sync::mpsc::unbounded_channel::<p2p::Event<Payload>>(),
+            tokio::sync::mpsc::unbounded_channel::<vocabulary::Outgoing<Payload>>(),
+            tokio::sync::mpsc::unbounded_channel::<vocabulary::Incoming<Payload>>(),
         );
         {
             #[cfg(feature = "testing")]
             let (test_commands_tx, test_commands_rx) = tokio::sync::mpsc::unbounded_channel();
             #[cfg(feature = "testing")]
             world.insert_resource(testing::TestControl::new(test_commands_tx));
-            world.insert_resource(p2p::Link::<Payload>(Box::new(swarm::TokioLink {
-                commands,
-                events: Mutex::new(Some(event_rx)),
-            })));
+            world.insert_resource(vocabulary::EngineMailbox::<Payload>(Box::new(
+                swarm::TokioMailbox {
+                    commands,
+                    events: Mutex::new(Some(event_rx)),
+                },
+            )));
             #[cfg(not(feature = "testing"))]
             drop(config.spawn_runner::<Payload>(command_rx, event_tx, keypair));
             #[cfg(feature = "testing")]
@@ -44,7 +45,7 @@ impl<Payload: p2p::traits::Message> p2p::traits::SwarmDriver<Payload> for Libp2p
 
 #[cfg(test)]
 mod tests {
-    use leyline_protocols::p2p;
+
     use leyline_protocols::testing;
     use vocabulary;
 
@@ -52,8 +53,8 @@ mod tests {
     use crate::swarm;
 
     #[test]
-    fn implements_the_engine_swarm_driver() {
-        fn assert_driver<Driver: p2p::traits::SwarmDriver<testing::DummyMessage>>() {}
+    fn implements_the_engine_network_driver() {
+        fn assert_driver<Driver: vocabulary::NetworkDriver<testing::DummyMessage>>() {}
         assert_driver::<swarm::Libp2pDriver>();
     }
 

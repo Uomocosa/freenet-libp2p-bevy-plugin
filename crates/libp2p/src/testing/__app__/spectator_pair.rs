@@ -5,7 +5,7 @@ use leyline_protocols::testing as protocols_testing;
 use leyline_protocols::time;
 use vocabulary;
 
-pub fn spectator_pair<Payload: p2p::traits::Message>(
+pub fn spectator_pair<Payload: vocabulary::GamePayload>(
     mode: plugin::TransportMode,
 ) -> Result<
     (

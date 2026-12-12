@@ -6,12 +6,12 @@ use crate::p2p;
 use crate::peers;
 use vocabulary;
 
-pub struct NetPlugin<Payload: p2p::traits::Message> {
+pub struct NetPlugin<Payload: vocabulary::GamePayload> {
     pub game: vocabulary::GameId,
     pub marker: PhantomData<Payload>,
 }
 
-impl<Payload: p2p::traits::Message> NetPlugin<Payload> {
+impl<Payload: vocabulary::GamePayload> NetPlugin<Payload> {
     #[must_use]
     pub const fn new(game: vocabulary::GameId) -> Self {
         Self {
@@ -22,17 +22,17 @@ impl<Payload: p2p::traits::Message> NetPlugin<Payload> {
 }
 
 #[rustfmt::skip]
-impl<Payload: p2p::traits::Message> bevy::prelude::Plugin for NetPlugin<Payload> {
+impl<Payload: vocabulary::GamePayload> bevy::prelude::Plugin for NetPlugin<Payload> {
     fn build(&self, app: &mut App) {
-        if let Some(p2p::DriverOverride(driver)) =
-            app.world_mut().remove_resource::<p2p::DriverOverride<Payload>>()
+        if let Some(vocabulary::ChosenDriver(driver)) =
+            app.world_mut().remove_resource::<vocabulary::ChosenDriver<Payload>>()
         {
             driver.start(self.game.clone(), app.world_mut());
         }
         app.insert_resource(p2p::PendingEvents::<Payload>::default());
         app.insert_resource(p2p::PendingCommands::<Payload>::default());
         app.add_message::<p2p::NetCommand>();
-        app.add_message::<p2p::NetEvent>();
+        app.add_message::<vocabulary::NetEvent>();
         app.insert_resource(p2p::LocalPeer::default());
         app.insert_resource(p2p::ObservedAddr::default());
         app.add_systems(
@@ -79,23 +79,23 @@ mod tests {
         );
         assert!(
             app.world()
-                .get_resource::<Messages<p2p::NetEvent>>()
+                .get_resource::<Messages<vocabulary::NetEvent>>()
                 .is_some()
         );
         assert!(app.world().get_resource::<p2p::LocalPeer>().is_some());
         assert!(app.world().get_resource::<p2p::ObservedAddr>().is_some());
         assert!(
             app.world()
-                .get_resource::<p2p::Link<testing::DummyMessage>>()
+                .get_resource::<vocabulary::EngineMailbox<testing::DummyMessage>>()
                 .is_none()
         );
     }
 
     #[test]
-    fn driver_override_starts_the_driver() {
+    fn chosen_driver_starts_the_driver() {
         let started = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
         let mut app = testing::TestApp::new();
-        app.insert_resource(p2p::DriverOverride::<testing::DummyMessage>(Box::new(
+        app.insert_resource(vocabulary::ChosenDriver::<testing::DummyMessage>(Box::new(
             testing::CaptureDriver(started.clone()),
         )));
         app.add_plugins(NetPlugin::<testing::DummyMessage>::new(
@@ -105,7 +105,7 @@ mod tests {
         assert!(started.load(std::sync::atomic::Ordering::SeqCst));
         assert!(
             app.world()
-                .get_resource::<p2p::Link<testing::DummyMessage>>()
+                .get_resource::<vocabulary::EngineMailbox<testing::DummyMessage>>()
                 .is_some()
         );
     }

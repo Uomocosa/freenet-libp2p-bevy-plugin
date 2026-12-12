@@ -3,7 +3,7 @@ use leyline_protocols::p2p;
 use libp2p::kad;
 use std::time::Duration;
 
-pub fn put_history_record<Payload: p2p::traits::Message>(
+pub fn put_history_record<Payload: vocabulary::GamePayload>(
     state: &mut swarm::LoopState<Payload>,
     id: &p2p::ZoneHistoryRecordKind,
     value: Vec<u8>,
@@ -23,10 +23,12 @@ pub fn put_history_record<Payload: p2p::traits::Message>(
     {
         state
             .event_tx
-            .send(p2p::Event::Net(p2p::NetEvent::HistoryRecordPutFailed {
-                id: id.clone(),
-                reason: format!("{error:?}"),
-            }))
+            .send(vocabulary::Incoming::Net(
+                vocabulary::NetEvent::HistoryRecordPutFailed {
+                    id: id.clone(),
+                    reason: format!("{error:?}"),
+                },
+            ))
             .ok();
     }
 }
@@ -38,7 +40,7 @@ mod tests {
     use super::put_history_record;
 
     use crate::testing;
-    use leyline_protocols::p2p;
+
     use leyline_protocols::testing as protocols_testing;
     use libp2p::kad;
     use libp2p::kad::store::RecordStore;
@@ -71,8 +73,8 @@ mod tests {
         );
         assert!(matches!(
             rx.try_recv(),
-            Ok(p2p::Event::Net(
-                p2p::NetEvent::HistoryRecordPutFailed { .. }
+            Ok(vocabulary::Incoming::Net(
+                vocabulary::NetEvent::HistoryRecordPutFailed { .. }
             ))
         ));
     }

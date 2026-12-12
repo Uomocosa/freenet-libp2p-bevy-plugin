@@ -10,7 +10,7 @@ pub trait HistoryRecordWrites: replica_sync::traits::ReplicatedState {
         stored_manifest: Option<&p2p::HistoryManifest>,
         stored_snapshot: Option<&[u8]>,
         lamport_max: u64,
-        per_zone_bytes: p2p::HistoryByteCount,
+        per_zone_bytes: vocabulary::HistoryByteCount,
         ttl: Duration,
     ) -> Vec<p2p::NetCommand>;
 }
@@ -22,7 +22,7 @@ impl<T: replica_sync::traits::ReplicatedState> HistoryRecordWrites for T {
         stored_manifest: Option<&p2p::HistoryManifest>,
         stored_snapshot: Option<&[u8]>,
         lamport_max: u64,
-        per_zone_bytes: p2p::HistoryByteCount,
+        per_zone_bytes: vocabulary::HistoryByteCount,
         ttl: Duration,
     ) -> Vec<p2p::NetCommand> {
         let replica = self;
@@ -119,7 +119,7 @@ mod tests {
             None,
             Some(&stored),
             5,
-            p2p::HistoryByteCount(64 * 1024 * 1024),
+            vocabulary::HistoryByteCount(64 * 1024 * 1024),
             Duration::from_secs(90),
         );
         assert!(replica.stored_snapshot.contains(&(2, 20)));
@@ -145,7 +145,7 @@ mod tests {
             None,
             None,
             1,
-            p2p::HistoryByteCount(4),
+            vocabulary::HistoryByteCount(4),
             Duration::from_secs(90),
         );
         assert_eq!(commands, Vec::new());

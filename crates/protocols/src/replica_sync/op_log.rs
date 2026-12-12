@@ -3,7 +3,6 @@ use std::collections::BTreeMap;
 use atomic_delegate_macros::atomic_delegates;
 use bevy::prelude::Resource;
 
-use crate::p2p;
 use crate::replica_sync;
 use vocabulary;
 
@@ -32,7 +31,7 @@ where
 
 impl<A> replica_sync::traits::ReplicatedState for OpLog<A>
 where
-    A: p2p::traits::Message,
+    A: vocabulary::GamePayload,
 {
     type Op = replica_sync::LogEntry<A>;
     type Snapshot = Vec<replica_sync::LogEntry<A>>;
@@ -104,7 +103,7 @@ where
 #[atomic_delegates]
 impl<A> OpLog<A>
 where
-    A: p2p::traits::Message,
+    A: vocabulary::GamePayload,
 {
     pub fn head_hash(&self) -> replica_sync::LogHeadHash {}
 }
@@ -112,7 +111,7 @@ where
 #[atomic_delegates]
 impl<A> OpLog<A>
 where
-    A: p2p::traits::Message,
+    A: vocabulary::GamePayload,
 {
     pub(crate) fn slice_index_for_key(
         key: &replica_sync::LogEntryKey,

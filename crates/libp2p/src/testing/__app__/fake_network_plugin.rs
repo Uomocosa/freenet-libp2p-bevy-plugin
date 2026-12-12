@@ -3,7 +3,6 @@ use std::marker::PhantomData;
 use atomic_delegate_macros::atomic_delegates;
 use bevy::prelude::{App, Plugin};
 
-use leyline_protocols::p2p;
 use leyline_protocols::testing as protocols_testing;
 use vocabulary;
 
@@ -18,7 +17,7 @@ impl<Payload> From<&protocols_testing::NetworkArgs> for FakeNetworkPlugin<Payloa
     fn from(args: &protocols_testing::NetworkArgs) -> Self {}
 }
 
-impl<Payload: p2p::traits::Message> Plugin for FakeNetworkPlugin<Payload> {
+impl<Payload: vocabulary::GamePayload> Plugin for FakeNetworkPlugin<Payload> {
     fn build(&self, app: &mut App) {
         app.add_message::<protocols_testing::E2EExtensionEffect>();
         match self.network {
@@ -35,7 +34,7 @@ mod tests {
     use bevy::prelude::*;
 
     use crate::testing;
-    use leyline_protocols::p2p;
+
     use leyline_protocols::testing as protocols_testing;
 
     #[test]
@@ -57,7 +56,7 @@ mod tests {
         app.add_plugins(plugin);
         assert!(
             app.world()
-                .get_resource::<p2p::DriverOverride<u8>>()
+                .get_resource::<vocabulary::ChosenDriver<u8>>()
                 .is_none()
         );
     }

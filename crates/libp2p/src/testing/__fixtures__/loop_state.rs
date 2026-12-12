@@ -5,10 +5,10 @@ use crate::swarm;
 use leyline_protocols::p2p;
 use vocabulary;
 
-pub fn loop_state<Payload: p2p::traits::Message>() -> Result<
+pub fn loop_state<Payload: vocabulary::GamePayload>() -> Result<
     (
         swarm::LoopState<Payload>,
-        tokio::sync::mpsc::UnboundedReceiver<p2p::Event<Payload>>,
+        tokio::sync::mpsc::UnboundedReceiver<vocabulary::Incoming<Payload>>,
     ),
     String,
 > {

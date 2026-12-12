@@ -1,7 +1,7 @@
 use crate::testing;
-use leyline_protocols::p2p;
+use vocabulary;
 
-pub fn block<Payload: p2p::traits::Message>(
+pub fn block<Payload: vocabulary::GamePayload>(
     swarms: &mut testing::Swarms<Payload>,
     a: usize,
     b: usize,

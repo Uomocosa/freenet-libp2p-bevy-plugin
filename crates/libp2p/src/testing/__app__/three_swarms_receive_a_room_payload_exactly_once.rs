@@ -18,10 +18,10 @@ pub async fn three_swarms_receive_a_room_payload_exactly_once(
     let mut hub = testing::network_node_with::<protocols_testing::DummyMessage>(&game, mode);
     let mut left = testing::network_node_with::<protocols_testing::DummyMessage>(&game, mode);
     let mut right = testing::network_node_with::<protocols_testing::DummyMessage>(&game, mode);
-    let is_room_message = |event: &p2p::Event<protocols_testing::DummyMessage>| matches!(event, p2p::Event::ZoneMessage { zone: seen, .. } if seen == &room);
+    let is_room_message = |event: &vocabulary::Incoming<protocols_testing::DummyMessage>| matches!(event, vocabulary::Incoming::ZoneMessage { zone: seen, .. } if seen == &room);
     for node in [&mut hub, &mut left, &mut right] {
         node.commands
-            .send(p2p::Command::Net(p2p::NetCommand::SubscribeZone {
+            .send(vocabulary::Outgoing::Net(p2p::NetCommand::SubscribeZone {
                 zone: room.clone(),
             }))
             .map_err(|_| "subscribe command failed".to_owned())?;
@@ -36,13 +36,13 @@ pub async fn three_swarms_receive_a_room_payload_exactly_once(
         .await
         .ok_or("right did not become ready")?;
     left.commands
-        .send(p2p::Command::Net(p2p::NetCommand::Dial(
+        .send(vocabulary::Outgoing::Net(p2p::NetCommand::Dial(
             protocols_testing::dialable(&hub_peer),
         )))
         .map_err(|_| "left dial command failed".to_owned())?;
     right
         .commands
-        .send(p2p::Command::Net(p2p::NetCommand::Dial(
+        .send(vocabulary::Outgoing::Net(p2p::NetCommand::Dial(
             protocols_testing::dialable(&hub_peer),
         )))
         .map_err(|_| "right dial command failed".to_owned())?;
@@ -66,7 +66,7 @@ pub async fn three_swarms_receive_a_room_payload_exactly_once(
     }
     tokio::time::sleep(SUBSCRIPTION_SETTLE).await;
     hub.commands
-        .send(p2p::Command::PublishInJoinedZone {
+        .send(vocabulary::Outgoing::PublishInJoinedZone {
             payload: protocols_testing::DummyMessage(42),
         })
         .map_err(|_| "publish command failed".to_owned())?;
@@ -80,7 +80,7 @@ pub async fn three_swarms_receive_a_room_payload_exactly_once(
         else {
             return Err("room message did not arrive".to_owned());
         };
-        let p2p::Event::ZoneMessage {
+        let vocabulary::Incoming::ZoneMessage {
             zone: seen,
             from,
             payload,

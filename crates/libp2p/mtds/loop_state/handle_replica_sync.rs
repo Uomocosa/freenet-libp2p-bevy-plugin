@@ -1,9 +1,8 @@
 use crate::swarm;
-use leyline_protocols::p2p;
 use libp2p::request_response;
 use vocabulary;
 
-pub fn handle_replica_sync<Payload: p2p::traits::Message>(
+pub fn handle_replica_sync<Payload: vocabulary::GamePayload>(
     state: &mut swarm::LoopState<Payload>,
     peer: &libp2p::PeerId,
     message: request_response::Message<swarm::ReplicaWireRequest, swarm::ReplicaWireResponse>,
@@ -32,19 +31,24 @@ pub fn handle_replica_sync<Payload: p2p::traits::Message>(
                     state
                         .outbound_replica_pages
                         .remember(id, from.clone(), zone.clone());
-                    let event = p2p::Event::Net(p2p::NetEvent::ReplicaRequest { id, from, zone });
+                    let event = vocabulary::Incoming::Net(vocabulary::NetEvent::ReplicaRequest {
+                        id,
+                        from,
+                        zone,
+                    });
                     if state.event_tx.send(event).is_err() {
                         tracing::debug!(target: "p2p", peer = %peer, id = ?id, dropped = "replica request", "p2p event channel closed");
                     }
                 }
                 swarm::ReplicaWireRequest::Slice { zone, index } => {
                     let id = state.snapshot_replies.insert(channel);
-                    let event = p2p::Event::Net(p2p::NetEvent::ReplicaSliceRequest {
-                        id,
-                        from,
-                        zone,
-                        index,
-                    });
+                    let event =
+                        vocabulary::Incoming::Net(vocabulary::NetEvent::ReplicaSliceRequest {
+                            id,
+                            from,
+                            zone,
+                            index,
+                        });
                     if state.event_tx.send(event).is_err() {
                         tracing::debug!(target: "p2p", peer = %peer, id = ?id, dropped = "replica slice request", "p2p event channel closed");
                     }
@@ -75,13 +79,16 @@ pub fn handle_replica_sync<Payload: p2p::traits::Message>(
                     state
                         .inbound_replica_pages
                         .remove(&(from.clone(), zone.clone()));
-                    let event = p2p::Event::Net(p2p::NetEvent::SnapshotMissing { from, zone });
+                    let event = vocabulary::Incoming::Net(vocabulary::NetEvent::SnapshotMissing {
+                        from,
+                        zone,
+                    });
                     if state.event_tx.send(event).is_err() {
                         tracing::debug!(target: "p2p", peer = %peer, dropped = "snapshot missing", "p2p event channel closed");
                     }
                 }
                 swarm::ReplicaWireResponse::Slice { zone, index, data } => {
-                    let event = p2p::Event::Net(p2p::NetEvent::ReplicaSlice {
+                    let event = vocabulary::Incoming::Net(vocabulary::NetEvent::ReplicaSlice {
                         from,
                         zone,
                         index,
@@ -135,7 +142,7 @@ mod tests {
         );
         assert!(matches!(
             rx.try_recv(),
-            Ok(p2p::Event::Net(p2p::NetEvent::SnapshotMissing { zone: missing, .. }))
+            Ok(vocabulary::Incoming::Net(vocabulary::NetEvent::SnapshotMissing { zone: missing, .. }))
                 if missing == zone
         ));
     }
@@ -207,7 +214,7 @@ mod tests {
                 assert!(rx.try_recv().is_err());
             }
         }
-        let Ok(p2p::Event::Net(p2p::NetEvent::Replica {
+        let Ok(vocabulary::Incoming::Net(vocabulary::NetEvent::Replica {
             from: got_from,
             zone: got_zone,
             data: got_data,

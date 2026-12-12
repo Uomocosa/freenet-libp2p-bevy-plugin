@@ -4,7 +4,7 @@ use crate::p2p;
 use vocabulary;
 
 #[must_use]
-pub fn zone_message_count<P: p2p::traits::Message>(
+pub fn zone_message_count<P: vocabulary::GamePayload>(
     app: &App,
     zone: &vocabulary::ZoneName,
 ) -> usize {
@@ -14,7 +14,7 @@ pub fn zone_message_count<P: p2p::traits::Message>(
             events
                 .iter()
                 .filter(
-                    |event| matches!(event, p2p::Event::ZoneMessage { zone: seen, .. } if seen == zone),
+                    |event| matches!(event, vocabulary::Incoming::ZoneMessage { zone: seen, .. } if seen == zone),
                 )
                 .count()
         })
@@ -33,12 +33,12 @@ mod tests {
         let zone = vocabulary::ZoneName::from("zone");
         let mut app = testing::TestApp::new();
         app.insert_resource(p2p::PendingEvents::<u8>(vec![
-            p2p::Event::ZoneMessage {
+            vocabulary::Incoming::ZoneMessage {
                 zone: zone.clone(),
                 from: vocabulary::PeerId::from("a"),
                 payload: 7,
             },
-            p2p::Event::ZoneMessage {
+            vocabulary::Incoming::ZoneMessage {
                 zone: vocabulary::ZoneName::from("other"),
                 from: vocabulary::PeerId::from("a"),
                 payload: 7,

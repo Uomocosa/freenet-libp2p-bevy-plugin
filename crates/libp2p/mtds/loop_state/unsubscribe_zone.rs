@@ -3,7 +3,7 @@ use leyline_protocols::p2p;
 use libp2p::gossipsub;
 use vocabulary;
 
-pub fn unsubscribe_zone<Payload: p2p::traits::Message>(
+pub fn unsubscribe_zone<Payload: vocabulary::GamePayload>(
     state: &mut swarm::LoopState<Payload>,
     zone: &vocabulary::ZoneName,
 ) {

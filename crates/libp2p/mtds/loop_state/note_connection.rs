@@ -1,10 +1,9 @@
 use crate::swarm;
 use crate::swarm::traits::ConnectionKindOf;
-use leyline_protocols::p2p;
 use libp2p::swarm::SwarmEvent;
 use vocabulary;
 
-pub fn note_connection<Payload: p2p::traits::Message>(
+pub fn note_connection<Payload: vocabulary::GamePayload>(
     state: &swarm::LoopState<Payload>,
     event: SwarmEvent<swarm::behaviour::BehaviourEvent<Payload>>,
 ) {
@@ -21,10 +20,12 @@ pub fn note_connection<Payload: p2p::traits::Message>(
             let peer = vocabulary::PeerId(peer_id.to_string());
             if state
                 .event_tx
-                .send(p2p::Event::Net(p2p::NetEvent::ConnectionEstablished {
-                    peer_id: peer.clone(),
-                    kind,
-                }))
+                .send(vocabulary::Incoming::Net(
+                    vocabulary::NetEvent::ConnectionEstablished {
+                        peer_id: peer.clone(),
+                        kind,
+                    },
+                ))
                 .is_err()
             {
                 tracing::debug!(
@@ -38,7 +39,9 @@ pub fn note_connection<Payload: p2p::traits::Message>(
                 tracing::info!(target: "p2p", peer = %peer, "p2p peer connected");
                 if state
                     .event_tx
-                    .send(p2p::Event::Net(p2p::NetEvent::PeerConnected(peer.clone())))
+                    .send(vocabulary::Incoming::Net(
+                        vocabulary::NetEvent::PeerConnected(peer.clone()),
+                    ))
                     .is_err()
                 {
                     tracing::debug!(
@@ -74,9 +77,11 @@ pub fn note_connection<Payload: p2p::traits::Message>(
                 );
                 if state
                     .event_tx
-                    .send(p2p::Event::Net(p2p::NetEvent::PeerDisconnected(
-                        vocabulary::PeerId(peer_id.to_string()),
-                    )))
+                    .send(vocabulary::Incoming::Net(
+                        vocabulary::NetEvent::PeerDisconnected(vocabulary::PeerId(
+                            peer_id.to_string(),
+                        )),
+                    ))
                     .is_err()
                 {
                     tracing::debug!(

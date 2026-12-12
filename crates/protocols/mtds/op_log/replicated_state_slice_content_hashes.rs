@@ -1,4 +1,3 @@
-use crate::p2p;
 use crate::replica_sync;
 
 const OP_LOG_SLICE_COUNT: u32 = 16;
@@ -8,7 +7,7 @@ pub fn replicated_state_slice_content_hashes<A>(
     log: &replica_sync::OpLog<A>,
 ) -> replica_sync::ReplicaSliceContentHashes
 where
-    A: p2p::traits::Message,
+    A: vocabulary::GamePayload,
 {
     (0..OP_LOG_SLICE_COUNT)
         .map(|index| {

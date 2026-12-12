@@ -3,7 +3,7 @@ use leyline_protocols::p2p;
 use libp2p::gossipsub;
 use vocabulary;
 
-pub fn subscribe_zone<Payload: p2p::traits::Message>(
+pub fn subscribe_zone<Payload: vocabulary::GamePayload>(
     state: &mut swarm::LoopState<Payload>,
     zone: vocabulary::ZoneName,
 ) {
@@ -30,7 +30,7 @@ pub fn subscribe_zone<Payload: p2p::traits::Message>(
                         .release(&held_zone, p2p::ZoneHolder::Member);
                     if state
                         .event_tx
-                        .send(p2p::Event::Error(format!(
+                        .send(vocabulary::Incoming::Error(format!(
                             "zone subscribe {}: {error}",
                             held_zone.as_str()
                         )))

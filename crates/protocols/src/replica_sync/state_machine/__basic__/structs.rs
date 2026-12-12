@@ -28,7 +28,7 @@ pub struct KademliaHistoryState {
     pub liveness: replica_sync::state_machine::ZoneLiveness,
     pub fetch_retries: u32,
     pub max_fetch_retries: u32,
-    pub per_zone_bytes: p2p::HistoryByteCount,
+    pub per_zone_bytes: vocabulary::HistoryByteCount,
     pub record_ttl: std::time::Duration,
     pub pending_fetch: Option<PendingHistoryFetch>,
 }

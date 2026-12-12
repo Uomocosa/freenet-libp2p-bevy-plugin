@@ -9,7 +9,7 @@ use leyline_protocols::p2p;
 const CONNECT_ROUNDS: usize = 800;
 const SETTLE: Duration = Duration::from_millis(5);
 
-pub fn dial<Payload: p2p::traits::Message>(
+pub fn dial<Payload: vocabulary::GamePayload>(
     swarms: &mut testing::Swarms<Payload>,
     from: usize,
     to: usize,
@@ -23,30 +23,32 @@ pub fn dial<Payload: p2p::traits::Message>(
         };
         from_app
             .world_mut()
-            .resource_mut::<p2p::Link<Payload>>()
-            .send(p2p::Command::Net(p2p::NetCommand::AddReachablePeer(
-                to_peer.clone(),
-            )));
+            .resource_mut::<vocabulary::EngineMailbox<Payload>>()
+            .send(vocabulary::Outgoing::Net(
+                p2p::NetCommand::AddReachablePeer(to_peer.clone()),
+            ));
         from_app
             .world_mut()
-            .resource_mut::<p2p::Link<Payload>>()
-            .send(p2p::Command::Net(p2p::NetCommand::Dial(to_peer.clone())));
+            .resource_mut::<vocabulary::EngineMailbox<Payload>>()
+            .send(vocabulary::Outgoing::Net(p2p::NetCommand::Dial(
+                to_peer.clone(),
+            )));
         let Some(to_app) = apps.get_mut(to) else {
             return Err(format!("peer index {to} is out of range"));
         };
         to_app
             .world_mut()
-            .resource_mut::<p2p::Link<Payload>>()
-            .send(p2p::Command::Net(p2p::NetCommand::AddReachablePeer(
-                from_peer.clone(),
-            )));
+            .resource_mut::<vocabulary::EngineMailbox<Payload>>()
+            .send(vocabulary::Outgoing::Net(
+                p2p::NetCommand::AddReachablePeer(from_peer.clone()),
+            ));
     }
-    let mut cursors: Vec<MessageCursor<p2p::NetEvent>> = swarms
+    let mut cursors: Vec<MessageCursor<vocabulary::NetEvent>> = swarms
         .apps
         .iter()
         .map(|app| {
             app.world()
-                .resource::<Messages<p2p::NetEvent>>()
+                .resource::<Messages<vocabulary::NetEvent>>()
                 .get_cursor()
         })
         .collect();
@@ -58,12 +60,12 @@ pub fn dial<Payload: p2p::traits::Message>(
             let Some(app) = swarms.apps.get(peer_index) else {
                 continue;
             };
-            let events: Vec<p2p::NetEvent> = cursor
-                .read(app.world().resource::<Messages<p2p::NetEvent>>())
+            let events: Vec<vocabulary::NetEvent> = cursor
+                .read(app.world().resource::<Messages<vocabulary::NetEvent>>())
                 .cloned()
                 .collect();
             for event in events {
-                if let p2p::NetEvent::PeerConnected(peer) = event {
+                if let vocabulary::NetEvent::PeerConnected(peer) = event {
                     if peer_index == from && peer == to_peer.id {
                         from_is_connected = true;
                     }

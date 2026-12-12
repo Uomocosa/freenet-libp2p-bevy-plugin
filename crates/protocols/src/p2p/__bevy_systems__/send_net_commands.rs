@@ -1,16 +1,17 @@
 use bevy::prelude::*;
 
 use crate::p2p;
+use vocabulary;
 
-pub fn send_net_commands<Payload: p2p::traits::Message>(
+pub fn send_net_commands<Payload: vocabulary::GamePayload>(
     mut commands: MessageReader<p2p::NetCommand>,
-    link: Option<ResMut<p2p::Link<Payload>>>,
+    mailbox: Option<ResMut<vocabulary::EngineMailbox<Payload>>>,
 ) {
-    let Some(mut link) = link else {
+    let Some(mut mailbox) = mailbox else {
         commands.clear();
         return;
     };
     for command in commands.read() {
-        link.send(p2p::Command::Net(command.clone()));
+        mailbox.send(vocabulary::Outgoing::Net(command.clone()));
     }
 }

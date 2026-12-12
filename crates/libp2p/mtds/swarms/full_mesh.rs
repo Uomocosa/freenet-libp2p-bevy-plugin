@@ -10,7 +10,7 @@ use vocabulary;
 const CONNECT_ROUNDS: usize = 800;
 const SETTLE: Duration = Duration::from_millis(5);
 
-pub fn full_mesh<Payload: p2p::traits::Message>(
+pub fn full_mesh<Payload: vocabulary::GamePayload>(
     swarms: &mut testing::Swarms<Payload>,
 ) -> Result<&mut testing::Swarms<Payload>, String> {
     let peer_count = swarms.apps.len();
@@ -30,30 +30,32 @@ pub fn full_mesh<Payload: p2p::traits::Message>(
                 };
                 if let Some(app) = apps.get_mut(left) {
                     app.world_mut()
-                        .resource_mut::<p2p::Link<Payload>>()
-                        .send(p2p::Command::Net(p2p::NetCommand::AddReachablePeer(
+                        .resource_mut::<vocabulary::EngineMailbox<Payload>>()
+                        .send(vocabulary::Outgoing::Net(
+                            p2p::NetCommand::AddReachablePeer(right_peer.clone()),
+                        ));
+                    app.world_mut()
+                        .resource_mut::<vocabulary::EngineMailbox<Payload>>()
+                        .send(vocabulary::Outgoing::Net(p2p::NetCommand::Dial(
                             right_peer.clone(),
                         )));
-                    app.world_mut()
-                        .resource_mut::<p2p::Link<Payload>>()
-                        .send(p2p::Command::Net(p2p::NetCommand::Dial(right_peer.clone())));
                 }
                 if let Some(app) = apps.get_mut(right) {
                     app.world_mut()
-                        .resource_mut::<p2p::Link<Payload>>()
-                        .send(p2p::Command::Net(p2p::NetCommand::AddReachablePeer(
-                            left_peer.clone(),
-                        )));
+                        .resource_mut::<vocabulary::EngineMailbox<Payload>>()
+                        .send(vocabulary::Outgoing::Net(
+                            p2p::NetCommand::AddReachablePeer(left_peer.clone()),
+                        ));
                 }
             }
         }
     }
-    let mut cursors: Vec<MessageCursor<p2p::NetEvent>> = swarms
+    let mut cursors: Vec<MessageCursor<vocabulary::NetEvent>> = swarms
         .apps
         .iter()
         .map(|app| {
             app.world()
-                .resource::<Messages<p2p::NetEvent>>()
+                .resource::<Messages<vocabulary::NetEvent>>()
                 .get_cursor()
         })
         .collect();
@@ -71,12 +73,12 @@ pub fn full_mesh<Payload: p2p::traits::Message>(
             let Some(app) = swarms.apps.get(left) else {
                 continue;
             };
-            let events: Vec<p2p::NetEvent> = cursor
-                .read(app.world().resource::<Messages<p2p::NetEvent>>())
+            let events: Vec<vocabulary::NetEvent> = cursor
+                .read(app.world().resource::<Messages<vocabulary::NetEvent>>())
                 .cloned()
                 .collect();
             for event in events {
-                if let p2p::NetEvent::PeerConnected(peer) = event {
+                if let vocabulary::NetEvent::PeerConnected(peer) = event {
                     for (right, dialable) in peers.iter().enumerate() {
                         if dialable.id == peer {
                             if let Some(row) = is_connected.get_mut(left)

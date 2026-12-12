@@ -26,5 +26,5 @@ pub(crate) mod swarm_loop;
 pub mod loop_state;
 pub use loop_state::LoopState;
 
-pub mod tokio_link;
-pub use tokio_link::TokioLink;
+pub mod tokio_mailbox;
+pub use tokio_mailbox::TokioMailbox;

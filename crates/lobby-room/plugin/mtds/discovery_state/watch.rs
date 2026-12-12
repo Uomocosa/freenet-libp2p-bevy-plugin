@@ -28,7 +28,7 @@ pub fn watch(
 mod tests {
     use super::watch;
     use crate::discovery;
-    use crate::p2p;
+
     use crate::testing;
     use crate::time;
     use vocabulary;
@@ -140,7 +140,7 @@ mod tests {
         let bytes = testing::history_bytes_by_room(&[("a", 1), ("b", 1), ("c", 1)]);
         let evicted = state.oldest_held_rooms_to_evict_until_history_limits_hold(
             &bytes,
-            p2p::HistoryByteCount::default(),
+            vocabulary::HistoryByteCount::default(),
         );
         assert_eq!(evicted, vec![discovery::RoomName::from("a")]);
     }

@@ -1,10 +1,9 @@
 use std::time::Duration;
 
-use crate::p2p;
 use crate::testing;
 use vocabulary;
 
-pub async fn wait_connected_to_all<Payload: p2p::traits::Message>(
+pub async fn wait_connected_to_all<Payload: vocabulary::GamePayload>(
     node: &mut testing::Node<Payload>,
     peers: &[vocabulary::PeerId],
 ) -> bool {
@@ -17,11 +16,11 @@ pub async fn wait_connected_to_all<Payload: p2p::traits::Message>(
         let event = testing::wait_for_message(&mut node.events, remaining, |event| {
             matches!(
                 event,
-                p2p::Event::Net(p2p::NetEvent::PeerConnected(id)) if peers.contains(id)
+                vocabulary::Incoming::Net(vocabulary::NetEvent::PeerConnected(id)) if peers.contains(id)
             )
         })
         .await;
-        let Some(p2p::Event::Net(p2p::NetEvent::PeerConnected(id))) = event else {
+        let Some(vocabulary::Incoming::Net(vocabulary::NetEvent::PeerConnected(id))) = event else {
             return false;
         };
         if !seen.contains(&id) {
@@ -33,7 +32,7 @@ pub async fn wait_connected_to_all<Payload: p2p::traits::Message>(
 
 #[cfg(test)]
 mod tests {
-    use crate::p2p;
+
     use crate::testing;
     use vocabulary;
 
@@ -50,9 +49,9 @@ mod tests {
             handle,
         };
         event_tx
-            .send(p2p::Event::Net(p2p::NetEvent::PeerConnected(
-                vocabulary::PeerId::from("a"),
-            )))
+            .send(vocabulary::Incoming::Net(
+                vocabulary::NetEvent::PeerConnected(vocabulary::PeerId::from("a")),
+            ))
             .expect("send");
         assert!(wait_connected_to_all(&mut node, &[vocabulary::PeerId::from("a")]).await);
         node.handle.abort();

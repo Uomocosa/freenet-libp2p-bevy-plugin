@@ -8,5 +8,5 @@ pub mod runner_config;
 pub mod saved_keypair;
 #[cfg(feature = "testing")]
 pub mod swarms;
-pub mod tokio_link;
+pub mod tokio_mailbox;
 pub mod transport_mode;

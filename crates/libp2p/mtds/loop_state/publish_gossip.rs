@@ -1,10 +1,9 @@
 use libp2p::gossipsub;
 
 use crate::swarm;
-use leyline_protocols::p2p;
 use vocabulary;
 
-pub fn publish_gossip<Payload: p2p::traits::Message>(
+pub fn publish_gossip<Payload: vocabulary::GamePayload>(
     state: &mut swarm::LoopState<Payload>,
     topic: &vocabulary::Topic,
     data: Vec<u8>,
@@ -27,7 +26,9 @@ pub fn publish_gossip<Payload: p2p::traits::Message>(
         tracing::warn!(target: "p2p", topic = %topic, subscribed_peers, error = %error, "p2p gossip publish failed");
         if state
             .event_tx
-            .send(p2p::Event::Error(format!("gossip publish: {error}")))
+            .send(vocabulary::Incoming::Error(format!(
+                "gossip publish: {error}"
+            )))
             .is_err()
         {
             tracing::warn!(
@@ -44,7 +45,7 @@ pub fn publish_gossip<Payload: p2p::traits::Message>(
 mod tests {
     use super::publish_gossip;
     use crate::testing;
-    use leyline_protocols::p2p;
+
     use vocabulary;
 
     #[tokio::test]
@@ -60,7 +61,7 @@ mod tests {
         };
         assert!(matches!(
             result,
-            Ok(p2p::Event::Error(message)) if message.starts_with("gossip publish")
+            Ok(vocabulary::Incoming::Error(message)) if message.starts_with("gossip publish")
         ));
     }
 }

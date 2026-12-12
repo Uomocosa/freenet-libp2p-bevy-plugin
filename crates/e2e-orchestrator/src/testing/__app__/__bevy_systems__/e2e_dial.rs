@@ -5,9 +5,9 @@ use serde_json::Value;
 use leyline_protocols::p2p;
 use vocabulary;
 
-pub fn e2e_dial<Payload: p2p::traits::Message>(
+pub fn e2e_dial<Payload: vocabulary::GamePayload>(
     In(params): In<Option<Value>>,
-    link: Option<ResMut<p2p::Link<Payload>>>,
+    mailbox: Option<ResMut<vocabulary::EngineMailbox<Payload>>>,
 ) -> BrpResult {
     let addrs: String =
         serde_json::from_value(params.unwrap_or(Value::Null)).map_err(BrpError::internal)?;
@@ -24,9 +24,9 @@ pub fn e2e_dial<Payload: p2p::traits::Message>(
         id: first.id.clone(),
         addrs: parsed.iter().flat_map(|peer| peer.addrs.clone()).collect(),
     };
-    let Some(mut link) = link else {
-        return Err(BrpError::internal("no p2p link"));
+    let Some(mut mailbox) = mailbox else {
+        return Err(BrpError::internal("no p2p mailbox"));
     };
-    link.send(p2p::Command::Net(p2p::NetCommand::Dial(peer)));
+    mailbox.send(vocabulary::Outgoing::Net(p2p::NetCommand::Dial(peer)));
     Ok(Value::Null)
 }

@@ -1,5 +1,4 @@
 use crate::swarm;
-use leyline_protocols::p2p;
 use libp2p::identify;
 use libp2p::kad;
 use libp2p::mdns;
@@ -8,7 +7,7 @@ use libp2p::request_response;
 use libp2p::swarm::SwarmEvent;
 use vocabulary;
 
-pub fn handle_swarm_event<Payload: p2p::traits::Message>(
+pub fn handle_swarm_event<Payload: vocabulary::GamePayload>(
     state: &mut swarm::LoopState<Payload>,
     event: SwarmEvent<swarm::behaviour::BehaviourEvent<Payload>>,
 ) {
@@ -56,14 +55,11 @@ pub fn handle_swarm_event<Payload: p2p::traits::Message>(
                     .inbound_replica_pages
                     .remove(&(from.clone(), zone.clone()));
             }
-            if state
-                .event_tx
-                .send(p2p::Event::Net(p2p::NetEvent::ReplicaSyncRequestFailed {
-                    from,
-                    request: request.engine_request(),
-                }))
-                .is_err()
-            {
+            let event = vocabulary::Incoming::Net(vocabulary::NetEvent::ReplicaSyncRequestFailed {
+                from,
+                request: request.engine_request(),
+            });
+            if state.event_tx.send(event).is_err() {
                 tracing::warn!(target: "p2p", peer = %peer, dropped = "zone sync failure", "p2p event channel closed");
             }
         }
@@ -81,9 +77,11 @@ pub fn handle_swarm_event<Payload: p2p::traits::Message>(
         )) => {
             if state
                 .event_tx
-                .send(p2p::Event::Net(p2p::NetEvent::RelayReserved {
-                    relay_peer_id: vocabulary::PeerId(relay_peer_id.to_string()),
-                }))
+                .send(vocabulary::Incoming::Net(
+                    vocabulary::NetEvent::RelayReserved {
+                        relay_peer_id: vocabulary::PeerId(relay_peer_id.to_string()),
+                    },
+                ))
                 .is_err()
             {
                 tracing::debug!(target: "p2p", peer = %relay_peer_id, dropped = "relay reserved", "p2p event channel closed");

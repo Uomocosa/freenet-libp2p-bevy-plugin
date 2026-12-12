@@ -1,6 +1,5 @@
 use serde::{Deserialize, Serialize};
 
-use leyline_protocols::p2p;
 use leyline_protocols::replica_sync;
 use vocabulary;
 
@@ -18,10 +17,12 @@ pub enum ReplicaWireRequest {
 
 impl ReplicaWireRequest {
     #[must_use]
-    pub fn engine_request(&self) -> p2p::ReplicaRequest {
+    pub fn engine_request(&self) -> vocabulary::ReplicaRequest {
         match self {
-            Self::Replica { zone, .. } => p2p::ReplicaRequest::Replica { zone: zone.clone() },
-            Self::Slice { zone, index } => p2p::ReplicaRequest::Slice {
+            Self::Replica { zone, .. } => {
+                vocabulary::ReplicaRequest::Replica { zone: zone.clone() }
+            }
+            Self::Slice { zone, index } => vocabulary::ReplicaRequest::Slice {
                 zone: zone.clone(),
                 index: *index,
             },
@@ -32,7 +33,7 @@ impl ReplicaWireRequest {
 #[cfg(test)]
 mod tests {
     use crate::swarm;
-    use leyline_protocols::p2p;
+
     use leyline_protocols::replica_sync;
     use vocabulary;
 
@@ -45,7 +46,7 @@ mod tests {
         };
         assert_eq!(
             paged.engine_request(),
-            p2p::ReplicaRequest::Replica { zone: zone.clone() }
+            vocabulary::ReplicaRequest::Replica { zone: zone.clone() }
         );
         let index = replica_sync::ReplicaSliceIndex(3);
         let slice = swarm::ReplicaWireRequest::Slice {
@@ -54,7 +55,7 @@ mod tests {
         };
         assert_eq!(
             slice.engine_request(),
-            p2p::ReplicaRequest::Slice { zone, index }
+            vocabulary::ReplicaRequest::Slice { zone, index }
         );
     }
 }

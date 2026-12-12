@@ -3,7 +3,7 @@ use leyline_protocols::p2p;
 use libp2p::swarm::dial_opts::{DialOpts, PeerCondition};
 use vocabulary;
 
-pub fn dial_peer<Payload: p2p::traits::Message>(
+pub fn dial_peer<Payload: vocabulary::GamePayload>(
     state: &mut swarm::LoopState<Payload>,
     peer_id: &vocabulary::PeerId,
     addrs: &[vocabulary::PeerAddr],
@@ -22,10 +22,12 @@ pub fn dial_peer<Payload: p2p::traits::Message>(
         if let Err(e) = state.swarm.dial(opts) {
             state
                 .event_tx
-                .send(p2p::Event::Net(p2p::NetEvent::DialFailed {
-                    peer_id: peer_id.clone(),
-                    reason: e.to_string(),
-                }))
+                .send(vocabulary::Incoming::Net(
+                    vocabulary::NetEvent::DialFailed {
+                        peer_id: peer_id.clone(),
+                        reason: e.to_string(),
+                    },
+                ))
                 .ok();
         }
         return;
@@ -41,7 +43,7 @@ mod tests {
     use libp2p::swarm::dial_opts::PeerCondition;
 
     use crate::testing;
-    use leyline_protocols::p2p;
+
     use vocabulary;
 
     #[tokio::test]
@@ -60,7 +62,9 @@ mod tests {
         };
         assert!(matches!(
             failure,
-            Ok(p2p::Event::Net(p2p::NetEvent::DialFailed { .. }))
+            Ok(vocabulary::Incoming::Net(
+                vocabulary::NetEvent::DialFailed { .. }
+            ))
         ));
     }
 }

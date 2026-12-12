@@ -74,7 +74,7 @@ impl bevy::prelude::Plugin for FriendsPlugin {
             &book, now,
         ));
         app.add_message::<p2p::NetCommand>();
-        app.add_message::<p2p::NetEvent>();
+        app.add_message::<vocabulary::NetEvent>();
         app.init_resource::<p2p::LocalPeer>();
         app.init_resource::<p2p::ObservedAddr>();
         app.add_plugins(
@@ -147,9 +147,9 @@ mod tests {
                 "/ip4/1.2.3.4/tcp/4001",
             ))));
         app.world_mut()
-            .write_message(p2p::NetEvent::ObservedAddr(vocabulary::PeerAddr::from(
-                "/ip4/1.2.3.4/tcp/4001",
-            )));
+            .write_message(vocabulary::NetEvent::ObservedAddr(
+                vocabulary::PeerAddr::from("/ip4/1.2.3.4/tcp/4001"),
+            ));
         app.update();
         assert!(
             app.world()
@@ -267,10 +267,11 @@ mod tests {
         assert!(book.add_friend(testing::peer("bob", &["/ip4/127.0.0.1/tcp/4002"])));
         let mut app = testing::friends_app_with_book(&book);
         app.update();
-        app.world_mut().write_message(p2p::NetEvent::DialFailed {
-            peer_id: vocabulary::PeerId::from("alice"),
-            reason: String::from("refused"),
-        });
+        app.world_mut()
+            .write_message(vocabulary::NetEvent::DialFailed {
+                peer_id: vocabulary::PeerId::from("alice"),
+                reason: String::from("refused"),
+            });
         app.update();
         let state = app
             .world()
@@ -296,12 +297,12 @@ mod tests {
         let mut app = testing::friends_app_with_book(&direct_dial::PeerBook::default());
         let mallory = vocabulary::PeerId::from("mallory");
         app.world_mut()
-            .write_message(p2p::NetEvent::ConnectionEstablished {
+            .write_message(vocabulary::NetEvent::ConnectionEstablished {
                 peer_id: mallory.clone(),
                 kind: p2p::ConnectionKind::Tcp,
             });
         app.world_mut()
-            .write_message(p2p::NetEvent::PeerConnected(mallory.clone()));
+            .write_message(vocabulary::NetEvent::PeerConnected(mallory.clone()));
         app.update();
         let state = app
             .world()
@@ -309,7 +310,7 @@ mod tests {
         assert_eq!(state.entries, Vec::new());
         let listen = vec![vocabulary::PeerAddr::from("/ip4/10.0.0.5/tcp/4001")];
         app.world_mut()
-            .write_message(p2p::NetEvent::PeerListenAddrs {
+            .write_message(vocabulary::NetEvent::PeerListenAddrs {
                 peer_id: mallory.clone(),
                 addrs: listen.clone(),
             });

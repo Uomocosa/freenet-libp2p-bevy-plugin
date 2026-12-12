@@ -1,5 +1,5 @@
 #[cfg(feature = "testing")]
-pub mod capture_link;
+pub mod capture_mailbox;
 pub mod chunked_snapshot;
 pub mod dial_state;
 pub mod history_bootstrap;

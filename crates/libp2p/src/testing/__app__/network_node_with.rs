@@ -1,11 +1,10 @@
 use crate::plugin;
 use crate::swarm;
-use leyline_protocols::p2p;
 use leyline_protocols::testing as protocols_testing;
 use vocabulary;
 
 #[must_use]
-pub fn network_node_with<Payload: p2p::traits::Message>(
+pub fn network_node_with<Payload: vocabulary::GamePayload>(
     game: &vocabulary::GameId,
     mode: plugin::TransportMode,
 ) -> protocols_testing::Node<Payload> {

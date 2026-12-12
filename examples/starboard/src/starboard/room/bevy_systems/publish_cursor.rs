@@ -1,5 +1,6 @@
 use bevy::prelude::*;
 use lobby_room_plugin::p2p;
+use lobby_room_plugin::vocabulary;
 
 use crate::starboard;
 
@@ -24,7 +25,7 @@ pub fn publish_cursor(
         return;
     }
     *accumulator = 0.0;
-    commands.push(p2p::Command::PublishInJoinedZone {
+    commands.push(vocabulary::Outgoing::PublishInJoinedZone {
         payload: starboard::room::CursorUpdate {
             cell,
             size_index: brush.size_index,
@@ -39,6 +40,7 @@ mod tests {
     use bevy::prelude::*;
     use bevy::time::TimeUpdateStrategy;
     use lobby_room_plugin::p2p;
+    use lobby_room_plugin::vocabulary;
 
     use super::publish_cursor;
     use crate::starboard;
@@ -65,7 +67,7 @@ mod tests {
         assert_eq!(commands.len(), 1);
         assert!(matches!(
             commands.first(),
-            Some(p2p::Command::PublishInJoinedZone { payload })
+            Some(vocabulary::Outgoing::PublishInJoinedZone { payload })
                 if payload.cell == starboard::canvas::CellPos { x: 7, y: 9 }
         ));
 

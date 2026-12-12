@@ -5,7 +5,7 @@ use crate::swarm;
 use crate::swarm::traits::SyncProtocol;
 use leyline_protocols::p2p;
 
-pub fn behaviour<Payload: p2p::traits::Message>(
+pub fn behaviour<Payload: vocabulary::GamePayload>(
     config: &swarm::RunnerConfig,
     kp: &libp2p::identity::Keypair,
     relay_client: relay::client::Behaviour,

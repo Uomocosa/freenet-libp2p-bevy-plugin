@@ -35,7 +35,7 @@ impl<Replica: replica_sync::traits::ReplicatedState> bevy::prelude::Plugin for S
         app.init_resource::<replica_sync::bevy_systems::SyncState<Replica::Op>>();
         app.add_message::<replica_sync::ReplicaInputFromTimer<Replica::Op>>();
         app.add_message::<replica_sync::JoinFailure>();
-        app.add_message::<p2p::NetEvent>();
+        app.add_message::<vocabulary::NetEvent>();
         app.init_resource::<p2p::LocalPeer>();
         if let Some(anti_entropy) = self.anti_entropy {
             app.insert_resource(replica_sync::AntiEntropyTimer(Timer::new(
@@ -152,7 +152,7 @@ mod build_plugin_tests {
         );
         assert!(
             app.world()
-                .get_resource::<Messages<p2p::NetEvent>>()
+                .get_resource::<Messages<vocabulary::NetEvent>>()
                 .is_some()
         );
         assert!(app.world().get_resource::<p2p::LocalPeer>().is_some());
@@ -167,7 +167,7 @@ mod build_plugin_tests {
         ));
         assert!(
             app.world()
-                .get_resource::<Messages<p2p::NetEvent>>()
+                .get_resource::<Messages<vocabulary::NetEvent>>()
                 .is_some()
         );
         assert!(app.world().get_resource::<p2p::LocalPeer>().is_some());
@@ -212,11 +212,12 @@ mod build_plugin_tests {
             state.kademlia_history.liveness = liveness;
             state.member_snapshot.current_source = Some(vocabulary::PeerId::from("peer"));
         }
-        app.world_mut().write_message(p2p::NetEvent::Replica {
-            from: vocabulary::PeerId::from("peer"),
-            zone,
-            data: vec![1, 2, 3],
-        });
+        app.world_mut()
+            .write_message(vocabulary::NetEvent::Replica {
+                from: vocabulary::PeerId::from("peer"),
+                zone,
+                data: vec![1, 2, 3],
+            });
         app.update();
         let state = app
             .world()

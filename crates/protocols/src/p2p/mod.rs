@@ -1,6 +1,3 @@
-#[path = "__traits__/mod.rs"]
-pub mod traits;
-
 pub mod chunked_snapshot;
 pub use chunked_snapshot::ChunkedSnapshot;
 
@@ -17,13 +14,8 @@ pub use net_plugin::NetPlugin;
 mod basic;
 
 pub use basic::constants::*;
-pub use basic::enums::{
-    ChunkError, Command, Event, Held, P2PSet, PeerConnectionStatus, Released, ReplicaRequest,
-    ZoneHolder,
-};
-pub use basic::messages::NetEvent;
-pub use basic::newtypes::HistoryByteCount;
-pub use basic::resources::{DriverOverride, Link, LocalPeer, ObservedAddr};
+pub use basic::enums::{ChunkError, Held, P2PSet, PeerConnectionStatus, Released, ZoneHolder};
+pub use basic::resources::{LocalPeer, ObservedAddr};
 pub use basic::structs::HistoryManifest;
 pub use basic::type_aliases::{HeldTopics, HeldZones};
 pub use vocabulary::{

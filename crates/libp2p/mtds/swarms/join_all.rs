@@ -4,7 +4,7 @@ use leyline_protocols::testing as protocols_testing;
 use leyline_protocols::time;
 use vocabulary;
 
-pub fn join_all<Payload: p2p::traits::Message>(
+pub fn join_all<Payload: vocabulary::GamePayload>(
     swarms: &mut testing::Swarms<Payload>,
     zone: &vocabulary::ZoneName,
 ) -> p2p::HistoryKeyPrefix {

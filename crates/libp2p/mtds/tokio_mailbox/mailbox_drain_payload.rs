@@ -1,10 +1,10 @@
 use crate::swarm;
-use leyline_protocols::p2p;
+use vocabulary;
 
-pub fn link_drain_payload<Payload: p2p::traits::Message>(
-    link: &swarm::TokioLink<Payload>,
-) -> Vec<p2p::Event<Payload>> {
-    let Ok(mut guard) = link.events.lock() else {
+pub fn mailbox_drain_payload<Payload: vocabulary::GamePayload>(
+    mailbox: &swarm::TokioMailbox<Payload>,
+) -> Vec<vocabulary::Incoming<Payload>> {
+    let Ok(mut guard) = mailbox.events.lock() else {
         return Vec::new();
     };
     let Some(events) = guard.as_mut() else {
@@ -19,21 +19,21 @@ pub fn link_drain_payload<Payload: p2p::traits::Message>(
 
 #[cfg(test)]
 mod tests {
-    use leyline_protocols::p2p;
 
-    use super::link_drain_payload;
+    use super::mailbox_drain_payload;
     use crate::swarm;
 
     #[test]
     fn test_usage() {
         let (commands, _receiver) = tokio::sync::mpsc::unbounded_channel();
-        let (sent, events) = tokio::sync::mpsc::unbounded_channel::<p2p::Event<()>>();
-        let link = swarm::TokioLink {
+        let (sent, events) = tokio::sync::mpsc::unbounded_channel::<vocabulary::Incoming<()>>();
+        let mailbox = swarm::TokioMailbox {
             commands,
             events: std::sync::Mutex::new(Some(events)),
         };
-        sent.send(p2p::Event::Error("boom".to_string())).ok();
-        let drained = link_drain_payload(&link);
+        sent.send(vocabulary::Incoming::Error("boom".to_string()))
+            .ok();
+        let drained = mailbox_drain_payload(&mailbox);
         assert_eq!(drained.len(), 1);
     }
 }

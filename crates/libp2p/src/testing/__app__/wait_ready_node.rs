@@ -1,6 +1,5 @@
 use std::time::Duration;
 
-use leyline_protocols::p2p;
 use leyline_protocols::testing as protocols_testing;
 use vocabulary;
 
@@ -15,7 +14,7 @@ pub async fn wait_ready_node(
     )
     .await
     {
-        Some(p2p::Event::Net(p2p::NetEvent::Ready(peer))) => Some(peer),
+        Some(vocabulary::Incoming::Net(vocabulary::NetEvent::Ready(peer))) => Some(peer),
         _ => None,
     }
 }

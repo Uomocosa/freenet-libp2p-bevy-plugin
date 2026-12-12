@@ -1,4 +1,3 @@
-use crate::p2p;
 use crate::replica_sync;
 
 #[must_use]
@@ -7,7 +6,7 @@ pub fn entries_for_slice<A>(
     index: replica_sync::ReplicaSliceIndex,
 ) -> Vec<replica_sync::LogEntry<A>>
 where
-    A: p2p::traits::Message,
+    A: vocabulary::GamePayload,
 {
     log.entries
         .iter()

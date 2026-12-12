@@ -1,9 +1,8 @@
 use crate::swarm;
-use leyline_protocols::p2p;
 use libp2p::request_response;
 use vocabulary;
 
-pub fn handle_message<Payload: p2p::traits::Message>(
+pub fn handle_message<Payload: vocabulary::GamePayload>(
     state: &mut swarm::LoopState<Payload>,
     peer: &libp2p::PeerId,
     message: request_response::Message<Payload, Payload>,
@@ -15,7 +14,7 @@ pub fn handle_message<Payload: p2p::traits::Message>(
             let payload_clone = request.clone();
             state
                 .event_tx
-                .send(p2p::Event::Message {
+                .send(vocabulary::Incoming::Message {
                     from: vocabulary::PeerId(peer.to_string()),
                     payload: request,
                 })
@@ -29,7 +28,7 @@ pub fn handle_message<Payload: p2p::traits::Message>(
         request_response::Message::Response { response, .. } => {
             state
                 .event_tx
-                .send(p2p::Event::Message {
+                .send(vocabulary::Incoming::Message {
                     from: vocabulary::PeerId(peer.to_string()),
                     payload: response,
                 })
@@ -44,7 +43,6 @@ mod tests {
 
     use super::handle_message;
     use crate::testing;
-    use leyline_protocols::p2p;
 
     #[tokio::test]
     async fn test_usage() {
@@ -65,7 +63,7 @@ mod tests {
         );
         assert!(matches!(
             rx.try_recv(),
-            Ok(p2p::Event::Message { payload: 9, .. })
+            Ok(vocabulary::Incoming::Message { payload: 9, .. })
         ));
     }
 }

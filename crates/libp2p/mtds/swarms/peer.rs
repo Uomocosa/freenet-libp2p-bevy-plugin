@@ -1,8 +1,7 @@
 use crate::testing;
-use leyline_protocols::p2p;
 use vocabulary;
 
-pub fn peer<Payload: p2p::traits::Message>(
+pub fn peer<Payload: vocabulary::GamePayload>(
     swarms: &testing::Swarms<Payload>,
     index: usize,
 ) -> Result<&vocabulary::Peer, String> {

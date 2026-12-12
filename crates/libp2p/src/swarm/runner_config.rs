@@ -6,7 +6,6 @@ use crate::plugin;
 use crate::swarm;
 #[cfg(feature = "testing")]
 use crate::testing;
-use leyline_protocols::p2p;
 use vocabulary;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -20,31 +19,31 @@ pub struct RunnerConfig {
 
 #[atomic_delegates]
 impl RunnerConfig {
-    pub fn behaviour<Payload: p2p::traits::Message>(
+    pub fn behaviour<Payload: vocabulary::GamePayload>(
         &self,
         kp: &libp2p::identity::Keypair,
         relay_client: libp2p::relay::client::Behaviour,
     ) -> Result<swarm::Behaviour<Payload>, Box<dyn std::error::Error + Send + Sync>> {
     }
-    pub fn build_swarm<Payload: p2p::traits::Message>(
+    pub fn build_swarm<Payload: vocabulary::GamePayload>(
         &self,
         keypair: libp2p::identity::Keypair,
     ) -> Result<libp2p::Swarm<swarm::Behaviour<Payload>>, String> {
     }
-    pub async fn run<Payload: p2p::traits::Message>(
+    pub async fn run<Payload: vocabulary::GamePayload>(
         &self,
-        cmd_rx: tokio::sync::mpsc::UnboundedReceiver<p2p::Command<Payload>>,
-        event_tx: tokio::sync::mpsc::UnboundedSender<p2p::Event<Payload>>,
+        cmd_rx: tokio::sync::mpsc::UnboundedReceiver<vocabulary::Outgoing<Payload>>,
+        event_tx: tokio::sync::mpsc::UnboundedSender<vocabulary::Incoming<Payload>>,
         keypair: libp2p::identity::Keypair,
         #[cfg(feature = "testing")] test_cmd_rx: Option<
             tokio::sync::mpsc::UnboundedReceiver<testing::TestCommand>,
         >,
     ) {
     }
-    pub fn spawn_runner<Payload: p2p::traits::Message>(
+    pub fn spawn_runner<Payload: vocabulary::GamePayload>(
         &self,
-        cmd_rx: tokio::sync::mpsc::UnboundedReceiver<p2p::Command<Payload>>,
-        event_tx: tokio::sync::mpsc::UnboundedSender<p2p::Event<Payload>>,
+        cmd_rx: tokio::sync::mpsc::UnboundedReceiver<vocabulary::Outgoing<Payload>>,
+        event_tx: tokio::sync::mpsc::UnboundedSender<vocabulary::Incoming<Payload>>,
         keypair: libp2p::identity::Keypair,
         #[cfg(feature = "testing")] test_cmd_rx: Option<
             tokio::sync::mpsc::UnboundedReceiver<testing::TestCommand>,

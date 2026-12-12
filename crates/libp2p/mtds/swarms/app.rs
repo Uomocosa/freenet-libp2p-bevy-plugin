@@ -1,9 +1,9 @@
 use bevy::prelude::App;
 
 use crate::testing;
-use leyline_protocols::p2p;
+use vocabulary;
 
-pub fn app<Payload: p2p::traits::Message>(
+pub fn app<Payload: vocabulary::GamePayload>(
     swarms: &testing::Swarms<Payload>,
     index: usize,
 ) -> Result<&App, String> {

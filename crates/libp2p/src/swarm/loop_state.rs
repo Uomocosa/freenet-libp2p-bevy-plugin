@@ -16,9 +16,9 @@ use crate::testing;
 use leyline_protocols::p2p;
 use vocabulary;
 
-pub struct LoopState<Payload: p2p::traits::Message> {
+pub struct LoopState<Payload: vocabulary::GamePayload> {
     pub(crate) swarm: libp2p::Swarm<swarm::Behaviour<Payload>>,
-    pub(crate) event_tx: tokio::sync::mpsc::UnboundedSender<p2p::Event<Payload>>,
+    pub(crate) event_tx: tokio::sync::mpsc::UnboundedSender<vocabulary::Incoming<Payload>>,
     pub(crate) subscriptions: p2p::ZoneSubscriptions,
     pub(crate) held_topics: p2p::HeldTopics,
     pub(crate) snapshot_replies: swarm::swarm_loop::PendingSnapshotReplies,
@@ -35,11 +35,11 @@ pub struct LoopState<Payload: p2p::traits::Message> {
     pub(crate) mode: plugin::TransportMode,
 }
 
-impl<Payload: p2p::traits::Message> LoopState<Payload> {
+impl<Payload: vocabulary::GamePayload> LoopState<Payload> {
     #[must_use]
     pub fn new(
         swarm: libp2p::Swarm<swarm::Behaviour<Payload>>,
-        event_tx: tokio::sync::mpsc::UnboundedSender<p2p::Event<Payload>>,
+        event_tx: tokio::sync::mpsc::UnboundedSender<vocabulary::Incoming<Payload>>,
         subscriptions: p2p::ZoneSubscriptions,
         snapshot_replies: swarm::swarm_loop::PendingSnapshotReplies,
         ready_debounce: Duration,
@@ -63,7 +63,7 @@ impl<Payload: p2p::traits::Message> LoopState<Payload> {
 }
 
 #[atomic_delegates]
-impl<Payload: p2p::traits::Message> LoopState<Payload> {
+impl<Payload: vocabulary::GamePayload> LoopState<Payload> {
     pub fn dial_peer(
         &mut self,
         peer_id: &vocabulary::PeerId,
@@ -74,14 +74,14 @@ impl<Payload: p2p::traits::Message> LoopState<Payload> {
     pub fn dispatch_command(
         &mut self,
         config: &plugin::GossipsubConfig,
-        cmd: Option<p2p::Command<Payload>>,
+        cmd: Option<vocabulary::Outgoing<Payload>>,
     ) -> bool {
     }
     pub fn handle_kademlia_query_result(&self, result: kad::QueryResult) {}
     pub fn log_mesh_snapshot(&self) {}
     pub fn measure_history_store(
         &mut self,
-    ) -> BTreeMap<p2p::HistoryKeyPrefix, p2p::HistoryByteCount> {
+    ) -> BTreeMap<p2p::HistoryKeyPrefix, vocabulary::HistoryByteCount> {
     }
     pub fn publish_zone(
         &mut self,
@@ -154,7 +154,7 @@ impl<Payload: p2p::traits::Message> LoopState<Payload> {
     }
 }
 
-impl<Payload: p2p::traits::Message> LoopState<Payload> {
+impl<Payload: vocabulary::GamePayload> LoopState<Payload> {
     pub fn note_dial_failure(
         &mut self,
         peer_id: Option<libp2p::PeerId>,
@@ -167,10 +167,12 @@ impl<Payload: p2p::traits::Message> LoopState<Payload> {
         tracing::warn!(target: "p2p", peer = %peer_id, error = %error, "p2p dial failed");
         if self
             .event_tx
-            .send(p2p::Event::Net(p2p::NetEvent::DialFailed {
-                peer_id: vocabulary::PeerId(peer_id.to_string()),
-                reason: error.to_string(),
-            }))
+            .send(vocabulary::Incoming::Net(
+                vocabulary::NetEvent::DialFailed {
+                    peer_id: vocabulary::PeerId(peer_id.to_string()),
+                    reason: error.to_string(),
+                },
+            ))
             .is_err()
         {
             tracing::warn!(
@@ -186,7 +188,7 @@ impl<Payload: p2p::traits::Message> LoopState<Payload> {
             tracing::warn!(target: "p2p", "p2p zone publish rejected: no joined zone");
             if self
                 .event_tx
-                .send(p2p::Event::Error(
+                .send(vocabulary::Incoming::Error(
                     "zone publish: no joined zone".to_string(),
                 ))
                 .is_err()
@@ -233,7 +235,7 @@ impl<Payload: p2p::traits::Message> LoopState<Payload> {
             .zone(&vocabulary::Topic::from(message.topic.as_str()))
         else {
             self.event_tx
-                .send(p2p::Event::Net(p2p::NetEvent::Gossip {
+                .send(vocabulary::Incoming::Net(vocabulary::NetEvent::Gossip {
                     topic: vocabulary::Topic(message.topic.to_string()),
                     from,
                     data: message.data,
@@ -244,7 +246,7 @@ impl<Payload: p2p::traits::Message> LoopState<Payload> {
         match bincode::deserialize::<Payload>(&message.data) {
             Ok(payload) => {
                 self.event_tx
-                    .send(p2p::Event::ZoneMessage {
+                    .send(vocabulary::Incoming::ZoneMessage {
                         zone: zone.clone(),
                         from,
                         payload,
@@ -253,7 +255,7 @@ impl<Payload: p2p::traits::Message> LoopState<Payload> {
             }
             Err(error) => {
                 self.event_tx
-                    .send(p2p::Event::Error(format!(
+                    .send(vocabulary::Incoming::Error(format!(
                         "zone payload decode failed: {error}"
                     )))
                     .ok();
@@ -296,8 +298,8 @@ impl<Payload: p2p::traits::Message> LoopState<Payload> {
 }
 
 #[atomic_delegates]
-impl<Payload: p2p::traits::Message> LoopState<Payload> {
-    pub(crate) fn history_event(result: kad::QueryResult) -> Option<p2p::NetEvent> {}
+impl<Payload: vocabulary::GamePayload> LoopState<Payload> {
+    pub(crate) fn history_event(result: kad::QueryResult) -> Option<vocabulary::NetEvent> {}
     pub(crate) fn handle_identify(&self, peer_id: &libp2p::PeerId, info: &libp2p::identify::Info) {}
     pub(crate) fn publish_gossip(&mut self, topic: &vocabulary::Topic, data: Vec<u8>) {}
     pub(crate) fn log_established(
@@ -309,7 +311,7 @@ impl<Payload: p2p::traits::Message> LoopState<Payload> {
 }
 
 #[cfg(feature = "testing")]
-impl<Payload: p2p::traits::Message> LoopState<Payload> {
+impl<Payload: vocabulary::GamePayload> LoopState<Payload> {
     pub(crate) fn dispatch_test_command(&mut self, command: testing::TestCommand) {
         match command {
             testing::TestCommand::Block(peer_id) => self.block_peer_for_test(&peer_id),
@@ -441,7 +443,9 @@ mod tests {
             gossipsub::TopicHash::from_raw("global/topic"),
         );
         state.handle_gossipsub(event);
-        let Ok(p2p::Event::Net(p2p::NetEvent::Gossip { topic, from, data })) = rx.try_recv() else {
+        let Ok(vocabulary::Incoming::Net(vocabulary::NetEvent::Gossip { topic, from, data })) =
+            rx.try_recv()
+        else {
             panic!("expected a gossip event");
         };
         assert_eq!((topic.as_str(), data), ("global/topic", vec![7]));
@@ -463,7 +467,7 @@ mod tests {
             data,
             gossipsub::TopicHash::from_raw(topic.as_str()),
         ));
-        let Ok(p2p::Event::ZoneMessage {
+        let Ok(vocabulary::Incoming::ZoneMessage {
             zone: got, payload, ..
         }) = rx.try_recv()
         else {
@@ -484,7 +488,7 @@ mod tests {
             Vec::new(),
             gossipsub::TopicHash::from_raw(topic.as_str()),
         ));
-        let Ok(p2p::Event::Error(message)) = rx.try_recv() else {
+        let Ok(vocabulary::Incoming::Error(message)) = rx.try_recv() else {
             panic!("expected an error event");
         };
         assert!(message.contains("decode failed"));
@@ -495,7 +499,9 @@ mod tests {
         let (mut state, mut rx) = testing::loop_state::<u32>().expect("swarm loop state");
         let peer = libp2p::PeerId::random();
         state.note_dial_failure(Some(peer), &DialError::NoAddresses);
-        let Ok(p2p::Event::Net(p2p::NetEvent::DialFailed { peer_id, .. })) = rx.try_recv() else {
+        let Ok(vocabulary::Incoming::Net(vocabulary::NetEvent::DialFailed { peer_id, .. })) =
+            rx.try_recv()
+        else {
             panic!("expected a dial failure");
         };
         assert_eq!(peer_id.as_str(), peer.to_string());
@@ -518,13 +524,15 @@ mod tests {
             peer_id: peer.clone(),
             zone: zone.clone(),
         });
-        let Ok(p2p::Event::Net(p2p::NetEvent::ReplicaSyncRequestFailed { from, request })) =
-            rx.try_recv()
+        let Ok(vocabulary::Incoming::Net(vocabulary::NetEvent::ReplicaSyncRequestFailed {
+            from,
+            request,
+        })) = rx.try_recv()
         else {
             panic!("expected a zone sync failure");
         };
         assert_eq!(from, peer);
-        assert_eq!(request, p2p::ReplicaRequest::Replica { zone });
+        assert_eq!(request, vocabulary::ReplicaRequest::Replica { zone });
     }
 
     #[test]
@@ -538,12 +546,14 @@ mod tests {
             zone: zone.clone(),
             index,
         });
-        let Ok(p2p::Event::Net(p2p::NetEvent::ReplicaSyncRequestFailed { from, request })) =
-            rx.try_recv()
+        let Ok(vocabulary::Incoming::Net(vocabulary::NetEvent::ReplicaSyncRequestFailed {
+            from,
+            request,
+        })) = rx.try_recv()
         else {
             panic!("expected a zone sync failure");
         };
         assert_eq!(from, peer);
-        assert_eq!(request, p2p::ReplicaRequest::Slice { zone, index });
+        assert_eq!(request, vocabulary::ReplicaRequest::Slice { zone, index });
     }
 }

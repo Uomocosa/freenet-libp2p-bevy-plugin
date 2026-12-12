@@ -2,9 +2,9 @@ use crate::swarm;
 use leyline_protocols::p2p;
 use std::collections::BTreeMap;
 
-pub fn measure_history_store<Payload: p2p::traits::Message>(
+pub fn measure_history_store<Payload: vocabulary::GamePayload>(
     state: &mut swarm::LoopState<Payload>,
-) -> BTreeMap<p2p::HistoryKeyPrefix, p2p::HistoryByteCount> {
+) -> BTreeMap<p2p::HistoryKeyPrefix, vocabulary::HistoryByteCount> {
     use libp2p::kad::store::RecordStore;
     state
         .swarm
@@ -24,8 +24,8 @@ pub fn measure_history_store<Payload: p2p::traits::Message>(
             ))
         })
         .fold(BTreeMap::new(), |mut totals, (prefix, bytes)| {
-            let total: &mut p2p::HistoryByteCount = totals.entry(prefix).or_default();
-            *total = p2p::HistoryByteCount::from(total.saturating_add(bytes));
+            let total: &mut vocabulary::HistoryByteCount = totals.entry(prefix).or_default();
+            *total = vocabulary::HistoryByteCount::from(total.saturating_add(bytes));
             totals
         })
 }
@@ -53,6 +53,9 @@ mod tests {
         );
         state.put_history_record(&chunk, vec![0; 10], std::time::Duration::from_secs(90));
         let measured = measure_history_store(&mut state);
-        assert_eq!(measured.get(&prefix), Some(&p2p::HistoryByteCount(13)));
+        assert_eq!(
+            measured.get(&prefix),
+            Some(&vocabulary::HistoryByteCount(13))
+        );
     }
 }

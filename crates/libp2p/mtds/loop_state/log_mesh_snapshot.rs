@@ -1,7 +1,7 @@
 use crate::swarm;
-use leyline_protocols::p2p;
+use vocabulary;
 
-pub fn log_mesh_snapshot<Payload: p2p::traits::Message>(state: &swarm::LoopState<Payload>) {
+pub fn log_mesh_snapshot<Payload: vocabulary::GamePayload>(state: &swarm::LoopState<Payload>) {
     let total = state.swarm.behaviour().gossipsub.all_mesh_peers().count();
     let mut topics = Vec::new();
     for topic in state.swarm.behaviour().gossipsub.topics() {

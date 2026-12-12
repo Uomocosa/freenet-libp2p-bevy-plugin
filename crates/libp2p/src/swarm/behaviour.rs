@@ -6,10 +6,9 @@ use libp2p::swarm::behaviour::toggle::Toggle;
 use libp2p::{dcutr, gossipsub, identify, kad, mdns, ping, relay, request_response};
 
 use crate::swarm;
-use leyline_protocols::p2p;
 
 #[derive(NetworkBehaviour)]
-pub struct Behaviour<Payload: p2p::traits::Message> {
+pub struct Behaviour<Payload: vocabulary::GamePayload> {
     pub request_response: request_response::Behaviour<swarm::MessageCodec<Payload>>,
     pub peer_exchange: request_response::Behaviour<swarm::MessageCodec<Vec<u8>>>,
     pub replica_sync: request_response::Behaviour<

@@ -5,13 +5,12 @@ use tokio::task::JoinHandle;
 use crate::swarm;
 #[cfg(feature = "testing")]
 use crate::testing;
-use leyline_protocols::p2p;
 
 #[must_use]
-pub fn spawn_runner<Payload: p2p::traits::Message>(
+pub fn spawn_runner<Payload: vocabulary::GamePayload>(
     config: &swarm::RunnerConfig,
-    cmd_rx: UnboundedReceiver<p2p::Command<Payload>>,
-    event_tx: UnboundedSender<p2p::Event<Payload>>,
+    cmd_rx: UnboundedReceiver<vocabulary::Outgoing<Payload>>,
+    event_tx: UnboundedSender<vocabulary::Incoming<Payload>>,
     keypair: Keypair,
     #[cfg(feature = "testing")] test_cmd_rx: Option<UnboundedReceiver<testing::TestCommand>>,
 ) -> JoinHandle<()> {
@@ -35,7 +34,7 @@ mod tests {
     use super::spawn_runner;
     use crate::plugin;
     use crate::swarm;
-    use leyline_protocols::p2p;
+
     use vocabulary;
 
     #[tokio::test]
@@ -56,7 +55,10 @@ mod tests {
         let handle = spawn_runner::<()>(&config, cmd_rx, event_tx, keypair);
         let found = tokio::time::timeout(std::time::Duration::from_secs(10), async {
             while let Some(event) = event_rx.recv().await {
-                if matches!(event, p2p::Event::Net(p2p::NetEvent::Ready(_))) {
+                if matches!(
+                    event,
+                    vocabulary::Incoming::Net(vocabulary::NetEvent::Ready(_))
+                ) {
                     break;
                 }
             }

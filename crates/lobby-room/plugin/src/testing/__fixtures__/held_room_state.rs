@@ -1,7 +1,6 @@
 use std::collections::BTreeMap;
 
 use crate::discovery;
-use crate::p2p;
 use crate::testing;
 use vocabulary;
 
@@ -16,14 +15,13 @@ pub fn held_room_state(
             testing::held_room_history(1, 2),
         )]))
         .build();
-    state.history_size_limits.per_process_bytes = p2p::HistoryByteCount(per_process_bytes);
+    state.history_size_limits.per_process_bytes = vocabulary::HistoryByteCount(per_process_bytes);
     state
 }
 
 #[cfg(test)]
 mod tests {
     use crate::discovery;
-    use crate::p2p;
 
     use super::held_room_state;
 
@@ -37,7 +35,7 @@ mod tests {
         );
         assert_eq!(
             state.history_size_limits.per_process_bytes,
-            p2p::HistoryByteCount(10)
+            vocabulary::HistoryByteCount(10)
         );
     }
 }

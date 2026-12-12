@@ -1,13 +1,13 @@
 use std::time::Duration;
 
 use crate::testing;
-use leyline_protocols::p2p;
 use leyline_protocols::testing as protocols_testing;
+use vocabulary;
 
 const READY_ROUNDS: usize = 600;
 const SETTLE: Duration = Duration::from_millis(5);
 
-pub fn ready<Payload: p2p::traits::Message>(
+pub fn ready<Payload: vocabulary::GamePayload>(
     swarms: &mut testing::Swarms<Payload>,
 ) -> Result<&mut testing::Swarms<Payload>, String> {
     for round in 0..READY_ROUNDS {

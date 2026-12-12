@@ -29,7 +29,7 @@ pub use app::wait_connected_to_all::wait_connected_to_all;
 pub use basic::messages::E2EExtensionEffect;
 pub use basic::structs::Node;
 pub use fakes::capture_driver::CaptureDriver;
-pub use fakes::capture_link::CaptureLink;
+pub use fakes::capture_mailbox::CaptureMailbox;
 pub use fakes::captured_outputs::CapturedOutputs;
 pub use fakes::fake_machine_state::FakeMachineState;
 pub use fakes::fake_replica::FakeReplica;

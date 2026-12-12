@@ -1,13 +1,12 @@
 use bevy::prelude::Message;
 
 use crate::discovery;
-use crate::p2p;
 use vocabulary;
 
 #[derive(Message, Debug, Clone, PartialEq, Eq)]
 pub enum Input {
     Command(discovery::Command),
-    NetEvent(p2p::NetEvent),
+    NetEvent(vocabulary::NetEvent),
     LobbyUpdated(discovery::Lobby),
     FreenetPeers(Vec<leyline_freenet::FreenetPeer>),
     OwnAddrsChanged(Vec<vocabulary::PeerAddr>),

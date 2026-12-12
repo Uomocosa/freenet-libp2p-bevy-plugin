@@ -1,14 +1,13 @@
 use std::collections::BTreeMap;
 
 use crate::discovery;
-use crate::p2p;
 use discovery::state_machine::DiscoveryState;
 
 #[must_use]
 pub fn oldest_held_rooms_to_evict_until_history_limits_hold(
     state: &DiscoveryState,
-    history_bytes_by_held_room: &BTreeMap<discovery::RoomName, p2p::HistoryByteCount>,
-    current_room_history_bytes: p2p::HistoryByteCount,
+    history_bytes_by_held_room: &BTreeMap<discovery::RoomName, vocabulary::HistoryByteCount>,
+    current_room_history_bytes: vocabulary::HistoryByteCount,
 ) -> Vec<discovery::RoomName> {
     let history_bytes_of_room = |room: &discovery::RoomName| {
         history_bytes_by_held_room
@@ -59,7 +58,7 @@ pub fn oldest_held_rooms_to_evict_until_history_limits_hold(
 mod tests {
     use super::oldest_held_rooms_to_evict_until_history_limits_hold;
     use crate::discovery;
-    use crate::p2p;
+
     use crate::testing;
     use vocabulary;
 
@@ -68,11 +67,11 @@ mod tests {
         let mut state = testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from("me"))
             .with_held_rooms(testing::held_rooms_by_room(&[("a", 1)]))
             .build();
-        state.history_size_limits.per_process_bytes = p2p::HistoryByteCount(5);
+        state.history_size_limits.per_process_bytes = vocabulary::HistoryByteCount(5);
         let evicted = oldest_held_rooms_to_evict_until_history_limits_hold(
             &state,
             &testing::history_bytes_by_room(&[("a", 10)]),
-            p2p::HistoryByteCount(0),
+            vocabulary::HistoryByteCount(0),
         );
         assert_eq!(evicted, vec![discovery::RoomName::from("a")]);
     }
@@ -86,11 +85,11 @@ mod tests {
                 ("mid", 20),
             ]))
             .build();
-        state.history_size_limits.per_process_bytes = p2p::HistoryByteCount(15);
+        state.history_size_limits.per_process_bytes = vocabulary::HistoryByteCount(15);
         let evicted = oldest_held_rooms_to_evict_until_history_limits_hold(
             &state,
             &testing::history_bytes_by_room(&[("new", 10), ("old", 10), ("mid", 10)]),
-            p2p::HistoryByteCount(0),
+            vocabulary::HistoryByteCount(0),
         );
         assert_eq!(
             evicted,
@@ -114,7 +113,7 @@ mod tests {
         let evicted = oldest_held_rooms_to_evict_until_history_limits_hold(
             &state,
             &testing::history_bytes_by_room(&[("a", 1), ("b", 1), ("c", 1)]),
-            p2p::HistoryByteCount(0),
+            vocabulary::HistoryByteCount(0),
         );
         assert_eq!(evicted, vec![discovery::RoomName::from("a")]);
     }
@@ -128,7 +127,7 @@ mod tests {
         let evicted = oldest_held_rooms_to_evict_until_history_limits_hold(
             &state,
             &testing::history_bytes_by_room(&[("a", 1), ("b", 1)]),
-            p2p::HistoryByteCount(1),
+            vocabulary::HistoryByteCount(1),
         );
         assert_eq!(evicted, Vec::<discovery::RoomName>::new());
     }
@@ -138,11 +137,11 @@ mod tests {
         let mut state = testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from("me"))
             .with_held_rooms(testing::held_rooms_by_room(&[("a", 1)]))
             .build();
-        state.history_size_limits.per_process_bytes = p2p::HistoryByteCount(15);
+        state.history_size_limits.per_process_bytes = vocabulary::HistoryByteCount(15);
         let evicted = oldest_held_rooms_to_evict_until_history_limits_hold(
             &state,
             &testing::history_bytes_by_room(&[("a", 10)]),
-            p2p::HistoryByteCount(5),
+            vocabulary::HistoryByteCount(5),
         );
         assert_eq!(evicted, Vec::<discovery::RoomName>::new());
     }
@@ -152,11 +151,11 @@ mod tests {
         let mut state = testing::DiscoveryStateBuilder::new(vocabulary::PeerId::from("me"))
             .with_held_rooms(testing::held_rooms_by_room(&[("a", 1), ("b", 2)]))
             .build();
-        state.history_size_limits.per_process_bytes = p2p::HistoryByteCount(10);
+        state.history_size_limits.per_process_bytes = vocabulary::HistoryByteCount(10);
         let evicted = oldest_held_rooms_to_evict_until_history_limits_hold(
             &state,
             &testing::history_bytes_by_room(&[("a", 1), ("b", 1)]),
-            p2p::HistoryByteCount(100),
+            vocabulary::HistoryByteCount(100),
         );
         assert_eq!(
             evicted,

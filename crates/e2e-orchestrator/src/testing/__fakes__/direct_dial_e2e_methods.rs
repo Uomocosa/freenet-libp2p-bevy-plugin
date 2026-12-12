@@ -4,7 +4,7 @@ use bevy::remote::RemotePlugin;
 use derive_more::Deref;
 
 use crate::testing;
-use leyline_protocols::p2p;
+use vocabulary;
 
 #[derive(Deref)]
 pub struct DirectDialE2EMethods<Payload = u8>(PhantomData<fn() -> Payload>);
@@ -22,7 +22,9 @@ impl<Payload> DirectDialE2EMethods<Payload> {
     }
 }
 
-impl<Payload: p2p::traits::Message> testing::traits::E2EMethods for DirectDialE2EMethods<Payload> {
+impl<Payload: vocabulary::GamePayload> testing::traits::E2EMethods
+    for DirectDialE2EMethods<Payload>
+{
     fn register(&self, remote: RemotePlugin) -> RemotePlugin {
         let remote =
             remote.with_method_main("e2e/dial", testing::bevy_systems::e2e_dial::<Payload>);

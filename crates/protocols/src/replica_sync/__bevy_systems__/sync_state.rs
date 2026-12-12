@@ -39,7 +39,7 @@ impl<Op> SyncState<Op> {
         output: replica_sync::state_machine::Output<Replica::Op>,
         zone: &mut Replica,
         clock: replica_sync::LamportClock,
-        per_zone_bytes: p2p::HistoryByteCount,
+        per_zone_bytes: vocabulary::HistoryByteCount,
         record_ttl: Duration,
         pending: &mut Vec<p2p::NetCommand>,
         failures: &mut Option<MessageWriter<replica_sync::JoinFailure>>,
@@ -48,7 +48,7 @@ impl<Op> SyncState<Op> {
     }
     pub(crate) fn reset_after_leaving(&mut self) {}
     pub(crate) fn net_event_to_input<Replica: replica_sync::traits::ReplicatedState>(
-        event: &p2p::NetEvent,
+        event: &vocabulary::NetEvent,
         state: &SyncState<Replica::Op>,
         clock: &mut replica_sync::LamportClock,
         game: &vocabulary::GameId,

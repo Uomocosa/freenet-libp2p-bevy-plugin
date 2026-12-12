@@ -1,8 +1,7 @@
 use crate::swarm;
-use leyline_protocols::p2p;
 use vocabulary;
 
-pub fn handle_replica_page<Payload: p2p::traits::Message>(
+pub fn handle_replica_page<Payload: vocabulary::GamePayload>(
     state: &mut swarm::LoopState<Payload>,
     from: &vocabulary::PeerId,
     request: &swarm::ReplicaWireRequest,
@@ -16,10 +15,12 @@ pub fn handle_replica_page<Payload: p2p::traits::Message>(
         state.inbound_replica_pages.remove(&key);
         state
             .event_tx
-            .send(p2p::Event::Net(p2p::NetEvent::ReplicaSyncRequestFailed {
-                from: from.clone(),
-                request: request.engine_request(),
-            }))
+            .send(vocabulary::Incoming::Net(
+                vocabulary::NetEvent::ReplicaSyncRequestFailed {
+                    from: from.clone(),
+                    request: request.engine_request(),
+                },
+            ))
             .ok();
         return;
     }
@@ -29,7 +30,7 @@ pub fn handle_replica_page<Payload: p2p::traits::Message>(
         state.inbound_replica_pages.remove(&key);
         state
             .event_tx
-            .send(p2p::Event::Net(p2p::NetEvent::Replica {
+            .send(vocabulary::Incoming::Net(vocabulary::NetEvent::Replica {
                 from: from.clone(),
                 zone,
                 data,
@@ -51,7 +52,7 @@ mod tests {
     use super::handle_replica_page;
     use crate::swarm;
     use crate::testing;
-    use leyline_protocols::p2p;
+
     use vocabulary;
 
     #[test]
@@ -64,11 +65,13 @@ mod tests {
             page: 0,
         };
         handle_replica_page(&mut state, &from, &request, zone.clone(), 0, 0, vec![]);
-        let Ok(p2p::Event::Net(p2p::NetEvent::ReplicaSyncRequestFailed { request, .. })) =
-            rx.try_recv()
+        let Ok(vocabulary::Incoming::Net(vocabulary::NetEvent::ReplicaSyncRequestFailed {
+            request,
+            ..
+        })) = rx.try_recv()
         else {
             panic!("expected failure");
         };
-        assert_eq!(request, p2p::ReplicaRequest::Replica { zone });
+        assert_eq!(request, vocabulary::ReplicaRequest::Replica { zone });
     }
 }

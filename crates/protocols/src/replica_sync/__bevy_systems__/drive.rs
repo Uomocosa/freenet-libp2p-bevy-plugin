@@ -3,9 +3,10 @@ use bevy::prelude::*;
 use crate::p2p;
 use crate::peers;
 use crate::replica_sync;
+use vocabulary;
 
 type ReplicaInputSources<'a, 's, Op> = (
-    MessageReader<'a, 's, p2p::NetEvent>,
+    MessageReader<'a, 's, vocabulary::NetEvent>,
     MessageReader<'a, 's, replica_sync::ReplicaInputFromTimer<Op>>,
     Res<'a, Time<Real>>,
 );

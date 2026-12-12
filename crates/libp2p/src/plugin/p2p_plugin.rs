@@ -7,13 +7,13 @@ use crate::swarm;
 use leyline_protocols::p2p;
 
 #[derive(Deref)]
-pub struct P2PPlugin<Payload: p2p::traits::Message>(pub plugin::Config<Payload>);
+pub struct P2PPlugin<Payload: vocabulary::GamePayload>(pub plugin::Config<Payload>);
 
 #[rustfmt::skip]
-impl<Payload: p2p::traits::Message> bevy::prelude::Plugin for P2PPlugin<Payload> {
+impl<Payload: vocabulary::GamePayload> bevy::prelude::Plugin for P2PPlugin<Payload> {
     fn build(&self, app: &mut App) {
-        if !app.world().contains_resource::<p2p::DriverOverride<Payload>>() {
-            app.insert_resource(p2p::DriverOverride::<Payload>(Box::new(swarm::Libp2pDriver {
+        if !app.world().contains_resource::<vocabulary::ChosenDriver<Payload>>() {
+            app.insert_resource(vocabulary::ChosenDriver::<Payload>(Box::new(swarm::Libp2pDriver {
                 config: swarm::RunnerConfig {
                     mode: self.mode,
                     mdns: self.mdns,
@@ -29,7 +29,7 @@ impl<Payload: p2p::traits::Message> bevy::prelude::Plugin for P2PPlugin<Payload>
 }
 
 #[atomic_delegates]
-impl<Payload: p2p::traits::Message> P2PPlugin<Payload> {}
+impl<Payload: vocabulary::GamePayload> P2PPlugin<Payload> {}
 
 #[cfg(test)]
 mod tests {
@@ -63,7 +63,7 @@ mod tests {
         );
         assert!(
             app.world()
-                .get_resource::<p2p::Link<testing::DummyMessage>>()
+                .get_resource::<vocabulary::EngineMailbox<testing::DummyMessage>>()
                 .is_some()
         );
         assert!(
@@ -73,7 +73,7 @@ mod tests {
         );
         assert!(
             app.world()
-                .get_resource::<Messages<p2p::NetEvent>>()
+                .get_resource::<Messages<vocabulary::NetEvent>>()
                 .is_some()
         );
         assert!(app.world().get_resource::<p2p::LocalPeer>().is_some());
@@ -214,28 +214,29 @@ mod tests {
         let mut writer = driver_testing::network_node::<testing::DummyMessage>(&game);
         let mut middle = driver_testing::network_node::<testing::DummyMessage>(&game);
         let mut reader = driver_testing::network_node::<testing::DummyMessage>(&game);
-        let Some(p2p::Event::Net(p2p::NetEvent::Ready(writer_peer))) =
+        let Some(vocabulary::Incoming::Net(vocabulary::NetEvent::Ready(writer_peer))) =
             testing::wait_for_message(&mut writer.events, READY_TIMEOUT, &testing::is_ready_event)
                 .await
         else {
             panic!("writer did not become ready");
         };
-        let Some(p2p::Event::Net(p2p::NetEvent::Ready(middle_peer))) =
+        let Some(vocabulary::Incoming::Net(vocabulary::NetEvent::Ready(middle_peer))) =
             testing::wait_for_message(&mut middle.events, READY_TIMEOUT, &testing::is_ready_event)
                 .await
         else {
             panic!("middle did not become ready");
         };
         let middle_peer = testing::dialable(&middle_peer);
-        let Some(p2p::Event::Net(p2p::NetEvent::Ready(reader_peer))) =
+        let Some(vocabulary::Incoming::Net(vocabulary::NetEvent::Ready(reader_peer))) =
             testing::wait_for_message(&mut reader.events, READY_TIMEOUT, &testing::is_ready_event)
                 .await
         else {
             panic!("reader did not become ready");
         };
         for node in [&writer, &reader] {
-            let add = p2p::Command::Net(p2p::NetCommand::AddReachablePeer(middle_peer.clone()));
-            let dial = p2p::Command::Net(p2p::NetCommand::Dial(middle_peer.clone()));
+            let add =
+                vocabulary::Outgoing::Net(p2p::NetCommand::AddReachablePeer(middle_peer.clone()));
+            let dial = vocabulary::Outgoing::Net(p2p::NetCommand::Dial(middle_peer.clone()));
             node.commands.send(add).unwrap();
             node.commands.send(dial).unwrap();
         }
@@ -251,7 +252,7 @@ mod tests {
         let chunk_value: Vec<u8> = (0..60 * 1024).map(|i: u32| i.to_le_bytes()[0]).collect();
         let ttl = Duration::from_secs(90);
         for (id, value) in [(&manifest, vec![7, 7, 7]), (&chunk, chunk_value.clone())] {
-            let command = p2p::Command::Net(p2p::NetCommand::PutHistoryRecord {
+            let command = vocabulary::Outgoing::Net(p2p::NetCommand::PutHistoryRecord {
                 id: id.clone(),
                 value,
                 ttl,
@@ -265,11 +266,15 @@ mod tests {
             .await
             .and_then(testing::net_event)
             .expect("no history record event arrived");
-            assert_eq!(event, p2p::NetEvent::HistoryRecordStored { id: id.clone() });
+            assert_eq!(
+                event,
+                vocabulary::NetEvent::HistoryRecordStored { id: id.clone() }
+            );
         }
         writer.handle.abort();
         for (id, value) in [(&manifest, vec![7, 7, 7]), (&chunk, chunk_value)] {
-            let command = p2p::Command::Net(p2p::NetCommand::GetHistoryRecord { id: id.clone() });
+            let command =
+                vocabulary::Outgoing::Net(p2p::NetCommand::GetHistoryRecord { id: id.clone() });
             reader.commands.send(command).unwrap();
             let event = testing::wait_for_message(
                 &mut reader.events,
@@ -281,14 +286,14 @@ mod tests {
             .expect("no history record event arrived");
             assert_eq!(
                 event,
-                p2p::NetEvent::HistoryRecordFound {
+                vocabulary::NetEvent::HistoryRecordFound {
                     id: id.clone(),
                     value
                 }
             );
         }
         let unknown = testing::manifest("nope");
-        let command = p2p::Command::Net(p2p::NetCommand::GetHistoryRecord {
+        let command = vocabulary::Outgoing::Net(p2p::NetCommand::GetHistoryRecord {
             id: unknown.clone(),
         });
         reader.commands.send(command).unwrap();
@@ -300,7 +305,7 @@ mod tests {
         .await
         .and_then(testing::net_event)
         .expect("no history record event arrived");
-        let not_found = p2p::NetEvent::HistoryRecordNotFound { id: unknown };
+        let not_found = vocabulary::NetEvent::HistoryRecordNotFound { id: unknown };
         assert_eq!(event, not_found);
         middle.handle.abort();
         reader.handle.abort();
@@ -334,7 +339,7 @@ mod build_plugin_tests {
         );
         assert!(
             app.world()
-                .get_resource::<p2p::Link<testing::DummyMessage>>()
+                .get_resource::<vocabulary::EngineMailbox<testing::DummyMessage>>()
                 .is_some()
         );
     }

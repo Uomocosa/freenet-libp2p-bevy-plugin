@@ -103,7 +103,7 @@ impl DiscoveryState {
     pub fn drop_members_past_grace(&mut self, now: time::UnixTime) -> Vec<Output> {}
     pub fn evict_held_rooms_over_history_limit(
         &mut self,
-        bytes_by_prefix: &BTreeMap<p2p::HistoryKeyPrefix, p2p::HistoryByteCount>,
+        bytes_by_prefix: &BTreeMap<p2p::HistoryKeyPrefix, vocabulary::HistoryByteCount>,
     ) -> Vec<Output> {
     }
     pub fn handle_handshake(
@@ -138,8 +138,8 @@ impl DiscoveryState {
     }
     pub fn oldest_held_rooms_to_evict_until_history_limits_hold(
         &self,
-        history_bytes_by_held_room: &BTreeMap<discovery::RoomName, p2p::HistoryByteCount>,
-        current_room_history_bytes: p2p::HistoryByteCount,
+        history_bytes_by_held_room: &BTreeMap<discovery::RoomName, vocabulary::HistoryByteCount>,
+        current_room_history_bytes: vocabulary::HistoryByteCount,
     ) -> Vec<discovery::RoomName> {
     }
     pub fn occupants(&self) -> Vec<vocabulary::PeerId> {}
@@ -187,21 +187,27 @@ impl DiscoveryState {
             self.join(room, how_entered, now)
         }
     }
-    pub fn handle_net_event(&mut self, event: p2p::NetEvent, now: time::UnixTime) -> Vec<Output> {
+    pub fn handle_net_event(
+        &mut self,
+        event: vocabulary::NetEvent,
+        now: time::UnixTime,
+    ) -> Vec<Output> {
         let mut outputs = match event {
-            p2p::NetEvent::PeerConnected(peer) => {
+            vocabulary::NetEvent::PeerConnected(peer) => {
                 self.connected.insert(peer.clone());
                 self.send_handshake(&peer)
             }
-            p2p::NetEvent::PeerDisconnected(peer) => {
+            vocabulary::NetEvent::PeerDisconnected(peer) => {
                 self.connected.remove(&peer);
                 self.refresh_grace(&peer, now)
             }
-            p2p::NetEvent::PeerExchange { from, data } => self.handle_handshake(&from, &data, now),
-            p2p::NetEvent::HistoryRecordStored { .. } => {
+            vocabulary::NetEvent::PeerExchange { from, data } => {
+                self.handle_handshake(&from, &data, now)
+            }
+            vocabulary::NetEvent::HistoryRecordStored { .. } => {
                 return vec![Output::NetCommand(p2p::NetCommand::MeasureHistoryStore)];
             }
-            p2p::NetEvent::HistoryStoreMeasured { bytes_by_prefix } => {
+            vocabulary::NetEvent::HistoryStoreMeasured { bytes_by_prefix } => {
                 return self.evict_held_rooms_over_history_limit(&bytes_by_prefix);
             }
             _ => return Vec::new(),
@@ -374,7 +380,7 @@ mod tests {
             addrs: Vec::new(),
         });
         let outputs = state.handle_net_event(
-            p2p::NetEvent::PeerConnected(vocabulary::PeerId::from("a")),
+            vocabulary::NetEvent::PeerConnected(vocabulary::PeerId::from("a")),
             time::UnixTime::from_secs(1),
         );
         assert!(state.connected.contains(&vocabulary::PeerId::from("a")));
@@ -383,7 +389,7 @@ mod tests {
             [Output::NetCommand(p2p::NetCommand::PeerExchange { peer_id, .. })] if peer_id.as_str() == "a"
         ));
         let _ = state.handle_net_event(
-            p2p::NetEvent::PeerDisconnected(vocabulary::PeerId::from("a")),
+            vocabulary::NetEvent::PeerDisconnected(vocabulary::PeerId::from("a")),
             time::UnixTime::from_secs(2),
         );
         assert!(state.connected.is_empty());

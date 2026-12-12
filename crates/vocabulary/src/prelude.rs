@@ -1,10 +1,14 @@
 pub use crate::{
-    Author, ChunkIndex, ConnectionKind, ContentHash, Deadline, GameId, HistoryChunkId,
-    HistoryKeyPrefix, HistoryRecordKey, NetCommand, Peer, PeerAddr, PeerError, PeerId,
+    Author, ChunkIndex, ConnectionKind, ContentHash, Deadline, EngineMailbox, GameId, GamePayload,
+    HistoryByteCount, HistoryChunkId, HistoryKeyPrefix, HistoryRecordKey, Incoming, Mailbox,
+    NetCommand, NetEvent, Outgoing, Peer, PeerAddr, PeerError, PeerId, ReplicaRequest,
     ReplicaResponse, ReplicaSliceContentHash, ReplicaSliceContentHashes, ReplicaSliceIndex,
     ReplyId, SessionEntry, SessionHeader, SessionStatus, SessionVersion, ShortPeerId, Topic,
     UnixTime, Username, Zone, ZoneHistoryRecordKind, ZoneName,
 };
+
+#[cfg(feature = "bevy")]
+pub use crate::{ChosenDriver, NetworkDriver};
 
 #[cfg(test)]
 mod tests {

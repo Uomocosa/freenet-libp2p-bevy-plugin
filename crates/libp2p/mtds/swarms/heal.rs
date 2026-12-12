@@ -1,7 +1,7 @@
 use crate::testing;
 use leyline_protocols::p2p;
 
-pub fn heal<Payload: p2p::traits::Message>(
+pub fn heal<Payload: vocabulary::GamePayload>(
     swarms: &mut testing::Swarms<Payload>,
     a: usize,
     b: usize,
@@ -27,15 +27,19 @@ pub fn heal<Payload: p2p::traits::Message>(
         };
         a_app
             .world_mut()
-            .resource_mut::<p2p::Link<Payload>>()
-            .send(p2p::Command::Net(p2p::NetCommand::Dial(b_peer.clone())));
+            .resource_mut::<vocabulary::EngineMailbox<Payload>>()
+            .send(vocabulary::Outgoing::Net(p2p::NetCommand::Dial(
+                b_peer.clone(),
+            )));
         let Some(b_app) = apps.get_mut(b) else {
             return Err(format!("peer index {b} is out of range"));
         };
         b_app
             .world_mut()
-            .resource_mut::<p2p::Link<Payload>>()
-            .send(p2p::Command::Net(p2p::NetCommand::Dial(a_peer.clone())));
+            .resource_mut::<vocabulary::EngineMailbox<Payload>>()
+            .send(vocabulary::Outgoing::Net(p2p::NetCommand::Dial(
+                a_peer.clone(),
+            )));
     }
     tracing::debug!(
         stage = "heal",

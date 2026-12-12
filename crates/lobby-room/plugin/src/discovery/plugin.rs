@@ -28,7 +28,7 @@ impl bevy::prelude::Plugin for Plugin {
         app.add_message::<discovery::Command>();
         app.add_message::<discovery::Event>();
         app.add_message::<p2p::NetCommand>();
-        app.add_message::<p2p::NetEvent>();
+        app.add_message::<vocabulary::NetEvent>();
         app.init_resource::<p2p::LocalPeer>();
         app.init_resource::<p2p::ObservedAddr>();
         app.add_plugins(
@@ -183,9 +183,9 @@ mod build_plugin_tests {
     #[tokio::test]
     async fn joining_a_room_subscribes_the_swarm_to_the_room_topic() {
         let mut app = testing::discovery_app_with_swarm();
-        let link = leyline_protocols::testing::CaptureLink::<u8>::default();
-        let mut link_handle = link.clone();
-        app.insert_resource(p2p::Link::<u8>(Box::new(link)));
+        let mailbox = leyline_protocols::testing::CaptureMailbox::<u8>::default();
+        let mut mailbox_handle = mailbox.clone();
+        app.insert_resource(vocabulary::EngineMailbox::<u8>(Box::new(mailbox)));
         let peer = vocabulary::Peer {
             id: vocabulary::PeerId::from("me"),
             addrs: vec![vocabulary::PeerAddr::from("/ip4/1.2.3.4/tcp/4001")],
@@ -202,10 +202,10 @@ mod build_plugin_tests {
         app.update();
         app.update();
         let mut saw_subscribe = false;
-        for command in link_handle.take_outbox() {
+        for command in mailbox_handle.take_outbox() {
             if matches!(
                 &command,
-                p2p::Command::Net(p2p::NetCommand::SubscribeZone { zone: joined })
+                vocabulary::Outgoing::Net(p2p::NetCommand::SubscribeZone { zone: joined })
                     if *joined == *room
             ) {
                 saw_subscribe = true;
@@ -255,13 +255,13 @@ mod build_plugin_tests {
         *app.world_mut().resource_mut::<p2p::LocalPeer>() = p2p::LocalPeer(Some(peer));
         app.update();
         app.update();
-        let link = leyline_protocols::testing::CaptureLink::<u8>::default();
-        let mut link_handle = link.clone();
-        app.insert_resource(p2p::Link::<u8>(Box::new(link)));
+        let mailbox = leyline_protocols::testing::CaptureMailbox::<u8>::default();
+        let mut mailbox_handle = mailbox.clone();
+        app.insert_resource(vocabulary::EngineMailbox::<u8>(Box::new(mailbox)));
         app.world_mut()
             .resource_mut::<Messages<discovery::state_machine::Input>>()
             .write(discovery::state_machine::Input::NetEvent(
-                p2p::NetEvent::HistoryRecordStored {
+                vocabulary::NetEvent::HistoryRecordStored {
                     id: p2p::ZoneHistoryRecordKind::Manifest(p2p::HistoryKeyPrefix::from("abc")),
                 },
             ));
@@ -269,10 +269,10 @@ mod build_plugin_tests {
         app.update();
         app.update();
         let mut measurements = 0;
-        for command in link_handle.take_outbox() {
+        for command in mailbox_handle.take_outbox() {
             if matches!(
                 command,
-                p2p::Command::Net(p2p::NetCommand::MeasureHistoryStore)
+                vocabulary::Outgoing::Net(p2p::NetCommand::MeasureHistoryStore)
             ) {
                 measurements += 1;
             }
@@ -308,16 +308,16 @@ mod build_plugin_tests {
             .resource_mut::<discovery::state_machine::DiscoveryState>()
             .connected
             .insert(alice.clone());
-        let link = leyline_protocols::testing::CaptureLink::<u8>::default();
-        let mut link_handle = link.clone();
-        app.insert_resource(p2p::Link::<u8>(Box::new(link)));
+        let mailbox = leyline_protocols::testing::CaptureMailbox::<u8>::default();
+        let mut mailbox_handle = mailbox.clone();
+        app.insert_resource(vocabulary::EngineMailbox::<u8>(Box::new(mailbox)));
         app.world_mut().write_message(AppExit::Success);
         app.update();
         let mut saw_handshake = false;
-        for command in link_handle.take_outbox() {
+        for command in mailbox_handle.take_outbox() {
             if matches!(
                 &command,
-                p2p::Command::Net(p2p::NetCommand::PeerExchange { peer_id, .. })
+                vocabulary::Outgoing::Net(p2p::NetCommand::PeerExchange { peer_id, .. })
                     if *peer_id == alice
             ) {
                 saw_handshake = true;

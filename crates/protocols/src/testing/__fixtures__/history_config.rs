@@ -1,14 +1,14 @@
 use std::time::Duration;
 
-use crate::p2p;
 use crate::replica_sync;
+use vocabulary;
 
 #[must_use]
 pub fn history_config() -> replica_sync::HistoryConfig {
     replica_sync::HistoryConfig {
         write_interval: Duration::from_millis(80),
         record_ttl: Duration::from_secs(90),
-        per_zone_bytes: p2p::HistoryByteCount::from(64u64 * 1024 * 1024),
+        per_zone_bytes: vocabulary::HistoryByteCount::from(64u64 * 1024 * 1024),
         max_fetch_retries: 2,
     }
 }

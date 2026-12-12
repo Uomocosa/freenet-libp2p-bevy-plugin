@@ -2,10 +2,9 @@ use std::marker::PhantomData;
 use std::time::Duration;
 
 use crate::plugin;
-use leyline_protocols::p2p;
 use vocabulary;
 
-pub struct Config<Payload: p2p::traits::Message> {
+pub struct Config<Payload: vocabulary::GamePayload> {
     pub mode: plugin::TransportMode,
     pub mdns: plugin::MdnsMode,
     pub game: vocabulary::GameId,
@@ -15,7 +14,7 @@ pub struct Config<Payload: p2p::traits::Message> {
     pub marker: PhantomData<Payload>,
 }
 
-impl<Payload: p2p::traits::Message> Config<Payload> {
+impl<Payload: vocabulary::GamePayload> Config<Payload> {
     #[must_use]
     pub fn new(mode: plugin::TransportMode, mdns: plugin::MdnsMode) -> Self {
         Self {
@@ -55,7 +54,7 @@ impl<Payload: p2p::traits::Message> Config<Payload> {
 }
 
 #[rustfmt::skip]
-impl<Payload: p2p::traits::Message> Config<Payload> {
+impl<Payload: vocabulary::GamePayload> Config<Payload> {
     pub(crate) fn runner_keypair(&self) -> libp2p::identity::Keypair { plugin::SavedKeypair::or_generated(self.keypair.as_ref()) }
 }
 

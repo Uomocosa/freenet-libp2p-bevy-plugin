@@ -1,9 +1,8 @@
 use crate::plugin;
 use crate::swarm;
-use leyline_protocols::p2p;
 use vocabulary;
 
-pub fn publish_zone<Payload: p2p::traits::Message>(
+pub fn publish_zone<Payload: vocabulary::GamePayload>(
     state: &mut swarm::LoopState<Payload>,
     config: &plugin::GossipsubConfig,
     zone: &vocabulary::ZoneName,
@@ -12,7 +11,7 @@ pub fn publish_zone<Payload: p2p::traits::Message>(
     let Ok(data) = bincode::serialize(payload) else {
         state
             .event_tx
-            .send(p2p::Event::Error(format!(
+            .send(vocabulary::Incoming::Error(format!(
                 "zone publish {}: encode failed",
                 zone.as_str()
             )))
@@ -22,7 +21,7 @@ pub fn publish_zone<Payload: p2p::traits::Message>(
     if data.len() > config.max_transmit_size {
         state
             .event_tx
-            .send(p2p::Event::Error(format!(
+            .send(vocabulary::Incoming::Error(format!(
                 "zone publish {}: payload {} bytes exceeds limit {}",
                 zone.as_str(),
                 data.len(),
@@ -37,7 +36,7 @@ pub fn publish_zone<Payload: p2p::traits::Message>(
     if let Err(error) = state.swarm.behaviour_mut().gossipsub.publish(topic, data) {
         state
             .event_tx
-            .send(p2p::Event::Error(format!(
+            .send(vocabulary::Incoming::Error(format!(
                 "zone publish {}: {error}",
                 zone.as_str()
             )))
@@ -50,7 +49,7 @@ mod tests {
     use super::publish_zone;
     use crate::plugin;
     use crate::testing;
-    use leyline_protocols::p2p;
+
     use vocabulary;
 
     #[tokio::test]
@@ -62,7 +61,7 @@ mod tests {
             publish_zone(&mut state, &config, &zone, &vec![0; 70_000]);
             rx.try_recv()
         };
-        let Ok(p2p::Event::Error(message)) = published else {
+        let Ok(vocabulary::Incoming::Error(message)) = published else {
             panic!("expected an error event");
         };
         assert!(message.contains("exceeds limit"));

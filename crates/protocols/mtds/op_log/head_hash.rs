@@ -1,10 +1,9 @@
-use crate::p2p;
 use crate::replica_sync;
 
 #[must_use]
 pub fn head_hash<A>(log: &replica_sync::OpLog<A>) -> replica_sync::LogHeadHash
 where
-    A: p2p::traits::Message,
+    A: vocabulary::GamePayload,
 {
     let mut current = [0_u8; 32];
     for (key, action) in log.entries_in_order() {

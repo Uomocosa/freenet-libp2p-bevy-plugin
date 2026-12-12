@@ -6,9 +6,8 @@ use libp2p::{noise, tcp, yamux};
 #[cfg(feature = "testing")]
 use crate::plugin;
 use crate::swarm;
-use leyline_protocols::p2p;
 
-pub fn build_swarm<Payload: p2p::traits::Message>(
+pub fn build_swarm<Payload: vocabulary::GamePayload>(
     config: &swarm::RunnerConfig,
     keypair: Keypair,
 ) -> Result<libp2p::Swarm<swarm::Behaviour<Payload>>, String> {

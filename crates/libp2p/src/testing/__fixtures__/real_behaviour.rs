@@ -2,10 +2,9 @@ use libp2p::identity::Keypair;
 
 use crate::plugin;
 use crate::swarm;
-use leyline_protocols::p2p;
 use vocabulary;
 
-pub fn real_behaviour<Payload: p2p::traits::Message>(
+pub fn real_behaviour<Payload: vocabulary::GamePayload>(
     keypair: &Keypair,
 ) -> Result<swarm::Behaviour<Payload>, Box<dyn std::error::Error + Send + Sync>> {
     let config = swarm::RunnerConfig {

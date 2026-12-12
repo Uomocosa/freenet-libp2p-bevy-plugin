@@ -1,13 +1,12 @@
 use crate::plugin;
 use crate::testing;
-use leyline_protocols::p2p;
 use leyline_protocols::peers;
 use leyline_protocols::replica_sync;
 use leyline_protocols::spectator;
 use leyline_protocols::testing as protocols_testing;
 use vocabulary;
 
-pub fn spectator_swarms<Payload: p2p::traits::Message>(
+pub fn spectator_swarms<Payload: vocabulary::GamePayload>(
     mode: plugin::TransportMode,
     count: usize,
     history_owners: &[usize],

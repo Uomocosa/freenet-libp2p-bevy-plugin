@@ -1,8 +1,7 @@
 use crate::swarm;
-use leyline_protocols::p2p;
 use libp2p::gossipsub;
 
-pub fn handle_gossipsub<Payload: p2p::traits::Message>(
+pub fn handle_gossipsub<Payload: vocabulary::GamePayload>(
     state: &swarm::LoopState<Payload>,
     gossip_event: gossipsub::Event,
 ) {
@@ -36,7 +35,6 @@ mod tests {
 
     use super::handle_gossipsub;
     use crate::testing;
-    use leyline_protocols::p2p;
 
     #[test]
     fn test_usage() {
@@ -57,7 +55,9 @@ mod tests {
         };
         assert!(matches!(
             forwarded,
-            Ok(p2p::Event::Net(p2p::NetEvent::Gossip { .. }))
+            Ok(vocabulary::Incoming::Net(
+                vocabulary::NetEvent::Gossip { .. }
+            ))
         ));
     }
 }

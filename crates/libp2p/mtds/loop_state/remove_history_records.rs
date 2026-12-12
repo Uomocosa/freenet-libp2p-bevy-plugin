@@ -1,7 +1,7 @@
 use crate::swarm;
 use leyline_protocols::p2p;
 
-pub fn remove_history_records<Payload: p2p::traits::Message>(
+pub fn remove_history_records<Payload: vocabulary::GamePayload>(
     state: &mut swarm::LoopState<Payload>,
     prefix: &p2p::HistoryKeyPrefix,
 ) {

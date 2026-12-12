@@ -1,10 +1,9 @@
-use crate::p2p;
 use crate::replica_sync;
 
 #[must_use]
 pub fn replicated_state_snapshot<A>(log: &replica_sync::OpLog<A>) -> Vec<replica_sync::LogEntry<A>>
 where
-    A: p2p::traits::Message,
+    A: vocabulary::GamePayload,
 {
     log.entries
         .iter()

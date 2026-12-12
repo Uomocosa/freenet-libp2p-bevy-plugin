@@ -17,7 +17,9 @@ impl<Req, Resp> Default for MessageCodec<Req, Resp> {
 }
 
 #[async_trait::async_trait]
-impl<Req: p2p::traits::Message, Resp: p2p::traits::Message> Codec for MessageCodec<Req, Resp> {
+impl<Req: vocabulary::GamePayload, Resp: vocabulary::GamePayload> Codec
+    for MessageCodec<Req, Resp>
+{
     type Protocol = StreamProtocol;
     type Request = Req;
     type Response = Resp;
@@ -47,7 +49,7 @@ impl<Req, Resp> MessageCodec<Req, Resp> {
     pub(crate) async fn read_capped_message<T, M>(io: &mut T) -> std::io::Result<M>
     where
         T: futures::AsyncRead + Unpin + Send,
-        M: p2p::traits::Message,
+        M: vocabulary::GamePayload,
     {
         let mut buf = Vec::new();
         Self::read_capped_bytes(io, &mut buf).await?;
@@ -71,7 +73,7 @@ impl<Req, Resp> MessageCodec<Req, Resp> {
 
     pub(crate) fn decode_capped_message<M>(bytes: &[u8]) -> std::io::Result<M>
     where
-        M: p2p::traits::Message,
+        M: vocabulary::GamePayload,
     {
         let options = bincode::DefaultOptions::new()
             .with_fixint_encoding()
@@ -84,7 +86,7 @@ impl<Req, Resp> MessageCodec<Req, Resp> {
 
     pub(crate) fn encode_capped_message<M>(message: &M) -> std::io::Result<Vec<u8>>
     where
-        M: p2p::traits::Message,
+        M: vocabulary::GamePayload,
     {
         let bytes = bincode::serialize(message)
             .map_err(|error| std::io::Error::new(std::io::ErrorKind::InvalidData, error))?;
@@ -98,7 +100,7 @@ impl<Req, Resp> MessageCodec<Req, Resp> {
     pub(crate) async fn write_capped_message<T, M>(io: &mut T, message: &M) -> std::io::Result<()>
     where
         T: futures::AsyncWrite + Unpin + Send,
-        M: p2p::traits::Message,
+        M: vocabulary::GamePayload,
     {
         let bytes = Self::encode_capped_message(message)?;
         io.write_all(&bytes).await?;

@@ -2,14 +2,13 @@ use std::time::Duration;
 
 use crate::plugin;
 use crate::testing;
-use leyline_protocols::p2p;
 use leyline_protocols::replica_sync;
 use leyline_protocols::testing as protocols_testing;
 use vocabulary;
 
 const SYNC_ROUNDS: usize = 800;
 
-pub fn log_players<A: p2p::traits::Message>(
+pub fn log_players<A: vocabulary::GamePayload>(
     count: usize,
     mode: plugin::TransportMode,
 ) -> Result<testing::Swarms, String> {

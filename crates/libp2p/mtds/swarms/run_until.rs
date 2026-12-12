@@ -4,22 +4,22 @@ use bevy::ecs::message::MessageCursor;
 use bevy::prelude::Messages;
 
 use crate::testing;
-use leyline_protocols::p2p;
+use vocabulary;
 
 const SETTLE: Duration = Duration::from_millis(5);
 
-pub fn run_until<Payload: p2p::traits::Message>(
+pub fn run_until<Payload: vocabulary::GamePayload>(
     swarms: &mut testing::Swarms<Payload>,
     stage: &str,
     rounds: usize,
     mut done: impl FnMut(&mut testing::Swarms<Payload>) -> bool,
 ) -> Result<(), String> {
-    let mut history_cursors: Vec<MessageCursor<p2p::NetEvent>> = swarms
+    let mut history_cursors: Vec<MessageCursor<vocabulary::NetEvent>> = swarms
         .apps
         .iter()
         .map(|app| {
             app.world()
-                .resource::<Messages<p2p::NetEvent>>()
+                .resource::<Messages<vocabulary::NetEvent>>()
                 .get_cursor()
         })
         .collect();
@@ -29,7 +29,7 @@ pub fn run_until<Payload: p2p::traits::Message>(
             let Some(app) = swarms.apps.get(player_index) else {
                 continue;
             };
-            let messages = app.world().resource::<Messages<p2p::NetEvent>>();
+            let messages = app.world().resource::<Messages<vocabulary::NetEvent>>();
             for event in cursor.read(messages) {
                 tracing::trace!(stage, player_index, round, ?event, "net event");
             }

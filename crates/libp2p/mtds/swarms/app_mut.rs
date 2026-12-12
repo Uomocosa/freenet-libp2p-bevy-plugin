@@ -1,9 +1,9 @@
 use bevy::prelude::App;
 
 use crate::testing;
-use leyline_protocols::p2p;
+use vocabulary;
 
-pub fn app_mut<Payload: p2p::traits::Message>(
+pub fn app_mut<Payload: vocabulary::GamePayload>(
     swarms: &mut testing::Swarms<Payload>,
     index: usize,
 ) -> Result<&mut App, String> {

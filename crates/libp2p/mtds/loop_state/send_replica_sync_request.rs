@@ -1,8 +1,7 @@
 use crate::swarm;
-use leyline_protocols::p2p;
 use vocabulary;
 
-pub fn send_replica_sync_request<Payload: p2p::traits::Message>(
+pub fn send_replica_sync_request<Payload: vocabulary::GamePayload>(
     state: &mut swarm::LoopState<Payload>,
     peer_id: &vocabulary::PeerId,
     request: swarm::ReplicaWireRequest,
@@ -12,10 +11,12 @@ pub fn send_replica_sync_request<Payload: p2p::traits::Message>(
         tracing::warn!(target: "p2p", peer = %peer_id, request = ?request, "p2p zone sync request dropped: invalid peer id");
         if state
             .event_tx
-            .send(p2p::Event::Net(p2p::NetEvent::ReplicaSyncRequestFailed {
-                from: peer_id.clone(),
-                request: request.engine_request(),
-            }))
+            .send(vocabulary::Incoming::Net(
+                vocabulary::NetEvent::ReplicaSyncRequestFailed {
+                    from: peer_id.clone(),
+                    request: request.engine_request(),
+                },
+            ))
             .is_err()
         {
             tracing::warn!(target: "p2p", peer = %peer_id, dropped = "zone sync failure", "p2p event channel closed");
@@ -37,7 +38,7 @@ mod tests {
     use super::send_replica_sync_request;
     use crate::swarm;
     use crate::testing;
-    use leyline_protocols::p2p;
+
     use vocabulary;
 
     #[test]
@@ -49,15 +50,17 @@ mod tests {
             page: 0,
         };
         send_replica_sync_request(&mut state, &peer, request);
-        let Ok(p2p::Event::Net(p2p::NetEvent::ReplicaSyncRequestFailed { from, request: got })) =
-            rx.try_recv()
+        let Ok(vocabulary::Incoming::Net(vocabulary::NetEvent::ReplicaSyncRequestFailed {
+            from,
+            request: got,
+        })) = rx.try_recv()
         else {
             panic!("expected a zone sync failure");
         };
         assert_eq!(from, peer);
         assert_eq!(
             got,
-            p2p::ReplicaRequest::Replica {
+            vocabulary::ReplicaRequest::Replica {
                 zone: vocabulary::ZoneName::from("r")
             }
         );

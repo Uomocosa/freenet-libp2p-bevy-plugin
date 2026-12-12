@@ -1,7 +1,6 @@
 use crate::testing;
-use leyline_protocols::p2p;
 
-pub fn keypair<Payload: p2p::traits::Message>(
+pub fn keypair<Payload: vocabulary::GamePayload>(
     swarms: &testing::Swarms<Payload>,
     index: usize,
 ) -> Result<&libp2p::identity::Keypair, String> {

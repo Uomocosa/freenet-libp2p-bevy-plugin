@@ -8,8 +8,8 @@ use crate::time;
 pub fn discovery_app_with_swarm() -> App {
     let mut app = App::new();
     app.add_plugins(MinimalPlugins);
-    app.insert_resource(p2p::Link::<u8>(Box::new(
-        leyline_protocols::testing::CaptureLink::default(),
+    app.insert_resource(vocabulary::EngineMailbox::<u8>(Box::new(
+        leyline_protocols::testing::CaptureMailbox::default(),
     )));
     let frozen = time::UnixTime::from_secs(2_000_000_000);
     app.insert_resource(Now(frozen));
@@ -24,7 +24,6 @@ pub fn discovery_app_with_swarm() -> App {
 
 #[cfg(test)]
 mod tests {
-    use crate::p2p;
 
     use super::discovery_app_with_swarm;
 
@@ -32,6 +31,10 @@ mod tests {
     fn test_usage() {
         let mut app = discovery_app_with_swarm();
         app.update();
-        assert!(app.world().get_resource::<p2p::Link<u8>>().is_some());
+        assert!(
+            app.world()
+                .get_resource::<vocabulary::EngineMailbox<u8>>()
+                .is_some()
+        );
     }
 }

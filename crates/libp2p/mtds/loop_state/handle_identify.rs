@@ -1,19 +1,20 @@
 use libp2p::identify;
 
 use crate::swarm;
-use leyline_protocols::p2p;
 use vocabulary;
 
-pub fn handle_identify<Payload: p2p::traits::Message>(
+pub fn handle_identify<Payload: vocabulary::GamePayload>(
     state: &swarm::LoopState<Payload>,
     peer_id: &libp2p::PeerId,
     info: &identify::Info,
 ) {
     if state
         .event_tx
-        .send(p2p::Event::Net(p2p::NetEvent::ObservedAddr(
-            vocabulary::PeerAddr(info.observed_addr.to_string()),
-        )))
+        .send(vocabulary::Incoming::Net(
+            vocabulary::NetEvent::ObservedAddr(vocabulary::PeerAddr(
+                info.observed_addr.to_string(),
+            )),
+        ))
         .is_err()
     {
         tracing::debug!(target: "p2p", peer = %peer_id, dropped = "observed address", "p2p event channel closed");
@@ -30,10 +31,12 @@ pub fn handle_identify<Payload: p2p::traits::Message>(
     }
     if state
         .event_tx
-        .send(p2p::Event::Net(p2p::NetEvent::PeerListenAddrs {
-            peer_id: vocabulary::PeerId::from(peer_id.to_string()),
-            addrs: dialable,
-        }))
+        .send(vocabulary::Incoming::Net(
+            vocabulary::NetEvent::PeerListenAddrs {
+                peer_id: vocabulary::PeerId::from(peer_id.to_string()),
+                addrs: dialable,
+            },
+        ))
         .is_err()
     {
         tracing::debug!(target: "p2p", peer = %peer_id, dropped = "peer listen addrs", "p2p event channel closed");
@@ -46,7 +49,7 @@ mod tests {
 
     use super::handle_identify;
     use crate::testing;
-    use leyline_protocols::p2p;
+
     use vocabulary;
 
     #[test]
@@ -68,7 +71,7 @@ mod tests {
         };
         assert!(matches!(
             observed,
-            Ok(p2p::Event::Net(p2p::NetEvent::ObservedAddr(addr)))
+            Ok(vocabulary::Incoming::Net(vocabulary::NetEvent::ObservedAddr(addr)))
                 if addr == vocabulary::PeerAddr::from("/ip4/1.2.3.4/tcp/4001")
         ));
     }

@@ -1,9 +1,8 @@
 use crate::swarm;
-use leyline_protocols::p2p;
 use libp2p::kad;
 use vocabulary;
 
-pub fn seed_kad_peer<Payload: p2p::traits::Message>(
+pub fn seed_kad_peer<Payload: vocabulary::GamePayload>(
     state: &mut swarm::LoopState<Payload>,
     peer_id: &vocabulary::PeerId,
     addrs: &[vocabulary::PeerAddr],

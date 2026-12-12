@@ -1,8 +1,7 @@
 use crate::swarm;
-use leyline_protocols::p2p;
 use libp2p::kad;
 
-pub fn handle_kademlia_query_result<Payload: p2p::traits::Message>(
+pub fn handle_kademlia_query_result<Payload: vocabulary::GamePayload>(
     state: &swarm::LoopState<Payload>,
     result: kad::QueryResult,
 ) {
@@ -11,7 +10,11 @@ pub fn handle_kademlia_query_result<Payload: p2p::traits::Message>(
         return;
     };
     tracing::debug!(target: "p2p", event = ?event, "p2p kademlia result forwarded");
-    if state.event_tx.send(p2p::Event::Net(event)).is_err() {
+    if state
+        .event_tx
+        .send(vocabulary::Incoming::Net(event))
+        .is_err()
+    {
         tracing::debug!(target: "p2p", dropped = "kademlia result", "p2p event channel closed");
     }
 }
@@ -22,7 +25,7 @@ mod tests {
 
     use super::handle_kademlia_query_result;
     use crate::testing;
-    use leyline_protocols::p2p;
+
     use leyline_protocols::testing as protocols_testing;
 
     #[test]
@@ -38,7 +41,7 @@ mod tests {
         };
         assert!(matches!(
             forwarded,
-            Ok(p2p::Event::Net(p2p::NetEvent::HistoryRecordFound {
+            Ok(vocabulary::Incoming::Net(vocabulary::NetEvent::HistoryRecordFound {
                 id,
                 value,
             })) if id == chunk && value == vec![1, 2, 3]
@@ -55,11 +58,11 @@ mod tests {
         let stored = kad::QueryResult::PutRecord(Ok(kad::PutRecordOk { key }));
         assert_eq!(
             testing::net_event_from_kademlia_result(&state, &mut rx, missing),
-            Some(p2p::NetEvent::HistoryRecordNotFound { id: chunk.clone() })
+            Some(vocabulary::NetEvent::HistoryRecordNotFound { id: chunk.clone() })
         );
         assert_eq!(
             testing::net_event_from_kademlia_result(&state, &mut rx, stored),
-            Some(p2p::NetEvent::HistoryRecordStored { id: chunk })
+            Some(vocabulary::NetEvent::HistoryRecordStored { id: chunk })
         );
     }
 
