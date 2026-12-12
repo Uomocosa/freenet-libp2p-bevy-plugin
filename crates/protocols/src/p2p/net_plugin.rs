@@ -27,7 +27,7 @@ impl<Payload: p2p::traits::Message> bevy::prelude::Plugin for NetPlugin<Payload>
         if let Some(p2p::DriverOverride(driver)) =
             app.world_mut().remove_resource::<p2p::DriverOverride<Payload>>()
         {
-            driver.start(self.game.clone(), app);
+            driver.start(self.game.clone(), app.world_mut());
         }
         app.insert_resource(p2p::PendingEvents::<Payload>::default());
         app.insert_resource(p2p::PendingCommands::<Payload>::default());

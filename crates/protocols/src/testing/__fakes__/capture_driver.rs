@@ -1,7 +1,7 @@
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
 
-use bevy::prelude::App;
+use bevy::prelude::World;
 use derive_more::Deref;
 
 use crate::p2p;
@@ -12,9 +12,9 @@ use vocabulary;
 pub struct CaptureDriver(pub Arc<AtomicBool>);
 
 impl<Payload: p2p::traits::Message> p2p::traits::SwarmDriver<Payload> for CaptureDriver {
-    fn start(self: Box<Self>, _game: vocabulary::GameId, app: &mut App) {
+    fn start(self: Box<Self>, _game: vocabulary::GameId, world: &mut World) {
         self.store(true, std::sync::atomic::Ordering::SeqCst);
-        app.insert_resource(p2p::Link::<Payload>(Box::new(testing::CaptureLink::<
+        world.insert_resource(p2p::Link::<Payload>(Box::new(testing::CaptureLink::<
             Payload,
         >::default())));
     }

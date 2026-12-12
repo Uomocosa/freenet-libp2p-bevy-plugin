@@ -1,6 +1,6 @@
 use std::sync::Mutex;
 
-use bevy::prelude::App;
+use bevy::prelude::World;
 
 use crate::swarm;
 #[cfg(feature = "testing")]
@@ -14,7 +14,7 @@ pub struct Libp2pDriver {
 }
 
 impl<Payload: p2p::traits::Message> p2p::traits::SwarmDriver<Payload> for Libp2pDriver {
-    fn start(self: Box<Self>, _game: vocabulary::GameId, app: &mut App) {
+    fn start(self: Box<Self>, _game: vocabulary::GameId, world: &mut World) {
         let Self { config, keypair } = *self;
         let ((commands, command_rx), (event_tx, event_rx)) = (
             tokio::sync::mpsc::unbounded_channel::<p2p::Command<Payload>>(),
@@ -24,8 +24,8 @@ impl<Payload: p2p::traits::Message> p2p::traits::SwarmDriver<Payload> for Libp2p
             #[cfg(feature = "testing")]
             let (test_commands_tx, test_commands_rx) = tokio::sync::mpsc::unbounded_channel();
             #[cfg(feature = "testing")]
-            app.insert_resource(testing::TestControl::new(test_commands_tx));
-            app.insert_resource(p2p::Link::<Payload>(Box::new(swarm::TokioLink {
+            world.insert_resource(testing::TestControl::new(test_commands_tx));
+            world.insert_resource(p2p::Link::<Payload>(Box::new(swarm::TokioLink {
                 commands,
                 events: Mutex::new(Some(event_rx)),
             })));
