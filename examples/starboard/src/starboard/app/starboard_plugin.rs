@@ -70,7 +70,7 @@ impl Plugin for StarboardPlugin {
                     preview::bevy_systems::draw_friend_highlights,
                 )
                     .chain()
-                    .after(replica_sync::ReplicaSyncSet::Drive),
+                    .after(replica_sync::Syncing::Drive),
             );
     }
 }

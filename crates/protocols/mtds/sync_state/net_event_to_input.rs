@@ -18,8 +18,7 @@ pub fn net_event_to_input<Replica: replica_sync::traits::ReplicatedState>(
                 return None;
             }
             let message =
-                bincode::deserialize::<replica_sync::ReplicaSyncTopicMessage<Replica::Op>>(data)
-                    .ok()?;
+                bincode::deserialize::<replica_sync::TopicMessage<Replica::Op>>(data).ok()?;
             replica_sync::bevy_systems::SyncState::<Replica::Op>::topic_message_to_input(
                 message, from, clock, replica,
             )

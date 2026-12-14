@@ -59,7 +59,7 @@ pub fn carry_out_network_output<S: replica_sync::traits::ReplicatedState>(
             spectator: peer,
             until,
         } => {
-            let message = replica_sync::ReplicaSyncTopicMessage::<S::Op>::SpectatorLease {
+            let message = replica_sync::TopicMessage::<S::Op>::SpectatorLease {
                 zone: zone.clone(),
                 spectator: peer.clone(),
                 until: *until,

@@ -21,32 +21,25 @@ pub fn route_topic_messages<S: replica_sync::traits::ReplicatedState>(
                 spectator::state_machine::SpectateInput::LocalPeer(Some(peer.id)),
             )),
             vocabulary::NetEvent::Gossip { topic, from, data } => {
-                let Ok(message) =
-                    bincode::deserialize::<replica_sync::ReplicaSyncTopicMessage<S::Op>>(&data)
+                let Ok(message) = bincode::deserialize::<replica_sync::TopicMessage<S::Op>>(&data)
                 else {
                     continue;
                 };
                 let zone = match &message {
-                    replica_sync::ReplicaSyncTopicMessage::ApplyThisOp { zone, .. }
-                    | replica_sync::ReplicaSyncTopicMessage::CompareSliceContentHashes {
-                        zone,
-                        ..
-                    }
-                    | replica_sync::ReplicaSyncTopicMessage::SpectatorLease { zone, .. } => zone,
+                    replica_sync::TopicMessage::ApplyThisOp { zone, .. }
+                    | replica_sync::TopicMessage::CompareSliceContentHashes { zone, .. }
+                    | replica_sync::TopicMessage::SpectatorLease { zone, .. } => zone,
                 };
                 if vocabulary::Topic::from_replica_sync(game, zone) != topic {
                     continue;
                 }
                 match message {
-                    replica_sync::ReplicaSyncTopicMessage::ApplyThisOp { .. } => {
+                    replica_sync::TopicMessage::ApplyThisOp { .. } => {
                         inputs.push(spectator::MachineInput::Session(
                             spectator::state_machine::SpectateInput::Topic(message),
                         ));
                     }
-                    replica_sync::ReplicaSyncTopicMessage::CompareSliceContentHashes {
-                        zone,
-                        hashes,
-                    } => {
+                    replica_sync::TopicMessage::CompareSliceContentHashes { zone, hashes } => {
                         let Some(seen) = spectated.iter().find(|seen| seen.zone == zone) else {
                             continue;
                         };
@@ -59,7 +52,7 @@ pub fn route_topic_messages<S: replica_sync::traits::ReplicatedState>(
                             },
                         ));
                     }
-                    replica_sync::ReplicaSyncTopicMessage::SpectatorLease {
+                    replica_sync::TopicMessage::SpectatorLease {
                         zone,
                         spectator: peer,
                         until,

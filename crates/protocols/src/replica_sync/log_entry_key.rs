@@ -8,9 +8,3 @@ pub struct LogEntryKey {
     pub author: vocabulary::PeerId,
     pub seq: u64,
 }
-
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct LogEntry<A> {
-    pub key: LogEntryKey,
-    pub action: A,
-}

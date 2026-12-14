@@ -85,7 +85,7 @@ mod tests {
         let zone = vocabulary::ZoneName::from("zone");
         state.update(
             spectator::state_machine::SpectateInput::Topic(
-                replica_sync::ReplicaSyncTopicMessage::ApplyThisOp {
+                replica_sync::TopicMessage::ApplyThisOp {
                     zone: zone.clone(),
                     meta: testing::meta(1, 1),
                     op: 9_u8,
@@ -97,7 +97,7 @@ mod tests {
         handle_snapshot(&mut state, vec![0]);
         let repeated = state.update(
             spectator::state_machine::SpectateInput::Topic(
-                replica_sync::ReplicaSyncTopicMessage::ApplyThisOp {
+                replica_sync::TopicMessage::ApplyThisOp {
                     zone,
                     meta: testing::meta(1, 1),
                     op: 9_u8,

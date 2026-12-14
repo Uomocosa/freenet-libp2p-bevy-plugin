@@ -55,7 +55,7 @@ impl<Op> SyncState<Op> {
     ) -> Option<replica_sync::state_machine::Input<Replica::Op>> {
     }
     pub(crate) fn topic_message_to_input<Replica: replica_sync::traits::ReplicatedState>(
-        message: replica_sync::ReplicaSyncTopicMessage<Replica::Op>,
+        message: replica_sync::TopicMessage<Replica::Op>,
         from: &vocabulary::PeerId,
         clock: &mut replica_sync::LamportClock,
         replica: &Replica,

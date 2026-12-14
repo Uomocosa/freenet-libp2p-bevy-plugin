@@ -75,12 +75,12 @@ impl<Replica: replica_sync::traits::ReplicatedState> bevy::prelude::Plugin for S
         app.insert_resource(replica_sync::SyncGame(self.game.clone()));
         app.configure_sets(
             Update,
-            replica_sync::ReplicaSyncSet::Input.before(replica_sync::ReplicaSyncSet::Drive),
+            replica_sync::Syncing::Input.before(replica_sync::Syncing::Drive),
         );
         app.add_systems(
             Update,
             (
-                replica_sync::bevy_systems::drive::<Replica>.in_set(replica_sync::ReplicaSyncSet::Drive),
+                replica_sync::bevy_systems::drive::<Replica>.in_set(replica_sync::Syncing::Drive),
                 replica_sync::bevy_systems::write_ops::<Replica>,
             ),
         );

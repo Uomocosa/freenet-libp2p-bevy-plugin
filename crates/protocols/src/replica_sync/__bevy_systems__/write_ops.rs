@@ -37,7 +37,7 @@ pub fn write_ops<Replica: replica_sync::traits::ReplicatedState>(
             author,
         };
         zone.apply(meta, &op);
-        let message = replica_sync::ReplicaSyncTopicMessage::ApplyThisOp {
+        let message = replica_sync::TopicMessage::ApplyThisOp {
             zone: zone_name.clone(),
             meta,
             op,

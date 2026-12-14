@@ -79,11 +79,11 @@ impl bevy::prelude::Plugin for Plugin {
                 .before(peers::bevy_systems::despawn_orphan_peers)
                 .before(peers::bevy_systems::despawn_orphan_zones)
                 .before(direct_dial::bevy_systems::project_friends_to_entities)
-                .in_set(replica_sync::ReplicaSyncSet::Input),
+                .in_set(replica_sync::Syncing::Input),
         );
         app.add_systems(
             Update,
-            discovery::bevy_systems::leave_failed_room.after(replica_sync::ReplicaSyncSet::Drive),
+            discovery::bevy_systems::leave_failed_room.after(replica_sync::Syncing::Drive),
         );
         app.init_resource::<discovery::LobbyRows>();
         app.init_resource::<discovery::RoomFriendNames>();

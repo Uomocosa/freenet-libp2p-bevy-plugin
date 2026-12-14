@@ -185,7 +185,7 @@ impl<Op: Clone> Machine<Op> {
     }
     pub(crate) fn route_topic(
         &mut self,
-        message: replica_sync::ReplicaSyncTopicMessage<Op>,
+        message: replica_sync::TopicMessage<Op>,
         now: vocabulary::UnixTime,
     ) -> Vec<spectator::MachineOutput<Op, Vec<u8>>> {
     }

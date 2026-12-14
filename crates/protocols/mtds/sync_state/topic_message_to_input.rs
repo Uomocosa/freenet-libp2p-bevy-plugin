@@ -2,17 +2,17 @@ use crate::replica_sync;
 use vocabulary;
 
 pub fn topic_message_to_input<Replica: replica_sync::traits::ReplicatedState>(
-    message: replica_sync::ReplicaSyncTopicMessage<Replica::Op>,
+    message: replica_sync::TopicMessage<Replica::Op>,
     from: &vocabulary::PeerId,
     clock: &mut replica_sync::LamportClock,
     replica: &Replica,
 ) -> Option<replica_sync::state_machine::Input<Replica::Op>> {
     match message {
-        replica_sync::ReplicaSyncTopicMessage::ApplyThisOp { zone, meta, op } => {
+        replica_sync::TopicMessage::ApplyThisOp { zone, meta, op } => {
             clock.observe(meta.lamport);
             Some(replica_sync::state_machine::Input::Remote { zone, meta, op })
         }
-        replica_sync::ReplicaSyncTopicMessage::CompareSliceContentHashes { hashes, .. } => {
+        replica_sync::TopicMessage::CompareSliceContentHashes { hashes, .. } => {
             tracing::debug!(target: "replica_sync", "anti-entropy compare from={from} remote_slices={}", hashes.len());
             Some(
                 replica_sync::state_machine::Input::RemoteSliceContentHashes {
@@ -22,7 +22,7 @@ pub fn topic_message_to_input<Replica: replica_sync::traits::ReplicatedState>(
                 },
             )
         }
-        replica_sync::ReplicaSyncTopicMessage::SpectatorLease { .. } => None,
+        replica_sync::TopicMessage::SpectatorLease { .. } => None,
     }
 }
 
@@ -37,7 +37,7 @@ mod tests {
     fn test_usage() {
         let mut clock = replica_sync::LamportClock::default();
         let replica = testing::FakeReplica::<u8, u8>::default();
-        let message = replica_sync::ReplicaSyncTopicMessage::SpectatorLease {
+        let message = replica_sync::TopicMessage::SpectatorLease {
             zone: vocabulary::ZoneName::from("zone"),
             spectator: vocabulary::PeerId::from("spectator"),
             until: vocabulary::UnixTime::from_secs(5),

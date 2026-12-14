@@ -276,7 +276,7 @@ workspace = true
 # LELE048 · A type whose only user (workspace-wide) is one same-crate type lives in that user's file; a…
 [rules.lint.companion_colocation]
 workspace = true
-folders = ["src/p2p", "src/peers", "src/presence", "src/sealing", "src/commit_reveal"]
+folders = ["src/p2p", "src/peers", "src/presence", "src/sealing", "src/commit_reveal", "src/replica_sync", "src/replica_sync/state_machine"]
 
 
 # LELEBEVY001 · A domain never re-exports its `bevy_systems` items (any file, `lib.rs` included); callers write…

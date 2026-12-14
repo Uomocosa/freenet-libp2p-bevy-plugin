@@ -9,9 +9,17 @@ pub struct ReplicaState<Op> {
     pub zone: Option<vocabulary::ZoneName>,
     pub phase: replica_sync::state_machine::Phase,
     pub buffered_ops: Vec<(vocabulary::OpMeta, Op)>,
-    pub member_snapshot: replica_sync::state_machine::MemberSnapshotFetchState,
+    pub member_snapshot: MemberSnapshotFetchState,
     pub slice_anti_entropy: replica_sync::state_machine::SliceAntiEntropyState,
     pub kademlia_history: replica_sync::state_machine::KademliaHistoryState,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct MemberSnapshotFetchState {
+    pub members: Vec<vocabulary::PeerId>,
+    pub asked_members: Vec<vocabulary::PeerId>,
+    pub current_source: Option<vocabulary::PeerId>,
+    pub requested_at: Option<replica_sync::ElapsedSinceAppStart>,
 }
 
 impl<Op> Default for ReplicaState<Op> {
@@ -21,7 +29,7 @@ impl<Op> Default for ReplicaState<Op> {
             zone: None,
             phase: replica_sync::state_machine::Phase::Idle,
             buffered_ops: Vec::new(),
-            member_snapshot: replica_sync::state_machine::MemberSnapshotFetchState::default(),
+            member_snapshot: MemberSnapshotFetchState::default(),
             slice_anti_entropy: replica_sync::state_machine::SliceAntiEntropyState {
                 fetches_awaiting_reply: BTreeMap::new(),
                 max_fetches_per_peer: replica_sync::AntiEntropyConfig::default()
@@ -263,13 +271,19 @@ impl<Op> ReplicaState<Op> {
     }
 }
 
+#[rustfmt::skip]
+impl MemberSnapshotFetchState {
+    #[must_use]
+    pub fn has_asked(&self, peer: &vocabulary::PeerId) -> bool { self.asked_members.contains(peer) }
+}
+
 #[cfg(test)]
 mod tests {
 
     use crate::p2p;
     use crate::replica_sync;
     use crate::replica_sync::state_machine::{
-        Input, Output, PendingHistoryFetch, Phase, ReplicaState,
+        Input, MemberSnapshotFetchState, Output, PendingHistoryFetch, Phase, ReplicaState,
     };
     use crate::testing;
     use std::collections::BTreeMap;
@@ -315,6 +329,15 @@ mod tests {
                 bytes: vec![1, 2, 3]
             }]
         );
+    }
+
+    #[test]
+    fn member_snapshot_fetch_state_reports_asked_members() {
+        let mut state = MemberSnapshotFetchState::default();
+        let peer = vocabulary::PeerId::from("a");
+        assert!(!state.has_asked(&peer));
+        state.asked_members.push(peer.clone());
+        assert!(state.has_asked(&peer));
     }
 
     #[test]

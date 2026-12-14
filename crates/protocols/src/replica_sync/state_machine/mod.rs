@@ -1,11 +1,20 @@
-#[path = "__basic__/mod.rs"]
-mod basic;
+mod input;
+pub use input::Input;
 
-pub use basic::enums::{Input, Output, Phase};
-pub use basic::structs::{KademliaHistoryState, PendingHistoryFetch, SliceAntiEntropyState};
+mod kademlia_history_state;
+pub use kademlia_history_state::KademliaHistoryState;
 
-mod member_snapshot_fetch_state;
-pub use member_snapshot_fetch_state::MemberSnapshotFetchState;
+mod output;
+pub use output::Output;
+
+mod pending_history_fetch;
+pub use pending_history_fetch::PendingHistoryFetch;
+
+mod phase;
+pub use phase::Phase;
+
+mod slice_anti_entropy_state;
+pub use slice_anti_entropy_state::SliceAntiEntropyState;
 
 mod replica_state;
-pub use replica_state::ReplicaState;
+pub use replica_state::{MemberSnapshotFetchState, ReplicaState};

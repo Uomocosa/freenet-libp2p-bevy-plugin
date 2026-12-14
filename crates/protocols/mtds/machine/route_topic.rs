@@ -4,13 +4,13 @@ use vocabulary;
 
 pub fn route_topic<Op: Clone>(
     machine: &mut spectator::Machine<Op>,
-    message: replica_sync::ReplicaSyncTopicMessage<Op>,
+    message: replica_sync::TopicMessage<Op>,
     now: vocabulary::UnixTime,
 ) -> Vec<spectator::MachineOutput<Op, Vec<u8>>> {
     match message {
-        replica_sync::ReplicaSyncTopicMessage::ApplyThisOp { zone, meta, op } => {
+        replica_sync::TopicMessage::ApplyThisOp { zone, meta, op } => {
             let input = spectator::state_machine::SpectateInput::Topic(
-                replica_sync::ReplicaSyncTopicMessage::ApplyThisOp {
+                replica_sync::TopicMessage::ApplyThisOp {
                     zone: zone.clone(),
                     meta,
                     op,
@@ -18,7 +18,7 @@ pub fn route_topic<Op: Clone>(
             );
             machine.update_sessions_on_zone(&zone, input, now)
         }
-        replica_sync::ReplicaSyncTopicMessage::SpectatorLease {
+        replica_sync::TopicMessage::SpectatorLease {
             zone,
             spectator: peer,
             until,
@@ -30,7 +30,7 @@ pub fn route_topic<Op: Clone>(
             },
             now,
         ),
-        replica_sync::ReplicaSyncTopicMessage::CompareSliceContentHashes { .. } => Vec::new(),
+        replica_sync::TopicMessage::CompareSliceContentHashes { .. } => Vec::new(),
     }
 }
 
@@ -48,7 +48,7 @@ mod tests {
         assert_eq!(
             route_topic(
                 &mut machine,
-                replica_sync::ReplicaSyncTopicMessage::ApplyThisOp {
+                replica_sync::TopicMessage::ApplyThisOp {
                     zone: vocabulary::ZoneName::from("zone"),
                     meta: vocabulary::OpMeta {
                         lamport: 1,
@@ -68,7 +68,7 @@ mod tests {
         machine.in_zone.my_zone = Some(vocabulary::ZoneName::from("home"));
         let outputs = route_topic(
             &mut machine,
-            replica_sync::ReplicaSyncTopicMessage::SpectatorLease {
+            replica_sync::TopicMessage::SpectatorLease {
                 zone: vocabulary::ZoneName::from("home"),
                 spectator: vocabulary::PeerId::from("watcher"),
                 until: vocabulary::UnixTime::from_secs(10),

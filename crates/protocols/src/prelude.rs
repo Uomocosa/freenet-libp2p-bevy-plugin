@@ -11,7 +11,7 @@ pub use crate::{
     },
     peers::TrackingPlugin,
     presence::PeerPresence,
-    replica_sync::{HistoryConfig, JoinFailure, OpLog, PendingOps, ReplicaSyncSet, SyncPlugin},
+    replica_sync::{HistoryConfig, JoinFailure, OpLog, PendingOps, SyncPlugin, Syncing},
     spectator::{
         SpectateCommand, SpectateFreshness, SpectateSlot, Spectated, SpectatorCount,
         SpectatorPlugin,

@@ -15,7 +15,7 @@ pub enum SpectateInput<Op, Snap> {
         history_prefix: vocabulary::HistoryKeyPrefix,
         snapshot: Snap,
     },
-    Topic(replica_sync::ReplicaSyncTopicMessage<Op>),
+    Topic(replica_sync::TopicMessage<Op>),
     RemoteSliceContentHashes {
         from: vocabulary::PeerId,
         zone: vocabulary::ZoneName,
@@ -43,7 +43,7 @@ pub enum SpectateOutput<Op, Snap> {
         from: vocabulary::PeerId,
         index: vocabulary::ReplicaSliceIndex,
     },
-    Publish(replica_sync::ReplicaSyncTopicMessage<Op>),
+    Publish(replica_sync::TopicMessage<Op>),
     PublishLease {
         zone: vocabulary::ZoneName,
         spectator: vocabulary::PeerId,

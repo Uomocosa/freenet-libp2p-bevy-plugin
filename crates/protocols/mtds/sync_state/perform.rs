@@ -67,11 +67,10 @@ pub fn perform<Replica: replica_sync::traits::ReplicatedState>(
         Output::PublishSliceContentHashes { zone, hashes } => {
             let slices = hashes.len();
             debug!(target: "replica_sync", zone = %zone, slices, "anti-entropy publish");
-            let msg =
-                replica_sync::ReplicaSyncTopicMessage::<Replica::Op>::CompareSliceContentHashes {
-                    zone: zone.clone(),
-                    hashes,
-                };
+            let msg = replica_sync::TopicMessage::<Replica::Op>::CompareSliceContentHashes {
+                zone: zone.clone(),
+                hashes,
+            };
             let data = match bincode::serialize(&msg) {
                 Ok(data) => data,
                 Err(error) => {

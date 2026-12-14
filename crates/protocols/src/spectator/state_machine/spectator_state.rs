@@ -96,14 +96,14 @@ impl<Op, Snap> SpectatorState<Op, Snap> {
 
     pub(crate) fn handle_topic(
         &mut self,
-        message: replica_sync::ReplicaSyncTopicMessage<Op>,
+        message: replica_sync::TopicMessage<Op>,
     ) -> Vec<spectator::state_machine::SpectateOutput<Op, Snap>> {
         match message {
-            replica_sync::ReplicaSyncTopicMessage::ApplyThisOp { zone, meta, op } => {
+            replica_sync::TopicMessage::ApplyThisOp { zone, meta, op } => {
                 self.handle_remote_op(&zone, meta, op)
             }
-            replica_sync::ReplicaSyncTopicMessage::CompareSliceContentHashes { .. }
-            | replica_sync::ReplicaSyncTopicMessage::SpectatorLease { .. } => Vec::new(),
+            replica_sync::TopicMessage::CompareSliceContentHashes { .. }
+            | replica_sync::TopicMessage::SpectatorLease { .. } => Vec::new(),
         }
     }
 }

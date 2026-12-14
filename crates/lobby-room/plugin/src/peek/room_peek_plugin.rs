@@ -37,7 +37,7 @@ impl<S: replica_sync::traits::ReplicatedState> bevy::prelude::Plugin for RoomPee
                 peek::bevy_systems::peek_selected_room,
                 peek::bevy_systems::stream_streamed_room,
             )
-                .before(replica_sync::ReplicaSyncSet::Drive),
+                .before(replica_sync::Syncing::Drive),
         );
         #[cfg(feature = "ui")]
         app.add_systems(
@@ -49,7 +49,7 @@ impl<S: replica_sync::traits::ReplicatedState> bevy::prelude::Plugin for RoomPee
                 ui::discovery::bevy_systems::show_stream_image::<S>,
             )
                 .chain()
-                .after(replica_sync::ReplicaSyncSet::Drive),
+                .after(replica_sync::Syncing::Drive),
         );
     }
 }

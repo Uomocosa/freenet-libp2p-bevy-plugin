@@ -62,7 +62,7 @@ impl<S: replica_sync::traits::ReplicatedState> bevy::prelude::Plugin for Spectat
                 spectator::bevy_systems::drive::<S>,
             )
                 .chain()
-                .in_set(replica_sync::ReplicaSyncSet::Drive),
+                .in_set(replica_sync::Syncing::Drive),
         );
     }
 }
