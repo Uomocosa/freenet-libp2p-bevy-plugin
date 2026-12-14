@@ -4,9 +4,7 @@ use crate::direct_dial;
 use vocabulary;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct DialKnownPeer {
+pub struct KnownPeer {
     pub peer: vocabulary::Peer,
     pub kind: direct_dial::KnownPeerKind,
-    pub failed_attempts: u32,
-    pub next_attempt: vocabulary::Deadline,
 }

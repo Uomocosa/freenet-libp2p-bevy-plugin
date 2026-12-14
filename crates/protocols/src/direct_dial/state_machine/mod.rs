@@ -1,11 +1,14 @@
-#[path = "__basic__/mod.rs"]
-mod basic;
+mod constants;
+pub use constants::{
+    FRIEND_INITIAL_BACKOFF, FRIEND_MAX_BACKOFF, KNOWN_INITIAL_BACKOFF, KNOWN_MAX_BACKOFF,
+    KNOWN_MAX_FAILURES, TICK_INTERVAL,
+};
 
-pub use basic::constants::*;
-pub use basic::messages::{Input, Output};
-pub use basic::structs::DialKnownPeer;
+mod input;
+pub use input::Input;
 
 mod output;
+pub use output::Output;
 
 mod dial_state;
-pub use dial_state::DialState;
+pub use dial_state::{DialKnownPeer, DialState};

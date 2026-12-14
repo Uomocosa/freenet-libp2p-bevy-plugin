@@ -80,7 +80,7 @@ pub fn spawn_room_row(rooms: &mut ChildSpawnerCommands, row: &core_discovery::Lo
             );
             bubble.spawn((
                 RoomBubbleTooltip,
-                protocols_ui::floating::FloatingPopup {
+                protocols_ui::floating::Popup {
                     anchor: protocols_ui::floating::PopupAnchor::Parent,
                     preferred_side: protocols_ui::floating::PopupSide::Below,
                     cross_align: protocols_ui::floating::PopupAlign::Centre,

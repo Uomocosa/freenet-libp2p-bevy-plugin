@@ -47,7 +47,7 @@ mod tests {
         let popup = app
             .world_mut()
             .spawn((
-                ui::floating::FloatingPopup {
+                ui::floating::Popup {
                     anchor: ui::floating::PopupAnchor::Parent,
                     preferred_side: ui::floating::PopupSide::Below,
                     cross_align: ui::floating::PopupAlign::Centre,
@@ -94,7 +94,7 @@ mod tests {
         let popup = app
             .world_mut()
             .spawn((
-                ui::floating::FloatingPopup {
+                ui::floating::Popup {
                     anchor: ui::floating::PopupAnchor::Parent,
                     preferred_side: ui::floating::PopupSide::Below,
                     cross_align: ui::floating::PopupAlign::Centre,
@@ -146,7 +146,7 @@ mod tests {
         let popup = app
             .world_mut()
             .spawn((
-                ui::floating::FloatingPopup {
+                ui::floating::Popup {
                     anchor: ui::floating::PopupAnchor::Parent,
                     preferred_side: ui::floating::PopupSide::Below,
                     cross_align: ui::floating::PopupAlign::Centre,

@@ -1,5 +1,13 @@
+use bevy::prelude::Message;
+
 use crate::direct_dial;
 use vocabulary;
+
+#[derive(Message, Debug, Clone, PartialEq, Eq)]
+pub enum Output {
+    Dial(vocabulary::Peer),
+    SavePeerBook(direct_dial::PeerBook),
+}
 
 impl From<&direct_dial::state_machine::Output> for Option<vocabulary::NetCommand> {
     fn from(output: &direct_dial::state_machine::Output) -> Self {

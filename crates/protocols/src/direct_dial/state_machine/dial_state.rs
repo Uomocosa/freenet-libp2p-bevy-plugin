@@ -3,15 +3,24 @@ use std::time::Duration;
 
 use atomic_delegate_macros::atomic_delegates;
 use bevy::prelude::Resource;
+use serde::{Deserialize, Serialize};
 
 use crate::direct_dial;
 use vocabulary;
 
 #[derive(Resource, Debug, Default, Clone)]
 pub struct DialState {
-    pub entries: Vec<direct_dial::state_machine::DialKnownPeer>,
+    pub entries: Vec<DialKnownPeer>,
     pub connected: BTreeSet<vocabulary::PeerId>,
     pub dial_in_flight: BTreeSet<vocabulary::PeerId>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct DialKnownPeer {
+    pub peer: vocabulary::Peer,
+    pub kind: direct_dial::KnownPeerKind,
+    pub failed_attempts: u32,
+    pub next_attempt: vocabulary::Deadline,
 }
 
 #[atomic_delegates]

@@ -3,7 +3,7 @@ use bevy::prelude::Component;
 use crate::ui;
 
 #[derive(Component, Debug, Clone, Copy, PartialEq)]
-pub struct FloatingPopup {
+pub struct Popup {
     pub anchor: ui::floating::PopupAnchor,
     pub preferred_side: ui::floating::PopupSide,
     pub cross_align: ui::floating::PopupAlign,

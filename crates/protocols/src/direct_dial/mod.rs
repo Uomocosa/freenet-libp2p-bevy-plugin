@@ -1,11 +1,29 @@
-#[path = "__basic__/mod.rs"]
-mod basic;
+mod friend;
+pub use friend::Friend;
 
-pub use basic::components::Friend;
-pub use basic::enums::{FriendPresence, KnownPeerKind};
-pub use basic::messages::FriendAddressSubmitted;
-pub use basic::resources::{Config, FriendAddressError, OwnShareAddress};
-pub use basic::structs::{FriendView, KnownPeer};
+mod friend_presence;
+pub use friend_presence::FriendPresence;
+
+mod known_peer_kind;
+pub use known_peer_kind::KnownPeerKind;
+
+mod friend_address_submitted;
+pub use friend_address_submitted::FriendAddressSubmitted;
+
+mod config;
+pub use config::Config;
+
+mod friend_address_error;
+pub use friend_address_error::FriendAddressError;
+
+mod own_share_address;
+pub use own_share_address::OwnShareAddress;
+
+mod known_peer;
+pub use known_peer::KnownPeer;
+
+mod friend_view;
+pub use friend_view::FriendView;
 
 mod own_address;
 pub use own_address::OwnAddress;

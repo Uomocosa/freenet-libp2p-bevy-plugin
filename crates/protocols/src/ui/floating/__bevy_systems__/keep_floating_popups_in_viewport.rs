@@ -9,7 +9,7 @@ pub fn keep_floating_popups_in_viewport(
     window: Option<Single<&Window, With<PrimaryWindow>>>,
     nodes: Query<(&ComputedNode, &UiGlobalTransform)>,
     mut popups: Query<(
-        &ui::floating::FloatingPopup,
+        &ui::floating::Popup,
         &ComputedNode,
         Option<&ChildOf>,
         &mut Node,
@@ -131,9 +131,7 @@ mod tests {
                             .find(|(_, name)| name.as_str() == "floating-popup")
                             .map(|(entity, _)| entity);
                         if let Some(popup) = popup {
-                            world
-                                .entity_mut(popup)
-                                .remove::<ui::floating::FloatingPopup>();
+                            world.entity_mut(popup).remove::<ui::floating::Popup>();
                         }
                     },
                 },
@@ -146,7 +144,7 @@ mod tests {
                             .find(|(_, name)| name.as_str() == "floating-popup")
                             .map(|(entity, _)| entity);
                         if let Some(popup) = popup {
-                            world.entity_mut(popup).insert(ui::floating::FloatingPopup {
+                            world.entity_mut(popup).insert(ui::floating::Popup {
                                 anchor: ui::floating::PopupAnchor::Parent,
                                 preferred_side: ui::floating::PopupSide::Below,
                                 cross_align: ui::floating::PopupAlign::Centre,
