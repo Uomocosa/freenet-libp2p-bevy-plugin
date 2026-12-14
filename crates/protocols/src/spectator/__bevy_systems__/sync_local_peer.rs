@@ -6,7 +6,7 @@ use crate::spectator;
 
 pub fn sync_local_peer<S: replica_sync::traits::ReplicatedState>(
     machine: Res<spectator::Machine<S::Op>>,
-    mut inputs: ResMut<spectator::SpectatorInputs<S::Op, Vec<u8>>>,
+    mut inputs: ResMut<spectator::MachineInbox<S::Op, Vec<u8>>>,
     me: Query<&peers::Peer, With<peers::Me>>,
 ) {
     let machine = machine.into_inner();

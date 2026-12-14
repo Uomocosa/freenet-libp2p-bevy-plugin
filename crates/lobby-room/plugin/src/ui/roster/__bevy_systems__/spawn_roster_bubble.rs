@@ -132,7 +132,7 @@ mod tests {
                     max: 8,
                     entries: Vec::new(),
                 });
-                app.insert_resource(spectator::SpectatorCount(2));
+                app.insert_resource(spectator::Audience(2));
                 app.add_systems(
                     Startup,
                     (

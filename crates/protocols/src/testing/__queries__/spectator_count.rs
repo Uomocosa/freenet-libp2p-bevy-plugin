@@ -5,7 +5,7 @@ use crate::spectator;
 #[must_use]
 pub fn spectator_count(app: &App) -> usize {
     app.world()
-        .get_resource::<spectator::SpectatorCount>()
+        .get_resource::<spectator::Audience>()
         .map_or(0, |count| **count)
 }
 
@@ -20,7 +20,7 @@ mod tests {
     fn test_usage() {
         let mut app = testing::TestApp::new();
         assert_eq!(spectator_count(&app), 0);
-        app.insert_resource(spectator::SpectatorCount(3));
+        app.insert_resource(spectator::Audience(3));
         assert_eq!(spectator_count(&app), 3);
     }
 }

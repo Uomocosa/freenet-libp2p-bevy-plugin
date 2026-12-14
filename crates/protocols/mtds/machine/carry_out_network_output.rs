@@ -8,7 +8,7 @@ pub fn carry_out_network_output<S: replica_sync::traits::ReplicatedState>(
     machine: &spectator::Machine<S::Op>,
     slot: spectator::SpectateSlot,
     output: &spectator::state_machine::SpectateOutput<S::Op, Vec<u8>>,
-    game: &spectator::SpectatorGame,
+    game: &spectator::WatchedGame,
     network: &mut MessageWriter<vocabulary::NetCommand>,
 ) {
     use spectator::state_machine::SpectateOutput;
@@ -90,13 +90,13 @@ mod tests {
         let mut app = testing::TestApp::new();
         app.add_message::<vocabulary::NetCommand>();
         app.insert_resource(testing::machine());
-        app.insert_resource(spectator::SpectatorGame(vocabulary::GameId::from("game")));
+        app.insert_resource(spectator::WatchedGame(vocabulary::GameId::from("game")));
         let zone = vocabulary::ZoneName::from("zone");
         app.world_mut()
             .run_system_once_with(
                 |input: In<spectator::state_machine::SpectateOutput<u8, Vec<u8>>>,
                  machine: Res<spectator::Machine<u8>>,
-                 game: Res<spectator::SpectatorGame>,
+                 game: Res<spectator::WatchedGame>,
                  mut network: MessageWriter<vocabulary::NetCommand>| {
                     let In(output) = input;
                     machine.carry_out_network_output::<testing::FakeMachineState>(
@@ -120,12 +120,12 @@ mod tests {
         let mut app = testing::TestApp::new();
         app.add_message::<vocabulary::NetCommand>();
         app.insert_resource(testing::machine());
-        app.insert_resource(spectator::SpectatorGame(vocabulary::GameId::from("game")));
+        app.insert_resource(spectator::WatchedGame(vocabulary::GameId::from("game")));
         app.world_mut()
             .run_system_once_with(
                 |input: In<spectator::state_machine::SpectateOutput<u8, Vec<u8>>>,
                  machine: Res<spectator::Machine<u8>>,
-                 game: Res<spectator::SpectatorGame>,
+                 game: Res<spectator::WatchedGame>,
                  mut network: MessageWriter<vocabulary::NetCommand>| {
                     let In(output) = input;
                     machine.carry_out_network_output::<testing::FakeMachineState>(

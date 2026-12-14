@@ -9,7 +9,7 @@ pub fn route_spectate_commands<S: replica_sync::traits::ReplicatedState>(
     mut commands: MessageReader<spectator::SpectateCommand>,
     me_zones: Query<&peers::InZone, With<peers::Me>>,
     zone_names: Query<&vocabulary::ZoneName>,
-    mut inputs: ResMut<spectator::SpectatorInputs<S::Op, Vec<u8>>>,
+    mut inputs: ResMut<spectator::MachineInbox<S::Op, Vec<u8>>>,
 ) {
     let my_zone = me_zones
         .iter()

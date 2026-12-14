@@ -152,7 +152,7 @@ impl<Op: Clone> Machine<Op> {
         &self,
         slot: spectator::SpectateSlot,
         output: &spectator::state_machine::SpectateOutput<S::Op, Vec<u8>>,
-        game: &spectator::SpectatorGame,
+        game: &spectator::WatchedGame,
         network: &mut MessageWriter<vocabulary::NetCommand>,
     ) {
     }

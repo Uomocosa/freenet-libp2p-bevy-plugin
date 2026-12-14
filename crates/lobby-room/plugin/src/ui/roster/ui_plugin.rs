@@ -249,7 +249,7 @@ mod tests {
                 8,
                 Vec::new(),
             ));
-            app.insert_resource(spectator::SpectatorCount(watching));
+            app.insert_resource(spectator::Audience(watching));
             app.update();
 
             let mut pills = app

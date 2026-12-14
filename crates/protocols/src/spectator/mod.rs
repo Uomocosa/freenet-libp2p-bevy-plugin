@@ -1,16 +1,38 @@
-#[path = "__basic__/mod.rs"]
-mod basic;
+mod spectated;
+pub use spectated::Spectated;
 
-pub use basic::components::Spectated;
-pub use basic::enums::{
-    BootstrapOutcome, InZoneInput, InZoneOutput, MachineInput, MachineOutput, SpectateFreshness,
-    SpectateSlot,
-};
-pub use basic::resources::{SpectatorCount, SpectatorGame, SpectatorInputs};
-pub use basic::structs::PendingHistory;
+mod spectate_slot;
+pub use spectate_slot::SpectateSlot;
+
+mod spectate_freshness;
+pub use spectate_freshness::SpectateFreshness;
+
+mod bootstrap_outcome;
+pub use bootstrap_outcome::BootstrapOutcome;
+
+mod in_zone_input;
+pub use in_zone_input::InZoneInput;
+
+mod in_zone_output;
+pub use in_zone_output::InZoneOutput;
+
+mod machine_input;
+pub use machine_input::MachineInput;
+
+mod machine_output;
+pub use machine_output::MachineOutput;
+
+mod watched_game;
+pub use watched_game::WatchedGame;
+
+mod machine_inbox;
+pub use machine_inbox::MachineInbox;
+
+mod audience;
+pub use audience::Audience;
 
 mod history_bootstrap;
-pub use history_bootstrap::HistoryBootstrap;
+pub use history_bootstrap::{HistoryBootstrap, PendingHistory};
 
 mod in_zone;
 pub use in_zone::InZone;

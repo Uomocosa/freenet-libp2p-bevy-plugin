@@ -7,11 +7,11 @@ use crate::spectator;
 use vocabulary;
 
 pub fn drive<S: replica_sync::traits::ReplicatedState>(
-    game: Res<spectator::SpectatorGame>,
+    game: Res<spectator::WatchedGame>,
     now: Res<Now<vocabulary::UnixTime>>,
     mut machine: ResMut<spectator::Machine<S::Op>>,
-    mut inputs: ResMut<spectator::SpectatorInputs<S::Op, Vec<u8>>>,
-    mut count: ResMut<spectator::SpectatorCount>,
+    mut inputs: ResMut<spectator::MachineInbox<S::Op, Vec<u8>>>,
+    mut count: ResMut<spectator::Audience>,
     mut bootstrap: ResMut<spectator::HistoryBootstrap<Vec<u8>>>,
     mut network: MessageWriter<vocabulary::NetCommand>,
     mut spectated: Query<&mut spectator::Spectated<S>>,

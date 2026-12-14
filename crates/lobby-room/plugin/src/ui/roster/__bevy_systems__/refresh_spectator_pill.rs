@@ -5,7 +5,7 @@ use bevy::prelude::*;
 use ui::roster::{SpectatorCountText, SpectatorPill};
 
 pub fn refresh_spectator_pill(
-    count: Option<Res<spectator::SpectatorCount>>,
+    count: Option<Res<spectator::Audience>>,
     pill: Single<&mut Visibility, With<SpectatorPill>>,
     text: Single<&mut Text, With<SpectatorCountText>>,
 ) {
@@ -50,7 +50,7 @@ mod tests {
                     max: 8,
                     entries: Vec::new(),
                 });
-                app.insert_resource(spectator::SpectatorCount::default());
+                app.insert_resource(spectator::Audience::default());
                 app.add_systems(
                     Startup,
                     (
@@ -97,19 +97,19 @@ mod tests {
                 lele_bevy_preview::scene::State {
                     label: String::from("no spectators"),
                     apply: |world: &mut World| {
-                        world.insert_resource(spectator::SpectatorCount(0));
+                        world.insert_resource(spectator::Audience(0));
                     },
                 },
                 lele_bevy_preview::scene::State {
                     label: String::from("one spectator"),
                     apply: |world: &mut World| {
-                        world.insert_resource(spectator::SpectatorCount(1));
+                        world.insert_resource(spectator::Audience(1));
                     },
                 },
                 lele_bevy_preview::scene::State {
                     label: String::from("twelve spectators"),
                     apply: |world: &mut World| {
-                        world.insert_resource(spectator::SpectatorCount(12));
+                        world.insert_resource(spectator::Audience(12));
                     },
                 },
             ],

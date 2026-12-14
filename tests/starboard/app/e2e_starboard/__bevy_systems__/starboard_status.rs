@@ -10,7 +10,7 @@ pub fn starboard_status(
     canvas: Res<starboard::starboard::canvas::Canvas>,
     watch: Res<CanvasHashWatch>,
     time: Res<Time>,
-    count: Option<Res<spectator::SpectatorCount>>,
+    count: Option<Res<spectator::Audience>>,
     cursor: Option<Res<starboard::starboard::input::CursorCell>>,
 ) -> BrpResult {
     let canvas = canvas.into_inner();

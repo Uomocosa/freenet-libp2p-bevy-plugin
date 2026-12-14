@@ -82,7 +82,7 @@ mod tests {
             name: String::from("spawn_spectator_pill"),
             kind: lele_bevy_preview::scene::Kind::System,
             build: |app: &mut App| {
-                app.insert_resource(spectator::SpectatorCount::default());
+                app.insert_resource(spectator::Audience::default());
                 app.add_systems(Startup, |mut commands: Commands| {
                     let root = commands
                         .spawn(lele_bevy_preview::scene::Scene::centered_root())
@@ -139,7 +139,7 @@ mod tests {
             states: vec![lele_bevy_preview::scene::State {
                 label: String::from("two watching"),
                 apply: |world: &mut World| {
-                    world.insert_resource(spectator::SpectatorCount(2));
+                    world.insert_resource(spectator::Audience(2));
                 },
             }],
             timeline: None,

@@ -46,11 +46,11 @@ impl<S: replica_sync::traits::ReplicatedState> bevy::prelude::Plugin for Spectat
                 lele_bevy_state_machine::bevy_systems::refresh_now::<vocabulary::UnixTime>,
             );
         }
-        app.insert_resource(spectator::SpectatorGame(self.game.clone()));
+        app.insert_resource(spectator::WatchedGame(self.game.clone()));
         app.insert_resource(spectator::Machine::<S::Op>::new(self.game.clone()));
-        app.insert_resource(spectator::SpectatorInputs::<S::Op, Vec<u8>>(Vec::new()));
+        app.insert_resource(spectator::MachineInbox::<S::Op, Vec<u8>>(Vec::new()));
         app.init_resource::<spectator::HistoryBootstrap<Vec<u8>>>();
-        app.init_resource::<spectator::SpectatorCount>();
+        app.init_resource::<spectator::Audience>();
         app.add_systems(
             Update,
             (
@@ -91,10 +91,6 @@ mod tests {
                 .get_resource::<spectator::Machine<u8>>()
                 .is_some()
         );
-        assert!(
-            app.world()
-                .get_resource::<spectator::SpectatorCount>()
-                .is_some()
-        );
+        assert!(app.world().get_resource::<spectator::Audience>().is_some());
     }
 }

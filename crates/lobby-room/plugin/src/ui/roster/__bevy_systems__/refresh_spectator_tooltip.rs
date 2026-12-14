@@ -6,7 +6,7 @@ use bevy::prelude::*;
 use ui::roster::{SpectatorPill, SpectatorPillTooltip};
 
 pub fn refresh_spectator_tooltip(
-    count: Option<Res<spectator::SpectatorCount>>,
+    count: Option<Res<spectator::Audience>>,
     pill: Single<&Hovered, With<SpectatorPill>>,
     tip: Single<(&mut Visibility, &mut Text), With<SpectatorPillTooltip>>,
 ) {
@@ -55,7 +55,7 @@ mod tests {
                     max: 8,
                     entries: Vec::new(),
                 });
-                app.insert_resource(spectator::SpectatorCount(1));
+                app.insert_resource(spectator::Audience(1));
                 app.add_systems(
                     Startup,
                     (

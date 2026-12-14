@@ -5,11 +5,11 @@ use crate::spectator;
 use vocabulary;
 
 pub fn route_topic_messages<S: replica_sync::traits::ReplicatedState>(
-    game: Res<spectator::SpectatorGame>,
+    game: Res<spectator::WatchedGame>,
     mut net_events: MessageReader<vocabulary::NetEvent>,
     machine: Res<spectator::Machine<S::Op>>,
     mut bootstrap: ResMut<spectator::HistoryBootstrap<Vec<u8>>>,
-    mut inputs: ResMut<spectator::SpectatorInputs<S::Op, Vec<u8>>>,
+    mut inputs: ResMut<spectator::MachineInbox<S::Op, Vec<u8>>>,
     spectated: Query<&spectator::Spectated<S>>,
     mut network: MessageWriter<vocabulary::NetCommand>,
 ) {
