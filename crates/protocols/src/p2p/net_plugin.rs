@@ -37,11 +37,11 @@ impl<Payload: vocabulary::GamePayload> bevy::prelude::Plugin for NetPlugin<Paylo
         app.insert_resource(p2p::ObservedAddr::default());
         app.add_systems(
             PreUpdate,
-            p2p::bevy_systems::poll_p2p_events::<Payload>.in_set(p2p::P2PSet::Poll),
+            p2p::bevy_systems::poll_p2p_events::<Payload>.in_set(p2p::MailboxIo::Poll),
         );
         app.add_systems(
             Last,
-            p2p::bevy_systems::send_net_commands::<Payload>.in_set(p2p::P2PSet::Send),
+            p2p::bevy_systems::send_net_commands::<Payload>.in_set(p2p::MailboxIo::Send),
         );
         app.add_plugins(peers::TrackingPlugin);
     }

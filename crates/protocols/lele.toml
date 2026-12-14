@@ -145,11 +145,6 @@ workspace = true
 workspace = true
 
 
-# LELE020 · Behavior-free types (plain structs, enums, newtypes, aliases, ECS markers) go in the domain's…
-[rules.lint.container_placement]
-workspace = true
-
-
 # LELE021 · No `fn` inside a function body, except a tree walk's inner `fn recursion`.
 [rules.lint.no_inner_fns]
 workspace = true
@@ -281,6 +276,7 @@ workspace = true
 # LELE048 · A type whose only user (workspace-wide) is one same-crate type lives in that user's file; a…
 [rules.lint.companion_colocation]
 workspace = true
+folders = ["src/p2p", "src/peers", "src/presence", "src/sealing", "src/commit_reveal"]
 
 
 # LELEBEVY001 · A domain never re-exports its `bevy_systems` items (any file, `lib.rs` included); callers write…

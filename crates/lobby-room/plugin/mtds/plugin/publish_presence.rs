@@ -8,13 +8,13 @@ pub fn publish_presence(app: &mut App) {
     app.init_resource::<presence::PeerPresence>();
     app.configure_sets(
         Update,
-        presence::PresenceSet::Publish.after(StateMachineSystems::perform_outputs::<
+        presence::Publishing::Publish.after(StateMachineSystems::perform_outputs::<
             discovery::state_machine::DiscoveryState,
         >()),
     );
     app.add_systems(
         Update,
-        discovery::bevy_systems::publish_peer_presence.in_set(presence::PresenceSet::Publish),
+        discovery::bevy_systems::publish_peer_presence.in_set(presence::Publishing::Publish),
     );
 }
 

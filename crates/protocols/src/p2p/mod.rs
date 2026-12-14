@@ -1,5 +1,5 @@
 pub mod chunked_snapshot;
-pub use chunked_snapshot::ChunkedSnapshot;
+pub use chunked_snapshot::{ChunkError, ChunkedSnapshot};
 
 pub mod holds;
 pub use holds::Holds;
@@ -10,14 +10,35 @@ pub use zone_subscriptions::ZoneSubscriptions;
 pub mod net_plugin;
 pub use net_plugin::NetPlugin;
 
-#[path = "__basic__/mod.rs"]
-mod basic;
+mod constants;
+pub use constants::*;
 
-pub use basic::constants::*;
-pub use basic::enums::{ChunkError, Held, P2PSet, PeerConnectionStatus, Released, ZoneHolder};
-pub use basic::resources::ObservedAddr;
-pub use basic::structs::HistoryManifest;
-pub use basic::type_aliases::{HeldTopics, HeldZones};
+mod held;
+pub use held::Held;
+
+mod held_topics;
+pub use held_topics::HeldTopics;
+
+mod held_zones;
+pub use held_zones::HeldZones;
+
+mod history_manifest;
+pub use history_manifest::HistoryManifest;
+
+mod observed_addr;
+pub use observed_addr::ObservedAddr;
+
+mod peer_connection_status;
+pub use peer_connection_status::PeerConnectionStatus;
+
+mod mailbox_io;
+pub use mailbox_io::MailboxIo;
+
+mod released;
+pub use released::Released;
+
+mod zone_holder;
+pub use zone_holder::ZoneHolder;
 
 pub mod pending_commands;
 pub use pending_commands::PendingCommands;

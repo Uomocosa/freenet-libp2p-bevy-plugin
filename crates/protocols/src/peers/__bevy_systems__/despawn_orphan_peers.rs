@@ -6,7 +6,7 @@ type OrphanPeerRow = (
     Entity,
     Has<peers::Connected>,
     Has<peers::InZone>,
-    Has<peers::HeldZones>,
+    Has<peers::HistoryHolds>,
     Has<peers::KeepAlive>,
     Has<peers::Me>,
 );

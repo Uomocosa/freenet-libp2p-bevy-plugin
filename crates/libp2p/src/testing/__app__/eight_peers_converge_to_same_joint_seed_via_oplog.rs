@@ -14,7 +14,7 @@ const CONVERGE_ROUNDS: usize = 800;
 pub fn eight_peers_converge_to_same_joint_seed_via_oplog(
     mode: plugin::TransportMode,
 ) -> Result<(), String> {
-    let mut swarms = testing::log_players::<commit_reveal::CommitRevealMessage>(PEER_COUNT, mode)?;
+    let mut swarms = testing::log_players::<commit_reveal::Disclosure>(PEER_COUNT, mode)?;
     let mut participants = BTreeSet::new();
     for peer_index in 0..PEER_COUNT {
         participants.insert(swarms.peer(peer_index)?.id.clone());
@@ -43,28 +43,28 @@ pub fn eight_peers_converge_to_same_joint_seed_via_oplog(
                 Ok(peer) => peer.id.clone(),
                 Err(error) => { author_error = Some(format!("peer lookup failed: {error}")); return true; }
             };
-            let send = |swarms: &mut testing::Swarms, message: commit_reveal::CommitRevealMessage| -> Result<(), String> {
+            let send = |swarms: &mut testing::Swarms, message: commit_reveal::Disclosure| -> Result<(), String> {
                 let app = swarms.app_mut(peer_index)?;
-                let entry = app.world_mut().resource_mut::<replica_sync::OpLog<commit_reveal::CommitRevealMessage>>().author(&peer_id, message);
-                app.world_mut().resource_mut::<replica_sync::PendingOps<replica_sync::OpLog<commit_reveal::CommitRevealMessage>>>().send(entry);
+                let entry = app.world_mut().resource_mut::<replica_sync::OpLog<commit_reveal::Disclosure>>().author(&peer_id, message);
+                app.world_mut().resource_mut::<replica_sync::PendingOps<replica_sync::OpLog<commit_reveal::Disclosure>>>().send(entry);
                 Ok(())
             };
             if !already_committed {
-                let message = commit_reveal::CommitRevealMessage::Commit { from: peer_id.clone(), commitment: commit_reveal::ShareCommitment::from_share(&share, &nonce) };
+                let message = commit_reveal::Disclosure::Commit { from: peer_id.clone(), commitment: commit_reveal::ShareCommitment::from_share(&share, &nonce) };
                 if let Err(error) = send(swarms, message) { author_error = Some(format!("commit send failed: {error}")); return true; }
                 if let Some(slot) = committed.get_mut(peer_index) { *slot = true; }
             }
             let commit_count = match swarms.app(peer_index) {
-                Ok(app) => app.world().resource::<replica_sync::OpLog<commit_reveal::CommitRevealMessage>>().entries_in_order().filter(|(_, message)| matches!(message, commit_reveal::CommitRevealMessage::Commit { .. })).count(),
+                Ok(app) => app.world().resource::<replica_sync::OpLog<commit_reveal::Disclosure>>().entries_in_order().filter(|(_, message)| matches!(message, commit_reveal::Disclosure::Commit { .. })).count(),
                 Err(error) => { author_error = Some(format!("app lookup failed: {error}")); return true; }
             };
             if commit_count == PEER_COUNT && !already_revealed {
-                let message = commit_reveal::CommitRevealMessage::Reveal { from: peer_id.clone(), share, nonce };
+                let message = commit_reveal::Disclosure::Reveal { from: peer_id.clone(), share, nonce };
                 if let Err(error) = send(swarms, message) { author_error = Some(format!("reveal send failed: {error}")); return true; }
                 if let Some(slot) = revealed.get_mut(peer_index) { *slot = true; }
             }
         }
-        let mut logs = (0..PEER_COUNT).map(|peer_index| swarms.app(peer_index).ok().map(|app| app.world().resource::<replica_sync::OpLog<commit_reveal::CommitRevealMessage>>().snapshot()));
+        let mut logs = (0..PEER_COUNT).map(|peer_index| swarms.app(peer_index).ok().map(|app| app.world().resource::<replica_sync::OpLog<commit_reveal::Disclosure>>().snapshot()));
         let Some(Some(first)) = logs.next() else { return false; };
         logs.all(|log| log.is_some_and(|log| log == first)) && first.len() == PEER_COUNT * 2
     })?;
@@ -73,7 +73,7 @@ pub fn eight_peers_converge_to_same_joint_seed_via_oplog(
     for peer_index in 0..PEER_COUNT {
         let mut state = commit_reveal::JointSeed::new(participants.clone());
         let mut outputs = Vec::new();
-        let entries: Vec<_> = swarms.app(peer_index)?.world().resource::<replica_sync::OpLog<commit_reveal::CommitRevealMessage>>().entries_in_order().map(|(_, message)| message.clone()).collect();
+        let entries: Vec<_> = swarms.app(peer_index)?.world().resource::<replica_sync::OpLog<commit_reveal::Disclosure>>().entries_in_order().map(|(_, message)| message.clone()).collect();
         for message in entries { outputs.extend(state.update(message)); }
         let Some(seed) = outputs.into_iter().find_map(|output| match output { commit_reveal::JointSeedOutput::SeedReady(seed) => Some(seed), commit_reveal::JointSeedOutput::Rejected { .. } => None }) else { return Err(format!("peer {peer_index} did not produce a joint seed")); };
         match &first_seed {

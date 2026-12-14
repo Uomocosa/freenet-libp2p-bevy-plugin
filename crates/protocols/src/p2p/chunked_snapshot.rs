@@ -9,6 +9,13 @@ pub struct ChunkedSnapshot {
     pub chunks: Vec<Vec<u8>>,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub enum ChunkError {
+    WrongChunkCount { expected: u32, actual: usize },
+    HashMismatch,
+    Codec(String),
+}
+
 #[atomic_delegates]
 impl ChunkedSnapshot {
     pub fn try_from_payload(

@@ -109,7 +109,7 @@ impl bevy::prelude::Plugin for FriendsPlugin {
             Update,
             direct_dial::bevy_systems::rebuild_friends_view
                 .after(peers::bevy_systems::track_peer_connections)
-                .after(presence::PresenceSet::Publish),
+                .after(presence::Publishing::Publish),
         );
         app.add_systems(
             Update,

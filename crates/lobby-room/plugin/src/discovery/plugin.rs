@@ -116,7 +116,7 @@ impl bevy::prelude::Plugin for Plugin {
         app.configure_sets(
             Last,
             StateMachineSystems::perform_outputs::<discovery::state_machine::DiscoveryState>()
-                .before(p2p::P2PSet::Send),
+                .before(p2p::MailboxIo::Send),
         );
         self.spawn_lobby_task(app);
     }
@@ -677,7 +677,7 @@ mod build_plugin_tests {
         };
         assert_eq!(
             app.world()
-                .get::<peers::HeldZones>(alice_entity)
+                .get::<peers::HistoryHolds>(alice_entity)
                 .expect("held zones")
                 .len(),
             2

@@ -2,10 +2,10 @@ use crate::commit_reveal;
 
 pub fn update(
     state: &mut commit_reveal::JointSeed,
-    message: commit_reveal::CommitRevealMessage,
+    message: commit_reveal::Disclosure,
 ) -> Vec<commit_reveal::JointSeedOutput> {
     match message {
-        commit_reveal::CommitRevealMessage::Commit { from, commitment } => {
+        commit_reveal::Disclosure::Commit { from, commitment } => {
             if !state.participants.contains(&from) {
                 return vec![commit_reveal::JointSeedOutput::Rejected {
                     from,
@@ -26,7 +26,7 @@ pub fn update(
             }
             Vec::new()
         }
-        commit_reveal::CommitRevealMessage::Reveal { from, share, nonce } => {
+        commit_reveal::Disclosure::Reveal { from, share, nonce } => {
             if !state.participants.contains(&from) {
                 return vec![commit_reveal::JointSeedOutput::Rejected {
                     from,
@@ -105,7 +105,7 @@ mod tests {
         assert_eq!(
             update(
                 &mut state,
-                commit_reveal::CommitRevealMessage::Commit {
+                commit_reveal::Disclosure::Commit {
                     from: a.clone(),
                     commitment: commitment_a
                 }
@@ -115,7 +115,7 @@ mod tests {
         assert_eq!(
             update(
                 &mut state,
-                commit_reveal::CommitRevealMessage::Commit {
+                commit_reveal::Disclosure::Commit {
                     from: b.clone(),
                     commitment: commitment_b
                 }
@@ -125,7 +125,7 @@ mod tests {
         assert_eq!(
             update(
                 &mut state,
-                commit_reveal::CommitRevealMessage::Reveal {
+                commit_reveal::Disclosure::Reveal {
                     from: a,
                     share: share_a,
                     nonce: nonce_a
@@ -135,7 +135,7 @@ mod tests {
         );
         let outputs = update(
             &mut state,
-            commit_reveal::CommitRevealMessage::Reveal {
+            commit_reveal::Disclosure::Reveal {
                 from: b,
                 share: share_b,
                 nonce: nonce_b,
@@ -170,7 +170,7 @@ mod tests {
         assert_eq!(
             update(
                 &mut state,
-                commit_reveal::CommitRevealMessage::Commit {
+                commit_reveal::Disclosure::Commit {
                     from: a.clone(),
                     commitment: commit_reveal::ShareCommitment::from_share(&share_a, &nonce_a)
                 }
@@ -180,7 +180,7 @@ mod tests {
         assert_eq!(
             update(
                 &mut state,
-                commit_reveal::CommitRevealMessage::Commit {
+                commit_reveal::Disclosure::Commit {
                     from: b.clone(),
                     commitment: commit_reveal::ShareCommitment::from_share(&share_b, &nonce_b)
                 }
@@ -190,7 +190,7 @@ mod tests {
         assert_eq!(
             update(
                 &mut state,
-                commit_reveal::CommitRevealMessage::Commit {
+                commit_reveal::Disclosure::Commit {
                     from: c.clone(),
                     commitment: commit_reveal::ShareCommitment::from_share(&share_c, &nonce_c)
                 }
@@ -200,7 +200,7 @@ mod tests {
         assert_eq!(
             update(
                 &mut state,
-                commit_reveal::CommitRevealMessage::Reveal {
+                commit_reveal::Disclosure::Reveal {
                     from: a,
                     share: share_a,
                     nonce: nonce_a
@@ -211,7 +211,7 @@ mod tests {
         assert_eq!(
             update(
                 &mut state,
-                commit_reveal::CommitRevealMessage::Reveal {
+                commit_reveal::Disclosure::Reveal {
                     from: b,
                     share: share_b,
                     nonce: nonce_b
@@ -221,7 +221,7 @@ mod tests {
         );
         let outputs = update(
             &mut state,
-            commit_reveal::CommitRevealMessage::Reveal {
+            commit_reveal::Disclosure::Reveal {
                 from: c,
                 share: share_c,
                 nonce: nonce_c,
@@ -250,7 +250,7 @@ mod tests {
         assert_eq!(
             update(
                 &mut state,
-                commit_reveal::CommitRevealMessage::Commit {
+                commit_reveal::Disclosure::Commit {
                     from: a.clone(),
                     commitment: commit_reveal::ShareCommitment::from_share(&share_a, &nonce_a)
                 }
@@ -259,7 +259,7 @@ mod tests {
         );
         let outputs = update(
             &mut state,
-            commit_reveal::CommitRevealMessage::Reveal {
+            commit_reveal::Disclosure::Reveal {
                 from: a.clone(),
                 share: share_a,
                 nonce: nonce_a,
@@ -285,7 +285,7 @@ mod tests {
         assert_eq!(
             update(
                 &mut state,
-                commit_reveal::CommitRevealMessage::Commit {
+                commit_reveal::Disclosure::Commit {
                     from: a.clone(),
                     commitment: commit_reveal::ShareCommitment::from_share(&share_a, &nonce_a)
                 }
@@ -294,7 +294,7 @@ mod tests {
         );
         let outputs = update(
             &mut state,
-            commit_reveal::CommitRevealMessage::Reveal {
+            commit_reveal::Disclosure::Reveal {
                 from: a.clone(),
                 share: share_a,
                 nonce: commit_reveal::RevealNonce([0_u8; 32]),
@@ -320,7 +320,7 @@ mod tests {
         let nonce = commit_reveal::RevealNonce([9_u8; 32]);
         let outputs = update(
             &mut state,
-            commit_reveal::CommitRevealMessage::Commit {
+            commit_reveal::Disclosure::Commit {
                 from: outsider.clone(),
                 commitment: commit_reveal::ShareCommitment::from_share(&share, &nonce),
             },
@@ -348,7 +348,7 @@ mod tests {
         assert_eq!(
             update(
                 &mut state,
-                commit_reveal::CommitRevealMessage::Commit {
+                commit_reveal::Disclosure::Commit {
                     from: a.clone(),
                     commitment
                 }
@@ -357,7 +357,7 @@ mod tests {
         );
         let outputs = update(
             &mut state,
-            commit_reveal::CommitRevealMessage::Commit {
+            commit_reveal::Disclosure::Commit {
                 from: a.clone(),
                 commitment,
             },
@@ -387,29 +387,29 @@ mod tests {
         let share_c = commit_reveal::SeedShare([30_u8; 32]);
         let nonce_c = commit_reveal::RevealNonce([3_u8; 32]);
         let messages = vec![
-            commit_reveal::CommitRevealMessage::Commit {
+            commit_reveal::Disclosure::Commit {
                 from: a.clone(),
                 commitment: commit_reveal::ShareCommitment::from_share(&share_a, &nonce_a),
             },
-            commit_reveal::CommitRevealMessage::Commit {
+            commit_reveal::Disclosure::Commit {
                 from: b.clone(),
                 commitment: commit_reveal::ShareCommitment::from_share(&share_b, &nonce_b),
             },
-            commit_reveal::CommitRevealMessage::Commit {
+            commit_reveal::Disclosure::Commit {
                 from: vocabulary::PeerId::from("c"),
                 commitment: commit_reveal::ShareCommitment::from_share(&share_c, &nonce_c),
             },
-            commit_reveal::CommitRevealMessage::Reveal {
+            commit_reveal::Disclosure::Reveal {
                 from: a,
                 share: share_a,
                 nonce: nonce_a,
             },
-            commit_reveal::CommitRevealMessage::Reveal {
+            commit_reveal::Disclosure::Reveal {
                 from: b,
                 share: share_b,
                 nonce: nonce_b,
             },
-            commit_reveal::CommitRevealMessage::Reveal {
+            commit_reveal::Disclosure::Reveal {
                 from: vocabulary::PeerId::from("c"),
                 share: share_c,
                 nonce: nonce_c,

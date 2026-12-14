@@ -1,6 +1,8 @@
-#[path = "__basic__/mod.rs"]
-mod basic;
+mod peer_presence;
+pub use peer_presence::PeerPresence;
 
-pub use basic::enums::PresenceSet;
-pub use basic::resources::PeerPresence;
-pub use basic::structs::Whereabouts;
+mod publishing;
+pub use publishing::Publishing;
+
+mod whereabouts;
+pub use whereabouts::Whereabouts;

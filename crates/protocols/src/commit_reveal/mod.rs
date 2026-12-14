@@ -1,14 +1,17 @@
-#[path = "__basic__/mod.rs"]
-mod basic;
+mod disclosure;
+pub use disclosure::Disclosure;
 
 mod joint_seed;
-mod seed_share;
-mod share_commitment;
+pub use joint_seed::{JointSeed, JointSeedPhase};
 
-pub use basic::enums::{
-    CommitRevealMessage, JointSeedOutput, JointSeedPhase, JointSeedRejectionReason,
-};
-pub use basic::newtypes::RevealNonce;
-pub use joint_seed::JointSeed;
+mod joint_seed_output;
+pub use joint_seed_output::{JointSeedOutput, JointSeedRejectionReason};
+
+mod reveal_nonce;
+pub use reveal_nonce::RevealNonce;
+
+mod seed_share;
 pub use seed_share::SeedShare;
+
+mod share_commitment;
 pub use share_commitment::ShareCommitment;
