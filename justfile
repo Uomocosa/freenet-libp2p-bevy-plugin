@@ -7,6 +7,16 @@ set shell := ["powershell.exe", "-NoLogo", "-Command"]
 # Build outside `[R] Rust` (jemalloc's configure rejects spaces); persistent, portable.
 export CARGO_TARGET_DIR := env("HOME") / ".cache/cargo-target/leyline"
 
+# `just features` checks each package's feature sets in isolation ("selected"
+# unification). Every set is its own copy of the dependency tree, so those checks go in
+# a separate target dir with no incremental data; wipe it freely.
+_isolated_check := "--target-dir " + quote(env("HOME") / ".cache/cargo-target/leyline-features") + " --config build.incremental=false --config 'resolver.feature-unification=\"selected\"'"
+
+# `just wasm` checks each package's own wasm32 features, so it opts out of the
+# workspace unification too. Its own target dir keeps those artifacts out of the
+# main and features trees.
+_wasm_check := "--target-dir " + quote(env("HOME") / ".cache/cargo-target/leyline-wasm") + " --config 'resolver.feature-unification=\"selected\"'"
+
 # Toolchain: rust-toolchain.toml (nightly + wasm32-unknown-unknown).
 # Extra tools: cargo-nextest, just, lele-lint / lele-bevy-lint.
 
@@ -155,27 +165,27 @@ test-all: test previews slow
 [group('gate')]
 [doc('Check every feature combination users can pick.')]
 features:
-    cargo check -p leyline-protocols --no-default-features
-    cargo check -p leyline-protocols --no-default-features --features testing
-    cargo check -p leyline-protocols
-    cargo check -p leyline-e2e-orchestrator
-    cargo check -p leyline-libp2p
-    cargo check -p leyline-libp2p --features testing
-    cargo check -p leyline-freenet --no-default-features
-    cargo check -p leyline-freenet --features testing
-    cargo check -p leyline-freenet --features embedded-node
-    cargo check -p leyline-freenet
-    cargo check -p lobby-room-plugin --no-default-features
-    cargo check -p lobby-room-plugin --no-default-features --features testing
-    cargo check -p lobby-room-plugin
-    cargo check -p lobby-room-plugin --features testing
+    cargo check {{ _isolated_check }} -p leyline-protocols --no-default-features
+    cargo check {{ _isolated_check }} -p leyline-protocols --no-default-features --features testing
+    cargo check {{ _isolated_check }} -p leyline-protocols
+    cargo check {{ _isolated_check }} -p leyline-e2e-orchestrator
+    cargo check {{ _isolated_check }} -p leyline-libp2p
+    cargo check {{ _isolated_check }} -p leyline-libp2p --features testing
+    cargo check {{ _isolated_check }} -p leyline-freenet --no-default-features
+    cargo check {{ _isolated_check }} -p leyline-freenet --features testing
+    cargo check {{ _isolated_check }} -p leyline-freenet --features embedded-node
+    cargo check {{ _isolated_check }} -p leyline-freenet
+    cargo check {{ _isolated_check }} -p lobby-room-plugin --no-default-features
+    cargo check {{ _isolated_check }} -p lobby-room-plugin --no-default-features --features testing
+    cargo check {{ _isolated_check }} -p lobby-room-plugin
+    cargo check {{ _isolated_check }} -p lobby-room-plugin --features testing
     cargo check --workspace --all-targets --all-features
 
 [group('gate')]
 [doc('Check the wasm32 targets (leyline-vocabulary, lobby-room-shared).')]
 wasm:
-    cargo check -p leyline-vocabulary --target wasm32-unknown-unknown
-    cargo check -p lobby-room-shared --target wasm32-unknown-unknown
+    cargo check {{ _wasm_check }} -p leyline-vocabulary --target wasm32-unknown-unknown
+    cargo check {{ _wasm_check }} -p lobby-room-shared --target wasm32-unknown-unknown
 
 [group('gate')]
 [doc('Run the full prek gate on all files (same as CI).')]
@@ -449,7 +459,7 @@ slow *FLAGS:
 contract:
     #!/usr/bin/env bash
     set -euo pipefail
-    env -u RUSTC_WRAPPER -u RUSTC_WORKSPACE_WRAPPER -u CLIPPY_ARGS cargo build -p lobby-room-contract --release --target wasm32-unknown-unknown
+    env -u RUSTC_WRAPPER -u RUSTC_WORKSPACE_WRAPPER -u CLIPPY_ARGS cargo build -p lobby-room-contract --release --target wasm32-unknown-unknown --config 'resolver.feature-unification="selected"'
     cp "$CARGO_TARGET_DIR/wasm32-unknown-unknown/release/lobby_room_contract.wasm" crates/lobby-room/contract/lobby_room_contract.wasm
     wc -c crates/lobby-room/contract/lobby_room_contract.wasm
     sha256sum crates/lobby-room/contract/lobby_room_contract.wasm

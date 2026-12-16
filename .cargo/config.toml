@@ -3,3 +3,13 @@
 [build]
 jobs = 1
 
+# Resolve features as if the whole workspace were selected, even for `-p PKG` builds
+# (`just tp`). Otherwise each package picks its own bevy/freenet feature set, and every
+# distinct set is a full extra copy of the dependency tree in the target dir (that is
+# how it reached 479 GB on 2026-12-13). `just features` opts back out with "selected".
+[unstable]
+feature-unification = true
+
+[resolver]
+feature-unification = "workspace"
+
